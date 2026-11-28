@@ -7939,11 +7939,14 @@ body .tbl-wrap td{color:#344d5e}
    if(pc){let m=pc.querySelector('.almox-hub-meta');if(!m){m=document.createElement('span');m.className='almox-hub-meta';pc.querySelector('.almox-hub-copy').appendChild(m)}m.replaceChildren();const x=document.createElement('span');x.className='almox-hub-count'+(Number(pend)>0?' alert':'');x.textContent=pend+' pendentes';m.appendChild(x)}
   });
   const stats=$('almoxTotal')?.closest('.almox-stats');if(stats)observer.observe(stats,{subtree:true,childList:true,characterData:true});
-  const accessObserver=new MutationObserver(()=>configs.forEach(c=>{
-   const card=root.querySelector('[data-page="'+c.id+'"]');const page=root.querySelector('.almox-page[data-almox-page="'+c.id+'"]');
-   if(card&&page){const hidden=page.style.display==='none'||page.hidden;card.hidden=hidden}
-  }));
+  const accessNodes={cadastro:register,movimentacoes:move,retirada:withdraw,pendencias:pending};
+  const syncAccess=()=>configs.forEach(c=>{
+   const card=root.querySelector('[data-page="'+c.id+'"]'),node=accessNodes[c.id];
+   if(card&&node){const hidden=node.hidden||node.style.display==='none'||getComputedStyle(node).display==='none';card.hidden=hidden}
+  });
+  const accessObserver=new MutationObserver(syncAccess);
   [register,move,withdraw,pending].filter(Boolean).forEach(n=>accessObserver.observe(n,{attributes:true,attributeFilter:['style','hidden','class']}));
+  syncAccess();
   window.addEventListener('popstate',e=>{
    if(active&&(!e.state||!e.state.erimaxAlmoxPage)){pageState(null,true)}
    else if(e.state&&e.state.erimaxAlmoxPage){pageState(e.state.erimaxAlmoxPage,true)}
