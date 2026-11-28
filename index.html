@@ -7772,6 +7772,187 @@ body .tbl-wrap td{color:#344d5e}
 }
 </style>
 
+
+<style id="erimax-almox-hub-20261128">
+/* Almoxarifado: painel resumido + áreas internas */
+#tab-almoxarifado{display:flex;flex-direction:column;gap:14px}
+#tab-almoxarifado .almox-hero{background:linear-gradient(110deg,#145b43 0%,#176b50 43%,#174f78 100%);border:0;border-radius:17px;box-shadow:0 9px 24px rgba(20,79,73,.15);padding:19px 22px;margin:0}
+#tab-almoxarifado .almox-hero h2{font-size:clamp(1.45rem,2.5vw,1.9rem);font-weight:850;letter-spacing:-.035em}
+#tab-almoxarifado .almox-hero p{font-size:.8rem;color:#e0f0e9}
+#tab-almoxarifado .almox-kicker{color:#21845f;font-weight:850;letter-spacing:.13em}
+#tab-almoxarifado .almox-hero .almox-kicker{color:#c4e9d7}
+#tab-almoxarifado .almox-hero-actions{gap:8px}
+#tab-almoxarifado .almox-hero-actions .almox-refresh:first-child{display:none}
+#tab-almoxarifado .almox-readonly-note{margin:0}
+#tab-almoxarifado .almox-summary-panel{margin:0;padding:13px 15px;border:1px solid #e1e9e7;border-radius:14px;box-shadow:none;background:#fff}
+#tab-almoxarifado .almox-summary-panel>.almox-panel-head{margin-bottom:9px}
+#tab-almoxarifado .almox-summary-panel>.almox-panel-head h3{font-size:.93rem}
+#tab-almoxarifado .almox-summary-panel>.almox-panel-head p{font-size:.7rem}
+#tab-almoxarifado .almox-stats{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:0}
+#tab-almoxarifado .almox-stats article{min-height:70px;padding:9px 10px;border:1px solid #e8eeec;border-radius:10px;box-shadow:none;cursor:pointer}
+#tab-almoxarifado .almox-stats article>span:first-child{font-size:.64rem}
+#tab-almoxarifado .almox-stats strong{font-size:1.35rem;margin:3px 0}
+#tab-almoxarifado .almox-stats small{font-size:.6rem}
+#tab-almoxarifado .almox-stats .almox-kpi-hint{display:none}
+#tab-almoxarifado .almox-kpi-detail{margin-top:10px}
+#tab-almoxarifado .almox-hub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#tab-almoxarifado .almox-hub-title{grid-column:1/-1;display:flex;align-items:end;justify-content:space-between;gap:10px;margin:2px 2px 0}
+#tab-almoxarifado .almox-hub-title strong{font-size:.92rem;color:#23465a;font-weight:850}
+#tab-almoxarifado .almox-hub-title small{font-size:.68rem;color:#7a8b95}
+#tab-almoxarifado .almox-hub-card{position:relative;display:flex;align-items:center;gap:12px;min-width:0;min-height:94px;padding:15px 14px;border:1px solid #e0e9e7;border-radius:14px;background:#fff;text-align:left;color:#244457;box-shadow:0 3px 12px rgba(25,60,66,.035);cursor:pointer;transition:transform .16s,border-color .16s,box-shadow .16s}
+#tab-almoxarifado .almox-hub-card:hover{transform:translateY(-2px);border-color:#b7d5c8;box-shadow:0 8px 20px rgba(25,80,67,.09)}
+#tab-almoxarifado .almox-hub-icon{width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;border-radius:12px;background:#eaf5ef;color:#176b50;font-size:1.25rem;font-weight:800}
+#tab-almoxarifado .almox-hub-card[data-page="estoque"] .almox-hub-icon,#tab-almoxarifado .almox-hub-card[data-page="movimentacoes"] .almox-hub-icon{background:#eaf1f8;color:#17577e}
+#tab-almoxarifado .almox-hub-copy{display:flex;flex:1;flex-direction:column;gap:4px;min-width:0}
+#tab-almoxarifado .almox-hub-copy strong{font-size:.83rem;font-weight:850;line-height:1.25}
+#tab-almoxarifado .almox-hub-copy small{font-size:.66rem;line-height:1.35;color:#7b8c96}
+#tab-almoxarifado .almox-hub-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#tab-almoxarifado .almox-hub-count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#eef5f1;color:#176b50;font-size:.68rem;font-weight:850}
+#tab-almoxarifado .almox-hub-count.alert{background:#fff1e7;color:#a85b1d}
+#tab-almoxarifado .almox-hub-arrow{font-size:1.3rem;color:#8da29c;margin-left:auto}
+#tab-almoxarifado .almox-page{display:none;min-width:0}
+#tab-almoxarifado .almox-page.active{display:flex;flex-direction:column;gap:12px}
+#tab-almoxarifado .almox-page-head{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:linear-gradient(105deg,#145b43 0%,#176b50 46%,#174f78 100%);color:#fff;box-shadow:0 6px 17px rgba(20,79,73,.12)}
+#tab-almoxarifado .almox-page-back{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border:1px solid rgba(255,255,255,.3);border-radius:11px;background:rgba(255,255,255,.12);color:#fff;font-size:1.25rem;cursor:pointer}
+#tab-almoxarifado .almox-page-head-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+#tab-almoxarifado .almox-page-head-copy strong{font-size:1rem;font-weight:850}
+#tab-almoxarifado .almox-page-head-copy small{font-size:.69rem;color:#dcece5}
+#tab-almoxarifado .almox-page-content{display:flex;flex-direction:column;gap:12px;min-width:0}
+#tab-almoxarifado .almox-page-content>.almox-panel,#tab-almoxarifado .almox-page-content>.almox-columns{margin:0}
+#tab-almoxarifado .almox-page-content>.almox-columns{display:grid;grid-template-columns:1fr;gap:12px}
+#tab-almoxarifado .almox-page-content>.almox-columns>.almox-panel{margin:0}
+#tab-almoxarifado .almox-page-content>.almox-panel>.almox-panel-head{padding-bottom:10px;border-bottom:1px solid #e7efeb}
+#tab-almoxarifado .almox-page-content .almox-panel-icon{background:#eaf5ef;border-color:#d6e9de;color:#176b50}
+#tab-almoxarifado .almox-page-content .almox-panel-head h3{color:#1b4c62}
+#tab-almoxarifado .almox-page-content .almox-refresh{background:#176b50;border-color:#176b50;color:white}
+@media(min-width:780px){
+ #tab-almoxarifado .almox-hub{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+ #tab-almoxarifado .almox-hub-card{min-height:108px;padding:17px}
+}
+@media(max-width:760px){
+ #tab-almoxarifado{gap:10px}
+ #tab-almoxarifado .almox-hero{padding:16px 17px;border-radius:14px}
+ #tab-almoxarifado .almox-hero-actions{display:flex}
+ #tab-almoxarifado .almox-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #tab-almoxarifado .almox-stats article{min-height:66px;padding:8px}
+ #tab-almoxarifado .almox-stats strong{font-size:1.2rem}
+ #tab-almoxarifado .almox-stats article>span:first-child{font-size:.58rem}
+ #tab-almoxarifado .almox-stats small{font-size:.56rem}
+ #tab-almoxarifado .almox-hub{gap:8px}
+ #tab-almoxarifado .almox-hub-card{min-height:91px;padding:11px 9px;gap:9px}
+ #tab-almoxarifado .almox-hub-icon{width:37px;height:37px;flex-basis:37px;font-size:1.08rem}
+ #tab-almoxarifado .almox-hub-copy strong{font-size:.75rem}
+ #tab-almoxarifado .almox-hub-copy small{font-size:.6rem}
+ #tab-almoxarifado .almox-page-head{padding:12px}
+ #tab-almoxarifado .almox-panel{padding:14px}
+}
+</style>
+<script id="erimax-almox-navigation-20261128">
+(function(){
+ const configs=[
+  {id:'estoque',title:'Estoque completo',sub:'Consulte materiais, saldos e alertas de reposição',icon:'▤',desc:'Materiais cadastrados, quantidades e situação do estoque.'},
+  {id:'pendencias',title:'Pendências',sub:'Peças informadas nas O.S. aguardando análise',icon:'!',desc:'Solicitações de materiais e itens que precisam de atenção.'},
+  {id:'movimentacoes',title:'Movimentações',sub:'Entradas, saídas, ajustes e rastreabilidade',icon:'↕',desc:'Registros de movimentação e histórico do estoque.'},
+  {id:'retirada',title:'Retirada avulsa',sub:'Registre materiais utilizados fora das O.S.',icon:'↗',desc:'Baixa de materiais e histórico de retiradas.'},
+  {id:'cadastro',title:'Cadastro de materiais',sub:'Cadastre e atualize o catálogo do almoxarifado',icon:'＋',desc:'Dados dos materiais, unidades, categorias e localização.'}
+ ];
+ let active=null,initialized=false;
+ const $=id=>document.getElementById(id);
+ function pageState(id,fromHistory){
+  const root=$('tab-almoxarifado');if(!root)return;
+  active=id||null;
+  root.querySelectorAll('.almox-page').forEach(p=>p.classList.toggle('active',p.dataset.almoxPage===active));
+  const hub=$('almoxHub');if(hub)hub.hidden=!!active;
+  if(active&&!fromHistory){
+   try{history.pushState({...history.state,erimaxAlmoxPage:active},'',location.href)}catch(e){}
+  }
+  if(!active&&history.state&&history.state.erimaxAlmoxPage){
+   const st={...history.state};delete st.erimaxAlmoxPage;
+   try{history.replaceState(st,'',location.href)}catch(e){}
+  }
+  if(active)window.scrollTo({top:0,behavior:'instant'});
+  if(typeof atualizarBotaoVoltarSistema==='function')atualizarBotaoVoltarSistema();
+ }
+ window.abrirPaginaAlmox=function(id){if(!configs.some(x=>x.id===id))return;pageState(id,false)};
+ window.voltarPaginaAlmox=function(){
+  if(!active)return;
+  if(history.state&&history.state.erimaxAlmoxPage&&history.length>1){history.back();return}
+  pageState(null,true);
+ };
+ window.fecharPaginaAlmoxHistorico=function(){pageState(null,true)};
+ window.erimaxAlmoxPaginaAtiva=function(){return active};
+ function makeCard(c){
+  const b=document.createElement('button');b.type='button';b.className='almox-hub-card';b.dataset.page=c.id;
+  b.setAttribute('aria-label','Abrir '+c.title);
+  const ico=document.createElement('span');ico.className='almox-hub-icon';ico.textContent=c.icon;
+  const copy=document.createElement('span');copy.className='almox-hub-copy';
+  const strong=document.createElement('strong');strong.textContent=c.title;
+  const small=document.createElement('small');small.textContent=c.desc;
+  copy.append(strong,small);
+  const arrow=document.createElement('span');arrow.className='almox-hub-arrow';arrow.textContent='›';
+  b.append(ico,copy,arrow);b.addEventListener('click',()=>window.abrirPaginaAlmox(c.id));return b;
+ }
+ function createPage(root,c,nodes){
+  const page=document.createElement('section');page.className='almox-page';page.dataset.almoxPage=c.id;
+  const head=document.createElement('header');head.className='almox-page-head';
+  const back=document.createElement('button');back.type='button';back.className='almox-page-back';back.setAttribute('aria-label','Voltar ao almoxarifado');back.textContent='‹';back.addEventListener('click',window.voltarPaginaAlmox);
+  const cp=document.createElement('div');cp.className='almox-page-head-copy';
+  const title=document.createElement('strong');title.textContent=c.title;
+  const sub=document.createElement('small');sub.textContent=c.sub;
+  cp.append(title,sub);head.append(back,cp);
+  const content=document.createElement('div');content.className='almox-page-content';
+  nodes.filter(Boolean).forEach(n=>content.appendChild(n));
+  page.append(head,content);root.appendChild(page);
+ }
+ function init(){
+  if(initialized)return;
+  const root=$('tab-almoxarifado');if(!root)return;
+  const hero=root.querySelector('.almox-hero'),notice=$('almoxReadOnlyNotice'),summary=root.querySelector('.almox-summary-panel');
+  const stock=$('almoxCardEstoqueCompleto'),alerts=$('almoxAlertasReposicao'),register=$('almoxAdminCadastro'),move=$('almoxAdminMov'),columns=root.querySelector('.almox-columns'),withdraw=$('almoxRetiradaAvulsa'),historyPanel=$('almoxAdminHistory');
+  if(!hero||!summary||!stock||!columns)return;
+  const pending=[...columns.children].find(n=>n!==move);
+  const hub=document.createElement('section');hub.id='almoxHub';hub.className='almox-hub';
+  const label=document.createElement('div');label.className='almox-hub-title';
+  const lab=document.createElement('strong');lab.textContent='Áreas do almoxarifado';
+  const hint=document.createElement('small');hint.textContent='Selecione uma área para continuar';
+  label.append(lab,hint);hub.appendChild(label);
+  configs.forEach(c=>hub.appendChild(makeCard(c)));
+  root.insertBefore(hub,notice&&notice.parentNode===root?notice:summary);
+  if(columns)columns.remove();
+  createPage(root,configs[0],[alerts,stock]);
+  createPage(root,configs[1],[pending]);
+  createPage(root,configs[2],[move,historyPanel]);
+  createPage(root,configs[3],[withdraw]);
+  createPage(root,configs[4],[register]);
+  initialized=true;
+  const observer=new MutationObserver(()=>{
+   const total=$('almoxTotal')?.textContent||'0',pend=$('almoxPendentes')?.textContent||'0',low=$('almoxBaixo')?.textContent||'0',zero=$('almoxZerado')?.textContent||'0';
+   const card=root.querySelector('[data-page="estoque"]');
+   if(card){
+    let meta=card.querySelector('.almox-hub-meta');if(!meta){meta=document.createElement('span');meta.className='almox-hub-meta';card.querySelector('.almox-hub-copy').appendChild(meta)}
+    meta.replaceChildren();
+    const a=document.createElement('span');a.className='almox-hub-count';a.textContent=total+' itens';
+    const b=document.createElement('span');b.className='almox-hub-count alert';b.textContent=(Number(low)+Number(zero))+' atenção';
+    meta.append(a,b);
+   }
+   const pc=root.querySelector('[data-page="pendencias"]');
+   if(pc){let m=pc.querySelector('.almox-hub-meta');if(!m){m=document.createElement('span');m.className='almox-hub-meta';pc.querySelector('.almox-hub-copy').appendChild(m)}m.replaceChildren();const x=document.createElement('span');x.className='almox-hub-count'+(Number(pend)>0?' alert':'');x.textContent=pend+' pendentes';m.appendChild(x)}
+  });
+  const stats=$('almoxTotal')?.closest('.almox-stats');if(stats)observer.observe(stats,{subtree:true,childList:true,characterData:true});
+  const accessObserver=new MutationObserver(()=>configs.forEach(c=>{
+   const card=root.querySelector('[data-page="'+c.id+'"]');const page=root.querySelector('.almox-page[data-almox-page="'+c.id+'"]');
+   if(card&&page){const hidden=page.style.display==='none'||page.hidden;card.hidden=hidden}
+  }));
+  [register,move,withdraw,pending].filter(Boolean).forEach(n=>accessObserver.observe(n,{attributes:true,attributeFilter:['style','hidden','class']}));
+  window.addEventListener('popstate',e=>{
+   if(active&&(!e.state||!e.state.erimaxAlmoxPage)){pageState(null,true)}
+   else if(e.state&&e.state.erimaxAlmoxPage){pageState(e.state.erimaxAlmoxPage,true)}
+  });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
+
 </head>
 <body>
 <header><button id="btnVoltarSistema" type="button" onclick="voltarSistema()" aria-label="Voltar para a tela anterior" style="display:none;align-items:center;gap:7px;min-height:40px;padding:8px 12px;border:1px solid #d6e0e8;border-radius:9px;background:#fff;color:#244e68;font-size:.82rem;font-weight:750;white-space:nowrap">← <span>Voltar</span></button><div class="menu-control"><button id="btnMenuLateral" class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" onclick="alternarMenuLateral()"><span></span><span></span><span></span></button><span class="menu-caption" aria-hidden="true">Menu</span></div><img class="logo" alt="ERIMAX"></header><div id="menuBackdrop" onclick="fecharMenuLateral()" aria-hidden="true"></div>
@@ -8756,6 +8937,7 @@ function fecharCamadaAtivaAntesDeVoltar(){
 function voltarSistema(){
   if(document.body.classList.contains('menu-lateral-aberto')){fecharMenuLateral();return;}
   if(fecharCamadaAtivaAntesDeVoltar())return;
+  if(typeof erimaxAlmoxPaginaAtiva==='function'&&erimaxAlmoxPaginaAtiva()){voltarPaginaAlmox();return;}
   if(CADASTRO_AREA_ATIVA){fecharCadastroArea();return;}
   if(history.state&&history.state.erimaxTab&&history.length>1){history.back();return;}
   if(document.getElementById('tab-abrir')&&!document.getElementById('tab-abrir').classList.contains('active')){mudarAba('abrir');return;}
