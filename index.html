@@ -7670,6 +7670,108 @@ body .tbl-wrap td{color:#344d5e}
 #almoxRastreabilidadeModal .almox-trace-close{width:auto!important;min-width:82px!important;padding:0 12px!important;font-size:.76rem!important;font-weight:800!important}
 @media(max-width:520px){#tab-almoxarifado .almox-global-trace-row{padding:10px!important;gap:7px!important}}
 </style>
+
+<style id="erimax-almox-professional-20261128">
+/* Almoxarifado profissional — camada visual isolada, sem alterar regras ou dados. */
+#tab-almoxarifado{display:flex;flex-direction:column;gap:14px}
+#tab-almoxarifado>.almox-hero{order:0}
+#tab-almoxarifado>#almoxReadOnlyNotice{order:1}
+#tab-almoxarifado>.almox-summary-panel{order:2}
+#tab-almoxarifado>#almoxAlertasReposicao{order:3}
+#tab-almoxarifado>#almoxCardEstoqueCompleto{order:4}
+#tab-almoxarifado>.almox-columns{order:5}
+#tab-almoxarifado>#almoxRetiradaAvulsa{order:6}
+#tab-almoxarifado>#almoxAdminHistory{order:7}
+#tab-almoxarifado>#almoxAdminCadastro{order:8}
+#tab-almoxarifado>.almox-hero{
+ min-height:150px;padding:clamp(22px,3vw,34px);border:1px solid #173f59;border-radius:20px;
+ background:linear-gradient(115deg,#102d43 0%,#174b68 62%,#236780 100%);
+ box-shadow:0 14px 34px rgba(16,45,67,.16);align-items:center
+}
+#tab-almoxarifado .almox-hero h2{font-size:clamp(1.7rem,2.7vw,2.25rem);font-weight:850;letter-spacing:-.045em;margin:7px 0}
+#tab-almoxarifado .almox-hero p{max-width:620px;font-size:.9rem;color:#d8e7ef}
+#tab-almoxarifado .almox-kicker{font-size:.66rem;letter-spacing:.15em;font-weight:850;color:#80b4ce}
+#tab-almoxarifado .almox-hero-actions{display:flex;flex-wrap:wrap;gap:9px}
+#tab-almoxarifado .almox-refresh{min-height:40px;padding:9px 14px;border:1px solid rgba(255,255,255,.28);border-radius:11px;background:rgba(255,255,255,.1);font-size:.78rem;font-weight:750;transition:background .16s,border-color .16s}
+#tab-almoxarifado .almox-refresh:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.5)}
+#tab-almoxarifado .almox-panel{padding:clamp(16px,2vw,22px);border:1px solid #e1e8ee;border-radius:17px;background:#fff;box-shadow:0 5px 20px rgba(20,48,68,.045)}
+#tab-almoxarifado .almox-panel-head{align-items:center;gap:14px;margin-bottom:17px}
+#tab-almoxarifado .almox-panel-head h3{margin:5px 0;font-size:1.08rem;font-weight:820;letter-spacing:-.025em;color:#18384e}
+#tab-almoxarifado .almox-panel-head p{margin:0;color:#708292;font-size:.78rem;line-height:1.5}
+#tab-almoxarifado .almox-panel-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border:1px solid #e1ebf1;border-radius:12px;background:#f4f8fb;color:#315c76;font-size:1.05rem}
+#tab-almoxarifado .almox-summary-panel{background:linear-gradient(180deg,#fff 0%,#fbfdfe 100%)}
+#tab-almoxarifado .almox-stats{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+#tab-almoxarifado .almox-stats article{min-height:116px;padding:15px 14px;border:1px solid #e4ebf0;border-radius:14px;background:#fff;box-shadow:0 2px 9px rgba(20,48,68,.025)}
+#tab-almoxarifado .almox-stats article>span:first-child{font-size:.7rem;font-weight:800;color:#607587}
+#tab-almoxarifado .almox-stats strong{margin:9px 0 5px;font-size:1.8rem;font-weight:850;letter-spacing:-.04em;color:#183e57}
+#tab-almoxarifado .almox-stats small{font-size:.68rem;color:#82919d}
+#tab-almoxarifado .almox-stats .almox-kpi-hint{display:none}
+#tab-almoxarifado .almox-stats article[role=button]:hover{transform:translateY(-2px);border-color:#c9d9e3;box-shadow:0 8px 18px rgba(20,48,68,.07)}
+#tab-almoxarifado .almox-stats article:nth-child(3) strong{color:#b7791f}
+#tab-almoxarifado .almox-stats article:nth-child(4) strong{color:#bd5149}
+#tab-almoxarifado .almox-stats article:nth-child(5) strong{color:#a66a20}
+#tab-almoxarifado #almoxCardEstoqueCompleto{scroll-margin-top:18px}
+#tab-almoxarifado .almox-stock-head{align-items:flex-end;gap:18px}
+#tab-almoxarifado .almox-stock-filters{display:grid;grid-template-columns:minmax(220px,1fr) minmax(145px,.48fr);gap:9px;width:min(100%,510px)}
+#tab-almoxarifado .almox-stock-filters input,#tab-almoxarifado .almox-stock-filters select{min-width:0;width:100%;min-height:43px;padding:10px 12px;border:1px solid #dce5eb;border-radius:11px;background:#fbfdfe;color:#29465a;font-size:.8rem}
+#tab-almoxarifado .almox-material-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#tab-almoxarifado .almox-material{min-width:0;padding:15px 16px;border:1px solid #e5ebef;border-radius:14px;background:#fff;box-shadow:none;transition:border-color .16s,box-shadow .16s,transform .16s}
+#tab-almoxarifado .almox-material:hover{border-color:#cad9e2;box-shadow:0 5px 14px rgba(20,48,68,.055);transform:translateY(-1px)}
+#tab-almoxarifado .almox-material-info{min-width:0;gap:5px}
+#tab-almoxarifado .almox-material-info strong{font-size:.88rem;font-weight:800;line-height:1.35;color:#1d3c51;overflow-wrap:anywhere}
+#tab-almoxarifado .almox-material-info small{font-size:.7rem;line-height:1.45;color:#738594}
+#tab-almoxarifado .almox-material-qty{min-width:68px;padding-left:12px;border-left:1px solid #edf1f4}
+#tab-almoxarifado .almox-material-qty strong{font-size:1.35rem;font-weight:850;letter-spacing:-.035em;color:#183e57}
+#tab-almoxarifado .almox-stock-status{width:max-content;max-width:100%;padding:4px 8px;border-radius:999px;font-size:.61rem;font-weight:850;letter-spacing:.035em}
+#tab-almoxarifado .almox-stock-status.ok{background:#edf7f1;color:#28734d}
+#tab-almoxarifado .almox-stock-status.low{background:#fff6e8;color:#98631a}
+#tab-almoxarifado .almox-stock-status.zero{background:#fff0ef;color:#ad4e48}
+#tab-almoxarifado .almox-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#tab-almoxarifado .almox-columns>.almox-panel{min-width:0;margin:0}
+#tab-almoxarifado #almoxAdminMov{order:2}
+#tab-almoxarifado .almox-columns>.almox-panel:not(#almoxAdminMov){order:1}
+#tab-almoxarifado .almox-request{border:1px solid #e6edf1;border-radius:13px;background:#fcfdfe;box-shadow:none}
+#tab-almoxarifado .almox-request-top{gap:12px}
+#tab-almoxarifado .almox-request-top strong{font-size:.84rem;font-weight:800;color:#24465c}
+#tab-almoxarifado .almox-request-top small{font-size:.7rem;line-height:1.5;color:#718493}
+#tab-almoxarifado .almox-request-controls{gap:8px}
+#tab-almoxarifado .almox-form-grid{gap:13px}
+#tab-almoxarifado .almox-form-grid label{font-size:.72rem;font-weight:800;color:#526a7b}
+#tab-almoxarifado .almox-form-grid input,#tab-almoxarifado .almox-form-grid select,#tab-almoxarifado .almox-form-grid textarea{min-height:42px;border:1px solid #dce5eb;border-radius:10px;background:#fbfdfe}
+#tab-almoxarifado .almox-form-actions{gap:9px;flex-wrap:wrap}
+#tab-almoxarifado .almox-form-actions button{min-height:40px;border-radius:10px}
+#tab-almoxarifado .almox-replenish-alert{border-radius:14px;box-shadow:0 4px 12px rgba(160,105,30,.05)}
+#tab-almoxarifado .almox-history-row{border-bottom:1px solid #edf1f4}
+#tab-almoxarifado .almox-kpi-detail{margin-top:12px;border:1px solid #e2eaf0;border-radius:14px;background:#fbfdfe}
+@media(max-width:1100px){
+ #tab-almoxarifado .almox-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #tab-almoxarifado .almox-stock-filters{width:min(100%,460px)}
+}
+@media(max-width:760px){
+ #tab-almoxarifado{gap:11px}
+ #tab-almoxarifado>.almox-hero{display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:19px;border-radius:16px}
+ #tab-almoxarifado .almox-hero-actions{display:grid;grid-template-columns:1fr 1fr}
+ #tab-almoxarifado .almox-refresh{margin:0;min-height:42px}
+ #tab-almoxarifado .almox-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #tab-almoxarifado .almox-stats article{min-height:104px;padding:12px}
+ #tab-almoxarifado .almox-stats strong{font-size:1.55rem}
+ #tab-almoxarifado .almox-panel{padding:15px;border-radius:15px}
+ #tab-almoxarifado .almox-stock-head{display:flex;flex-direction:column;align-items:stretch}
+ #tab-almoxarifado .almox-stock-filters{grid-template-columns:1fr 1fr;width:100%}
+ #tab-almoxarifado .almox-material-list{grid-template-columns:1fr}
+ #tab-almoxarifado .almox-columns{grid-template-columns:1fr}
+ #tab-almoxarifado .almox-material{padding:13px}
+}
+@media(max-width:390px){
+ #tab-almoxarifado .almox-stock-filters{grid-template-columns:1fr}
+ #tab-almoxarifado .almox-hero-actions{grid-template-columns:1fr}
+ #tab-almoxarifado .almox-material-qty{min-width:58px}
+}
+@media(min-width:1400px){
+ #tab-almoxarifado .almox-material-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+</style>
+
 </head>
 <body>
 <header><button id="btnVoltarSistema" type="button" onclick="voltarSistema()" aria-label="Voltar para a tela anterior" style="display:none;align-items:center;gap:7px;min-height:40px;padding:8px 12px;border:1px solid #d6e0e8;border-radius:9px;background:#fff;color:#244e68;font-size:.82rem;font-weight:750;white-space:nowrap">← <span>Voltar</span></button><div class="menu-control"><button id="btnMenuLateral" class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" onclick="alternarMenuLateral()"><span></span><span></span><span></span></button><span class="menu-caption" aria-hidden="true">Menu</span></div><img class="logo" alt="ERIMAX"></header><div id="menuBackdrop" onclick="fecharMenuLateral()" aria-hidden="true"></div>
