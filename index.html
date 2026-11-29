@@ -15473,6 +15473,9 @@ function editarMaterialAlmox(id){
  document.getElementById('almoxMinimo').value=Number(m.estoque_minimo)||0;
  document.getElementById('almoxLocal').value=m.localizacao||'';
  document.getElementById('almoxDescricao').value=m.descricao||'';
+ let saldoEdicao=document.getElementById('almoxSaldoAtualEdicao');
+ if(!saldoEdicao){saldoEdicao=document.createElement('label');saldoEdicao.id='almoxSaldoAtualEdicao';saldoEdicao.className='almox-span-2';saldoEdicao.innerHTML='Saldo atual no estoque<input type="text" readonly aria-readonly="true"><small>Somente consulta. Para alterar o saldo, use Movimentar estoque.</small>';const qtdWrap=document.getElementById('almoxQuantidadeInicialWrap');qtdWrap.parentNode.insertBefore(saldoEdicao,qtdWrap)}
+ saldoEdicao.hidden=false;saldoEdicao.querySelector('input').value=Number(m.quantidade_atual||0).toLocaleString('pt-BR')+' '+(m.unidade||'');
  document.getElementById('almoxTituloForm').textContent='Editar material';
  document.getElementById('almoxAjudaForm').textContent='Altere os dados cadastrais e a localização. A quantidade inicial não aparece na edição para preservar o saldo e o histórico de movimentações.';
  document.getElementById('almoxQuantidadeInicialWrap').hidden=true;
@@ -15488,6 +15491,7 @@ function cancelarEdicaoMaterialAlmox(){
  document.getElementById('almoxTituloForm').textContent='Cadastrar material';
  document.getElementById('almoxAjudaForm').textContent='Informe a quantidade que já está entrando no estoque. O sistema registra a entrada no histórico. Ao editar, o saldo e as movimentações são preservados.';
  document.getElementById('almoxQuantidadeInicialWrap').hidden=false;
+ const saldoEdicao=document.getElementById('almoxSaldoAtualEdicao');if(saldoEdicao)saldoEdicao.hidden=true;
  document.getElementById('almoxQuantidadeInicial').value='0';
  document.getElementById('almoxBtnSalvarMaterial').textContent='＋ Cadastrar material';
  document.getElementById('almoxBtnCancelarEdicao').hidden=true;
