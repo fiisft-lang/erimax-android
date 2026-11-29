@@ -14955,7 +14955,7 @@ function renderMateriaisAlmox(){
 
 function renderPesquisaAlmox(){
  const box=document.getElementById('almoxPesquisaResultados');if(!box)return;
- const norm=v=>String(v??'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();
+ const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();
  const q=norm(document.getElementById('almoxPesquisaTexto')?.value||''),cat=String(document.getElementById('almoxPesquisaCategoria')?.value||''),status=document.getElementById('almoxPesquisaStatus')?.value||'todos',local=norm(document.getElementById('almoxPesquisaLocal')?.value||'');
  const all=(typeof ALMOX_MATERIAIS!=='undefined'?ALMOX_MATERIAIS:[]).filter(x=>x.ativo!==false);
  const list=all.filter(x=>{
@@ -15397,7 +15397,7 @@ async function excluirSolicitacaoAlmox(id){
   let html='';
   if(tipo==='pendentes'){
    const pendencias=ALMOX_SOLICITACOES||[];
-   const normalizarPendencia=v=>String(v||'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').replace(/\\s+/g,' ');
+   const normalizarPendencia=v=>String(v||'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').replace(/\s+/g,' ');
    html=pendencias.length?pendencias.map(s=>{
     const match=ALMOX_MATERIAIS.find(m=>m.ativo!==false&&(m.id===s.material_id||normalizarPendencia(m.nome)===normalizarPendencia(s.nome_material)||normalizarPendencia(m.codigo)===normalizarPendencia(s.nome_material)));
     const escolhido=s.material_id||match?.id||'';
