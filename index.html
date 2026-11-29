@@ -15168,6 +15168,8 @@ function renderMateriaisAlmox(){
  }).join('');
 }
 
+function normalizarCategoriaAlmox(v){const original=String(v||'').trim();const chave=original.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').replace(/\s+/g,' ');return chave==='parafuso'||chave==='parafusos'?'Parafusos':original;}
+
 function renderPesquisaAlmox(){
  const box=document.getElementById('almoxPesquisaResultados');if(!box)return;
  const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();
