@@ -7847,6 +7847,100 @@ body .tbl-wrap td{color:#344d5e}
  #tab-almoxarifado .almox-panel{padding:14px}
 }
 </style>
+<style id="erimax-almox-redesign-v2-20261129">
+/* Nova arquitetura visual: hub por grupos, cards de navegação e indicadores em faixa */
+#tab-almoxarifado{display:flex;flex-direction:column;gap:18px!important;padding-bottom:24px}
+#tab-almoxarifado .almox-hero{min-height:150px;padding:25px 28px;border-radius:20px;background:linear-gradient(115deg,#08734f 0%,#0d7958 38%,#17628d 100%);box-shadow:0 13px 30px rgba(9,91,69,.2)}
+#tab-almoxarifado .almox-hero h2{font-size:clamp(1.65rem,3vw,2.25rem);font-weight:900;letter-spacing:-.045em}
+#tab-almoxarifado .almox-hero p{font-size:.82rem;max-width:460px;line-height:1.5}
+#tab-almoxarifado .almox-hero-actions{gap:8px;align-items:center}
+#tab-almoxarifado .almox-hero-actions .almox-refresh{min-height:40px;padding:9px 14px;border:1px solid rgba(255,255,255,.27);border-radius:11px;background:rgba(255,255,255,.15);font-weight:800}
+#tab-almoxarifado #almoxHub{display:flex;flex-direction:column;gap:20px;padding:4px 0}
+#tab-almoxarifado .almox-hub-title{display:none}
+#tab-almoxarifado .almox-hub-group{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#tab-almoxarifado .almox-hub-group-head{grid-column:1/-1;display:flex;align-items:center;gap:11px;padding:0 2px 9px;border-bottom:1px solid #e0eae5}
+#tab-almoxarifado .almox-hub-group-mark{width:5px;height:32px;border-radius:8px;background:linear-gradient(#0b865d,#37ad7d)}
+#tab-almoxarifado .almox-hub-group[data-tone="blue"] .almox-hub-group-mark{background:linear-gradient(#176a9b,#56a3d0)}
+#tab-almoxarifado .almox-hub-group-copy{display:flex;flex-direction:column;gap:2px}
+#tab-almoxarifado .almox-hub-group-copy strong{font-size:.78rem;letter-spacing:.075em;color:#176044;font-weight:900}
+#tab-almoxarifado .almox-hub-group[data-tone="blue"] .almox-hub-group-copy strong{color:#1b628d}
+#tab-almoxarifado .almox-hub-group-copy small{font-size:.68rem;color:#7b8e85}
+#tab-almoxarifado .almox-hub-card{min-height:142px;display:flex;align-items:flex-start;flex-wrap:wrap;gap:10px;padding:16px 16px 13px;border:1px solid #e0ebe5;border-radius:16px;background:#fff;box-shadow:0 5px 16px rgba(22,67,49,.055);transition:transform .18s,border-color .18s,box-shadow .18s}
+#tab-almoxarifado .almox-hub-card:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;border-radius:16px 16px 0 0;background:linear-gradient(90deg,#0a8158,#54b88b)}
+#tab-almoxarifado .almox-hub-group[data-tone="blue"] .almox-hub-card:before{background:linear-gradient(90deg,#176b9b,#65a9d1)}
+#tab-almoxarifado .almox-hub-card:hover{transform:translateY(-3px);border-color:#a9d4bf;box-shadow:0 12px 25px rgba(20,84,57,.12)}
+#tab-almoxarifado .almox-hub-icon{width:46px;height:46px;flex:0 0 46px;border-radius:14px;background:#e6f5ed;color:#08734f;font-size:1.35rem}
+#tab-almoxarifado .almox-hub-group[data-tone="blue"] .almox-hub-icon{background:#e9f2fa;color:#17628d}
+#tab-almoxarifado .almox-hub-copy{flex:1 1 calc(100% - 60px);gap:5px;padding-top:2px}
+#tab-almoxarifado .almox-hub-copy strong{font-size:.88rem;color:#183f32;font-weight:900}
+#tab-almoxarifado .almox-hub-group[data-tone="blue"] .almox-hub-copy strong{color:#1c4c69}
+#tab-almoxarifado .almox-hub-copy small{font-size:.68rem;line-height:1.4;color:#7b8d84;max-width:230px}
+#tab-almoxarifado .almox-hub-arrow{position:absolute;right:13px;top:22px;width:27px;height:27px;display:grid;place-items:center;border-radius:50%;background:#eff7f2;color:#16815a;font-size:1.3rem}
+#tab-almoxarifado .almox-hub-group[data-tone="blue"] .almox-hub-arrow{background:#edf4fa;color:#1b6d9d}
+#tab-almoxarifado .almox-hub-meta{flex:1 1 100%;padding-top:8px;margin-top:auto;border-top:1px solid #edf2ef}
+#tab-almoxarifado .almox-hub-count{height:23px;background:#eaf6ef;color:#11734e;font-size:.65rem}
+#tab-almoxarifado .almox-hub-count.alert{background:#fff2e6;color:#a65b1e}
+#tab-almoxarifado .almox-quick-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:0 2px 9px;border-bottom:1px solid #e3ece7}
+#tab-almoxarifado .almox-quick-title strong{font-size:.9rem;color:#194f3c;font-weight:900}
+#tab-almoxarifado .almox-quick-title small{font-size:.67rem;color:#82928a}
+#tab-almoxarifado .almox-summary-panel.almox-quick-panel{margin:0;padding:0;border:0;background:transparent;box-shadow:none}
+#tab-almoxarifado .almox-quick-panel .almox-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+#tab-almoxarifado .almox-quick-panel .almox-stats article{min-height:91px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:12px 13px;border:1px solid #e1ebe5;border-radius:14px;background:#fff;box-shadow:0 4px 13px rgba(25,68,49,.045)}
+#tab-almoxarifado .almox-quick-panel .almox-stats article>span:first-child{font-size:.66rem;color:#74877d;font-weight:800}
+#tab-almoxarifado .almox-quick-panel .almox-stats strong{font-size:1.65rem;line-height:1;color:#145d43}
+#tab-almoxarifado .almox-quick-panel .almox-stats small{font-size:.61rem;color:#91a097}
+#tab-almoxarifado .almox-quick-panel .almox-stats article:nth-child(3) strong,#tab-almoxarifado .almox-quick-panel .almox-stats article:nth-child(4) strong{color:#bd6b29}
+#tab-almoxarifado .almox-quick-panel .almox-stats article:nth-child(6) strong{color:#216e9b}
+#tab-almoxarifado .almox-page.active{gap:16px}
+#tab-almoxarifado .almox-page-head{min-height:100px;padding:20px 23px;border-radius:17px;background:linear-gradient(112deg,#08734f 0%,#116b59 48%,#175e8a 100%);box-shadow:0 9px 23px rgba(12,87,69,.16)}
+#tab-almoxarifado .almox-page-back{width:43px;height:43px;flex-basis:43px;border-radius:13px;background:rgba(255,255,255,.17);font-size:1.55rem}
+#tab-almoxarifado .almox-page-head-copy strong{font-size:1.22rem;letter-spacing:-.025em}
+#tab-almoxarifado .almox-page-head-copy small{font-size:.72rem;color:#e0f0e9}
+#tab-almoxarifado .almox-page-content{gap:15px}
+#tab-almoxarifado .almox-page-content>.almox-panel{padding:19px;border:1px solid #e0eae5;border-radius:16px;background:#fff;box-shadow:0 5px 16px rgba(20,65,47,.045)}
+#tab-almoxarifado .almox-page-content>.almox-columns{gap:14px}
+#tab-almoxarifado .almox-page-content>.almox-columns>.almox-panel{padding:17px;border:1px solid #e0eae5;border-radius:15px;background:#fff}
+#tab-almoxarifado .almox-page-content .almox-panel-head{align-items:center}
+#tab-almoxarifado .almox-page-content .almox-panel-head h3{font-size:1.02rem;color:#174d3d;font-weight:900}
+#tab-almoxarifado .almox-page-content .almox-panel-icon{width:39px;height:39px;border-radius:12px;background:#e8f5ed;color:#0b7652}
+#tab-almoxarifado .almox-page-content .almox-refresh{border-radius:10px;background:#08734f;border-color:#08734f}
+@media(min-width:1100px){#tab-almoxarifado .almox-page-content>.almox-columns{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){
+ #tab-almoxarifado .almox-hub-group{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #tab-almoxarifado .almox-quick-panel .almox-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:560px){
+ #tab-almoxarifado{gap:14px!important}
+ #tab-almoxarifado .almox-hero{min-height:120px;padding:18px 16px;border-radius:15px}
+ #tab-almoxarifado .almox-hero h2{font-size:1.55rem}
+ #tab-almoxarifado .almox-hero p{font-size:.68rem;max-width:245px}
+ #tab-almoxarifado .almox-hero-actions .almox-refresh{min-height:34px;padding:7px 9px;font-size:.67rem}
+ #tab-almoxarifado #almoxHub{gap:16px}
+ #tab-almoxarifado .almox-hub-group{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #tab-almoxarifado .almox-hub-group-head{padding-bottom:7px}
+ #tab-almoxarifado .almox-hub-group-mark{height:28px}
+ #tab-almoxarifado .almox-hub-group-copy strong{font-size:.7rem}
+ #tab-almoxarifado .almox-hub-group-copy small{font-size:.59rem}
+ #tab-almoxarifado .almox-hub-card{min-height:126px;padding:12px 10px 10px;border-radius:13px;gap:7px}
+ #tab-almoxarifado .almox-hub-card:before{border-radius:13px 13px 0 0}
+ #tab-almoxarifado .almox-hub-icon{width:37px;height:37px;flex-basis:37px;border-radius:11px;font-size:1.1rem}
+ #tab-almoxarifado .almox-hub-copy{flex-basis:100%;padding:0;gap:3px}
+ #tab-almoxarifado .almox-hub-copy strong{font-size:.74rem}
+ #tab-almoxarifado .almox-hub-copy small{font-size:.59rem;line-height:1.25}
+ #tab-almoxarifado .almox-hub-arrow{top:13px;right:9px;width:23px;height:23px;font-size:1.1rem}
+ #tab-almoxarifado .almox-hub-meta{padding-top:6px}
+ #tab-almoxarifado .almox-hub-count{height:20px;padding:0 5px;font-size:.57rem}
+ #tab-almoxarifado .almox-quick-title{align-items:flex-start;flex-direction:column;gap:2px}
+ #tab-almoxarifado .almox-quick-panel .almox-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #tab-almoxarifado .almox-quick-panel .almox-stats article{min-height:72px;padding:9px 10px;border-radius:12px}
+ #tab-almoxarifado .almox-quick-panel .almox-stats strong{font-size:1.38rem}
+ #tab-almoxarifado .almox-page-head{min-height:79px;padding:14px;border-radius:14px}
+ #tab-almoxarifado .almox-page-head-copy strong{font-size:1rem}
+ #tab-almoxarifado .almox-page-head-copy small{font-size:.63rem}
+ #tab-almoxarifado .almox-page-content>.almox-panel{padding:13px;border-radius:13px}
+ #tab-almoxarifado .almox-page-content>.almox-columns>.almox-panel{padding:13px}
+}
+</style>
 <script id="erimax-almox-navigation-20261128">
 (function(){
  const configs=[
@@ -7917,7 +8011,20 @@ body .tbl-wrap td{color:#344d5e}
   const lab=document.createElement('strong');lab.textContent='Áreas do almoxarifado';
   const hint=document.createElement('small');hint.textContent='Selecione uma área para continuar';
   label.append(lab,hint);hub.appendChild(label);
-  configs.forEach(c=>hub.appendChild(makeCard(c)));
+  const groups=[
+   {title:'GESTÃO DE ESTOQUE',hint:'Consulte e mantenha os materiais organizados',items:configs.slice(0,3),tone:'green'},
+   {title:'OPERAÇÕES E CONSULTAS',hint:'Registre movimentações e encontre informações',items:configs.slice(3),tone:'blue'}
+  ];
+  groups.forEach(g=>{
+   const section=document.createElement('section');section.className='almox-hub-group';section.dataset.tone=g.tone;
+   const gh=document.createElement('div');gh.className='almox-hub-group-head';
+   const mark=document.createElement('span');mark.className='almox-hub-group-mark';
+   const copy=document.createElement('div');copy.className='almox-hub-group-copy';
+   const title=document.createElement('strong');title.textContent=g.title;
+   const hint=document.createElement('small');hint.textContent=g.hint;
+   copy.append(title,hint);gh.append(mark,copy);section.appendChild(gh);
+   g.items.forEach(c=>section.appendChild(makeCard(c)));hub.appendChild(section);
+  });
   root.insertBefore(hub,notice&&notice.parentNode===root?notice:summary);
   const quickLabel=document.createElement('div');quickLabel.className='almox-quick-title';quickLabel.innerHTML='<strong>Indicadores rápidos</strong><small>Acompanhe o que precisa de atenção</small>';
   if(summary){summary.querySelector('.almox-panel-head')?.remove();summary.classList.add('almox-quick-panel');hub.after(quickLabel,summary)}
