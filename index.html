@@ -7953,7 +7953,7 @@ body .tbl-wrap td{color:#344d5e}
  ];
  let active=null,initialized=false;
  const $=id=>document.getElementById(id);
- function normalizarCategoriaAlmox(v){const original=String(v||'').trim();const chave=original.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').replace(/\s+/g,' ');return chave==='parafuso'||chave==='parafusos'?'Parafusos':original;}
+ function normalizarCategoriaAlmox(v){const original=String(v||'').trim();const chave=original.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').replace(/\s+/g,' ');return ['parafuso','parafusos','parafuso allen sem cabeca'].includes(chave)?'Parafusos':original;}
  function pageState(id,fromHistory){
   const root=$('tab-almoxarifado');if(!root)return;
   active=id||null;
@@ -15168,7 +15168,7 @@ function renderMateriaisAlmox(){
  }).join('');
 }
 
-function normalizarCategoriaAlmox(v){const original=String(v||'').trim();const chave=original.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').replace(/\s+/g,' ');return chave==='parafuso'||chave==='parafusos'?'Parafusos':original;}
+function normalizarCategoriaAlmox(v){const original=String(v||'').trim();const chave=original.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').replace(/\s+/g,' ');return ['parafuso','parafusos','parafuso allen sem cabeca'].includes(chave)?'Parafusos':original;}
 
 function renderPesquisaAlmox(){
  const box=document.getElementById('almoxPesquisaResultados');if(!box)return;
@@ -15463,6 +15463,7 @@ function prepararMovimentacaoAlmox(id,tipo){
 }
 function editarMaterialAlmox(id){
  if(!gestorAlmox())return alert('Acesso exclusivo do Gestor.');
+ if(typeof window.abrirPaginaAlmox==='function'&&typeof window.erimaxAlmoxPaginaAtiva==='function'&&window.erimaxAlmoxPaginaAtiva()!=='cadastro')window.abrirPaginaAlmox('cadastro');
  const m=ALMOX_MATERIAIS.find(x=>String(x.id)===String(id));if(!m)return alert('Material não encontrado. Atualize o estoque e tente novamente.');
  MATERIAL_ALMOX_EM_EDICAO=String(m.id);
  document.getElementById('almoxNome').value=m.nome||'';
