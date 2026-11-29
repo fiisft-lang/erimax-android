@@ -7874,7 +7874,7 @@ body .tbl-wrap td{color:#344d5e}
   if(active)window.scrollTo({top:0,behavior:'instant'});
   if(typeof atualizarBotaoVoltarSistema==='function')atualizarBotaoVoltarSistema();
  }
- window.abrirPaginaAlmox=function(id){if(!configs.some(x=>x.id===id))return;pageState(id,false)};
+ window.abrirPaginaAlmox=function(id){if(!configs.some(x=>x.id===id))return;if(active===id){window.voltarPaginaAlmox();return}pageState(id,false)};
  window.voltarPaginaAlmox=function(){
   if(!active)return;
   if(history.state&&history.state.erimaxAlmoxPage&&history.length>1){history.back();return}
