@@ -7991,6 +7991,94 @@ body .tbl-wrap td{color:#344d5e}
 @media(max-width:520px){#tab-almoxarifado .almox-quick-panel .almox-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#tab-almoxarifado .almox-search-grid{grid-template-columns:1fr}#tab-almoxarifado .almox-quick-title{align-items:flex-start;flex-direction:column;gap:2px}}
 </style>
 
+<style id="erimax-almox-redesign-20261129">
+/* Redesign visual do hub e das seis áreas — preserva estrutura, eventos e dados */
+#tab-almoxarifado{gap:12px!important;padding-top:4px}
+#tab-almoxarifado .almox-hero{position:relative;overflow:hidden;min-height:104px;margin:0;padding:18px 22px;border:0;border-radius:18px;background:linear-gradient(112deg,#08734f 0%,#116b59 43%,#175b88 100%);box-shadow:0 10px 24px rgba(12,91,77,.16)}
+#tab-almoxarifado .almox-hero:after{content:"";position:absolute;width:210px;height:210px;right:-65px;top:-115px;border:1px solid rgba(255,255,255,.16);border-radius:50%;box-shadow:0 0 0 24px rgba(255,255,255,.045),0 0 0 50px rgba(255,255,255,.035);pointer-events:none}
+#tab-almoxarifado .almox-hero h2{font-size:clamp(1.35rem,2.5vw,1.8rem);letter-spacing:-.035em;margin:2px 0 0}
+#tab-almoxarifado .almox-hero p{font-size:.75rem;opacity:.88}
+#tab-almoxarifado .almox-kicker{color:#c4eadb}
+#tab-almoxarifado .almox-refresh{position:relative;z-index:1;border-radius:11px;background:rgba(255,255,255,.16);backdrop-filter:blur(8px)}
+#tab-almoxarifado .almox-hub{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0}
+#tab-almoxarifado .almox-hub-title{align-items:center;margin:4px 1px 2px;padding:0 0 9px;border-bottom:1px solid #e1ebe7}
+#tab-almoxarifado .almox-hub-title strong{font-size:.98rem;color:#174d3d;letter-spacing:-.02em}
+#tab-almoxarifado .almox-hub-title small{font-size:.66rem;color:#7c9189}
+#tab-almoxarifado .almox-hub-card{min-height:91px;padding:14px 13px;border:1px solid #dce9e3;border-radius:15px;background:linear-gradient(145deg,#fff 0%,#f8fcfa 100%);box-shadow:0 4px 13px rgba(24,75,58,.055);gap:11px}
+#tab-almoxarifado .almox-hub-card:before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 4px 4px 0;background:#16865d}
+#tab-almoxarifado .almox-hub-card:nth-of-type(3n+2):before{background:#2476a8}
+#tab-almoxarifado .almox-hub-card:nth-of-type(3n):before{background:#279b83}
+#tab-almoxarifado .almox-hub-card:hover{transform:translateY(-2px);border-color:#9fcbb8;box-shadow:0 9px 20px rgba(24,75,58,.11)}
+#tab-almoxarifado .almox-hub-icon{width:42px;height:42px;flex-basis:42px;border-radius:13px;background:#e5f4ec;color:#08734f;font-size:1.18rem}
+#tab-almoxarifado .almox-hub-card[data-page="estoque"] .almox-hub-icon,#tab-almoxarifado .almox-hub-card[data-page="movimentacoes"] .almox-hub-icon,#tab-almoxarifado .almox-hub-card[data-page="pesquisa"] .almox-hub-icon{background:#e8f1fa;color:#17628e}
+#tab-almoxarifado .almox-hub-copy{gap:3px}
+#tab-almoxarifado .almox-hub-copy strong{font-size:.82rem;color:#183f35;letter-spacing:-.012em}
+#tab-almoxarifado .almox-hub-copy small{font-size:.64rem;color:#71877d;line-height:1.3}
+#tab-almoxarifado .almox-hub-arrow{color:#4d8b70;font-size:1.5rem;font-weight:500}
+#tab-almoxarifado .almox-quick-title{margin:7px 1px 0;padding-bottom:7px;border-bottom:1px solid #e5ece9}
+#tab-almoxarifado .almox-quick-title strong{font-size:.88rem;color:#194e3d}
+#tab-almoxarifado .almox-quick-panel .almox-stats{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+#tab-almoxarifado .almox-quick-panel .almox-stats article{position:relative;min-height:76px;padding:11px 12px 10px 15px;border:1px solid #e0eae5;border-radius:13px;box-shadow:0 3px 10px rgba(23,69,54,.035);background:#fff}
+#tab-almoxarifado .almox-quick-panel .almox-stats article:before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:#16865d}
+#tab-almoxarifado .almox-quick-panel .almox-stats article:nth-child(2):before,#tab-almoxarifado .almox-quick-panel .almox-stats article:nth-child(4):before{background:#d69a32}
+#tab-almoxarifado .almox-quick-panel .almox-stats article:nth-child(3):before{background:#d65b55}
+#tab-almoxarifado .almox-quick-panel .almox-stats article:nth-child(5):before{background:#2879a8}
+#tab-almoxarifado .almox-quick-panel .almox-stats strong{font-size:1.42rem;color:#174b3c}
+#tab-almoxarifado .almox-page.active{gap:14px}
+#tab-almoxarifado .almox-page-head{position:relative;overflow:hidden;min-height:76px;padding:15px 18px;border-radius:15px;background:linear-gradient(108deg,#08734f 0%,#116b59 52%,#175b88 100%);box-shadow:0 7px 18px rgba(13,86,72,.13)}
+#tab-almoxarifado .almox-page-head:after{content:"";position:absolute;right:-40px;top:-75px;width:170px;height:170px;border:1px solid rgba(255,255,255,.14);border-radius:50%;box-shadow:0 0 0 20px rgba(255,255,255,.035);pointer-events:none}
+#tab-almoxarifado .almox-page-back{position:relative;z-index:1;width:40px;height:40px;flex-basis:40px;border-radius:12px;background:rgba(255,255,255,.16);font-size:1.45rem}
+#tab-almoxarifado .almox-page-head-copy{position:relative;z-index:1;gap:2px}
+#tab-almoxarifado .almox-page-head-copy strong{font-size:1.05rem;letter-spacing:-.02em}
+#tab-almoxarifado .almox-page-head-copy small{font-size:.68rem;opacity:.9}
+#tab-almoxarifado .almox-page-content{gap:13px}
+#tab-almoxarifado .almox-page-content>.almox-panel{padding:16px;border:1px solid #e0eae5;border-radius:15px;box-shadow:0 4px 13px rgba(23,69,54,.04)}
+#tab-almoxarifado .almox-page-content>.almox-panel>.almox-panel-head{margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #e8efeb}
+#tab-almoxarifado .almox-page-content .almox-panel-head h3{font-size:1rem;color:#174d3d}
+#tab-almoxarifado .almox-page-content .almox-panel-head p{font-size:.69rem}
+#tab-almoxarifado .almox-page-content .almox-panel-icon{border:1px solid #d9ebe1;border-radius:12px;background:#eaf6ef;color:#08734f}
+#tab-almoxarifado .almox-page-content .almox-refresh{border-radius:10px;background:#08734f;border-color:#08734f}
+#tab-almoxarifado .almox-page-content button:not(.almox-page-back){border-radius:10px}
+#tab-almoxarifado .almox-page-content table{border-collapse:separate;border-spacing:0}
+#tab-almoxarifado .almox-page-content th{background:#eff6f2;color:#285a48;font-size:.68rem;font-weight:850}
+#tab-almoxarifado .almox-page-content td{font-size:.75rem}
+#tab-almoxarifado .almox-page-content tr:last-child td{border-bottom:0}
+#tab-almoxarifado .almox-page-content input,#tab-almoxarifado .almox-page-content select,#tab-almoxarifado .almox-page-content textarea{border-radius:10px}
+@media(min-width:1100px){
+ #tab-almoxarifado .almox-hub{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+ #tab-almoxarifado .almox-hub-card{min-height:96px;padding:15px 16px}
+ #tab-almoxarifado .almox-page-content>.almox-columns{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:900px){
+ #tab-almoxarifado .almox-hub{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #tab-almoxarifado .almox-quick-panel .almox-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:560px){
+ #tab-almoxarifado .almox-hero{min-height:90px;padding:14px 15px;border-radius:14px}
+ #tab-almoxarifado .almox-hero p{max-width:230px;font-size:.68rem}
+ #tab-almoxarifado .almox-hub{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #tab-almoxarifado .almox-hub-title{grid-column:1/-1;align-items:flex-start;flex-direction:column;gap:2px}
+ #tab-almoxarifado .almox-hub-card{min-height:83px;padding:10px 8px 10px 10px;gap:8px;border-radius:12px}
+ #tab-almoxarifado .almox-hub-card:before{top:12px;bottom:12px}
+ #tab-almoxarifado .almox-hub-icon{width:34px;height:34px;flex-basis:34px;border-radius:10px;font-size:1rem}
+ #tab-almoxarifado .almox-hub-copy strong{font-size:.72rem;line-height:1.2}
+ #tab-almoxarifado .almox-hub-copy small{font-size:.58rem;line-height:1.22}
+ #tab-almoxarifado .almox-hub-arrow{font-size:1.1rem}
+ #tab-almoxarifado .almox-quick-title{align-items:flex-start;flex-direction:column;gap:2px}
+ #tab-almoxarifado .almox-quick-panel .almox-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #tab-almoxarifado .almox-quick-panel .almox-stats article{min-height:68px;padding:9px 9px 8px 13px}
+ #tab-almoxarifado .almox-quick-panel .almox-stats strong{font-size:1.25rem}
+ #tab-almoxarifado .almox-page-head{min-height:68px;padding:12px 13px}
+ #tab-almoxarifado .almox-page-head-copy strong{font-size:.94rem}
+ #tab-almoxarifado .almox-page-head-copy small{font-size:.62rem}
+ #tab-almoxarifado .almox-page-content>.almox-panel{padding:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #tab-almoxarifado .almox-page.active{animation:almoxPageIn .2s ease-out}
+ #tab-almoxarifado .almox-hub-card{transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+}
+@keyframes almoxPageIn{from{opacity:.75;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+</style>
 </head>
 <body>
 <header><button id="btnVoltarSistema" type="button" onclick="voltarSistema()" aria-label="Voltar para a tela anterior" style="display:none;align-items:center;gap:7px;min-height:40px;padding:8px 12px;border:1px solid #d6e0e8;border-radius:9px;background:#fff;color:#244e68;font-size:.82rem;font-weight:750;white-space:nowrap">← <span>Voltar</span></button><div class="menu-control"><button id="btnMenuLateral" class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" onclick="alternarMenuLateral()"><span></span><span></span><span></span></button><span class="menu-caption" aria-hidden="true">Menu</span></div><img class="logo" alt="ERIMAX"></header><div id="menuBackdrop" onclick="fecharMenuLateral()" aria-hidden="true"></div>
