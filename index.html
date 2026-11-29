@@ -8206,6 +8206,21 @@ body .tbl-wrap td{color:#344d5e}
 }
 @keyframes almoxPageIn{from{opacity:.75;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 </style>
+
+<style id="erimax-identidade-visual-2026">
+/* Identidade visual EriMax: logo original e fundo azul-petróleo com verde */
+#login{
+ background:
+  radial-gradient(ellipse at 12% 18%,rgba(43,170,133,.30),transparent 38%),
+  radial-gradient(ellipse at 90% 88%,rgba(34,111,105,.28),transparent 36%),
+  linear-gradient(135deg,#0b2638 0%,#123f50 52%,#176653 100%)!important;
+}
+#login::before{opacity:.16;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px)}
+#login .box{border:1px solid rgba(255,255,255,.72)!important;border-top:4px solid #36a77d!important;background:rgba(255,255,255,.98)!important;box-shadow:0 28px 80px rgba(3,20,30,.34)!important}
+#login .box img.logo{display:block;width:86%;max-width:290px;max-height:105px;height:auto;object-fit:contain;margin:0 auto 18px!important;filter:none!important}
+header img.logo{height:46px!important;width:230px!important;max-width:min(58vw,230px)!important;object-fit:contain!important;object-position:left center!important;filter:none!important}
+@media(max-width:600px){header img.logo{height:39px!important;width:190px!important;max-width:calc(100vw - 125px)!important}#login .box img.logo{max-width:260px;max-height:92px}}
+</style>
 </head>
 <body>
 <header><button id="btnVoltarSistema" type="button" onclick="voltarSistema()" aria-label="Voltar para a tela anterior" style="display:none;align-items:center;gap:7px;min-height:40px;padding:8px 12px;border:1px solid #d6e0e8;border-radius:9px;background:#fff;color:#244e68;font-size:.82rem;font-weight:750;white-space:nowrap">← <span>Voltar</span></button><div class="menu-control"><button id="btnMenuLateral" class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" onclick="alternarMenuLateral()"><span></span><span></span><span></span></button><span class="menu-caption" aria-hidden="true">Menu</span></div><img class="logo" alt="ERIMAX"></header><div id="menuBackdrop" onclick="fecharMenuLateral()" aria-hidden="true"></div>
@@ -8734,7 +8749,7 @@ function atualizarNavegacaoMobileEriMax(id){
 <script src="ota-update.js"></script>
 <script>
 if(window.Capacitor?.isNativePlatform?.())document.documentElement.classList.add('erimax-app-android');
-const LOGO='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 145" role="img" aria-label="ERIMAX Produtos para Sa&#xFA;de"><rect width="430" height="145" fill="none"/><text x="4" y="99" fill="#F28B00" font-family="Arial,Helvetica,sans-serif" font-size="100" font-weight="900" letter-spacing="-6">ERIMA<tspan dx="14" fill="#1677C8">X</tspan></text><text x="8" y="137" fill="#858585" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="800" letter-spacing=".25">PRODUTOS PARA SA&#xDA;DE</text></svg>');
+const LOGO='/erimax-logo.webp';
 document.querySelectorAll('img.logo').forEach(i=>i.src=LOGO);
 const SUPABASE_URL='https://qzjbpvgedfpmfnxsvqhu.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_XS5p0uKR2FjCSWGQ-NBcTQ_EPTWqvZz';
