@@ -7953,6 +7953,7 @@ body .tbl-wrap td{color:#344d5e}
  ];
  let active=null,initialized=false;
  const $=id=>document.getElementById(id);
+ function normalizarCategoriaAlmox(v){const original=String(v||'').trim();const chave=original.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('pt-BR').replace(/\\s+/g,' ');return chave==='parafuso'||chave==='parafusos'?'Parafusos':original;}
  function pageState(id,fromHistory){
   const root=$('tab-almoxarifado');if(!root)return;
   active=id||null;
@@ -8073,7 +8074,7 @@ body .tbl-wrap td{color:#344d5e}
    refreshSearch();
   });
   const stats=$('almoxTotal')?.closest('.almox-stats');if(stats)observer.observe(stats,{subtree:true,childList:true,characterData:true});
-  const refreshSearch=()=>{if($('almoxPesquisaCategoria')){const sel=$('almoxPesquisaCategoria'),current=sel.value;const cats=[...new Set((typeof ALMOX_MATERIAIS!=='undefined'?ALMOX_MATERIAIS:[]).filter(x=>x.ativo!==false).map(x=>String(x.categoria||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));sel.innerHTML='<option value="">Todas as categorias</option>'+cats.map(c=>'<option value="'+String(c).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')+'">'+String(c).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</option>').join('');sel.value=current;renderPesquisaAlmox()}};
+  const refreshSearch=()=>{if($('almoxPesquisaCategoria')){const sel=$('almoxPesquisaCategoria'),current=sel.value;const cats=[...new Set((typeof ALMOX_MATERIAIS!=='undefined'?ALMOX_MATERIAIS:[]).filter(x=>x.ativo!==false).map(x=>normalizarCategoriaAlmox(x.categoria)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));sel.innerHTML='<option value="">Todas as categorias</option>'+cats.map(c=>'<option value="'+String(c).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')+'">'+String(c).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</option>').join('');sel.value=normalizarCategoriaAlmox(current);renderPesquisaAlmox()}};
   window.addEventListener('erimax:almox-atualizado',refreshSearch);
   refreshSearch();
   const accessNodes={cadastro:register,movimentacoes:move,retirada:withdraw,pendencias:pending};
@@ -15163,7 +15164,7 @@ function renderMateriaisAlmox(){
  if(!list.length){box.innerHTML='<p class="almox-empty">Nenhum material encontrado para este filtro.</p>';return}
  box.innerHTML=list.map(x=>{
   const n=Number(x.quantidade_atual)||0,min=Number(x.estoque_minimo)||0,zero=n<=0,baixo=!zero&&min>0&&n<=min,cl=zero?'almox-stock-zero':baixo?'almox-stock-low':'',status=zero?'EM FALTA':baixo?'ESTOQUE BAIXO':'DISPONÍVEL',statusClass=zero?'zero':baixo?'low':'ok';
-  return '<article class="almox-material '+cl+'"><div class="almox-material-info"><strong>'+htmlAlmox(x.nome)+'</strong><small>'+(x.codigo?'Código: '+htmlAlmox(x.codigo)+' • ':'')+htmlAlmox(x.categoria||'Sem categoria')+(x.localizacao?' • '+htmlAlmox(x.localizacao):'')+'</small><small>Estoque mínimo: '+min.toLocaleString('pt-BR')+' '+htmlAlmox(x.unidade)+'</small><span class="almox-stock-status '+statusClass+'">'+status+'</span>'+'</div><div class="almox-material-qty"><strong>'+n.toLocaleString('pt-BR')+'</strong><small>'+htmlAlmox(x.unidade)+'</small>'+(gestorAlmox()?'<details class="almox-more-menu almox-material-more"><summary aria-label="Mais opções do material" title="Mais opções">⋮</summary><div class="almox-more-menu-pop"><button type="button" onclick="editarMaterialAlmox(\''+x.id+'\');this.closest(\'details\').open=false">Editar</button><button type="button" class="danger" onclick="excluirMaterialAlmox(\''+x.id+'\');this.closest(\'details\').open=false">Excluir</button></div></details>':'')+'</div></article>';
+  return '<article class="almox-material '+cl+'"><div class="almox-material-info"><strong>'+htmlAlmox(x.nome)+'</strong><small>'+(x.codigo?'Código: '+htmlAlmox(x.codigo)+' • ':'')+htmlAlmox(normalizarCategoriaAlmox(x.categoria)||'Sem categoria')+(x.localizacao?' • '+htmlAlmox(x.localizacao):'')+'</small><small>Estoque mínimo: '+min.toLocaleString('pt-BR')+' '+htmlAlmox(x.unidade)+'</small><span class="almox-stock-status '+statusClass+'">'+status+'</span>'+'</div><div class="almox-material-qty"><strong>'+n.toLocaleString('pt-BR')+'</strong><small>'+htmlAlmox(x.unidade)+'</small>'+(gestorAlmox()?'<details class="almox-more-menu almox-material-more"><summary aria-label="Mais opções do material" title="Mais opções">⋮</summary><div class="almox-more-menu-pop"><button type="button" onclick="editarMaterialAlmox(\''+x.id+'\');this.closest(\'details\').open=false">Editar</button><button type="button" class="danger" onclick="excluirMaterialAlmox(\''+x.id+'\');this.closest(\'details\').open=false">Excluir</button></div></details>':'')+'</div></article>';
  }).join('');
 }
 
@@ -15175,7 +15176,7 @@ function renderPesquisaAlmox(){
  const list=all.filter(x=>{
   const n=Number(x.quantidade_atual)||0,min=Number(x.estoque_minimo)||0,zero=n<=0,low=!zero&&min>0&&n<=min;
   if(q&&! [x.nome,x.codigo].some(v=>norm(v).includes(q)))return false;
-  if(cat&&String(x.categoria||'')!==cat)return false;
+  if(cat&&normalizarCategoriaAlmox(x.categoria)!==normalizarCategoriaAlmox(cat))return false;
   if(local&&!norm(x.localizacao).includes(local))return false;
   if(status==='zerado'&&!zero)return false;
   if(status==='baixo'&&!low)return false;
@@ -15186,7 +15187,7 @@ function renderPesquisaAlmox(){
  if(!list.length){box.innerHTML='<p class="almox-empty">Nenhum material corresponde aos filtros selecionados.</p>';return}
  box.innerHTML=list.map(x=>{
   const n=Number(x.quantidade_atual)||0,min=Number(x.estoque_minimo)||0,zero=n<=0,low=!zero&&min>0&&n<=min,cl=zero?'zero':low?'low':'ok',label=zero?'EM FALTA':low?'ESTOQUE BAIXO':'DISPONÍVEL';
-  return '<article class="almox-material"><div class="almox-material-info"><strong>'+htmlAlmox(x.nome)+'</strong><small>'+(x.codigo?'Código: '+htmlAlmox(x.codigo)+' • ':'')+htmlAlmox(x.categoria||'Sem categoria')+(x.localizacao?' • '+htmlAlmox(x.localizacao):'')+'</small><small>Mínimo: '+min.toLocaleString('pt-BR')+' '+htmlAlmox(x.unidade||'un')+'</small><span class="almox-stock-status '+cl+'">'+label+'</span></div><div class="almox-material-qty"><strong>'+n.toLocaleString('pt-BR')+'</strong><small>'+htmlAlmox(x.unidade||'un')+'</small>'+'</div></article>';
+  return '<article class="almox-material"><div class="almox-material-info"><strong>'+htmlAlmox(x.nome)+'</strong><small>'+(x.codigo?'Código: '+htmlAlmox(x.codigo)+' • ':'')+htmlAlmox(normalizarCategoriaAlmox(x.categoria)||'Sem categoria')+(x.localizacao?' • '+htmlAlmox(x.localizacao):'')+'</small><small>Mínimo: '+min.toLocaleString('pt-BR')+' '+htmlAlmox(x.unidade||'un')+'</small><span class="almox-stock-status '+cl+'">'+label+'</span></div><div class="almox-material-qty"><strong>'+n.toLocaleString('pt-BR')+'</strong><small>'+htmlAlmox(x.unidade||'un')+'</small>'+'</div></article>';
  }).join('');
 }
 
@@ -15554,7 +15555,7 @@ async function excluirMaterialAlmox(id){
 async function salvarMaterialAlmox(e){
  e.preventDefault();if(!gestorAlmox())return alert('Acesso exclusivo do Gestor.');
  const codigo=document.getElementById('almoxCodigo').value.trim();
- const p={nome:document.getElementById('almoxNome').value.trim(),codigo:codigo||null,categoria:document.getElementById('almoxCategoria').value.trim()||null,unidade:document.getElementById('almoxUnidade').value,estoque_minimo:Number(document.getElementById('almoxMinimo').value)||0,localizacao:document.getElementById('almoxLocal').value.trim()||null,descricao:document.getElementById('almoxDescricao').value.trim()||null};
+ const p={nome:document.getElementById('almoxNome').value.trim(),codigo:codigo||null,categoria:normalizarCategoriaAlmox(document.getElementById('almoxCategoria').value)||null,unidade:document.getElementById('almoxUnidade').value,estoque_minimo:Number(document.getElementById('almoxMinimo').value)||0,localizacao:document.getElementById('almoxLocal').value.trim()||null,descricao:document.getElementById('almoxDescricao').value.trim()||null};
  if(!p.nome)return alert('Informe o nome do material.');
  if(MATERIAL_ALMOX_EM_EDICAO){
   const id=MATERIAL_ALMOX_EM_EDICAO;
@@ -15623,7 +15624,7 @@ async function excluirSolicitacaoAlmox(id){
   }else{
    const materiais=ALMOX_MATERIAIS.filter(x=>x.ativo!==false);
    const lista=materiais.filter(x=>{const n=Number(x.quantidade_atual)||0,min=Number(x.estoque_minimo)||0;return tipo==='total'||(tipo==='disponivel'&&n>0&&(min<=0||n>min))||(tipo==='baixo'&&n>0&&min>0&&n<=min)||(tipo==='zerado'&&n<=0)}).sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR'));
-   html=lista.length?lista.map(x=>{const n=Number(x.quantidade_atual)||0,min=Number(x.estoque_minimo)||0,sid=htmlAlmox(x.id);return '<article class="almox-kpi-row"><div><strong>'+htmlAlmox(x.nome)+'</strong><small>'+(x.codigo?'Código: '+htmlAlmox(x.codigo)+' • ':'')+htmlAlmox(x.categoria||'Sem categoria')+' • Mínimo: '+min.toLocaleString('pt-BR')+'</small></div><b>'+n.toLocaleString('pt-BR')+' '+htmlAlmox(x.unidade||'un')+'</b>'+(gestorAlmox()?'<details class="almox-more-menu almox-kpi-more"><summary aria-label="Mais opções do material" title="Mais opções">⋮</summary><div class="almox-more-menu-pop"><button type="button" data-almox-action="edit" data-id="'+sid+'">Editar</button><button type="button" data-almox-action="entrada" data-id="'+sid+'">Alimentar</button><button type="button" data-almox-action="saida" data-id="'+sid+'">Saída</button><button type="button" class="danger" data-almox-action="delete" data-id="'+sid+'">Excluir</button></div></details>':'')+'</article>'}).join(''):'<p class="almox-empty">Nenhum material nesta situação.</p>';
+   html=lista.length?lista.map(x=>{const n=Number(x.quantidade_atual)||0,min=Number(x.estoque_minimo)||0,sid=htmlAlmox(x.id);return '<article class="almox-kpi-row"><div><strong>'+htmlAlmox(x.nome)+'</strong><small>'+(x.codigo?'Código: '+htmlAlmox(x.codigo)+' • ':'')+htmlAlmox(normalizarCategoriaAlmox(x.categoria)||'Sem categoria')+' • Mínimo: '+min.toLocaleString('pt-BR')+'</small></div><b>'+n.toLocaleString('pt-BR')+' '+htmlAlmox(x.unidade||'un')+'</b>'+(gestorAlmox()?'<details class="almox-more-menu almox-kpi-more"><summary aria-label="Mais opções do material" title="Mais opções">⋮</summary><div class="almox-more-menu-pop"><button type="button" data-almox-action="edit" data-id="'+sid+'">Editar</button><button type="button" data-almox-action="entrada" data-id="'+sid+'">Alimentar</button><button type="button" data-almox-action="saida" data-id="'+sid+'">Saída</button><button type="button" class="danger" data-almox-action="delete" data-id="'+sid+'">Excluir</button></div></details>':'')+'</article>'}).join(''):'<p class="almox-empty">Nenhum material nesta situação.</p>';
   }
   box.dataset.tipo=tipo;box.innerHTML='<div class="almox-kpi-detail-head"><strong>'+labels[tipo]+'</strong><button type="button" aria-label="Fechar detalhes" class="almox-kpi-close">Fechar ×</button></div><div class="almox-kpi-detail-list">'+html+'</div>';box.dataset.tipo=tipo;box.hidden=false;
   document.querySelectorAll('[data-almox-kpi]').forEach(x=>{const active=x.dataset.almoxKpi===tipo;x.classList.toggle('is-selected',active);x.setAttribute('aria-expanded',String(active))});
