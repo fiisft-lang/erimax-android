@@ -14957,7 +14957,7 @@ function renderPesquisaAlmox(){
  const box=document.getElementById('almoxPesquisaResultados');if(!box)return;
  const norm=v=>String(v??'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();
  const q=norm(document.getElementById('almoxPesquisaTexto')?.value||''),cat=String(document.getElementById('almoxPesquisaCategoria')?.value||''),status=document.getElementById('almoxPesquisaStatus')?.value||'todos',local=norm(document.getElementById('almoxPesquisaLocal')?.value||'');
- const all=(window.ALMOX_MATERIAIS||[]).filter(x=>x.ativo!==false);
+ const all=(typeof ALMOX_MATERIAIS!=='undefined'?ALMOX_MATERIAIS:[]).filter(x=>x.ativo!==false);
  const list=all.filter(x=>{
   const n=Number(x.quantidade_atual)||0,min=Number(x.estoque_minimo)||0,zero=n<=0,low=!zero&&min>0&&n<=min;
   if(q&&! [x.nome,x.codigo].some(v=>norm(v).includes(q)))return false;
@@ -14972,7 +14972,7 @@ function renderPesquisaAlmox(){
  if(!list.length){box.innerHTML='<p class="almox-empty">Nenhum material corresponde aos filtros selecionados.</p>';return}
  box.innerHTML=list.map(x=>{
   const n=Number(x.quantidade_atual)||0,min=Number(x.estoque_minimo)||0,zero=n<=0,low=!zero&&min>0&&n<=min,cl=zero?'zero':low?'low':'ok',label=zero?'EM FALTA':low?'ESTOQUE BAIXO':'DISPONÍVEL';
-  return '<article class="almox-material"><div class="almox-material-info"><strong>'+htmlAlmox(x.nome)+'</strong><small>'+(x.codigo?'Código: '+htmlAlmox(x.codigo)+' • ':'')+htmlAlmox(x.categoria||'Sem categoria')+(x.localizacao?' • '+htmlAlmox(x.localizacao):'')+'</small><small>Mínimo: '+min.toLocaleString('pt-BR')+' '+htmlAlmox(x.unidade||'un')+'</small><span class="almox-stock-status '+cl+'">'+label+'</span></div><div class="almox-material-qty"><strong>'+n.toLocaleString('pt-BR')+'</strong><small>'+htmlAlmox(x.unidade||'un')+'</small>'+(gestorAlmox()?'<details class="almox-more-menu almox-material-more"><summary aria-label="Mais opções do material">⋮</summary><div class="almox-more-menu-pop"><button type="button" onclick="editarMaterialAlmox(\\''+String(x.id).replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\\');this.closest(\\'details\\').open=false">Editar</button></div></details>':'')+'</div></article>';
+  return '<article class="almox-material"><div class="almox-material-info"><strong>'+htmlAlmox(x.nome)+'</strong><small>'+(x.codigo?'Código: '+htmlAlmox(x.codigo)+' • ':'')+htmlAlmox(x.categoria||'Sem categoria')+(x.localizacao?' • '+htmlAlmox(x.localizacao):'')+'</small><small>Mínimo: '+min.toLocaleString('pt-BR')+' '+htmlAlmox(x.unidade||'un')+'</small><span class="almox-stock-status '+cl+'">'+label+'</span></div><div class="almox-material-qty"><strong>'+n.toLocaleString('pt-BR')+'</strong><small>'+htmlAlmox(x.unidade||'un')+'</small>'+'</div></article>';
  }).join('');
 }
 
