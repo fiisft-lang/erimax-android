@@ -8406,11 +8406,11 @@ function atualizarNavegacaoMobileEriMax(id){
 <section class="almox-hero"><div><span class="almox-kicker">CONTROLE DE MATERIAIS</span><h2>Almoxarifado</h2><p>Consulta de materiais para a equipe e controle de estoque exclusivo do gestor.</p></div><div class="almox-hero-actions"><button type="button" class="almox-refresh" onclick="document.getElementById('almoxRetiradaAvulsa')?.scrollIntoView({behavior:'smooth',block:'start'})">＋ Retirada avulsa</button><button type="button" class="almox-refresh" onclick="carregarAlmoxarifado()">↻ Atualizar</button></div></section>
 <div id="almoxReadOnlyNotice" class="almox-readonly-note" style="display:none">Consulta liberada: você pode conferir o saldo das peças e avisar o gestor quando encontrar material faltando ou ainda não cadastrado. Cadastro e movimentações são exclusivos do gestor.</div><section class="almox-panel almox-summary-panel"><div class="almox-panel-head"><div><span class="almox-kicker">VISÃO GERAL</span><h3>Resumo do estoque</h3><p>Indicadores atualizados conforme entradas, saídas e consumo nas O.S.</p></div><span class="almox-panel-icon">▦</span></div><div class="almox-stats"><article data-almox-kpi="total" role="button" tabindex="0" aria-expanded="false" aria-label="Ver todos os materiais ativos"><span>Materiais ativos</span><strong id="almoxTotal">0</strong><small>Itens cadastrados</small><span class="almox-kpi-hint">Clique para ver os materiais</span></article><article data-almox-kpi="disponivel" role="button" tabindex="0" aria-expanded="false" aria-label="Ver materiais disponíveis"><span>Disponíveis</span><strong id="almoxDisponiveis">0</strong><small>Acima do mínimo</small><span class="almox-kpi-hint">Clique para ver os materiais</span></article><article data-almox-kpi="baixo" role="button" tabindex="0" aria-expanded="false" aria-label="Ver materiais com estoque baixo"><span>Estoque baixo</span><strong id="almoxBaixo">0</strong><small>No limite ou abaixo</small><span class="almox-kpi-hint">Clique para ver os materiais</span></article><article data-almox-kpi="zerado" role="button" tabindex="0" aria-expanded="false" aria-label="Ver materiais em falta"><span>Em falta</span><strong id="almoxZerado">0</strong><small>Saldo zerado</small><span class="almox-kpi-hint">Clique para ver os materiais</span></article><article data-almox-kpi="pendentes" role="button" tabindex="0" aria-expanded="false" aria-label="Ver pendências de cadastro ou estoque"><span>Pendências</span><strong id="almoxPendentes">0</strong><small>Cadastro ou estoque pendente</small><span class="almox-kpi-hint">Clique para ver as pendências</span></article><article id="almoxRastreabilidadeCard" class="almox-kpi-trace" role="button" tabindex="0" aria-expanded="false" aria-label="Abrir rastreabilidade das saídas" onclick="alternarRastreabilidadeGlobalAlmox()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();alternarRastreabilidadeGlobalAlmox()}"><span>Rastreabilidade</span><strong id="almoxRastreabilidadeCount">—</strong><small>Histórico de saídas</small><span class="almox-kpi-hint">Clique para ver as movimentações</span></article></div><div id="almoxIndicadorDetalhe" class="almox-kpi-detail" hidden aria-live="polite"></div><div id="almoxRastreabilidadePainel" class="almox-kpi-detail almox-trace-kpi-panel" hidden aria-live="polite"><div class="almox-kpi-detail-head"><strong>Movimentações de saída</strong><button type="button" class="almox-kpi-close" onclick="alternarRastreabilidadeGlobalAlmox()">Fechar ×</button></div><div id="almoxRastreabilidadeLista" class="almox-global-trace-list"><p class="almox-empty">Carregando saídas...</p></div></div></section><div id="almoxAlertasReposicao" class="almox-replenish-alert" style="display:none"></div>
 <section class="almox-panel" id="almoxAdminCadastro"><div class="almox-panel-head"><div><span class="almox-kicker">CATÁLOGO</span><h3 id="almoxTituloForm">Cadastrar material</h3><p id="almoxAjudaForm">Informe a quantidade que já está entrando no estoque. O sistema registra a entrada no histórico. Ao editar, o saldo e as movimentações são preservados.</p></div><span class="almox-panel-icon">＋</span></div>
-<form id="almoxFormMaterial" class="almox-form-grid" onsubmit="salvarMaterialAlmox(event)">
+<form id="almoxFormMaterial" class="almox-form-grid" novalidate>
 <label>Nome do material *<input id="almoxNome" maxlength="160" required placeholder="Ex.: Rolamento 6204"></label><label>Código interno<input id="almoxCodigo" maxlength="60" placeholder="Opcional"></label><label>Categoria<input id="almoxCategoria" maxlength="80" placeholder="Ex.: Rolamentos"></label>
 <label>Unidade *<select id="almoxUnidade" required><option value="un">Unidade (un)</option><option value="pc">Peça (pc)</option><option value="par">Par</option><option value="jogo">Jogo</option><option value="m">Metro (m)</option><option value="kg">Quilograma (kg)</option><option value="l">Litro (L)</option><option value="cx">Caixa (cx)</option><option value="pct">Pacote (pct)</option></select></label>
 <label>Estoque mínimo<input id="almoxMinimo" type="number" min="0" step="0.001" value="0"></label><label id="almoxQuantidadeInicialWrap">Quantidade inicial no estoque<input id="almoxQuantidadeInicial" type="number" min="0" step="0.001" value="0" placeholder="Ex.: 10"><small>Será registrada como entrada no histórico.</small></label><label>Localização<input id="almoxLocal" maxlength="100" placeholder="Ex.: Armário A, prateleira 2"></label>
-<label class="almox-span-2">Descrição / especificação<textarea id="almoxDescricao" rows="2" maxlength="500" placeholder="Medida, modelo, aplicação ou observações"></textarea></label><div class="almox-form-actions"><button id="almoxBtnSalvarMaterial" class="btn-submit" type="submit">＋ Cadastrar material</button><button id="almoxBtnCancelarEdicao" class="almox-edit-cancel" type="button" onclick="cancelarEdicaoMaterialAlmox()" hidden>Cancelar edição</button></div></form></section>
+<label class="almox-span-2">Descrição / especificação<textarea id="almoxDescricao" rows="2" maxlength="500" placeholder="Medida, modelo, aplicação ou observações"></textarea></label><div class="almox-form-actions"><button id="almoxBtnSalvarMaterial" class="btn-submit" type="button" onclick="salvarMaterialAlmox(event)">＋ Cadastrar material</button><button id="almoxBtnCancelarEdicao" class="almox-edit-cancel" type="button" onclick="cancelarEdicaoMaterialAlmox()" hidden>Cancelar edição</button></div></form></section>
 <div class="almox-columns">
 <section class="almox-panel" id="almoxAdminMov"><div class="almox-panel-head"><div><span class="almox-kicker">SALDO E MOVIMENTAÇÃO</span><h3>Movimentar estoque</h3><p>Entradas, saídas e ajustes ficam registrados no histórico.</p></div><span class="almox-panel-icon">↕</span></div>
 <form id="almoxFormMov" class="almox-form-grid" onsubmit="movimentarEstoqueAlmox(event)"><label class="almox-span-2">Material *<select id="almoxMovMaterial" required><option value="">Selecione um material</option></select></label>
@@ -15560,31 +15560,43 @@ async function excluirMaterialAlmox(id){
 }
 
 async function salvarMaterialAlmox(e){
- e.preventDefault();if(!gestorAlmox())return alert('Acesso exclusivo do Gestor.');
+ e?.preventDefault?.();
+ const btn=document.getElementById('almoxBtnSalvarMaterial');
+ const textoOriginal=btn?.textContent||'Salvar alterações';
+ if(!gestorAlmox())return alert('Acesso exclusivo do Gestor.');
  const codigo=document.getElementById('almoxCodigo').value.trim();
  const p={nome:document.getElementById('almoxNome').value.trim(),codigo:codigo||null,categoria:normalizarCategoriaAlmox(document.getElementById('almoxCategoria').value)||null,unidade:document.getElementById('almoxUnidade').value,estoque_minimo:Number(document.getElementById('almoxMinimo').value)||0,localizacao:document.getElementById('almoxLocal').value.trim()||null,descricao:document.getElementById('almoxDescricao').value.trim()||null};
  if(!p.nome)return alert('Informe o nome do material.');
- if(MATERIAL_ALMOX_EM_EDICAO){
-  const id=MATERIAL_ALMOX_EM_EDICAO;
-  const {data,error}=await _supabase.from('almox_materiais').update(p).eq('id',id).select('id').maybeSingle();
-  if(error){alert('Não foi possível salvar as alterações: '+error.message);return}
-  if(!data){alert('O material não foi atualizado. Verifique a permissão de Gestor e tente novamente.');return}
-  cancelarEdicaoMaterialAlmox();
-  alert('Cadastro atualizado. O saldo e o histórico de movimentações foram preservados.');
- }else{
-  const quantidadeInicial=Number(document.getElementById('almoxQuantidadeInicial').value);
-  if(!Number.isFinite(quantidadeInicial)||quantidadeInicial<0){alert('Informe uma quantidade inicial válida, igual ou maior que zero.');return}
-  const {data,error}=await _supabase.rpc('almox_cadastrar_material',{
-   p_nome:p.nome,p_codigo:p.codigo,p_categoria:p.categoria,p_unidade:p.unidade,
-   p_estoque_minimo:p.estoque_minimo,p_localizacao:p.localizacao,p_descricao:p.descricao,
-   p_quantidade_inicial:quantidadeInicial
-  });
-  if(error){alert('Não foi possível cadastrar o material e registrar o estoque inicial: '+error.message);return}
-  if(!data){alert('O banco não confirmou o cadastro do material.');return}
-  document.getElementById('almoxFormMaterial').reset();document.getElementById('almoxMinimo').value='0';document.getElementById('almoxQuantidadeInicial').value='0';
-  alert(quantidadeInicial>0?'Material cadastrado e entrada inicial registrada no histórico.':'Material cadastrado com saldo zero.');
+ if(!p.unidade)return alert('Selecione a unidade do material.');
+ if(btn){btn.disabled=true;btn.textContent='Salvando...'}
+ try{
+  if(MATERIAL_ALMOX_EM_EDICAO){
+   const id=MATERIAL_ALMOX_EM_EDICAO;
+   const {data,error}=await _supabase.from('almox_materiais').update(p).eq('id',id).select('id').maybeSingle();
+   if(error)throw error;
+   if(!data){alert('O banco não confirmou a atualização. Confira sua sessão de Gestor e tente novamente.');return}
+   cancelarEdicaoMaterialAlmox();
+   alert('Cadastro atualizado. O saldo e o histórico de movimentações foram preservados.');
+  }else{
+   const quantidadeInicial=Number(document.getElementById('almoxQuantidadeInicial').value);
+   if(!Number.isFinite(quantidadeInicial)||quantidadeInicial<0){alert('Informe uma quantidade inicial válida, igual ou maior que zero.');return}
+   const {data,error}=await _supabase.rpc('almox_cadastrar_material',{
+    p_nome:p.nome,p_codigo:p.codigo,p_categoria:p.categoria,p_unidade:p.unidade,
+    p_estoque_minimo:p.estoque_minimo,p_localizacao:p.localizacao,p_descricao:p.descricao,
+    p_quantidade_inicial:quantidadeInicial
+   });
+   if(error)throw error;
+   if(!data){alert('O banco não confirmou o cadastro do material.');return}
+   document.getElementById('almoxFormMaterial').reset();document.getElementById('almoxMinimo').value='0';document.getElementById('almoxQuantidadeInicial').value='0';
+   alert(quantidadeInicial>0?'Material cadastrado e entrada inicial registrada no histórico.':'Material cadastrado com saldo zero.');
+  }
+  await carregarAlmoxarifado();
+ }catch(error){
+  console.error('Falha ao salvar material do Almoxarifado:',error);
+  alert('Não foi possível salvar: '+(error?.message||'erro inesperado. Verifique a conexão e tente novamente.'));
+ }finally{
+  if(btn){btn.disabled=false;btn.textContent=MATERIAL_ALMOX_EM_EDICAO?'Salvar alterações':textoOriginal}
  }
- await carregarAlmoxarifado();
 }
 async function movimentarEstoqueAlmox(e){e.preventDefault();if(!gestorAlmox())return alert('Acesso exclusivo do Gestor.');const tipo=document.getElementById('almoxMovTipo').value,material=document.getElementById('almoxMovMaterial').value,qtd=Number(document.getElementById('almoxMovQtd').value),motivo=document.getElementById('almoxMovMotivo').value.trim(),os=document.getElementById('almoxMovOS').value;if(!material||!Number.isFinite(qtd)||qtd<=0||motivo.length<3)return alert('Confira material, quantidade e motivo.');const {error}=await _supabase.from('almox_movimentacoes').insert({material_id:material,tipo,quantidade:qtd,motivo,os_id:os?Number(os):null,criado_por:MEU_ID});if(error){alert('Movimentação não realizada: '+error.message);return}document.getElementById('almoxFormMov').reset();atualizarRotuloAjusteAlmox();alert('Movimentação registrada e saldo atualizado.');await carregarAlmoxarifado()}
 async function aprovarSolicitacaoAlmox(id,materialSelecionado){
