@@ -8221,6 +8221,17 @@ body .tbl-wrap td{color:#344d5e}
 header img.logo{height:46px!important;width:230px!important;max-width:min(58vw,230px)!important;object-fit:contain!important;object-position:left center!important;filter:none!important}
 @media(max-width:600px){header img.logo{height:39px!important;width:190px!important;max-width:calc(100vw - 125px)!important}#login .box img.logo{max-width:260px;max-height:92px}}
 </style>
+
+<style id="erimax-logo-subtitulo-branco">
+/* Usa a mesma imagem original em duas camadas; somente a faixa do slogan fica branca. */
+.logo-white-wrap{position:relative;display:block;isolation:isolate}
+.logo-white-wrap-login{width:78%;max-width:240px;margin:0 auto 18px!important}
+#login .box .logo-white-wrap-login img.logo{display:block;width:100%;max-width:none;max-height:90px;height:auto;object-fit:contain;margin:0!important}
+.logo-white-wrap-header{display:inline-block;flex:0 1 auto;max-width:min(58vw,230px);vertical-align:middle}
+header .logo-white-wrap-header img.logo{display:block;width:100%;height:46px;max-width:none;object-fit:contain;object-position:left center}
+.logo-white-wrap img.logo-subtitle-white{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0!important;object-fit:fill;pointer-events:none;filter:brightness(0) invert(1);clip-path:polygon(0 58%,100% 58%,100% 84%,0 84%)}
+@media(max-width:600px){.logo-white-wrap-header{max-width:min(58vw,190px)}header .logo-white-wrap-header img.logo{height:39px}#login .box .logo-white-wrap-login img.logo{max-width:260px;max-height:92px}}
+</style>
 </head>
 <body>
 <header><button id="btnVoltarSistema" type="button" onclick="voltarSistema()" aria-label="Voltar para a tela anterior" style="display:none;align-items:center;gap:7px;min-height:40px;padding:8px 12px;border:1px solid #d6e0e8;border-radius:9px;background:#fff;color:#244e68;font-size:.82rem;font-weight:750;white-space:nowrap">← <span>Voltar</span></button><div class="menu-control"><button id="btnMenuLateral" class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" onclick="alternarMenuLateral()"><span></span><span></span><span></span></button><span class="menu-caption" aria-hidden="true">Menu</span></div><img class="logo" alt="ERIMAX"></header><div id="menuBackdrop" onclick="fecharMenuLateral()" aria-hidden="true"></div>
@@ -8750,7 +8761,21 @@ function atualizarNavegacaoMobileEriMax(id){
 <script>
 if(window.Capacitor?.isNativePlatform?.())document.documentElement.classList.add('erimax-app-android');
 const LOGO='/erimax-logo.webp';
-document.querySelectorAll('img.logo').forEach(i=>i.src=LOGO);
+document.querySelectorAll('img.logo').forEach(i=>{
+ i.src=LOGO;
+ if(i.parentElement?.classList.contains('logo-white-wrap'))return;
+ const wrap=document.createElement('span');
+ wrap.className='logo-white-wrap '+(i.closest('header')?'logo-white-wrap-header':'logo-white-wrap-login');
+ i.parentNode.insertBefore(wrap,i);
+ wrap.appendChild(i);
+ const white=i.cloneNode(false);
+ white.removeAttribute('id');
+ white.className='logo logo-subtitle-white';
+ white.alt='';
+ white.setAttribute('aria-hidden','true');
+ white.draggable=false;
+ wrap.appendChild(white);
+});
 const SUPABASE_URL='https://qzjbpvgedfpmfnxsvqhu.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_XS5p0uKR2FjCSWGQ-NBcTQ_EPTWqvZz';
 const {createClient}=supabase;
