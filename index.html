@@ -10462,16 +10462,21 @@ async function confirmarReaberturaOS(){
   if(!id)return;
   if(motivo.length<8)return alert('Informe o motivo com pelo menos 8 caracteres.');
   const statusAntes=chamados.find(c=>Number(c.id)===Number(id))?.status;
-  const orientacao=statusAntes==='Concluída'?'Ela voltará para Em Atendimento.':'O atendimento continuará em andamento e os dados já registrados serão preservados.';
+  const osAntes=chamados.find(c=>Number(c.id)===Number(id));
+  const nomeTecnicoAntes=osAntes?.tecnico;
+  const orientacao=statusAntes==='Concluída'
+    ?'Ela voltará para Em Atendimento, mantendo o responsável.'
+    :'Ela voltará para Aberta e o técnico será liberado. Os registros já lançados serão preservados.';
   if(!await erimaxConfirm('Reabrir a O.S. '+String(id).padStart(4,'0')+'? '+orientacao))return;
   const {error}=await _supabase.rpc('reabrir_os_concluida',{p_os_id:id,p_motivo:motivo});
   if(error)return alert('Não foi possível reabrir a O.S.: '+error.message);
   fecharModalReabrirOS();
-  const osReaberta=chamados.find(c=>Number(c.id)===Number(id));
-  const tecnicoResponsavel=TECNICOS.find(t=>t.nome===osReaberta?.tecnico);
-  if(statusAntes==='Concluída'&&tecnicoResponsavel)await recalcularStatusTecnico(tecnicoResponsavel.id);
+  const tecnicoResponsavel=TECNICOS.find(t=>t.nome===nomeTecnicoAntes);
+  if(tecnicoResponsavel)await recalcularStatusTecnico(tecnicoResponsavel.id);
   await carregarDadosSupabase();
-  alert(statusAntes==='Concluída'?'O.S. reaberta! Ela voltou para Em Atendimento.':'Reabertura registrada. O atendimento e os dados existentes foram preservados.');
+  alert(statusAntes==='Concluída'
+    ?'O.S. reaberta! Ela voltou para Em Atendimento.'
+    :'O.S. voltou para Aberta e o técnico foi liberado. Os registros anteriores continuam preservados no histórico.');
 }
 
 // Status dos técnicos sincronizados automaticamente a cada 8 segundos como proteção ao Realtime.
