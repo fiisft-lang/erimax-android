@@ -10319,7 +10319,10 @@ async function salvarProgressoMaquinas(){
   fecharModal();await carregarDadosSupabase();
   if(osAtual.tipo==='Preventiva'&&PERFIL&&ehTecnicoAtual()){
     const pendentes=lista.filter(m=>!m.concluida).length;
-    alert('Andamento salvo! A O.S. voltou para Aberta e você foi liberado para assumir outra ordem. '+pendentes+' máquina(s) ainda pendente(s). Quando um responsável autorizado assumir esta preventiva, continuará pelas máquinas que faltam.');
+    if(osAtual.status==='Em Atendimento')
+      alert('Andamento salvo! A O.S. voltou para Aberta e você foi liberado para assumir outra ordem. '+pendentes+' máquina(s) ainda pendente(s). Quando um responsável autorizado assumir esta preventiva, continuará pelas máquinas que faltam.');
+    else
+      alert('Andamento das máquinas salvo. A O.S. permanece pausada. '+pendentes+' máquina(s) ainda pendente(s).');
   }else{
     alert('Andamento das máquinas salvo.');
   }
