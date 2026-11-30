@@ -10308,7 +10308,9 @@ async function salvarProgressoMaquinas(){
   if(osAtual.tipo==='Preventiva'&&PERFIL&&ehTecnicoAtual()&&lista.every(m=>m.concluida))
     return alert('Todas as máquinas estão concluídas. Use o botão Concluir para finalizar a O.S.');
   let error=null;
-  if(osAtual.tipo==='Preventiva'&&PERFIL&&ehTecnicoAtual()){
+  if(osAtual.tipo==='Preventiva'){
+    // Toda Preventiva usa a RPC protegida; não cair no UPDATE direto da tabela,
+    // cuja política é exclusiva do gestor.
     const resultado=await _supabase.rpc('erimax_salvar_progresso_preventiva',{p_os_id:Number(osConcluir),p_maquinas_execucao:lista});
     error=resultado.error;
   }else{
