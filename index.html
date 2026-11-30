@@ -19732,3 +19732,16 @@ body.almox-dialog-open{overflow:hidden!important}
  @keyframes almoxDialogIn{from{opacity:.75;translate:0 7px}to{opacity:1;translate:0 0}}
 }
 </style>
+
+
+<style id="erimax-almox-desktop-fixed-context-20261130">
+/* O painel modal precisa ser fixo em relação à janela, não à aba animada.
+   No desktop, a animação de .tab-content.active cria um containing block
+   para position:fixed e desloca a subpágina para fora da área visível. */
+@media (min-width:1024px) and (hover:hover) and (pointer:fine) {
+  body.almox-dialog-open #tab-almoxarifado.tab-content.active {
+    animation:none!important;
+    transform:none!important;
+  }
+}
+</style>
