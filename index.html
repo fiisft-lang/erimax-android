@@ -10305,6 +10305,8 @@ async function salvarProgressoMaquinas(){
   if(!lista.length)return;
   const osAtual=chamados.find(c=>Number(c.id)===Number(osConcluir));
   if(!osAtual)return alert('O.S. não encontrada. Atualize a lista antes de continuar.');
+  if(osAtual.tipo==='Preventiva'&&PERFIL&&ehTecnicoAtual()&&lista.every(m=>m.concluida))
+    return alert('Todas as máquinas estão concluídas. Use o botão Concluir para finalizar a O.S.');
   let error=null;
   if(osAtual.tipo==='Preventiva'&&PERFIL&&ehTecnicoAtual()){
     const resultado=await _supabase.rpc('erimax_salvar_progresso_preventiva',{p_os_id:Number(osConcluir),p_maquinas_execucao:lista});
@@ -10315,7 +10317,15 @@ async function salvarProgressoMaquinas(){
   }
   if(error)return alert('Não foi possível salvar o andamento das máquinas: '+error.message);
   fecharModal();await carregarDadosSupabase();
-  alert('Andamento das máquinas salvo. A O.S. continua em atendimento.');
+  if(osAtual.tipo==='Preventiva'&&PERFIL&&ehTecnicoAtual()){
+    const pendentes=lista.filter(m=>!m.concluida).length;
+    if(osAtual.status==='Em Atendimento')
+      alert('Andamento salvo! A O.S. voltou para Aberta e você foi liberado para assumir outra ordem. '+pendentes+' máquina(s) ainda pendente(s). Quando um responsável autorizado assumir esta preventiva, continuará pelas máquinas que faltam.');
+    else
+      alert('Andamento das máquinas salvo. A O.S. permanece pausada. '+pendentes+' máquina(s) ainda pendente(s).');
+  }else{
+    alert('Andamento das máquinas salvo.');
+  }
 }
 let osEdicaoCompleta=null;
 function atualizarMaquinasEdicaoOS(limpar=true,maquinaInicial=''){
