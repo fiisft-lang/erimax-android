@@ -14831,10 +14831,14 @@ function editarPrev(id){
   const equipeAtual=new Set(Array.isArray(p.tecnicos_participantes)&&p.tecnicos_participantes.length?p.tecnicos_participantes:[p.tecnico_responsavel].filter(Boolean));
   const opcoesPrincipal=nomesDisponiveis.map(nome=>'<option value="'+escaparHtml(nome)+'" '+(nome===p.tecnico_responsavel?'selected':'')+'>'+escaparHtml(nome)+'</option>').join('');
   const opcoesEquipe=nomesDisponiveis.map(nome=>'<label style="display:flex;align-items:center;gap:9px;min-height:38px;padding:7px 9px;border:1px solid #e2eaf0;border-radius:9px;background:'+(equipeAtual.has(nome)?'#eef8f5':'#fff')+'"><input type="checkbox" class="pv-edit-tecnico" value="'+escaparHtml(nome)+'" '+(equipeAtual.has(nome)?'checked':'')+' style="width:17px;height:17px;flex:0 0 17px"><span>'+escaparHtml(nome)+'</span></label>').join('');
+  const maquinasSetor=MAQUINAS.filter(m=>m.setor===p.setor&&m.nome);
+  const idsAtuais=new Set(registrosMaquinasPreventiva(p).map(m=>m.id).filter(id=>id!==null&&id!==undefined).map(Number));
+  const opcoesMaquinas=maquinasSetor.map(m=>'<label style="display:flex;align-items:center;gap:9px;min-height:38px;padding:7px 9px;border:1px solid #e2eaf0;border-radius:9px;background:'+(idsAtuais.has(Number(m.id))?'#eef8f5':'#fff')+'"><input type="checkbox" class="pv-edit-maquina" value="'+Number(m.id)+'" '+(idsAtuais.has(Number(m.id))?'checked':'')+' style="width:17px;height:17px;flex:0 0 17px"><span>'+escaparHtml(m.nome)+(m.prefixo?' • '+escaparHtml(m.prefixo):' • Código não informado')+'</span></label>').join('');
   const editor=document.createElement('div');
   editor.id='pvEdit'+Number(id);
   editor.style.cssText='margin-top:12px;padding:12px;border:1px solid var(--border,#cbd5e1);border-radius:12px';
-  editor.innerHTML='<strong>Editar programação e responsáveis</strong>'+
+  editor.innerHTML='<strong>Editar preventiva</strong>'+
+    '<div class="form-group"><label>Máquinas vinculadas — setor: '+escaparHtml(p.setor||'Não informado')+'</label><div id="pvEditMaquinas'+Number(id)+'" style="display:grid;gap:6px;max-height:220px;overflow:auto">'+(opcoesMaquinas||'<small>Não há máquinas cadastradas neste setor.</small>')+'</div><small style="color:#64748b">Marque as máquinas que devem fazer parte desta preventiva. A alteração valerá para as próximas O.S.; as ordens já geradas manterão o histórico original.</small></div>'+
     '<div class="form-group"><label>Próxima data prevista</label><input id="pvEditData'+Number(id)+'" type="date" value="'+escaparHtml(String(p.data_prevista||'').slice(0,10))+'"></div>'+
     '<div class="form-group"><label>Repetir a cada (dias)</label><input id="pvEditIntervalo'+Number(id)+'" type="number" min="1" max="3650" value="'+(Number(p.intervalo_dias)||30)+'"></div>'+
     '<div class="form-group"><label>Horários dos alarmes (HH:MM separados por vírgula)</label><input id="pvEditHorarios'+Number(id)+'" type="text" value="'+escaparHtml(horarios.join(','))+'"><small style="color:#64748b">De 1 a 12 disparos por dia, entre 06:00 e 22:45. Você pode escolher qualquer minuto.</small></div>'+
@@ -14853,12 +14857,18 @@ async function salvarEdicaoPrev(id){
   const ativo=!!document.getElementById('pvEditAtivo'+id)?.checked;
   const tecnico=String(document.getElementById('pvEditTecnico'+id)?.value||'').trim();
   const equipe=[...new Set([...document.querySelectorAll('#pvEditEquipe'+id+' .pv-edit-tecnico:checked')].map(el=>String(el.value||'').trim()).filter(Boolean).concat(tecnico))];
+  const idsMaquinas=[...new Set([...document.querySelectorAll('#pvEditMaquinas'+id+' .pv-edit-maquina:checked')].map(el=>Number(el.value)).filter(Number.isInteger))];
+  const preventivaAtual=PREV.find(p=>Number(p.id)===Number(id));
+  const maquinas=MAQUINAS.filter(m=>m.setor===preventivaAtual?.setor&&idsMaquinas.includes(Number(m.id)));
   if(!data)return alert('Escolha a próxima data prevista.');
   if(!Number.isInteger(intervalo)||intervalo<1||intervalo>3650)return alert('O intervalo deve ser um número inteiro entre 1 e 3650 dias.');
   if(!horarios.length)return alert('Informe de 1 a 12 horários entre 06:00 e 22:45, em qualquer minuto.');
   if(!tecnico)return alert('Selecione o responsável principal.');
   if(!equipe.length)return alert('Selecione pelo menos um responsável autorizado.');
-  const {error}=await _supabase.from('preventivas').update({data_prevista:data,intervalo_dias:intervalo,horarios_disparo:horarios,alarme_ativo:ativo,tecnico_responsavel:tecnico,tecnicos_participantes:equipe}).eq('id',id);
+  if(!idsMaquinas.length)return alert('Selecione pelo menos uma máquina para esta preventiva.');
+  if(maquinas.length!==idsMaquinas.length)return alert('Uma das máquinas selecionadas não foi encontrada. Atualize a lista e tente novamente.');
+  const nomesMaquinas=maquinas.map(m=>m.nome);
+  const {error}=await _supabase.from('preventivas').update({maquina:nomesMaquinas.length===1?nomesMaquinas[0]:nomesMaquinas.length+' máquinas do setor',maquinas:nomesMaquinas,maquinas_ids:idsMaquinas,data_prevista:data,intervalo_dias:intervalo,horarios_disparo:horarios,alarme_ativo:ativo,tecnico_responsavel:tecnico,tecnicos_participantes:equipe}).eq('id',id);
   if(error)return alert('Não foi possível atualizar a preventiva: '+error.message);
   await carregarPreventivas();
   alert('Programação da preventiva atualizada.');
@@ -14908,7 +14918,7 @@ async function carregarPreventivas(){
   PREV=data||[];
   renderAlertaPreventivas();
   renderPainelPreventivas();
-  listaPrev.innerHTML=PREV.length?PREV.map(p=>'<article class="cadastro-record-item"><div class="cadastro-record-head"><div><strong>'+escaparHtml(resumoMaquinasPreventiva(p))+'</strong><small>'+escaparHtml(p.setor)+' · '+escaparHtml(p.descricao)+'</small></div><button type="button" class="btn-action btn-transferir" onclick="alternarCadastroRegistro(this)" aria-expanded="false">Abrir</button></div><div class="cadastro-record-details" hidden><p>A cada '+(Number(p.intervalo_dias)||0)+' dia(s) · '+(p.data_prevista?'Prevista: '+escaparHtml(p.data_prevista.split('-').reverse().join('/')):'Data calculada pelo intervalo')+'</p><p>'+escaparHtml(cicloPreventiva(p.data_prevista))+' · Alarmes: '+(p.alarme_ativo===false?'pausados':'ativos')+' · '+escaparHtml((Array.isArray(p.horarios_disparo)&&p.horarios_disparo.length?p.horarios_disparo:['08:00','12:00','16:00']).join(', '))+'</p><p>Máquinas: '+escaparHtml(rotulosMaquinasPreventiva(p))+'</p><p>Responsável: '+escaparHtml(p.tecnico_responsavel||'Não definido')+' · Equipe: '+escaparHtml((Array.isArray(p.tecnicos_participantes)&&p.tecnicos_participantes.length?p.tecnicos_participantes:[p.tecnico_responsavel].filter(Boolean)).join(', ')||'Não definida')+'</p><button type="button" class="btn-action btn-transferir" data-prev-edit="'+Number(p.id)+'" onclick="editarPrev('+Number(p.id)+')">Editar programação</button> <button type="button" class="btn-action btn-excluir" onclick="delPrev('+Number(p.id)+')">Apagar preventiva</button></div></article>').join(''):'<p class="cadastro-empty-item">Nenhuma preventiva cadastrada.</p>';
+  listaPrev.innerHTML=PREV.length?PREV.map(p=>'<article class="cadastro-record-item"><div class="cadastro-record-head"><div><strong>'+escaparHtml(resumoMaquinasPreventiva(p))+'</strong><small>'+escaparHtml(p.setor)+' · '+escaparHtml(p.descricao)+'</small></div><button type="button" class="btn-action btn-transferir" onclick="alternarCadastroRegistro(this)" aria-expanded="false">Abrir</button></div><div class="cadastro-record-details" hidden><p>A cada '+(Number(p.intervalo_dias)||0)+' dia(s) · '+(p.data_prevista?'Prevista: '+escaparHtml(p.data_prevista.split('-').reverse().join('/')):'Data calculada pelo intervalo')+'</p><p>'+escaparHtml(cicloPreventiva(p.data_prevista))+' · Alarmes: '+(p.alarme_ativo===false?'pausados':'ativos')+' · '+escaparHtml((Array.isArray(p.horarios_disparo)&&p.horarios_disparo.length?p.horarios_disparo:['08:00','12:00','16:00']).join(', '))+'</p><p>Máquinas: '+escaparHtml(rotulosMaquinasPreventiva(p))+'</p><p>Responsável: '+escaparHtml(p.tecnico_responsavel||'Não definido')+' · Equipe: '+escaparHtml((Array.isArray(p.tecnicos_participantes)&&p.tecnicos_participantes.length?p.tecnicos_participantes:[p.tecnico_responsavel].filter(Boolean)).join(', ')||'Não definida')+'</p><button type="button" class="btn-action btn-transferir" data-prev-edit="'+Number(p.id)+'" onclick="editarPrev('+Number(p.id)+')">Editar preventiva</button> <button type="button" class="btn-action btn-excluir" onclick="delPrev('+Number(p.id)+')">Apagar preventiva</button></div></article>').join(''):'<p class="cadastro-empty-item">Nenhuma preventiva cadastrada.</p>';
   const hoje=new Date();hoje.setHours(0,0,0,0);
   const v=PREV.map(p=>{
     let base;
