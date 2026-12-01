@@ -7953,7 +7953,7 @@ body .tbl-wrap td{color:#344d5e}
  ];
  let active=null,initialized=false;
  const $=id=>document.getElementById(id);
- function normalizarCategoriaAlmox(v){const original=String(v||'').trim();const chave=original.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').replace(/\s+/g,' ');return ['parafuso','parafusos','parafuso allen sem cabeca'].includes(chave)?'Parafusos':original;}
+ function normalizarCategoriaAlmox(v){const original=String(v||'').trim();if(!original)return '';const chave=original.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').replace(/\s+/g,' ');if(['parafuso','parafusos','parafuso allen sem cabeca','parafusos allen sem cabeca'].includes(chave))return 'Parafusos';const base=chave.replace(/s$/,'');const plural=base+'s';return plural.charAt(0).toLocaleUpperCase('pt-BR')+plural.slice(1);}
  function pageState(id,fromHistory){
   const root=$('tab-almoxarifado');if(!root)return;
   active=id||null;
@@ -15227,7 +15227,7 @@ function renderMateriaisAlmox(){
  }).join('');
 }
 
-function normalizarCategoriaAlmox(v){const original=String(v||'').trim();const chave=original.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').replace(/\s+/g,' ');return ['parafuso','parafusos','parafuso allen sem cabeca'].includes(chave)?'Parafusos':original;}
+function normalizarCategoriaAlmox(v){const original=String(v||'').trim();if(!original)return '';const chave=original.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').replace(/\s+/g,' ');if(['parafuso','parafusos','parafuso allen sem cabeca','parafusos allen sem cabeca'].includes(chave))return 'Parafusos';const base=chave.replace(/s$/,'');const plural=base+'s';return plural.charAt(0).toLocaleUpperCase('pt-BR')+plural.slice(1);}
 
 function renderPesquisaAlmox(){
  const box=document.getElementById('almoxPesquisaResultados');if(!box)return;
