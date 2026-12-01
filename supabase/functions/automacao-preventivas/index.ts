@@ -1,6 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { SignJWT, importPKCS8 } from 'https://esm.sh/jose@5'
-import { TZ, localParts, notificationStart, deadlineFor, cycleEndExclusive, machineRecords, uniqueTeam, reminderRecipients, configuredReminderTimes, dueReminderSlots } from './logic.ts'
+import { addDays, TZ, localParts, notificationStart, deadlineFor, cycleEndExclusive, machineRecords, uniqueTeam, reminderRecipients, configuredReminderTimes, dueReminderSlots } from './logic.ts'
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -125,7 +125,14 @@ Deno.serve(async (req: Request) => {
           .in('status', ['Aberta', 'Em Atendimento', 'Pausada', 'Concluída', 'Cancelada'])
           .order('id', { ascending: true }).limit(1).maybeSingle()
         if (existingError) throw existingError
+        let osJaVinculada = false
         if (existingOS) {
+          const { data: vinculoExistente, error: vinculoError } = await admin.from('preventiva_execucoes')
+            .select('id').eq('os_id', existingOS.id).maybeSingle()
+          if (vinculoError) throw vinculoError
+          osJaVinculada = Boolean(vinculoExistente && Number(vinculoExistente.id) !== Number(execution.id))
+        }
+        if (existingOS && !osJaVinculada) {
           const status = existingOS.status === 'Concluída' ? 'concluida' : existingOS.status === 'Cancelada' ? 'cancelada' : 'aberta'
           const { error: prazoError } = await admin.from('os')
             .update({ prazo_preventiva_em: deadline }).eq('id', existingOS.id)
@@ -134,6 +141,7 @@ Deno.serve(async (req: Request) => {
             .update({ os_id: existingOS.id, status, gerada_em: now.toISOString(), geracao_claim_em: null, atualizado_em: now.toISOString() })
             .eq('id', execution.id).is('os_id', null)
           if (error) throw error
+          execution.os_id = existingOS.id
           vinculadas++
         } else {
           const stale = new Date(now.getTime() - 5 * 60 * 1000).toISOString()
@@ -180,9 +188,18 @@ Deno.serve(async (req: Request) => {
               .update({ os_id: os.id, gerada_em: now.toISOString(), status: 'aberta', geracao_claim_em: null, atualizado_em: now.toISOString() })
               .eq('id', execution.id).is('os_id', null)
             if (linkError) throw linkError
+            execution.os_id = os.id
             geradas++
           }
         }
+      }
+      // Avança a próxima data após a execução possuir uma O.S. vinculada.
+      if (execution.os_id) {
+        const intervalo = Math.max(1, Number(p.intervalo_dias) || 30)
+        const { error: avancarError } = await admin.from('preventivas')
+          .update({ data_prevista: addDays(due, intervalo) })
+          .eq('id', p.id).eq('data_prevista', due)
+        if (avancarError) throw avancarError
       }
     }
 

@@ -10523,10 +10523,9 @@ async function confirmarConclusao(){
     if(prevCfgError||!prevCfg){
       erroAtualizacaoPreventiva=prevCfgError||new Error('Cadastro da preventiva não encontrado.');
     }else{
-      const intervalo=Number(prevCfg.intervalo_dias)||30;
-      const base=new Date(fim.getFullYear(),fim.getMonth(),fim.getDate());
-      base.setDate(base.getDate()+intervalo);
-      const {error:prevError}=await _supabase.from('preventivas').update({ultima:dataISOlocal(fim),data_prevista:dataISOlocal(base)}).eq('id',os0.preventiva_id);
+      // A próxima data é avançada pela automação na data programada.
+      // Ao concluir a O.S., atualizamos apenas a última execução para não deslocar a cadência.
+      const {error:prevError}=await _supabase.from('preventivas').update({ultima:dataISOlocal(fim)}).eq('id',os0.preventiva_id);
       erroAtualizacaoPreventiva=prevError;
     }
   }
