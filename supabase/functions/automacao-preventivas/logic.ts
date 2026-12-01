@@ -30,8 +30,10 @@ export function configuredReminderTimes(value: unknown): string[] {
  * Retorna todos os horários configurados que venceram nos últimos cinco minutos.
  * O slot usa o horário originalmente configurado para impedir duplicidade entre execuções.
  */
-export function dueReminderSlots(times: string[], now: Date): { time: string; slotKey: string }[] {
+export function dueReminderSlots(times: string[], now: Date, daily = false): { time: string; slotKey: string }[] {
   const parts = localParts(now)
+  const weekday = new Date(`${parts.year}-${parts.month}-${parts.day}T12:00:00Z`).getUTCDay()
+  if (!daily && (weekday === 0 || weekday === 6)) return []
   const today = `${parts.year}-${parts.month}-${parts.day}`
   const currentMinute = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day), Number(parts.hour), Number(parts.minute)) / 60000
   return times.flatMap(time => {
@@ -42,19 +44,24 @@ export function dueReminderSlots(times: string[], now: Date): { time: string; sl
   })
 }
 
-export function notificationStart(due: string): string {
+export function notificationStart(due: string, intervalDays = 30): string {
+  if (Number(intervalDays) <= 1) return due
   const weekday = new Date(due + 'T12:00:00Z').getUTCDay()
   if (weekday === 0) return addDays(due, 1)
+  if (weekday === 6) return addDays(due, 2)
   if (weekday >= 1 && weekday <= 3) return addDays(due, -(weekday - 1))
   return addDays(due, -(weekday - 4))
 }
 
-export function cycleEndExclusive(start: string) {
-  return addDays(start, 3) + 'T00:00:00-03:00'
+export function cycleEndExclusive(start: string, days?: number) {
+  const weekday = new Date(start + 'T12:00:00Z').getUTCDay()
+  const duration = days ?? (weekday === 4 ? 2 : 3)
+  return addDays(start, duration) + 'T00:00:00-03:00'
 }
 
-export function deadlineFor(start: string) {
-  return new Date(cycleEndExclusive(start)).getTime() - 1000
+export function deadlineFor(start: string, intervalDays = 30) {
+  const days = Number(intervalDays) <= 1 ? 1 : undefined
+  return new Date(cycleEndExclusive(start, days)).getTime() - 1000
 }
 
 export function machineRecords(p: any, machines: any[]) {
