@@ -15167,18 +15167,30 @@ async function carregarRetiradasAvulsasAlmox(){
 }
 
 
-function abrirBaixaDiretaAlmox(id){
+async function ajustarQuantidadeAlmox(id){
  if(!gestorAlmox())return alert('Acesso exclusivo do Gestor.');
  const m=ALMOX_MATERIAIS.find(x=>String(x.id)===String(id)&&x.ativo!==false);
  if(!m)return alert('Material não encontrado. Atualize o estoque e tente novamente.');
- const saldo=Math.max(0,Number(m.quantidade_atual)||0);
- if(saldo<=0)return alert('Este material está sem saldo disponível para baixa.');
- const material=document.getElementById('almoxMovMaterial'),tipo=document.getElementById('almoxMovTipo'),qtd=document.getElementById('almoxMovQtd'),motivo=document.getElementById('almoxMovMotivo'),os=document.getElementById('almoxMovOS');
- if(!material||!tipo||!qtd||!motivo)return alert('Não foi possível abrir o formulário de movimentação.');
- material.value=String(m.id);tipo.value='saida';qtd.value='';qtd.max=String(saldo);motivo.value='Baixa de estoque: '+m.nome;if(os)os.value='';
- atualizarRotuloAjusteAlmox();
- document.getElementById('almoxFormMov')?.scrollIntoView({behavior:'smooth',block:'center'});
- setTimeout(()=>qtd.focus({preventScroll:true}),250);
+ const saldoAtual=Math.max(0,Number(m.quantidade_atual)||0);
+ const resposta=prompt('AJUSTE POR CONTAGEM FÍSICA\\n\\nMaterial: '+m.nome+'\\nSaldo atual no sistema: '+saldoAtual.toLocaleString('pt-BR')+' '+(m.unidade||'')+'\\n\\nInforme a quantidade REAL encontrada:',String(saldoAtual));
+ if(resposta===null)return;
+ const texto=String(resposta).trim().replace(/\\s/g,'').replace(/\\.(?=\\d{3}(?:\\D|$))/g,'').replace(',','.');
+ const novoSaldo=Number(texto);
+ if(!texto||!Number.isFinite(novoSaldo)||novoSaldo<0||novoSaldo>999999999){alert('Informe uma quantidade válida, igual ou maior que zero.');return;}
+ if(Math.abs(novoSaldo-saldoAtual)<0.0005){alert('A contagem já confere com o saldo do sistema. Nenhum ajuste foi necessário.');return;}
+ const motivoInformado=prompt('Informe o motivo da correção (ex.: contagem física do estoque):','Contagem física do estoque');
+ if(motivoInformado===null)return;
+ const motivo=String(motivoInformado).trim();
+ if(motivo.length<3){alert('Descreva o motivo do ajuste com pelo menos 3 caracteres.');return;}
+ const diferenca=Math.abs(novoSaldo-saldoAtual);
+ const tipo=novoSaldo===0?'saida':'ajuste';
+ const quantidade=novoSaldo===0?saldoAtual:novoSaldo;
+ const resumo='Material: '+m.nome+'\\nSaldo anterior: '+saldoAtual.toLocaleString('pt-BR')+' '+(m.unidade||'')+'\\nQuantidade contada: '+novoSaldo.toLocaleString('pt-BR')+' '+(m.unidade||'')+'\\nDiferença: '+(novoSaldo>saldoAtual?'+':'−')+diferenca.toLocaleString('pt-BR')+' '+(m.unidade||'');
+ if(!await erimaxConfirm('Confirmar correção por contagem física?\\n\\n'+resumo+'\\n\\nO histórico registrará o saldo anterior, o novo saldo e o motivo informado.'))return;
+ const {error}=await _supabase.from('almox_movimentacoes').insert({material_id:m.id,tipo,quantidade,motivo:'Ajuste por contagem física — '+motivo,os_id:null,criado_por:MEU_ID});
+ if(error){console.error('Erro ao ajustar quantidade do almoxarifado:',error);alert('Não foi possível ajustar o saldo: '+error.message);return;}
+ alert('Quantidade corrigida e registrada no histórico.\\nNovo saldo: '+novoSaldo.toLocaleString('pt-BR')+' '+(m.unidade||''));
+ await carregarAlmoxarifado();
 }
 function gestorAlmox(){return !!(PERFIL&&PERFIL.perfil==='gestor'&&MEU_ID)}
 function atualizarRotuloAjusteAlmox(){const t=document.getElementById('almoxMovTipo')?.value,l=document.getElementById('almoxQtdLabel');if(l)l.textContent=t==='ajuste'?'Novo saldo final *':'Quantidade *'}
@@ -15235,7 +15247,7 @@ function renderMateriaisAlmox(){
  if(!list.length){box.innerHTML='<p class="almox-empty">Nenhum material encontrado para este filtro.</p>';return}
  box.innerHTML=list.map(x=>{
   const n=Number(x.quantidade_atual)||0,min=Number(x.estoque_minimo)||0,zero=n<=0,baixo=!zero&&min>0&&n<=min,cl=zero?'almox-stock-zero':baixo?'almox-stock-low':'',status=zero?'EM FALTA':baixo?'ESTOQUE BAIXO':'DISPONÍVEL',statusClass=zero?'zero':baixo?'low':'ok';
-  return '<article class="almox-material '+cl+'"><div class="almox-material-info"><strong>'+htmlAlmox(x.nome)+'</strong><small>'+(x.codigo?'Código: '+htmlAlmox(x.codigo)+' • ':'')+htmlAlmox(normalizarCategoriaAlmox(x.categoria)||'Sem categoria')+(x.localizacao?' • '+htmlAlmox(x.localizacao):'')+'</small><small>Estoque mínimo: '+min.toLocaleString('pt-BR')+' '+htmlAlmox(x.unidade)+'</small><span class="almox-stock-status '+statusClass+'">'+status+'</span>'+'</div><div class="almox-material-qty"><strong>'+n.toLocaleString('pt-BR')+'</strong><small>'+htmlAlmox(x.unidade)+'</small>'+(gestorAlmox()?'<details class="almox-more-menu almox-material-more"><summary aria-label="Mais opções do material" title="Mais opções">⋮</summary><div class="almox-more-menu-pop"><button type="button" class="danger" onclick="abrirBaixaDiretaAlmox(\''+x.id+'\');this.closest(\'details\').open=false">Dar baixa</button><button type="button" onclick="editarMaterialAlmox(\''+x.id+'\');this.closest(\'details\').open=false">Editar</button><button type="button" class="danger" onclick="excluirMaterialAlmox(\''+x.id+'\');this.closest(\'details\').open=false">Excluir</button></div></details>':'')+'</div></article>';
+  return '<article class="almox-material '+cl+'"><div class="almox-material-info"><strong>'+htmlAlmox(x.nome)+'</strong><small>'+(x.codigo?'Código: '+htmlAlmox(x.codigo)+' • ':'')+htmlAlmox(normalizarCategoriaAlmox(x.categoria)||'Sem categoria')+(x.localizacao?' • '+htmlAlmox(x.localizacao):'')+'</small><small>Estoque mínimo: '+min.toLocaleString('pt-BR')+' '+htmlAlmox(x.unidade)+'</small><span class="almox-stock-status '+statusClass+'">'+status+'</span>'+'</div><div class="almox-material-qty"><strong>'+n.toLocaleString('pt-BR')+'</strong><small>'+htmlAlmox(x.unidade)+'</small>'+(gestorAlmox()?'<details class="almox-more-menu almox-material-more"><summary aria-label="Mais opções do material" title="Mais opções">⋮</summary><div class="almox-more-menu-pop"><button type="button" class="danger" onclick="ajustarQuantidadeAlmox(\''+x.id+'\');this.closest(\'details\').open=false">Ajustar quantidade</button><button type="button" onclick="editarMaterialAlmox(\''+x.id+'\');this.closest(\'details\').open=false">Editar</button><button type="button" class="danger" onclick="excluirMaterialAlmox(\''+x.id+'\');this.closest(\'details\').open=false">Excluir</button></div></details>':'')+'</div></article>';
  }).join('');
 }
 
