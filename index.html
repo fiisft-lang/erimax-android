@@ -14890,7 +14890,7 @@ async function salvarEdicaoPrev(id){
   const {error}=await _supabase.from('preventivas').update({maquina:nomesMaquinas.length===1?nomesMaquinas[0]:nomesMaquinas.length+' máquinas do setor',maquinas:nomesMaquinas,maquinas_ids:idsMaquinas,data_prevista:data,intervalo_dias:intervalo,horarios_disparo:horarios,alarme_ativo:ativo,tecnico_responsavel:tecnico,tecnicos_participantes:equipe}).eq('id',id);
   if(error)return alert('Não foi possível atualizar a preventiva: '+error.message);
   await carregarPreventivas();
-  alert('Programação da preventiva atualizada.');
+  mostrarToastOS('✅ Alterações da preventiva salvas com sucesso!');
 }
 async function addPrev(){
   if(!erimaxExigirGestorCadastro())return;
