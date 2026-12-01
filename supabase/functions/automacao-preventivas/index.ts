@@ -4,7 +4,7 @@ import { addDays, TZ, localParts, notificationStart, deadlineFor, cycleEndExclus
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-scheduler-secret',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 }
 const json = (body: unknown, status = 200) =>
@@ -63,26 +63,7 @@ Deno.serve(async (req: Request) => {
   try {
     const auth = req.headers.get('Authorization') || ''
     const jwt = auth.startsWith('Bearer ') ? auth.slice(7) : ''
-    const role = jwt ? parseClaims(jwt).role : ''
-    let authorized = role === 'service_role'
-
-    // Mantém o acesso administrativo usado pelo GitHub Actions.
-    // O cron do Supabase entra com JWT anon válido + segredo exclusivo validado no banco.
-    if (!authorized && (!jwt || role === 'anon')) {
-      const schedulerSecret = req.headers.get('x-scheduler-secret') || ''
-      const publicUrl = Deno.env.get('SUPABASE_URL')
-      const anonKey = Deno.env.get('SUPABASE_ANON_KEY')
-      if (schedulerSecret && publicUrl && anonKey) {
-        const verifier = createClient(publicUrl, anonKey, {
-          auth: { persistSession: false, autoRefreshToken: false },
-        })
-        const { data, error } = await verifier.rpc('verify_preventive_scheduler_secret', {
-          candidate: schedulerSecret,
-        })
-        authorized = !error && data === true
-      }
-    }
-    if (!authorized) return json({ erro: 'Acesso restrito ao agendador.' }, 403)
+    if (!jwt || parseClaims(jwt).role !== 'service_role') return json({ erro: 'Acesso restrito ao agendador.' }, 403)
 
     const url = Deno.env.get('SUPABASE_URL')
     const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
@@ -212,8 +193,7 @@ Deno.serve(async (req: Request) => {
           }
         }
       }
-      // Avança a próxima data somente depois de existir uma O.S. vinculada.
-      // O filtro pela data atual evita sobrescrever uma alteração feita no cadastro.
+      // Avança a próxima data após a execução possuir uma O.S. vinculada.
       if (execution.os_id) {
         const intervalo = Math.max(1, Number(p.intervalo_dias) || 30)
         const { error: avancarError } = await admin.from('preventivas')
@@ -344,14 +324,7 @@ Deno.serve(async (req: Request) => {
         const { data: profiles, error: profileError } = await admin.from('perfis')
           .select('id,nome,perfil').in('nome', teamNames)
         if (profileError) throw profileError
-        // Fii recebe todos os lembretes preventivos como gestor de acompanhamento,
-        // mesmo quando não faz parte da equipe cadastrada na O.S.
-        const { data: fiiProfile, error: fiiProfileError } = await admin.from('perfis')
-          .select('id,nome,perfil')
-          .eq('id', 'e978d5b1-9382-41de-be43-549a4e1e081e')
-          .maybeSingle()
-        if (fiiProfileError) throw fiiProfileError
-        const profileList = reminderRecipients([...(profiles || []), ...(fiiProfile ? [fiiProfile] : [])])
+        const profileList = reminderRecipients(profiles || [])
         const profileIds = profileList.map((p: any) => p.id)
         if (!profileIds.length) continue
         const { data: online, error: onlineError } = await admin.from('status_tecnicos')
