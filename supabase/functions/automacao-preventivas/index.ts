@@ -90,7 +90,8 @@ Deno.serve(async (req: Request) => {
     for (const p of preventivas || []) {
       const due = String(p.data_prevista || '').slice(0, 10)
       if (!/^\d{4}-\d{2}-\d{2}$/.test(due)) continue
-      const start = notificationStart(due)
+      const intervalo = Math.max(1, Number(p.intervalo_dias) || 30)
+      const start = notificationStart(due, intervalo)
       if (!start) { ignoradas++; continue }
       if (today < start) continue
       const records = machineRecords(p, machines || [])
@@ -100,7 +101,25 @@ Deno.serve(async (req: Request) => {
         ignoradas++
         continue
       }
-      const deadline = new Date(deadlineFor(start)).toISOString()
+      // Reaproveita uma execução existente se o agendador tiver sido interrompido.
+      const { data: cicloExistente, error: cicloError } = await admin.from('preventiva_execucoes')
+        .select('id,os_id').eq('preventiva_id', p.id).eq('data_vencimento', due).maybeSingle()
+      if (cicloError) throw cicloError
+      if (!cicloExistente) {
+        const { data: pendente, error: pendenteError } = await admin.from('os').select('id')
+          .eq('preventiva_id', p.id).in('status', ['Aberta', 'Em Atendimento', 'Pausada'])
+          .order('id', { ascending: true }).limit(1).maybeSingle()
+        if (pendenteError) throw pendenteError
+        if (pendente) {
+          // Não cria execução/O.S. para o dia perdido; o atraso fica no histórico
+          // da única O.S. pendente, e o calendário avança sem acumular vencimentos.
+          const { error: avancarPendenteError } = await admin.from('preventivas')
+            .update({ data_prevista: addDays(due, intervalo) }).eq('id', p.id).eq('data_prevista', due)
+          if (avancarPendenteError) throw avancarPendenteError
+          continue
+        }
+      }
+      const deadline = new Date(deadlineFor(start, intervalo)).toISOString()
       const { data: inserted, error: insertError } = await admin.from('preventiva_execucoes')
         .upsert({
           preventiva_id: p.id, data_vencimento: due, data_geracao: start,
@@ -144,6 +163,21 @@ Deno.serve(async (req: Request) => {
           execution.os_id = existingOS.id
           vinculadas++
         } else {
+          // Protege também contra uma O.S. aberta de ciclo anterior.
+          const { data: outraPendente, error: outraPendenteError } = await admin.from('os').select('id')
+            .eq('preventiva_id', p.id).in('status', ['Aberta', 'Em Atendimento', 'Pausada'])
+            .order('id', { ascending: true }).limit(1).maybeSingle()
+          if (outraPendenteError) throw outraPendenteError
+          if (outraPendente) {
+            const { error: cancelarExecucaoError } = await admin.from('preventiva_execucoes')
+              .update({ status: 'cancelada', geracao_claim_em: null, atualizado_em: now.toISOString() })
+              .eq('id', execution.id).is('os_id', null)
+            if (cancelarExecucaoError) throw cancelarExecucaoError
+            const { error: avancarPendenteError } = await admin.from('preventivas')
+              .update({ data_prevista: addDays(due, intervalo) }).eq('id', p.id).eq('data_prevista', due)
+            if (avancarPendenteError) throw avancarPendenteError
+            continue
+          }
           const stale = new Date(now.getTime() - 5 * 60 * 1000).toISOString()
           let claim = await admin.from('preventiva_execucoes')
             .update({ status: 'gerando', geracao_claim_em: now.toISOString(), atualizado_em: now.toISOString() })
@@ -195,7 +229,6 @@ Deno.serve(async (req: Request) => {
       }
       // Avança a próxima data após a execução possuir uma O.S. vinculada.
       if (execution.os_id) {
-        const intervalo = Math.max(1, Number(p.intervalo_dias) || 30)
         const { error: avancarError } = await admin.from('preventivas')
           .update({ data_prevista: addDays(due, intervalo) })
           .eq('id', p.id).eq('data_prevista', due)
@@ -307,14 +340,13 @@ Deno.serve(async (req: Request) => {
             }
           }
         }
-        continue
       }
 
       const preventivaConfig = (preventivas || []).find((p: any) => Number(p.id) === Number(execution.preventiva_id))
       const horariosAtivos = configuredReminderTimes(preventivaConfig?.horarios_disparo)
       const slotsVencidos = preventivaConfig?.alarme_ativo === false
         ? []
-        : dueReminderSlots(horariosAtivos, now)
+        : dueReminderSlots(horariosAtivos, now, Number(preventivaConfig?.intervalo_dias) <= 1)
       for (const { slotKey } of slotsVencidos) {
         // A lista é formada apenas pelo responsável e pela equipe cadastrada.
         // A filtragem por perfil/ID mantém os demais gestores fora dos lembretes normais.

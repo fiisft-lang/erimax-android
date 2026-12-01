@@ -19,6 +19,9 @@ Deno.test('disparo reconhece minutos livres dentro da janela de cinco minutos e 
     { time: '18:05', slotKey: '2026-11-26-1805' },
   ], 'processa todos os horários vencidos sem duplicar o identificador')
   assertEquals(dueReminderSlots(['18:00'], now), [], 'não repete horário fora da janela')
+  const saturday = new Date('2026-11-28T21:05:00.000Z')
+  assertEquals(dueReminderSlots(['18:05'], saturday), [], 'preventivas não diárias não disparam no sábado')
+  assertEquals(dueReminderSlots(['18:05'], saturday, true).length, 1, 'preventiva diária dispara também no sábado')
 })
 
 Deno.test('vencimentos de segunda a quarta usam a janela fixa de segunda a quarta', () => {
@@ -30,17 +33,19 @@ Deno.test('vencimentos de segunda a quarta usam a janela fixa de segunda a quart
 Deno.test('janela começa na quinta para vencimentos de quinta a sábado', () => {
   assertEquals(notificationStart('2026-11-26'), '2026-11-26', 'quinta-feira')
   assertEquals(notificationStart('2026-11-27'), '2026-11-26', 'sexta-feira')
-  assertEquals(notificationStart('2026-11-28'), '2026-11-26', 'sábado')
-  assertEquals(notificationStart('2026-11-29'), '2026-11-30', 'domingo é adiantado para segunda-feira e entra no ciclo de segunda a quarta')
+  assertEquals(notificationStart('2026-11-28'), '2026-11-30', 'sábado é transferido para segunda-feira')
+  assertEquals(notificationStart('2026-11-29'), '2026-11-30', 'domingo é adiantado para segunda-feira')
+  assertEquals(notificationStart('2026-11-28', 1), '2026-11-28', 'preventiva diária mantém o próprio dia')
 })
 
 Deno.test('prazo termina às 23:59:59 do terceiro dia local', () => {
   assertEquals(new Date(deadlineFor('2026-11-23')).toISOString(), '2026-11-26T02:59:59.000Z', 'ciclo segunda a quarta')
-  assertEquals(new Date(deadlineFor('2026-11-26')).toISOString(), '2026-11-29T02:59:59.000Z', 'ciclo quinta a sábado')
+  assertEquals(new Date(deadlineFor('2026-11-26')).toISOString(), '2026-11-28T02:59:59.000Z', 'ciclo quinta a sexta')
+  assertEquals(new Date(deadlineFor('2026-11-26', 1)).toISOString(), '2026-11-27T02:59:59.000Z', 'preventiva diária vence no fim do próprio dia')
 })
 
 Deno.test('limite exclusivo inclui todo o sábado sem alcançar domingo', () => {
-  assertEquals(cycleEndExclusive('2026-11-26'), '2026-11-29T00:00:00-03:00', 'fim do ciclo quinta a sábado')
+  assertEquals(cycleEndExclusive('2026-11-26'), '2026-11-28T00:00:00-03:00', 'fim do ciclo quinta a sexta')
 })
 
 Deno.test('horário local respeita America/Sao_Paulo', () => {
