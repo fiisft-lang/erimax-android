@@ -1,10 +1,10 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { SignJWT, importPKCS8 } from 'https://esm.sh/jose@5'
-import { TZ, localParts, notificationStart, deadlineFor, cycleEndExclusive, machineRecords, uniqueTeam, reminderRecipients, configuredReminderTimes, dueReminderSlots } from './logic.ts'
+import { addDays, TZ, localParts, notificationStart, deadlineFor, cycleEndExclusive, machineRecords, uniqueTeam, reminderRecipients, configuredReminderTimes, dueReminderSlots } from './logic.ts'
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-scheduler-secret',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 }
 const json = (body: unknown, status = 200) =>
@@ -63,7 +63,26 @@ Deno.serve(async (req: Request) => {
   try {
     const auth = req.headers.get('Authorization') || ''
     const jwt = auth.startsWith('Bearer ') ? auth.slice(7) : ''
-    if (!jwt || parseClaims(jwt).role !== 'service_role') return json({ erro: 'Acesso restrito ao agendador.' }, 403)
+    const role = jwt ? parseClaims(jwt).role : ''
+    let authorized = role === 'service_role'
+
+    // Mantém o acesso administrativo usado pelo GitHub Actions.
+    // O cron do Supabase entra com JWT anon válido + segredo exclusivo validado no banco.
+    if (!authorized && (!jwt || role === 'anon')) {
+      const schedulerSecret = req.headers.get('x-scheduler-secret') || ''
+      const publicUrl = Deno.env.get('SUPABASE_URL')
+      const anonKey = Deno.env.get('SUPABASE_ANON_KEY')
+      if (schedulerSecret && publicUrl && anonKey) {
+        const verifier = createClient(publicUrl, anonKey, {
+          auth: { persistSession: false, autoRefreshToken: false },
+        })
+        const { data, error } = await verifier.rpc('verify_preventive_scheduler_secret', {
+          candidate: schedulerSecret,
+        })
+        authorized = !error && data === true
+      }
+    }
+    if (!authorized) return json({ erro: 'Acesso restrito ao agendador.' }, 403)
 
     const url = Deno.env.get('SUPABASE_URL')
     const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
@@ -125,7 +144,14 @@ Deno.serve(async (req: Request) => {
           .in('status', ['Aberta', 'Em Atendimento', 'Pausada', 'Concluída', 'Cancelada'])
           .order('id', { ascending: true }).limit(1).maybeSingle()
         if (existingError) throw existingError
+        let osJaVinculada = false
         if (existingOS) {
+          const { data: vinculoExistente, error: vinculoError } = await admin.from('preventiva_execucoes')
+            .select('id').eq('os_id', existingOS.id).maybeSingle()
+          if (vinculoError) throw vinculoError
+          osJaVinculada = Boolean(vinculoExistente && Number(vinculoExistente.id) !== Number(execution.id))
+        }
+        if (existingOS && !osJaVinculada) {
           const status = existingOS.status === 'Concluída' ? 'concluida' : existingOS.status === 'Cancelada' ? 'cancelada' : 'aberta'
           const { error: prazoError } = await admin.from('os')
             .update({ prazo_preventiva_em: deadline }).eq('id', existingOS.id)
@@ -134,6 +160,7 @@ Deno.serve(async (req: Request) => {
             .update({ os_id: existingOS.id, status, gerada_em: now.toISOString(), geracao_claim_em: null, atualizado_em: now.toISOString() })
             .eq('id', execution.id).is('os_id', null)
           if (error) throw error
+          execution.os_id = existingOS.id
           vinculadas++
         } else {
           const stale = new Date(now.getTime() - 5 * 60 * 1000).toISOString()
@@ -180,9 +207,19 @@ Deno.serve(async (req: Request) => {
               .update({ os_id: os.id, gerada_em: now.toISOString(), status: 'aberta', geracao_claim_em: null, atualizado_em: now.toISOString() })
               .eq('id', execution.id).is('os_id', null)
             if (linkError) throw linkError
+            execution.os_id = os.id
             geradas++
           }
         }
+      }
+      // Avança a próxima data somente depois de existir uma O.S. vinculada.
+      // O filtro pela data atual evita sobrescrever uma alteração feita no cadastro.
+      if (execution.os_id) {
+        const intervalo = Math.max(1, Number(p.intervalo_dias) || 30)
+        const { error: avancarError } = await admin.from('preventivas')
+          .update({ data_prevista: addDays(due, intervalo) })
+          .eq('id', p.id).eq('data_prevista', due)
+        if (avancarError) throw avancarError
       }
     }
 
@@ -307,7 +344,14 @@ Deno.serve(async (req: Request) => {
         const { data: profiles, error: profileError } = await admin.from('perfis')
           .select('id,nome,perfil').in('nome', teamNames)
         if (profileError) throw profileError
-        const profileList = reminderRecipients(profiles || [])
+        // Fii recebe todos os lembretes preventivos como gestor de acompanhamento,
+        // mesmo quando não faz parte da equipe cadastrada na O.S.
+        const { data: fiiProfile, error: fiiProfileError } = await admin.from('perfis')
+          .select('id,nome,perfil')
+          .eq('id', 'e978d5b1-9382-41de-be43-549a4e1e081e')
+          .maybeSingle()
+        if (fiiProfileError) throw fiiProfileError
+        const profileList = reminderRecipients([...(profiles || []), ...(fiiProfile ? [fiiProfile] : [])])
         const profileIds = profileList.map((p: any) => p.id)
         if (!profileIds.length) continue
         const { data: online, error: onlineError } = await admin.from('status_tecnicos')
