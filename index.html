@@ -15171,10 +15171,12 @@ async function ajustarQuantidadeAlmox(id){
  if(!gestorAlmox())return alert('Acesso exclusivo do Gestor.');
  const m=ALMOX_MATERIAIS.find(x=>String(x.id)===String(id)&&x.ativo!==false);
  if(!m)return alert('Material não encontrado. Atualize o estoque e tente novamente.');
- const saldoAtual=Math.max(0,Number(m.quantidade_atual)||0);
- const resposta=prompt('AJUSTE POR CONTAGEM FÍSICA\\n\\nMaterial: '+m.nome+'\\nSaldo atual no sistema: '+saldoAtual.toLocaleString('pt-BR')+' '+(m.unidade||'')+'\\n\\nInforme a quantidade REAL encontrada:',String(saldoAtual));
+ const {data:registro,error:erroLeitura}=await _supabase.from('almox_materiais').select('quantidade_atual').eq('id',m.id).maybeSingle();
+ if(erroLeitura||!registro)return alert('Não foi possível consultar o saldo atual. Tente novamente.');
+ const saldoAtual=Math.max(0,Number(registro.quantidade_atual)||0);
+ const resposta=prompt('AJUSTE POR CONTAGEM FÍSICA\n\nMaterial: '+m.nome+'\nSaldo atual no sistema: '+saldoAtual.toLocaleString('pt-BR')+' '+(m.unidade||'')+'\n\nInforme a quantidade REAL encontrada:',String(saldoAtual));
  if(resposta===null)return;
- const texto=String(resposta).trim().replace(/\\s/g,'').replace(/\\.(?=\\d{3}(?:\\D|$))/g,'').replace(',','.');
+ const texto=String(resposta).trim().replace(',','.');
  const novoSaldo=Number(texto);
  if(!texto||!Number.isFinite(novoSaldo)||novoSaldo<0||novoSaldo>999999999){alert('Informe uma quantidade válida, igual ou maior que zero.');return;}
  if(Math.abs(novoSaldo-saldoAtual)<0.0005){alert('A contagem já confere com o saldo do sistema. Nenhum ajuste foi necessário.');return;}
@@ -15185,11 +15187,11 @@ async function ajustarQuantidadeAlmox(id){
  const diferenca=Math.abs(novoSaldo-saldoAtual);
  const tipo=novoSaldo===0?'saida':'ajuste';
  const quantidade=novoSaldo===0?saldoAtual:novoSaldo;
- const resumo='Material: '+m.nome+'\\nSaldo anterior: '+saldoAtual.toLocaleString('pt-BR')+' '+(m.unidade||'')+'\\nQuantidade contada: '+novoSaldo.toLocaleString('pt-BR')+' '+(m.unidade||'')+'\\nDiferença: '+(novoSaldo>saldoAtual?'+':'−')+diferenca.toLocaleString('pt-BR')+' '+(m.unidade||'');
- if(!await erimaxConfirm('Confirmar correção por contagem física?\\n\\n'+resumo+'\\n\\nO histórico registrará o saldo anterior, o novo saldo e o motivo informado.'))return;
+ const resumo='Material: '+m.nome+'\nSaldo anterior: '+saldoAtual.toLocaleString('pt-BR')+' '+(m.unidade||'')+'\nQuantidade contada: '+novoSaldo.toLocaleString('pt-BR')+' '+(m.unidade||'')+'\nDiferença: '+(novoSaldo>saldoAtual?'+':'−')+diferenca.toLocaleString('pt-BR')+' '+(m.unidade||'');
+ if(!await erimaxConfirm('Confirmar correção por contagem física?\n\n'+resumo+'\n\nO histórico registrará o saldo anterior, o novo saldo e o motivo informado.'))return;
  const {error}=await _supabase.from('almox_movimentacoes').insert({material_id:m.id,tipo,quantidade,motivo:'Ajuste por contagem física — '+motivo,os_id:null,criado_por:MEU_ID});
  if(error){console.error('Erro ao ajustar quantidade do almoxarifado:',error);alert('Não foi possível ajustar o saldo: '+error.message);return;}
- alert('Quantidade corrigida e registrada no histórico.\\nNovo saldo: '+novoSaldo.toLocaleString('pt-BR')+' '+(m.unidade||''));
+ alert('Quantidade corrigida e registrada no histórico.\nNovo saldo: '+novoSaldo.toLocaleString('pt-BR')+' '+(m.unidade||''));
  await carregarAlmoxarifado();
 }
 function gestorAlmox(){return !!(PERFIL&&PERFIL.perfil==='gestor'&&MEU_ID)}
