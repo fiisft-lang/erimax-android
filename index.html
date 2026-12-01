@@ -8206,6 +8206,84 @@ body .tbl-wrap td{color:#344d5e}
 }
 @keyframes almoxPageIn{from{opacity:.75;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 </style>
+
+<style id="erimax-identidade-login-cabecalho-20261201">
+:root{--primary:#1555a8;--primary-dark:#103d78;--secondary:#f07800}
+body{background:#f3f6fa}
+header{
+ min-height:70px;height:auto;padding:10px clamp(16px,3vw,34px);
+ background:linear-gradient(105deg,#0d3973 0%,#1555a8 68%,#174987 100%)!important;
+ color:#fff!important;border:0!important;border-bottom:4px solid #f07800!important;
+ box-shadow:0 6px 22px rgba(9,42,83,.2)!important;
+}
+header img.logo{height:48px!important;width:210px!important;max-width:48vw!important;object-fit:contain!important}
+header .hd{color:#fff!important}
+header #btnVoltarSistema,header #btnMenuLateral{color:#fff!important}
+header #btnVoltarSistema{background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.25)!important}
+header .menu-caption{color:#fff}
+#login{
+ overflow:auto;isolation:isolate;
+ background:
+  radial-gradient(ellipse at 82% 18%,rgba(240,120,0,.20),transparent 30%),
+  radial-gradient(ellipse at 12% 86%,rgba(21,85,168,.14),transparent 34%),
+  linear-gradient(135deg,#edf3fa 0%,#f7f9fc 58%,#fff4e8 100%)!important;
+}
+#login::before{
+ content:"";position:absolute;inset:0;z-index:-1;opacity:.22;
+ background-image:linear-gradient(rgba(21,85,168,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(21,85,168,.12) 1px,transparent 1px);
+ background-size:38px 38px;
+ mask-image:linear-gradient(130deg,#000,transparent 75%);
+}
+#login .box{
+ width:min(100%,430px)!important;max-height:min(92vh,780px)!important;
+ padding:clamp(25px,5vw,38px)!important;
+ border:1px solid rgba(255,255,255,.14)!important;border-top:5px solid #f07800!important;
+ border-radius:24px!important;
+ background:linear-gradient(150deg,#123f7d 0%,#0d2f60 100%)!important;
+ box-shadow:0 28px 75px rgba(10,43,82,.28),0 8px 22px rgba(10,43,82,.12)!important;
+ color:#fff!important;
+}
+#login .box img.logo{
+ display:block;max-width:330px!important;width:94%!important;max-height:120px!important;
+ height:auto!important;object-fit:contain!important;margin:0 auto 25px!important;
+ filter:drop-shadow(0 5px 12px rgba(0,0,0,.14));
+}
+#login .box h2{color:#fff!important;text-align:left!important;font-size:1.55rem!important;font-weight:800!important;margin-bottom:23px!important}
+#login .box h2::after{content:"Acesse sua conta para continuar";display:block;margin-top:7px;color:#c5d7ee;font-size:.78rem;font-weight:500;letter-spacing:0}
+#login label{color:#dce9f8!important;font-weight:750}
+#login input{
+ min-height:50px!important;padding:13px 15px!important;border:1px solid #d5e1ef!important;
+ border-radius:12px!important;background:#fff!important;color:#173b66!important;
+}
+#login input:focus{outline:3px solid rgba(240,120,0,.24);border-color:#f07800!important}
+#login .btn-submit{
+ min-height:51px!important;width:100%;margin-top:7px!important;border:0!important;border-radius:12px!important;
+ background:linear-gradient(105deg,#f07800,#ff941f)!important;color:#fff!important;
+ font-size:.98rem!important;font-weight:850!important;letter-spacing:.025em;
+ box-shadow:0 8px 18px rgba(240,120,0,.23);
+}
+#login .btn-submit:active{transform:translateY(1px)}
+#lgErro{color:#ffd1c2!important}
+.user-bar{background:#eaf1fa!important;color:#194d87!important;border-bottom:1px solid #d9e5f3!important}
+@media(min-width:900px){
+ #login{justify-content:flex-end!important;padding:38px clamp(8%,12vw,190px)!important}
+ #login::after{
+  content:"GESTÃO\A INTELIGENTE\A DE MANUTENÇÃO";
+  white-space:pre;position:absolute;left:9%;top:50%;transform:translateY(-50%);
+  color:#164b8d;font-size:clamp(28px,3.2vw,48px);line-height:1.18;font-weight:900;
+  letter-spacing:-.035em;max-width:38vw;text-shadow:0 2px 0 rgba(255,255,255,.5);
+ }
+ #login .box{margin-right:2vw}
+}
+@media(max-width:600px){
+ header{min-height:62px;padding:8px 13px}
+ header img.logo{height:42px!important;width:178px!important;max-width:52vw!important}
+ #login{padding:18px!important}
+ #login .box{border-radius:20px!important;padding:25px 21px!important}
+ #login .box img.logo{width:100%!important;max-width:290px!important}
+}
+@media(prefers-reduced-motion:reduce){#login *,header *{transition:none!important;animation:none!important}}
+</style>
 </head>
 <body>
 <header><button id="btnVoltarSistema" type="button" onclick="voltarSistema()" aria-label="Voltar para a tela anterior" style="display:none;align-items:center;gap:7px;min-height:40px;padding:8px 12px;border:1px solid #d6e0e8;border-radius:9px;background:#fff;color:#244e68;font-size:.82rem;font-weight:750;white-space:nowrap">← <span>Voltar</span></button><div class="menu-control"><button id="btnMenuLateral" class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" onclick="alternarMenuLateral()"><span></span><span></span><span></span></button><span class="menu-caption" aria-hidden="true">Menu</span></div><img class="logo" alt="ERIMAX"></header><div id="menuBackdrop" onclick="fecharMenuLateral()" aria-hidden="true"></div>
@@ -8734,7 +8812,7 @@ function atualizarNavegacaoMobileEriMax(id){
 <script src="ota-update.js"></script>
 <script>
 if(window.Capacitor?.isNativePlatform?.())document.documentElement.classList.add('erimax-app-android');
-const LOGO='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 145" role="img" aria-label="ERIMAX Produtos para Sa&#xFA;de"><rect width="430" height="145" fill="none"/><text x="4" y="99" fill="#F28B00" font-family="Arial,Helvetica,sans-serif" font-size="100" font-weight="900" letter-spacing="-6">ERIMA<tspan dx="14" fill="#1677C8">X</tspan></text><text x="8" y="137" fill="#858585" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="800" letter-spacing=".25">PRODUTOS PARA SA&#xDA;DE</text></svg>');
+const LOGO='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 170" role="img" aria-label="ERIMAX Produtos para Saúde"><text x="4" y="105" fill="#F07800" font-family="Arial,Helvetica,sans-serif" font-size="105" font-weight="900" letter-spacing="-7">ERIMA</text><path d="M458 29 L510 83 L458 137" fill="none" stroke="#1455AE" stroke-width="43" stroke-linecap="round" stroke-linejoin="round"/><path d="M548 54 L517 83 L548 112" fill="none" stroke="#F07800" stroke-width="37" stroke-linecap="round" stroke-linejoin="round"/><text x="10" y="151" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="800" letter-spacing="2.2">PRODUTOS PARA SAÚDE</text></svg>');
 document.querySelectorAll('img.logo').forEach(i=>i.src=LOGO);
 const SUPABASE_URL='https://qzjbpvgedfpmfnxsvqhu.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_XS5p0uKR2FjCSWGQ-NBcTQ_EPTWqvZz';
