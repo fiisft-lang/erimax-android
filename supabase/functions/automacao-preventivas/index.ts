@@ -350,13 +350,11 @@ Deno.serve(async (req: Request) => {
         ? []
         : dueReminderSlots(horariosAtivos, now, Number(preventivaConfig?.intervalo_dias) <= 1)
       for (const { slotKey } of slotsVencidos) {
-        // A lista é formada apenas pelo responsável e pela equipe cadastrada.
-        // A filtragem por perfil/ID mantém os demais gestores fora dos lembretes normais.
-        const teamNames = [...new Set([os.tecnico, ...(Array.isArray(os.tecnicos_participantes) ? os.tecnicos_participantes : [])]
-          .filter((x: unknown) => typeof x === 'string' && x.trim()))]
-        if (!teamNames.length) continue
+        // Lembretes preventivos são enviados a todos os técnicos elegíveis,
+        // não apenas ao responsável/participantes cadastrados nesta O.S.
+        // reminderRecipients mantém gestores comuns e outros perfis fora.
         const { data: profiles, error: profileError } = await admin.from('perfis')
-          .select('id,nome,perfil').in('nome', teamNames)
+          .select('id,nome,perfil')
         if (profileError) throw profileError
         const profileList = reminderRecipients(profiles || [])
         const profileIds = profileList.map((p: any) => p.id)
