@@ -1,6 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { SignJWT, importPKCS8 } from 'https://esm.sh/jose@5'
-import { addDays, TZ, localParts, notificationStart, deadlineFor, cycleEndExclusive, machineRecords, uniqueTeam, reminderRecipients, configuredReminderTimes, dueReminderSlots } from './logic.ts'
+import { addDays, TZ, localParts, notificationStart, deadlineFor, cycleEndExclusive, machineRecords, uniqueTeam, reminderRecipients, configuredReminderTimes, dueReminderSlots, shouldAdvancePreventiveDate } from './logic.ts'
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -115,9 +115,13 @@ Deno.serve(async (req: Request) => {
         if (pendente) {
           // Não cria execução/O.S. para o dia perdido; o atraso fica no histórico
           // da única O.S. pendente, e o calendário avança sem acumular vencimentos.
-          const { error: avancarPendenteError } = await admin.from('preventivas')
-            .update({ data_prevista: addDays(due, intervalo) }).eq('id', p.id).eq('data_prevista', due)
-          if (avancarPendenteError) throw avancarPendenteError
+          if (shouldAdvancePreventiveDate(due, configuredReminderTimes(p.horarios_disparo), now)) {
+            if (shouldAdvancePreventiveDate(due, configuredReminderTimes(p.horarios_disparo), now)) {
+              const { error: avancarPendenteError } = await admin.from('preventivas')
+                .update({ data_prevista: addDays(due, intervalo) }).eq('id', p.id).eq('data_prevista', due)
+              if (avancarPendenteError) throw avancarPendenteError
+            }
+          }
           continue
         }
       }
@@ -228,13 +232,6 @@ Deno.serve(async (req: Request) => {
             geradas++
           }
         }
-      }
-      // Avança a próxima data após a execução possuir uma O.S. vinculada.
-      if (execution.os_id) {
-        const { error: avancarError } = await admin.from('preventivas')
-          .update({ data_prevista: addDays(due, intervalo) })
-          .eq('id', p.id).eq('data_prevista', due)
-        if (avancarError) throw avancarError
       }
     }
 
@@ -437,6 +434,18 @@ Deno.serve(async (req: Request) => {
             .eq('id', claim.id).eq('status', 'processando')
           throw error
         }
+      }
+
+      // Mantém a data prevista durante os horários de alerta e só avança
+      // depois que o último horário configurado do dia do vencimento passou.
+      if (execution.os_id && shouldAdvancePreventiveDate(
+        String(execution.data_vencimento).slice(0, 10), horariosAtivos, now,
+      )) {
+        const { error: avancarError } = await admin.from('preventivas')
+          .update({ data_prevista: addDays(String(execution.data_vencimento).slice(0, 10), Number(preventivaConfig?.intervalo_dias) || 30) })
+          .eq('id', execution.preventiva_id)
+          .eq('data_prevista', String(execution.data_vencimento).slice(0, 10))
+        if (avancarError) throw avancarError
       }
     }
 
