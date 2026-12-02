@@ -30,7 +30,9 @@ Deno.test('data prevista só avança depois do último alerta configurado', () =
   assertEquals(shouldAdvancePreventiveDate('2026-12-01', times, new Date('2026-12-02T00:50:00.000Z')), true, 'às 21h50 em Brasília libera o avanço')
   assertEquals(shouldAdvancePreventiveDate('2026-12-01', times, new Date('2026-12-02T00:51:00.000Z')), true, 'depois do último alerta libera o avanço')
   assertEquals(shouldAdvancePreventiveDate('2026-12-02', times, new Date('2026-12-02T00:49:00.000Z')), false, 'não avança antes do último horário do dia de vencimento')
-  assertEquals(shouldAdvancePreventiveDate('2026-12-01', times, new Date('2026-12-03T12:00:00.000Z')), true, 'recupera o calendário se a automação ficou parada e o dia passou')
+  assertEquals(shouldAdvancePreventiveDate('2026-12-01', times, new Date('2026-12-02T12:00:00.000Z')), false, 'mesmo com data vencida, aguarda o último alerta do dia corrente')
+  assertEquals(shouldAdvancePreventiveDate('2026-12-01', times, new Date('2026-12-02T00:50:00.000Z')), true, 'recupera o calendário após o último alerta do dia corrente')
+  assertEquals(shouldAdvancePreventiveDate('2026-12-01', times, new Date('2026-12-03T12:00:00.000Z')), false, 'continua aguardando o último alerta do dia atual quando a automação ficou parada')
 })
 
 Deno.test('vencimentos de segunda a quarta usam a janela fixa de segunda a quarta', () => {
