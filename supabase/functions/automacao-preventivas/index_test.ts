@@ -1,4 +1,4 @@
-import { configuredReminderTimes, dueReminderSlots, cycleEndExclusive, deadlineFor, localParts, machineRecords, notificationStart, reminderRecipients, uniqueTeam } from './logic.ts'
+import { configuredReminderTimes, dueReminderSlots, cycleEndExclusive, deadlineFor, localParts, machineRecords, notificationStart, reminderRecipients, shouldAdvancePreventiveDate, uniqueTeam } from './logic.ts'
 
 function assertEquals(actual: unknown, expected: unknown, message: string) {
   if (JSON.stringify(actual) !== JSON.stringify(expected)) {
@@ -22,6 +22,15 @@ Deno.test('disparo reconhece minutos livres dentro da janela de cinco minutos e 
   const saturday = new Date('2026-11-28T21:05:00.000Z')
   assertEquals(dueReminderSlots(['18:05'], saturday), [], 'preventivas não diárias não disparam no sábado')
   assertEquals(dueReminderSlots(['18:05'], saturday, true).length, 1, 'preventiva diária dispara também no sábado')
+})
+
+Deno.test('data prevista só avança depois do último alerta configurado', () => {
+  const times = ['08:00', '12:00', '21:50']
+  assertEquals(shouldAdvancePreventiveDate('2026-12-01', times, new Date('2026-12-02T00:49:00.000Z')), false, 'antes das 21h50 em Brasília mantém a data')
+  assertEquals(shouldAdvancePreventiveDate('2026-12-01', times, new Date('2026-12-02T00:50:00.000Z')), true, 'às 21h50 em Brasília libera o avanço')
+  assertEquals(shouldAdvancePreventiveDate('2026-12-01', times, new Date('2026-12-02T00:51:00.000Z')), true, 'depois do último alerta libera o avanço')
+  assertEquals(shouldAdvancePreventiveDate('2026-12-02', times, new Date('2026-12-02T00:49:00.000Z')), false, 'não avança antes do último horário do dia de vencimento')
+  assertEquals(shouldAdvancePreventiveDate('2026-12-01', times, new Date('2026-12-03T12:00:00.000Z')), true, 'recupera o calendário se a automação ficou parada e o dia passou')
 })
 
 Deno.test('vencimentos de segunda a quarta usam a janela fixa de segunda a quarta', () => {
