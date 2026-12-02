@@ -52,8 +52,10 @@ export function dueReminderSlots(times: string[], now: Date, daily = false): { t
 export function shouldAdvancePreventiveDate(due: string, times: string[], now: Date): boolean {
   const parts = localParts(now)
   const today = `${parts.year}-${parts.month}-${parts.day}`
-  if (today > due) return true
   if (today < due || !times.length) return false
+  // Mesmo quando a data já venceu, o calendário só avança após o último
+  // horário de alerta do dia corrente. Isso mantém o ciclo estável se houve
+  // uma interrupção do agendador durante o dia anterior.
   const lastReminder = times[times.length - 1]
   return parts.hour + ':' + parts.minute >= lastReminder
 }
