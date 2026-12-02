@@ -116,11 +116,9 @@ Deno.serve(async (req: Request) => {
           // Não cria execução/O.S. para o dia perdido; o atraso fica no histórico
           // da única O.S. pendente, e o calendário avança sem acumular vencimentos.
           if (shouldAdvancePreventiveDate(due, configuredReminderTimes(p.horarios_disparo), now)) {
-            if (shouldAdvancePreventiveDate(due, configuredReminderTimes(p.horarios_disparo), now)) {
-              const { error: avancarPendenteError } = await admin.from('preventivas')
-                .update({ data_prevista: addDays(due, intervalo) }).eq('id', p.id).eq('data_prevista', due)
-              if (avancarPendenteError) throw avancarPendenteError
-            }
+            const { error: avancarPendenteError } = await admin.from('preventivas')
+              .update({ data_prevista: addDays(due, intervalo) }).eq('id', p.id).eq('data_prevista', due)
+            if (avancarPendenteError) throw avancarPendenteError
           }
           continue
         }
@@ -179,9 +177,11 @@ Deno.serve(async (req: Request) => {
               .update({ status: 'cancelada', geracao_claim_em: null, atualizado_em: now.toISOString() })
               .eq('id', execution.id).is('os_id', null)
             if (cancelarExecucaoError) throw cancelarExecucaoError
-            const { error: avancarPendenteError } = await admin.from('preventivas')
-              .update({ data_prevista: addDays(due, intervalo) }).eq('id', p.id).eq('data_prevista', due)
-            if (avancarPendenteError) throw avancarPendenteError
+            if (shouldAdvancePreventiveDate(due, configuredReminderTimes(p.horarios_disparo), now)) {
+              const { error: avancarPendenteError } = await admin.from('preventivas')
+                .update({ data_prevista: addDays(due, intervalo) }).eq('id', p.id).eq('data_prevista', due)
+              if (avancarPendenteError) throw avancarPendenteError
+            }
             continue
           }
           const stale = new Date(now.getTime() - 5 * 60 * 1000).toISOString()
