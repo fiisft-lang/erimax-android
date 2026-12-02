@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EriMax • Fechamento da produção — Preview</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#183247;background:#f2f6f9;--navy:#15384f;--teal:#147b83;--line:#dce6ec;--muted:#687d8b;--paper:#fff;--soft:#edf5f7}
+*{box-sizing:border-box}body{margin:0}.wrap{max-width:1180px;margin:auto;padding:24px}.top{background:linear-gradient(120deg,#12364e,#176d76);color:white;border-radius:20px;padding:26px;display:flex;justify-content:space-between;gap:18px;align-items:center}.eyebrow{font-size:11px;letter-spacing:.13em;font-weight:800;opacity:.78}.top h1{margin:8px 0;font-size:clamp(24px,4vw,34px)}.top p{margin:0;color:#d7e8eb;max-width:680px;font-size:14px}.tag{border:1px solid #ffffff55;border-radius:999px;padding:8px 12px;font-size:11px;font-weight:800;white-space:nowrap}.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:16px;box-shadow:0 5px 18px #1832470a}.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end}.field label{display:block;font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--muted);margin-bottom:6px}.field input,.field select{width:100%;padding:11px;border:1px solid #cbd9e1;border-radius:10px;font:inherit;color:#183247;background:white}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:0;border-radius:10px;padding:11px 15px;background:var(--teal);color:white;font-weight:800;cursor:pointer}.btn.alt{background:#e8eff3;color:#24475b}.hint{font-size:12px;color:var(--muted);margin:12px 0 0}.section-head{display:flex;justify-content:space-between;gap:12px;align-items:end;margin:25px 2px 10px}.section-head h2{font-size:17px;margin:0;color:var(--navy)}.section-head p{font-size:12px;color:var(--muted);margin:4px 0 0}.section-no{font-size:11px;color:var(--teal);font-weight:900;letter-spacing:.1em}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.kpi{background:white;border:1px solid var(--line);border-radius:14px;padding:15px}.kpi small{display:block;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.07em}.kpi strong{display:block;font-size:25px;color:var(--navy);margin:8px 0 3px}.kpi span{font-size:11px;color:var(--muted)}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card-title{font-size:14px;color:var(--navy);margin:0 0 4px}.sub{font-size:11px;color:var(--muted);margin:0 0 14px}.empty{border:1px dashed #b8cbd5;border-radius:12px;padding:22px;text-align:center;color:var(--muted);font-size:12px;background:#f9fbfc}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;min-width:620px;font-size:12px}th{text-align:left;background:#edf4f6;color:#506978;font-size:10px;letter-spacing:.06em;padding:11px;white-space:nowrap}td{padding:11px;border-top:1px solid var(--line);vertical-align:top}tbody tr:nth-child(even){background:#fafcfd}.rank{font-weight:900;color:var(--teal)}.note{background:#fff9e9;border:1px solid #f0dfb3;color:#735b23;border-radius:12px;padding:12px;font-size:11px;line-height:1.5}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.tab{padding:9px 12px;border-radius:999px;background:#e5edf1;color:#476171;font-size:11px;font-weight:800}.tab.active{background:#d9eff0;color:#11666d}.foot{font-size:11px;color:var(--muted);text-align:center;margin:22px 0}.hidden{display:none!important}
+@media(max-width:760px){.wrap{padding:13px}.top{padding:20px;display:block}.tag{display:inline-block;margin-top:14px}.filters{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.section-head{align-items:start;flex-direction:column}}
+@media print{body{background:white}.wrap{max-width:none;padding:0}.top{border-radius:0}.panel,.kpi{box-shadow:none;break-inside:avoid}.actions,.tabs{display:none!important}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div><div class="eyebrow">ERIMAX • GESTÃO INDUSTRIAL</div><h1>Fechamento da produção</h1><p>Relatório gerencial completo do período, com histórico das ordens, desempenho de atendimento, paradas registradas, reincidências e prioridades para reunião.</p></div><span class="tag">PREVIEW DE DESENVOLVIMENTO</span></header>
+<section class="panel">
+<div class="filters">
+ <div class="field"><label>DATA INICIAL</label><input id="inicio" type="date" value="2026-10-26"></div>
+ <div class="field"><label>DATA FINAL</label><input id="fim" type="date" value="2026-11-25"></div>
+ <div class="field"><label>BASE DO FECHAMENTO</label><select id="base"><option value="abertura">O.S. abertas no período</option><option value="conclusao">O.S. concluídas no período</option></select></div>
+ <div class="actions"><button class="btn" onclick="alert('No sistema integrado, este botão atualizará os dados reais do período.')">Aplicar período</button><button class="btn alt" onclick="window.print()">Imprimir / PDF</button></div>
+</div><p class="hint">O fechamento principal considera somente as datas selecionadas. Preventivas ficam fora dos indicadores, mantendo o critério atual do EriMax.</p>
+</section>
+<div class="tabs"><span class="tab active">Fechamento do período</span><span class="tab">Comparação de meses</span><span class="tab">Histórico detalhado</span><span class="tab">Plano de ação</span></div>
+<div class="section-head"><div><div class="section-no">01 • RESUMO EXECUTIVO</div><h2>Visão geral do período</h2><p>Indicadores principais para abrir a reunião.</p></div></div>
+<div class="grid">
+ <article class="kpi"><small>O.S. NO PERÍODO</small><strong>—</strong><span>Aguardando conexão com os dados reais</span></article>
+ <article class="kpi"><small>O.S. CONCLUÍDAS</small><strong>—</strong><span>Por data efetiva de conclusão</span></article>
+ <article class="kpi"><small>O.S. PENDENTES</small><strong>—</strong><span>Abertas, em andamento ou pausadas</span></article>
+ <article class="kpi"><small>TEMPO PARADO REGISTRADO</small><strong>—</strong><span>Somente intervalos documentados</span></article>
+</div>
+<div class="section-head"><div><div class="section-no">02 • EQUIPE DE MANUTENÇÃO</div><h2>Ranking de O.S. fechadas por técnico</h2><p>Ordenado do maior para o menor número de conclusões no período.</p></div></div>
+<section class="panel"><div class="table-wrap"><table><thead><tr><th>POSIÇÃO</th><th>TÉCNICO RESPONSÁVEL</th><th>O.S. CONCLUÍDAS</th><th>% DOS FECHAMENTOS</th><th>TEMPO MÉDIO DE REPARO</th><th>DETALHES</th></tr></thead><tbody><tr><td colspan="6"><div class="empty">O ranking será preenchido com os registros reais após conectar o relatório ao banco de dados. Técnicos auxiliares serão exibidos à parte, sem duplicar O.S. no ranking principal.</div></td></tr></tbody></table></div></section>
+<div class="two">
+<section class="panel"><h3 class="card-title">Fechamentos por setor</h3><p class="sub">Volume de ordens concluídas e participação no total.</p><div class="empty">Gráfico e totais por setor serão calculados com o período selecionado.</div></section>
+<section class="panel"><h3 class="card-title">Distribuição por situação</h3><p class="sub">Concluídas, abertas, em andamento e pausadas.</p><div class="empty">Aguardando dados reais.</div></section>
+</div>
+<div class="section-head"><div><div class="section-no">03 • PARADAS E DISPONIBILIDADE</div><h2>Impacto na produção</h2><p>Separação entre tempo de resposta, tempo de reparo e parada efetiva da máquina.</p></div></div>
+<div class="two">
+<section class="panel"><h3 class="card-title">Máquinas com maior tempo parado</h3><p class="sub">Ranking por soma dos intervalos de parada registrados.</p><div class="empty">Serão exibidos máquina, setor, horas paradas e quantidade de ocorrências.</div></section>
+<section class="panel"><h3 class="card-title">Histórico de pausas e retomadas</h3><p class="sub">Motivo, responsável, início, retomada e duração de cada pausa.</p><div class="empty">Pausas sem retomada registrada serão identificadas como intervalo em aberto, sem inventar duração.</div></section>
+</div>
+<div class="section-head"><div><div class="section-no">04 • FALHAS E REINCIDÊNCIAS</div><h2>Onde os problemas mais se repetem</h2><p>Causas, máquinas, setores e defeitos recorrentes.</p></div></div>
+<div class="two">
+<section class="panel"><h3 class="card-title">Causas mais frequentes</h3><p class="sub">Quantidade de O.S. por causa registrada.</p><div class="empty">Ranking de causas e problemas recorrentes.</div></section>
+<section class="panel"><h3 class="card-title">Máquinas e setores críticos</h3><p class="sub">Equipamentos com maior número de ocorrências e reincidências.</p><div class="empty">Comparativo por setor, máquina e defeito.</div></section>
+</div>
+<div class="section-head"><div><div class="section-no">05 • HISTÓRICO COMPLETO</div><h2>Ordens de serviço do período</h2><p>Ordem cronológica decrescente, mantendo o número original de cada O.S.</p></div></div>
+<section class="panel"><div class="table-wrap"><table><thead><tr><th>O.S.</th><th>ABERTURA</th><th>CONCLUSÃO</th><th>SETOR / MÁQUINA</th><th>PROBLEMA / CAUSA</th><th>TÉCNICO</th><th>SERVIÇO EXECUTADO</th><th>PEÇAS / MATERIAIS</th><th>PARADAS</th></tr></thead><tbody><tr><td colspan="9"><div class="empty">A listagem completa será carregada diretamente do banco, com todos os campos disponíveis e acesso ao histórico de cada ordem.</div></td></tr></tbody></table></div></section>
+<div class="section-head"><div><div class="section-no">06 • REUNIÃO E ACOMPANHAMENTO</div><h2>Conclusões e plano de ação</h2><p>Pontos que merecem decisão, responsável e prazo.</p></div></div>
+<section class="panel"><div class="note"><b>Critério de integridade dos indicadores:</b> tempo entre abertura e conclusão não será tratado como tempo de máquina parada. A parada efetiva será calculada pelos registros de pausa/retomada e demais eventos de situação que permitam comprovação. Quando não houver registro suficiente, o relatório mostrará “não registrado”. O.S. preventiva não entra nas métricas operacionais.</div><div class="empty" style="margin-top:12px">As recomendações serão geradas a partir das ocorrências reais do período, sem presumir causas ou atribuir produtividade individual apenas pelo volume de O.S.</div></section>
+<p class="foot">EriMax • Prévia visual isolada • Nenhuma alteração foi feita na versão de produção.</p>
+</main></body></html>
