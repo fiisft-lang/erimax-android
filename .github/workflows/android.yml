@@ -13,6 +13,7 @@ on:
       - melhorias-integradas-final-staging
       - ota-atualizacao-android-staging-20261109
       - feat/reabrir-os-em-atendimento-e-voltar-android-20261128
+      - feat/os-alerts-open-over-apps-20261201
     paths-ignore:
       - "ota/**"
 
@@ -100,6 +101,7 @@ jobs:
               for k,v in attrs.items(): el.set(k,v)
               return el
           ensure("uses-permission", {A+"name":"android.permission.USE_FULL_SCREEN_INTENT"})
+          ensure("uses-permission", {A+"name":"android.permission.SYSTEM_ALERT_WINDOW"})
           ensure("uses-permission", {A+"name":"android.permission.FOREGROUND_SERVICE"})
           ensure("uses-permission", {A+"name":"android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"})
           ensure("uses-permission", {A+"name":"android.permission.VIBRATE"})
@@ -169,6 +171,7 @@ jobs:
               public void onCreate(Bundle savedInstanceState) {
                   registerPlugin(EriMaxExportPlugin.class);
                   super.onCreate(savedInstanceState);
+                  requestOverlayPermissionOnce();
                   getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
                       @Override
                       public void handleOnBackPressed() {
@@ -186,7 +189,25 @@ jobs:
                   });
               }
               """
-              source, count = re.subn(pattern, method, source, count=1)
+              helper = """
+              private void requestOverlayPermissionOnce() {
+                  if (android.os.Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this)) return;
+                  android.content.SharedPreferences prefs = getSharedPreferences("erimax_alert_settings", MODE_PRIVATE);
+                  if (prefs.getBoolean("overlay_prompt_shown", false)) return;
+                  prefs.edit().putBoolean("overlay_prompt_shown", true).apply();
+                  new AlertDialog.Builder(this)
+                      .setTitle("Alertas de ordens de serviço")
+                      .setMessage("Para abrir a tela de atendimento da O.S. por cima de outros aplicativos, autorize a opção Exibir sobre outros apps. Se preferir não autorizar, os alertas continuarão pela notificação.")
+                      .setPositiveButton("Autorizar", (dialog, which) -> {
+                          Intent settings = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                              Uri.parse("package:" + getPackageName()));
+                          startActivity(settings);
+                      })
+                      .setNegativeButton("Agora não", null)
+                      .show();
+              }
+              """
+              source, count = re.subn(pattern, method + "\\n" + helper, source, count=1)
               if count != 1:
                   raise SystemExit("Não foi possível registrar EriMaxExportPlugin na MainActivity")
           if "registerPlugin(EriMaxExportPlugin.class)" not in source:
