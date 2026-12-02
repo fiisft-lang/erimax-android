@@ -4,18 +4,12 @@ import { addDays, TZ, localParts, notificationStart, deadlineFor, cycleEndExclus
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-scheduler-secret',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 }
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
 
-function parseClaims(jwt: string) {
-  const part = jwt.split('.')[1]
-  if (!part) throw new Error('JWT sem payload')
-  const normalized = part.replace(/-/g, '+').replace(/_/g, '/')
-  return JSON.parse(atob(normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '='))) as { role?: string }
-}
 async function googleAccessToken(sa: { private_key: string; client_email: string }) {
   const key = await importPKCS8(sa.private_key, 'RS256')
   const assertion = await new SignJWT({ scope: 'https://www.googleapis.com/auth/firebase.messaging' })
@@ -61,15 +55,23 @@ Deno.serve(async (req: Request) => {
   if (req.method !== 'POST') return json({ erro: 'Método não permitido.' }, 405)
 
   try {
-    const auth = req.headers.get('Authorization') || ''
-    const jwt = auth.startsWith('Bearer ') ? auth.slice(7) : ''
-    if (!jwt || parseClaims(jwt).role !== 'service_role') return json({ erro: 'Acesso restrito ao agendador.' }, 403)
-
     const url = Deno.env.get('SUPABASE_URL')
     const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
     const raw = Deno.env.get('FCM_SERVICE_ACCOUNT')
     if (!url || !key || !raw) throw new Error('Configuração do Supabase ou Firebase ausente.')
     const admin = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } })
+
+    // O pg_cron envia o segredo compartilhado armazenado no Vault.
+    // A comparação acontece no banco; o segredo nunca fica no código nem nos logs.
+    const schedulerSecret = req.headers.get('x-scheduler-secret') || ''
+    if (!schedulerSecret) return json({ erro: 'Acesso restrito ao agendador.' }, 403)
+    const { data: autorizado, error: authError } = await admin.rpc(
+      'validar_segredo_agendador_preventivas',
+      { p_segredo: schedulerSecret },
+    )
+    if (authError) throw new Error('Falha ao validar autenticação do agendador: ' + authError.message)
+    if (autorizado !== true) return json({ erro: 'Acesso restrito ao agendador.' }, 403)
+
     const sa = JSON.parse(raw)
     if (!sa.project_id || !sa.client_email || !sa.private_key) throw new Error('FCM_SERVICE_ACCOUNT inválido.')
     const now = new Date()
