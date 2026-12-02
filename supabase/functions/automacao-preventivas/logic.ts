@@ -44,6 +44,20 @@ export function dueReminderSlots(times: string[], now: Date, daily = false): { t
   })
 }
 
+
+/**
+ * A data prevista só avança depois do último alerta configurado no dia do vencimento.
+ * Se a automação ficou parada e o vencimento já passou, permite recuperar o calendário.
+ */
+export function shouldAdvancePreventiveDate(due: string, times: string[], now: Date): boolean {
+  const parts = localParts(now)
+  const today = `${parts.year}-${parts.month}-${parts.day}`
+  if (today > due) return true
+  if (today < due || !times.length) return false
+  const lastReminder = times[times.length - 1]
+  return parts.hour + ':' + parts.minute >= lastReminder
+}
+
 export function notificationStart(due: string, intervalDays = 30): string {
   if (Number(intervalDays) <= 1) return due
   const weekday = new Date(due + 'T12:00:00Z').getUTCDay()
