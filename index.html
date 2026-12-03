@@ -7539,6 +7539,7 @@ body .tbl-wrap td{color:#344d5e}
 <button id="tbOrdensAbertas" class="tab-btn" type="button" onclick="mudarAba('ordens-abertas',event)" style="display:none"><span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg></span><span>Ordens Abertas</span></button>
 <button id="tbRankingOS" class="tab-btn" type="button" onclick="mudarAba('ranking-os',event)"><span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7L12 3Z"/><path d="M5 20h14"/></svg></span><span>Ranking de O.S.</span></button>
 <button id="tbMetricas" class="tab-btn" type="button" onclick="mudarAba('metricas',event)"><span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h17"/><path d="m7 15 4-4 3 2 5-6"/></svg></span><span>Métricas</span></button>
+<button id="tbFechamentoProducao" class="tab-btn" type="button" onclick="mudarAba('fechamento-producao',event)"><span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h3m2 0h3m-8 4h8"/></svg></span><span>Fechamento</span></button>
 
 
 <button id="tbAlmoxarifado" class="tab-btn" type="button" onclick="mudarAba('almoxarifado',event)" style="display:none"><span class="tab-icon">▤</span><span>Almoxarifado</span></button>
@@ -7920,6 +7921,10 @@ function atualizarNavegacaoMobileEriMax(id){
   </div>
 
 </div>
+</div>
+<style id="erimax-fechamento-full-width-preview">.container:has(>#tab-fechamento-producao.active){max-width:none!important;width:100%!important;padding:0!important}#tab-fechamento-producao.active{width:100%;max-width:none;padding:0!important}#tab-fechamento-producao iframe{width:100%;max-width:none}</style>
+<div id="tab-fechamento-producao" class="tab-content" style="padding:0;max-width:none">
+  <iframe title="Fechamento completo da produção" src="./fechamento-producao-funcional.html" loading="lazy" style="display:block;width:100%;height:calc(100vh - 150px);min-height:760px;border:0;background:#f2f6f9"></iframe>
 </div>
 <div id="tab-ranking-os" class="tab-content">
   <section class="ranking-os-hero">
