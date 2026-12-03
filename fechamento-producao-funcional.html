@@ -143,10 +143,14 @@ function alertasFeriados(){
  for(const ex of excecoes){
   const a=new Date(ex.data_excecao+'T00:00:00').getTime(),b=new Date(ex.data_excecao+'T23:59:59.999').getTime();
   if(b<ini||a>fim)continue;
-  const setor=normSetor(ex.setor)||'Não informado',items=OS.filter(o=>(normSetor(o.setor)||'Não informado')===setor&&intervalosParadaOS(o,a,b).length>0);
+  const setor=normSetor(ex.setor)||'Não informado';
+  const items=OS.filter(o=>{
+   if((normSetor(o.setor)||'Não informado')!==setor||o.status==='Cancelada')return false;
+   const abertura=new Date(o.created_at).getTime(),fimOS=new Date(retornoRegistrado(o)||o.data_conclusao||Date.now()).getTime();
+   return Number.isFinite(abertura)&&Number.isFinite(fimOS)&&abertura<=b&&fimOS>=a;
+  });
   if(!items.length)continue;
-  const resumo=resumoParada(items,a,b);
-  avisos.push(ex.observacao||'Data sem produção cadastrada ('+ex.data_excecao.split('-').reverse().join('/')+')'+' • '+setor+': '+items.length+' O.S., '+dur(resumo.total)+' somadas e '+dur(resumo.unico)+' únicas. Confirme se houve produção ou se o registro da O.S. atravessou a exceção.');
+  avisos.push((ex.observacao||'Data sem produção cadastrada ('+ex.data_excecao.split('-').reverse().join('/')+')')+' • '+setor+': '+items.length+' O.S. atravessam essa data ('+items.map(nos).join(', ')+'). Como o calendário marca sem produção, o relatório não atribui horas produtivas nessa data; confirme se houve produção ou se a parada permaneceu aberta.');
  }
  return avisos;
 }
