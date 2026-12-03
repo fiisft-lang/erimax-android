@@ -14367,6 +14367,39 @@ html body,html.erimax-app-android body{background:#fafbfc!important}
 }
 </style>
 
+
+<style id="erimax-logo-display-quality-fix">
+/* Mantém a proporção nativa da logo PNG e evita comprimir a imagem no cabeçalho. */
+header img.logo{
+  width:min(300px,34vw)!important;
+  max-width:min(300px,34vw)!important;
+  height:auto!important;
+  max-height:106px!important;
+  object-fit:contain!important;
+  object-position:left center!important;
+}
+#login .box img.logo{
+  width:88%!important;
+  max-width:330px!important;
+  height:auto!important;
+  max-height:116px!important;
+  object-fit:contain!important;
+}
+@media(max-width:600px){
+  header img.logo{
+    width:min(250px,58vw)!important;
+    max-width:min(250px,58vw)!important;
+    height:auto!important;
+    max-height:86px!important;
+  }
+  #login .box img.logo{
+    width:88%!important;
+    max-width:300px!important;
+    max-height:106px!important;
+  }
+}
+</style>
+
 </body></html>`;
       await window.erimaxNativeExports.printHtml({html,name:'EriMax Relatorio de Manutencao'});
     }catch(error){console.error('Erro ao abrir impressão:',error);alert('Não foi possível abrir a impressão do Android: '+(error?.message||error));}
