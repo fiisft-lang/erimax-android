@@ -11,6 +11,7 @@ import android.content.Intent;
 import android.os.Build;
 import android.os.Vibrator;
 import android.os.VibrationEffect;
+import android.provider.Settings;
 import androidx.core.app.NotificationCompat;
 import com.capacitorjs.plugins.pushnotifications.MessagingService;
 import com.google.firebase.messaging.RemoteMessage;
@@ -82,6 +83,16 @@ public class IncomingCallMessagingService extends MessagingService {
       Notification n = builder.build();
       NotificationManager nm = (NotificationManager)getSystemService(Context.NOTIFICATION_SERVICE);
       nm.notify(id.hashCode(), n);
+      // Com autorização explícita do usuário, o Android permite iniciar a Activity
+      // a partir do serviço em segundo plano. Isso reaproveita a tela existente
+      // para O.S. comuns, transferências e preventivas, inclusive com outros apps abertos.
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && Settings.canDrawOverlays(this)) {
+        try {
+          startActivity(new Intent(screen));
+        } catch (RuntimeException ignored) {
+          // A notificação com ação de tela cheia continua disponível como alternativa.
+        }
+      }
       vibrateForIncomingOS();
       KeyguardManager keyguard = (KeyguardManager)getSystemService(Context.KEYGUARD_SERVICE);
       // Transferências também precisam tocar com a tela bloqueada: não dependem
