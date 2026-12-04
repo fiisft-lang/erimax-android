@@ -8739,8 +8739,10 @@ function atualizarNavegacaoMobileEriMax(id){
 <script src="ota-update.js"></script>
 <script>
 if(window.Capacitor?.isNativePlatform?.())document.documentElement.classList.add('erimax-app-android');
-const LOGO='./assets/erimax-logo-original.png';
-document.querySelectorAll('img.logo').forEach(i=>i.src=LOGO);
+const LOGO_HEADER='./assets/erimax-logo-header.png';
+const LOGO_LOGIN='./assets/erimax-logo-login.png';
+document.querySelectorAll('header img.logo').forEach(i=>i.src=LOGO_HEADER);
+document.querySelectorAll('#login img.logo').forEach(i=>i.src=LOGO_LOGIN);
 const SUPABASE_URL='https://qzjbpvgedfpmfnxsvqhu.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_XS5p0uKR2FjCSWGQ-NBcTQ_EPTWqvZz';
 const {createClient}=supabase;
