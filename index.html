@@ -8231,6 +8231,16 @@ html body #login .box {
   box-shadow: 0 28px 80px rgba(5,23,36,.32) !important;
 }
 </style>
+
+<style id="erimax-desktop-header-match-app-2026">
+/* Computador: iguala a cor do cabeçalho global à paleta azul do app.
+   Restrito ao desktop; celular e Android permanecem inalterados. */
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){
+  html body > header{
+    background:linear-gradient(112deg,#2878b8 0%,#2d73a6 100%)!important;
+  }
+}
+</style>
 </head>
 <body>
 <header><button id="btnVoltarSistema" type="button" onclick="voltarSistema()" aria-label="Voltar para a tela anterior" style="display:none;align-items:center;gap:7px;min-height:40px;padding:8px 12px;border:1px solid #d6e0e8;border-radius:9px;background:#fff;color:#244e68;font-size:.82rem;font-weight:750;white-space:nowrap">← <span>Voltar</span></button><div class="menu-control"><button id="btnMenuLateral" class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" onclick="alternarMenuLateral()"><span></span><span></span><span></span></button><span class="menu-caption" aria-hidden="true">Menu</span></div><img class="logo" alt="ERIMAX"></header><div id="menuBackdrop" onclick="fecharMenuLateral()" aria-hidden="true"></div>
