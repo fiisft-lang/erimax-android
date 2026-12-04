@@ -14407,6 +14407,15 @@ header img.logo{
 }
 </style>
 
+
+<style id="erimax-login-background-final-fix">
+/* Regra final do login: prioridade máxima sobre estilos antigos carregados depois do cabeçalho. */
+html body #login,
+html body #login[style]{
+  background-color:#102f45!important;
+  background-image:linear-gradient(112deg,#102f45 0%,#17485e 62%,#22666a 100%)!important;
+}
+</style>
 </body></html>`;
       await window.erimaxNativeExports.printHtml({html,name:'EriMax Relatorio de Manutencao'});
     }catch(error){console.error('Erro ao abrir impressão:',error);alert('Não foi possível abrir a impressão do Android: '+(error?.message||error));}
