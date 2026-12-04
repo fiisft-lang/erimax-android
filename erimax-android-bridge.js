@@ -41,7 +41,7 @@
     }
 
     document.querySelectorAll('#login img.logo, header img.logo').forEach(function (img) {
-      if (!img.getAttribute('src') || img.naturalWidth === 0) img.src = logoUrl;
+      if (!img.getAttribute('src')) img.src = logoUrl;
       img.alt = 'EriMax — Produtos para Saúde';
       img.style.visibility = 'visible';
       img.style.opacity = '1';
