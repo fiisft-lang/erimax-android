@@ -8264,6 +8264,138 @@ html body #login .box {
   }
 }
 </style>
+
+<style id="erimax-auditoria-ordens-hierarquia-correcao-2026">
+/* Auditoria: aplicar explicitamente a mesma hierarquia visual de Ordens de Serviço. */
+#tab-auditoria-ordens{
+  display:grid!important;grid-template-columns:minmax(0,1fr);gap:14px;
+  width:100%;min-width:0;padding:0;box-sizing:border-box
+}
+#tab-auditoria-ordens .os-modern-hero{
+  position:relative;overflow:hidden;padding:clamp(17px,3vw,25px);
+  border:1px solid #dbe5eb;border-radius:18px;
+  background:linear-gradient(120deg,#fff 0%,#f7fafb 75%,#edf5f5 100%);
+  box-shadow:0 7px 24px rgba(21,48,67,.05)
+}
+#tab-auditoria-ordens .os-modern-heading{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  gap:12px;flex-wrap:wrap;min-width:0
+}
+#tab-auditoria-ordens .os-modern-kicker{
+  display:block;color:#668092;font-size:.66rem;font-weight:850;letter-spacing:.14em;line-height:1.45
+}
+#tab-auditoria-ordens .os-modern-heading h2{
+  margin:5px 0 5px;color:#173f5f;font-size:clamp(1.4rem,3vw,1.8rem);
+  font-weight:830;letter-spacing:-.04em;line-height:1.2
+}
+#tab-auditoria-ordens .os-modern-heading p{
+  margin:0;color:#40596b;font-size:.88rem;font-weight:550;line-height:1.5
+}
+#tab-auditoria-ordens .os-modern-total{
+  display:grid;gap:3px;min-width:132px;padding:10px 13px;
+  border:1px solid #dce7eb;border-radius:11px;background:rgba(255,255,255,.9)
+}
+#tab-auditoria-ordens .os-modern-total span{color:#6b8090;font-size:.68rem;font-weight:700}
+#tab-auditoria-ordens .os-modern-total b{color:#194965;font-size:1.45rem;line-height:1.1;font-variant-numeric:tabular-nums}
+#tab-auditoria-ordens .os-modern-controls{
+  min-width:0;padding:clamp(15px,2.5vw,21px);border:1px solid #dce5eb;
+  border-radius:16px;background:#fff;box-shadow:0 5px 20px rgba(21,48,67,.04)
+}
+#tab-auditoria-ordens .os-modern-control-head{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  gap:8px 14px;flex-wrap:wrap;margin-bottom:14px;min-width:0
+}
+#tab-auditoria-ordens .os-modern-control-head>div{flex:1 1 180px;min-width:0}
+#tab-auditoria-ordens .os-modern-control-head h3{
+  margin:4px 0 0;color:#1c435c;font-size:1.05rem;font-weight:820;line-height:1.3
+}
+#tab-auditoria-ordens .os-modern-hint{
+  flex:0 1 220px;min-width:0;color:#718493;font-size:.75rem;line-height:1.45;text-align:right
+}
+#tab-auditoria-ordens .audit-ordens-grid{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px
+}
+#tab-auditoria-ordens .audit-ordens-grid label{
+  display:flex;flex-direction:column;gap:6px;min-width:0;margin:0;
+  color:#52697a;font-size:.68rem;font-weight:800;letter-spacing:.04em
+}
+#tab-auditoria-ordens .audit-ordens-grid label>span{font-size:.68rem;font-weight:800;color:#52697a}
+#tab-auditoria-ordens .audit-ordens-grid input,
+#tab-auditoria-ordens .audit-ordens-grid select{
+  width:100%;min-width:0;min-height:47px;box-sizing:border-box;
+  border:1px solid #d7e1e8;border-radius:11px;padding:10px 12px;
+  background:#f9fbfc;color:#19364a;font:inherit;font-size:.9rem;
+  text-transform:none;letter-spacing:normal
+}
+#tab-auditoria-ordens .audit-ordens-grid input:focus,
+#tab-auditoria-ordens .audit-ordens-grid select:focus{
+  outline:none;border-color:#43839a;box-shadow:0 0 0 3px rgba(49,117,142,.13)
+}
+#tab-auditoria-ordens .audit-ordens-actions,
+#tab-auditoria-ordens .audit-ordens-pagination{
+  display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:15px
+}
+#tab-auditoria-ordens .audit-ordens-actions button,
+#tab-auditoria-ordens .audit-ordens-pagination button{
+  min-height:42px;padding:9px 14px;border-radius:10px;font-size:.78rem;font-weight:750
+}
+#tab-auditoria-ordens .audit-ordens-results{display:grid;gap:10px;margin-top:12px;min-width:0}
+#tab-auditoria-ordens .audit-ordens-row{border:1px solid #dce5eb;border-radius:12px;background:#fff;overflow:hidden}
+#tab-auditoria-ordens .audit-ordens-row summary{list-style:none;cursor:pointer;padding:14px;display:grid;gap:7px}
+#tab-auditoria-ordens .audit-ordens-row summary::-webkit-details-marker{display:none}
+#tab-auditoria-ordens .audit-ordens-row .audit-ordens-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#63798a;font-size:.75rem}
+#tab-auditoria-ordens .audit-ordens-row .audit-ordens-title{font-weight:850;color:#173d56;overflow-wrap:anywhere}
+#tab-auditoria-ordens .audit-ordens-row .audit-ordens-sub{font-size:.8rem;color:#536a7a;overflow-wrap:anywhere}
+#tab-auditoria-ordens .audit-ordens-tag{display:inline-flex;align-items:center;padding:4px 8px;border-radius:7px;background:#edf3f7;color:#34576d;font-size:.68rem;font-weight:850}
+#tab-auditoria-ordens .audit-ordens-detail{border-top:1px solid #e5edf2;padding:12px 14px;background:#f8fafc}
+#tab-auditoria-ordens .audit-ordens-detail p{margin:6px 0;font-size:.82rem;overflow-wrap:anywhere}
+#tab-auditoria-ordens .audit-ordens-detail p span{color:#8b4c4c}
+#tab-auditoria-ordens .audit-ordens-detail p strong{color:#176b52}
+#tab-auditoria-ordens .audit-ordens-pagination{justify-content:flex-end}
+@media(max-width:760px){
+  #tab-auditoria-ordens .audit-ordens-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #tab-auditoria-ordens .audit-ordens-actions button{flex:1 1 auto}
+}
+@media(max-width:520px){
+  #tab-auditoria-ordens{gap:12px}
+  #tab-auditoria-ordens .os-modern-heading{display:grid;grid-template-columns:minmax(0,1fr);gap:11px}
+  #tab-auditoria-ordens .os-modern-total{display:flex;align-items:center;justify-content:space-between;min-width:0}
+  #tab-auditoria-ordens .os-modern-control-head{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+  #tab-auditoria-ordens .os-modern-control-head>div{width:100%}
+  #tab-auditoria-ordens .os-modern-hint{width:100%;max-width:none;text-align:left;font-size:.73rem}
+  #tab-auditoria-ordens .audit-ordens-grid{grid-template-columns:minmax(0,1fr);gap:11px}
+  #tab-auditoria-ordens .audit-ordens-grid input,
+  #tab-auditoria-ordens .audit-ordens-grid select{min-height:48px;font-size:16px}
+  #tab-auditoria-ordens .audit-ordens-actions{display:grid;grid-template-columns:1fr;gap:8px}
+  #tab-auditoria-ordens .audit-ordens-actions button{width:100%;min-height:44px}
+  #tab-auditoria-ordens .audit-ordens-pagination{justify-content:space-between}
+}
+</style>
+<style id="erimax-menu-mobile-scroll-correcao-2026">
+@media(max-width:1023px){
+  /* O drawer precisa ocupar a viewport e ser a camada superior ao menu inferior. */
+  .nav-tabs{
+    position:fixed!important;top:0!important;bottom:0!important;left:0!important;
+    width:min(86vw,330px)!important;height:100vh!important;height:100dvh!important;
+    min-height:0!important;max-height:100vh!important;max-height:100dvh!important;
+    display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;
+    align-items:stretch!important;justify-content:flex-start!important;
+    overflow-x:hidden!important;overflow-y:auto!important;
+    -webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;
+    touch-action:pan-y!important;box-sizing:border-box!important;
+    padding-top:max(76px,calc(64px + env(safe-area-inset-top)))!important;
+    padding-bottom:calc(24px + env(safe-area-inset-bottom))!important;
+    z-index:1206!important;scrollbar-width:thin
+  }
+  .nav-tabs .tab-btn{flex:0 0 auto!important;width:100%!important;min-height:49px!important}
+  body.menu-lateral-aberto .nav-tabs{transform:translateX(0)!important}
+  body.menu-lateral-aberto .erimax-mobile-bottom-nav{z-index:1199!important}
+  body.menu-lateral-aberto #menuBackdrop{z-index:1200!important}
+  body.menu-lateral-aberto .nav-tabs{z-index:1206!important}
+  body.menu-lateral-aberto{overscroll-behavior:none}
+}
+</style>
+
 </head>
 <body>
 <header><button id="btnVoltarSistema" type="button" onclick="voltarSistema()" aria-label="Voltar para a tela anterior" style="display:none;align-items:center;gap:7px;min-height:40px;padding:8px 12px;border:1px solid #d6e0e8;border-radius:9px;background:#fff;color:#244e68;font-size:.82rem;font-weight:750;white-space:nowrap">← <span>Voltar</span></button><div class="menu-control"><button id="btnMenuLateral" class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" onclick="alternarMenuLateral()"><span></span><span></span><span></span></button><span class="menu-caption" aria-hidden="true">Menu</span></div><img class="logo" alt="ERIMAX"></header><div id="menuBackdrop" onclick="fecharMenuLateral()" aria-hidden="true"></div>
