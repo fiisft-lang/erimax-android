@@ -8268,9 +8268,12 @@ html body #login .box {
 <style id="erimax-auditoria-ordens-hierarquia-correcao-2026">
 /* Auditoria: aplicar explicitamente a mesma hierarquia visual de Ordens de Serviço. */
 #tab-auditoria-ordens{
-  display:grid!important;grid-template-columns:minmax(0,1fr);gap:14px;
+  display:block;grid-template-columns:minmax(0,1fr);gap:14px;
   width:100%;min-width:0;padding:0;box-sizing:border-box
 }
+/* Respeitar a navegação: somente a aba ativa pode ser exibida. */
+#tab-auditoria-ordens:not(.active){display:none!important}
+#tab-auditoria-ordens.active{display:grid!important;grid-template-columns:minmax(0,1fr)}
 #tab-auditoria-ordens .os-modern-hero{
   position:relative;overflow:hidden;padding:clamp(17px,3vw,25px);
   border:1px solid #dbe5eb;border-radius:18px;
