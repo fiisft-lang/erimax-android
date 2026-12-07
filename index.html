@@ -12389,6 +12389,7 @@ async function iniciarApp(user){
   login.style.display='none';
   ubNome.innerText='👤 '+PERFIL.nome+' • '+PERFIL.perfil;
   const p=PERFIL.perfil;
+  document.getElementById('tbAuditoriaOrdens').style.display=p==='gestor'?'':'none';
   document.getElementById('tbAlmoxarifado').style.display=['gestor','tecnico','operador'].includes(p)?'':'none';
   document.getElementById('tbAbrirOS').style.display='';
   tbPainel.style.display='';
