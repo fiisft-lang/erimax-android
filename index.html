@@ -5170,6 +5170,29 @@ html.erimax-app-android .nav-tabs{padding-top:88px!important}
 #painelMaquinasSupervisor .sv-movement-empty{padding:18px 4px;color:#718092;font-size:.8rem}
 @media(max-width:600px){#painelMaquinasSupervisor .sv-movement-item{align-items:flex-start;flex-wrap:wrap}#painelMaquinasSupervisor .sv-movement-item time{margin-left:20px}#painelMaquinasSupervisor .sv-metric-static strong{font-size:1.35rem}}
 </style>
+<style id="erimax-auditoria-ordens-menu-2026">
+.audit-ordens-controls,.audit-ordens-results-card{margin-top:16px}
+.audit-ordens-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.audit-ordens-grid label{display:flex;flex-direction:column;gap:6px;min-width:0}
+.audit-ordens-grid label>span{font-size:.68rem;font-weight:800;letter-spacing:.04em;color:#52697a}
+.audit-ordens-grid input,.audit-ordens-grid select{width:100%;min-width:0;min-height:43px;border:1px solid #d7e1e8;border-radius:10px;padding:9px 11px;background:#fff;color:#19364a}
+.audit-ordens-actions,.audit-ordens-pagination{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:14px}
+.audit-ordens-results{display:grid;gap:9px;margin-top:12px}
+.audit-ordens-row{border:1px solid #dce5eb;border-radius:12px;background:#fff;overflow:hidden}
+.audit-ordens-row summary{list-style:none;cursor:pointer;padding:13px;display:grid;gap:5px}
+.audit-ordens-row summary::-webkit-details-marker{display:none}
+.audit-ordens-row .audit-ordens-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#63798a;font-size:.75rem}
+.audit-ordens-row .audit-ordens-title{font-weight:850;color:#173d56}
+.audit-ordens-row .audit-ordens-sub{font-size:.8rem;color:#536a7a}
+.audit-ordens-tag{display:inline-flex;align-items:center;padding:4px 8px;border-radius:7px;background:#edf3f7;color:#34576d;font-size:.68rem;font-weight:850}
+.audit-ordens-detail{border-top:1px solid #e5edf2;padding:12px 14px;background:#f8fafc}
+.audit-ordens-detail p{margin:6px 0;font-size:.82rem;overflow-wrap:anywhere}
+.audit-ordens-detail p span{color:#8b4c4c}
+.audit-ordens-detail p strong{color:#176b52}
+.audit-ordens-pagination{justify-content:flex-end}
+@media(max-width:760px){.audit-ordens-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.audit-ordens-actions button{flex:1 1 auto}.audit-ordens-pagination{justify-content:space-between}}
+@media(max-width:420px){.audit-ordens-grid{grid-template-columns:1fr}}
+</style>
 <style id="erimax-auditoria-supervisao-2026">
 #painelMaquinasSupervisor .sv-audit{padding:clamp(14px,2.2vw,22px);border:1px solid #dce5eb;border-radius:16px;background:#fff;box-shadow:0 4px 16px rgba(25,48,68,.05)}
 #painelMaquinasSupervisor .sv-audit-count{flex:none;padding:7px 10px;border:1px solid #dce7ed;border-radius:9px;background:#f5f9fb;color:#49697b;font-size:.68rem;font-weight:750}
@@ -8259,6 +8282,7 @@ html body #login .box {
 <nav class="nav-tabs">
 <button id="tbAbrirOS" class="tab-btn active" type="button" onclick="mudarAba('abrir',event)"><span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8a2 2 0 0 1 2 2v14H6V6a2 2 0 0 1 2-2Z"/><path d="M9 4V2h6v2M9 10h6M9 14h6M9 18h3"/></svg></span><span>Abrir OS</span></button>
 <button id="tbOrdensServico" class="tab-btn" type="button" onclick="mudarAba('ordens-servico',event)"><span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4l-3 3-3-3 3-3Z"/></svg></span><span>Ordens de Serviço</span> <span id="badgePendentes" class="badge-count">0</span></button>
+<button id="tbAuditoriaOrdens" class="tab-btn" type="button" onclick="mudarAba('auditoria-ordens',event)"><span class="tab-icon">⌕</span><span>Auditoria de Ordens</span></button>
 <button id="tbPainel" class="tab-btn" type="button" onclick="mudarAba('painel',event)"><span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l6 3V8l6 4V5h4v16H3Z"/><path d="M7 17h2m3 0h2m3 0h2M16 5V3h3v2"/></svg></span><span>Supervisão</span></button>
 <button id="tbOrdensAbertas" class="tab-btn" type="button" onclick="mudarAba('ordens-abertas',event)" style="display:none"><span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg></span><span>Ordens Abertas</span></button>
 <button id="tbRankingOS" class="tab-btn" type="button" onclick="mudarAba('ranking-os',event)"><span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7L12 3Z"/><path d="M5 20h14"/></svg></span><span>Ranking de O.S.</span></button>
@@ -8385,6 +8409,30 @@ function atualizarNavegacaoMobileEriMax(id){
 <!-- PAINEL -->
 <div id="tab-painel" class="tab-content">
 <div id="painelMaquinasSupervisor"></div>
+</div>
+
+<!-- AUDITORIA DE ORDENS -->
+<div id="tab-auditoria-ordens" class="tab-content">
+<section class="os-modern-hero">
+  <div class="os-modern-heading"><div><span class="os-modern-kicker">RASTREABILIDADE E CONTROLE</span><h2>Auditoria de Ordens</h2><p>Consulte alterações, exclusões e cancelamentos registrados no sistema.</p></div><div class="os-modern-total"><span>Registros carregados</span><b id="auditoriaOrdensTotal">—</b></div></div>
+</section>
+<section class="os-modern-controls audit-ordens-controls">
+  <div class="os-modern-control-head"><div><span class="os-modern-kicker">LOCALIZAR MOVIMENTAÇÃO</span><h3>Filtros da auditoria</h3></div><span class="os-modern-hint">Os filtros pesquisam todo o histórico</span></div>
+  <div class="audit-ordens-grid">
+    <label><span>TIPO DE AÇÃO</span><select id="auditOrdensTipo"><option value="Todas">Todas as ações</option><option value="Editada">Editadas</option><option value="Excluída">Excluídas</option><option value="Cancelada">Canceladas</option><option value="Abertura">Aberturas</option></select></label>
+    <label><span>NÚMERO DA ORDEM</span><input id="auditOrdensNumero" type="search" inputmode="numeric" placeholder="Ex.: 1025"></label>
+    <label><span>RESPONSÁVEL</span><input id="auditOrdensResponsavel" type="search" placeholder="Nome do usuário"></label>
+    <label><span>SETOR</span><input id="auditOrdensSetor" type="search" placeholder="Ex.: Costura"></label>
+    <label><span>DATA INICIAL</span><input id="auditOrdensDe" type="date"></label>
+    <label><span>DATA FINAL</span><input id="auditOrdensAte" type="date"></label>
+  </div>
+  <div class="audit-ordens-actions"><button type="button" class="btn-action" onclick="filtrarAuditoriaOrdens()">Pesquisar</button><button type="button" class="btn-historico" onclick="limparFiltrosAuditoriaOrdens()">Limpar filtros</button><button type="button" class="btn-historico" onclick="carregarAuditoriaOrdens(true)">Atualizar histórico</button></div>
+</section>
+<section class="os-modern-controls audit-ordens-results-card">
+  <div class="os-modern-control-head"><div><span class="os-modern-kicker">REGISTROS DO SISTEMA</span><h3>Movimentações encontradas</h3></div><span id="auditoriaOrdensCount" class="os-modern-hint">Aguardando consulta</span></div>
+  <div id="auditoriaOrdensResultados" class="audit-ordens-results"><p>Abra esta opção para carregar o histórico.</p></div>
+  <div class="audit-ordens-pagination"><button id="auditOrdensAnterior" type="button" class="btn-historico" onclick="mudarPaginaAuditoriaOrdens(-1)" disabled>Anterior</button><span id="auditOrdensPagina">Página 1</span><button id="auditOrdensProxima" type="button" class="btn-historico" onclick="mudarPaginaAuditoriaOrdens(1)" disabled>Próxima</button></div>
+</section>
 </div>
 
 <!-- ORDENS DE SERVIÇO -->
@@ -9242,8 +9290,67 @@ function voltarSistema(){
 function erimaxEhGestor(){return !!(MEU_ID&&PERFIL&&PERFIL.perfil==='gestor')}
 function erimaxExigirGestorCadastro(){if(erimaxEhGestor())return true;alert('Acesso exclusivo do Gestor.');return false}
 
+const ERIMAX_AUDITORIA_POR_PAGINA=30;
+let ERIMAX_AUDITORIA_REGISTROS=null,ERIMAX_AUDITORIA_PAGINA=1,ERIMAX_AUDITORIA_CARREGANDO=false;
+function tipoRegistroAuditoriaOS(r){
+  const motivo=String(r?.motivo||'').toLocaleLowerCase('pt-BR');
+  const antes=r?.valores_anteriores||{},depois=r?.valores_novos||{};
+  if(motivo.includes('excluída definitivamente')||motivo.includes('excluida definitivamente'))return 'Excluída';
+  if(String(depois.status||'').toLocaleLowerCase('pt-BR')==='cancelada'||motivo.includes('→ cancelada'))return 'Cancelada';
+  if(!Object.keys(antes).length&&Object.keys(depois).length)return 'Abertura';
+  return 'Editada';
+}
+function campoFiltroAuditoria(id){return (document.getElementById(id)?.value||'').trim()}
+async function carregarAuditoriaOrdens(forcar=false){
+  if(!erimaxEhGestor()){alert('Acesso exclusivo do Gestor.');return}
+  const box=document.getElementById('auditoriaOrdensResultados');if(!box)return;
+  if(ERIMAX_AUDITORIA_CARREGANDO)return;
+  if(ERIMAX_AUDITORIA_REGISTROS&&!forcar){filtrarAuditoriaOrdens();return}
+  ERIMAX_AUDITORIA_CARREGANDO=true;box.innerHTML='<p>Carregando registros de auditoria...</p>';
+  try{
+    const todos=[];const lote=500;
+    for(let inicio=0;inicio<100000;inicio+=lote){
+      const {data,error}=await _supabase.from('historico_edicoes_os').select('id,os_id,alterado_por,alterado_em,motivo,valores_anteriores,valores_novos').order('alterado_em',{ascending:false}).range(inicio,inicio+lote-1);
+      if(error)throw error;
+      todos.push(...(data||[]));
+      if(!data||data.length<lote)break;
+    }
+    ERIMAX_AUDITORIA_REGISTROS=todos;ERIMAX_AUDITORIA_PAGINA=1;
+    const total=document.getElementById('auditoriaOrdensTotal');if(total)total.textContent=todos.length.toLocaleString('pt-BR');
+    filtrarAuditoriaOrdens();
+  }catch(e){console.error('Falha ao carregar auditoria de ordens:',e);box.innerHTML='<p>Não foi possível carregar a auditoria. Verifique sua conexão e tente novamente.</p>'}
+  finally{ERIMAX_AUDITORIA_CARREGANDO=false}
+}
+function filtrarAuditoriaOrdens(){
+  const box=document.getElementById('auditoriaOrdensResultados');if(!box||!Array.isArray(ERIMAX_AUDITORIA_REGISTROS))return;
+  const tipo=campoFiltroAuditoria('auditOrdensTipo'),numero=campoFiltroAuditoria('auditOrdensNumero').replace(/^#/,''),responsavel=campoFiltroAuditoria('auditOrdensResponsavel').toLocaleLowerCase('pt-BR'),setor=campoFiltroAuditoria('auditOrdensSetor').toLocaleLowerCase('pt-BR'),de=campoFiltroAuditoria('auditOrdensDe'),ate=campoFiltroAuditoria('auditOrdensAte');
+  const filtrados=ERIMAX_AUDITORIA_REGISTROS.filter(r=>{
+    const acao=tipoRegistroAuditoriaOS(r);if(tipo!=='Todas'&&acao!==tipo)return false;
+    if(numero&&!String(r.os_id||'').includes(numero))return false;
+    if(responsavel&&!String(r.alterado_por||'').toLocaleLowerCase('pt-BR').includes(responsavel))return false;
+    const a=r.valores_anteriores||{},d=r.valores_novos||{},setores=[a.setor,d.setor].filter(Boolean).join(' ').toLocaleLowerCase('pt-BR');
+    if(setor&&!setores.includes(setor))return false;
+    const data=new Date(r.alterado_em||0);if(de&&data<new Date(de+'T00:00:00'))return false;if(ate&&data>new Date(ate+'T23:59:59'))return false;
+    return true;
+  });
+  const totalPaginas=Math.max(1,Math.ceil(filtrados.length/ERIMAX_AUDITORIA_POR_PAGINA));ERIMAX_AUDITORIA_PAGINA=Math.min(ERIMAX_AUDITORIA_PAGINA,totalPaginas);
+  const inicio=(ERIMAX_AUDITORIA_PAGINA-1)*ERIMAX_AUDITORIA_POR_PAGINA,pagina=filtrados.slice(inicio,inicio+ERIMAX_AUDITORIA_POR_PAGINA);
+  const count=document.getElementById('auditoriaOrdensCount');if(count)count.textContent=filtrados.length.toLocaleString('pt-BR')+' registro(s) encontrado(s)';
+  if(!pagina.length){box.innerHTML='<p>Nenhum registro encontrado com os filtros informados.</p>'}
+  else box.innerHTML=pagina.map(r=>{
+    const acao=tipoRegistroAuditoriaOS(r),a=r.valores_anteriores||{},d=r.valores_novos||{},id=Number(r.os_id)||0;
+    const origem=Object.keys(a).length?a:d,campos=acao==='Excluída'?[]:camposAlteradosAuditoria(r);
+    const detalhes=acao==='Excluída'?'<p>O.S. removida do cadastro. Os dados anteriores foram preservados nesta auditoria.</p>'+Object.entries(a).filter(([k])=>!['id','numero_mes','mes_referencia','mes_conclusao','notificado_em','web_notificado_em'].includes(k)).slice(0,18).map(([k,v])=>'<p><b>'+escaparHtml(k)+':</b> '+escaparHtml(formatarValorAuditoria(v))+'</p>').join(''):campos.map(x=>'<p><b>'+escaparHtml(x.campo)+':</b> <span>'+escaparHtml(formatarValorAuditoria(x.antes))+'</span> <i>→</i> <strong>'+escaparHtml(formatarValorAuditoria(x.depois))+'</strong></p>').join('')||'<p>Registro da movimentação preservado.</p>';
+    return '<details class="audit-ordens-row"><summary><span class="audit-ordens-meta"><span class="audit-ordens-tag">'+escaparHtml(acao)+'</span><time>'+escaparHtml(r.alterado_em?new Date(r.alterado_em).toLocaleString('pt-BR'):'Data não informada')+'</time></span><b class="audit-ordens-title">O.S. #'+escaparHtml(String(id).padStart(4,'0'))+' • '+escaparHtml(origem.maquina||'Máquina não informada')+'</b><span class="audit-ordens-sub">'+escaparHtml(r.alterado_por||'Responsável não informado')+' • '+escaparHtml(r.motivo||'Movimentação registrada')+'</span></summary><div class="audit-ordens-detail">'+detalhes+'</div></details>';
+  }).join('');
+  const label=document.getElementById('auditOrdensPagina');if(label)label.textContent='Página '+ERIMAX_AUDITORIA_PAGINA+' de '+totalPaginas;
+  const prev=document.getElementById('auditOrdensAnterior'),next=document.getElementById('auditOrdensProxima');if(prev)prev.disabled=ERIMAX_AUDITORIA_PAGINA<=1;if(next)next.disabled=ERIMAX_AUDITORIA_PAGINA>=totalPaginas;
+}
+function mudarPaginaAuditoriaOrdens(delta){ERIMAX_AUDITORIA_PAGINA=Math.max(1,ERIMAX_AUDITORIA_PAGINA+delta);filtrarAuditoriaOrdens()}
+function limparFiltrosAuditoriaOrdens(){['auditOrdensTipo','auditOrdensNumero','auditOrdensResponsavel','auditOrdensSetor','auditOrdensDe','auditOrdensAte'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=id==='auditOrdensTipo'?'Todas':''});ERIMAX_AUDITORIA_PAGINA=1;filtrarAuditoriaOrdens()}
 function mudarAba(id,evt,opcoes={}){
   if(id==='cadastro'&&!erimaxExigirGestorCadastro())return Promise.resolve(false);
+  if(id==='auditoria-ordens'&&!erimaxEhGestor()){alert('Acesso exclusivo do Gestor.');return Promise.resolve(false);}
   if(id==='presenca'&&(!erimaxEhGestor()||!ehGestorPrincipal())){alert('Acesso exclusivo do Gestor autorizado.');return Promise.resolve(false)}
   if(id==='almoxarifado'&&(!PERFIL||!['gestor','tecnico','operador'].includes(PERFIL.perfil))){alert('Acesso não disponível para este perfil.');return Promise.resolve()}
   const abaAtual=document.querySelector('.tab-content.active');
@@ -9261,7 +9368,7 @@ function mudarAba(id,evt,opcoes={}){
   if(typeof atualizarNavegacaoMobileEriMax==='function')atualizarNavegacaoMobileEriMax(id);
 
   const precisaAtualizar=['painel','ordens-servico','ordens-abertas','metricas','ranking-os'].includes(id);
-  const carregamento=id==='almoxarifado'?carregarAlmoxarifado():(precisaAtualizar?carregarDadosSupabase():Promise.resolve());
+  const carregamento=id==='almoxarifado'?carregarAlmoxarifado():(id==='auditoria-ordens'?carregarAuditoriaOrdens():(precisaAtualizar?carregarDadosSupabase():Promise.resolve()));
   if(id==='painel')renderPainelMaquinasSupervisor();
   if(id==='ordens-servico'&&!precisaAtualizar)renderizarChamados();
   if(id==='presenca'&&MEU_ID==='e978d5b1-9382-41de-be43-549a4e1e081e')carregarPresencas();
