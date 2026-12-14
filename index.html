@@ -9900,9 +9900,9 @@ async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
   }
   try{
     let consulta=_supabase.from('os').select('*',{count:'exact'}).order('created_at',{ascending:false}).order('id',{ascending:false});
-    if(modoAtual==='concluidas')consulta=consulta.eq('status','Concluída');
-    else if(modoAtual==='canceladas')consulta=consulta.eq('status','Cancelada');
     if(statusFiltro)consulta=consulta.eq('status',statusFiltro);
+    else if(modoAtual==='concluidas')consulta=consulta.eq('status','Concluída');
+    else if(modoAtual==='canceladas')consulta=consulta.eq('status','Cancelada');
     if(numeroOS){
       const numeroLimpo=numeroOS.replace(/[^0-9]/g,'');
       if(numeroLimpo)consulta=consulta.or('numero.ilike.%'+numeroLimpo+'%,id.eq.'+Number(numeroLimpo));
