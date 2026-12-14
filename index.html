@@ -8181,9 +8181,9 @@ function iniciarVerificacaoOS(){
       for(const registro of data||[]){
         const id=Number(registro.id);
         if(!Number.isSafeInteger(id)||id<=ultimoIdOSRealtime)continue;
-        ultimoIdOSRealtime=id;
         const {data:os,error:osError}=await _supabase.from('os').select('*').eq('id',id).maybeSingle();
         if(osError)throw osError;
+        ultimoIdOSRealtime=id;
         if(os){alertarNovaOSRealtime(os);await sincronizarOSPorId(id)}
       }
     }catch(e){console.error('Verificação automática de novas O.S. falhou:',e.message||e)}
@@ -8210,7 +8210,6 @@ function iniciarTempoReal(){
    .on('postgres_changes',{event:'INSERT',schema:'public',table:'os'},p=>{alertarNovaOSRealtime(p.new);sincronizarOSPorId(p.new?.id).catch(e=>console.warn('Não foi possível sincronizar a nova O.S.:',e.message||e))})
    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'os'},p=>sincronizarOSPorId(p.new?.id).catch(e=>console.warn('Não foi possível sincronizar a O.S. alterada:',e.message||e)))
    .on('postgres_changes',{event:'DELETE',schema:'public',table:'os'},p=>sincronizarOSPorId(p.old?.id).catch(e=>console.warn('Não foi possível sincronizar a exclusão da O.S.:',e.message||e)))
-   .on('postgres_changes',{event:'*',schema:'public',table:'status_tecnicos'},()=>{})
    .on('postgres_changes',{event:'*',schema:'public',table:'erimax_presencas'},()=>{if(MEU_ID==='e978d5b1-9382-41de-be43-549a4e1e081e')carregarPresencas()})
    .on('postgres_changes',{event:'*',schema:'public',table:'maquinas'},()=>carregarMaquinas())
    .on('postgres_changes',{event:'*',schema:'public',table:'setores_config'},()=>carregarCfg())
@@ -8305,7 +8304,6 @@ function iniciarSincronizacaoFallback(){
         const ids=[...idsAtualizar];
         const {data:completas,error:completasError}=await _supabase.from('os').select('*').in('id',ids);
         if(completasError)throw completasError;
-        const encontradas=new Set((completas||[]).map(os=>Number(os.id)));
         ids.forEach(id=>{
           const indice=chamados.findIndex(os=>Number(os.id)===id);
           const atual=(completas||[]).find(os=>Number(os.id)===id);
