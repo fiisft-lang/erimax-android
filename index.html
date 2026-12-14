@@ -9675,22 +9675,7 @@ function mudarAba(id,evt,opcoes={}){
     try{const resultado=await promessa;window.__erimaxPerfRegistrar('consulta:'+nome,performance.now()-t,{ok:!resultado?.error});return resultado}
     catch(erro){window.__erimaxPerfRegistrar('consulta:'+nome,performance.now()-t,{ok:false,erro:String(erro&&erro.message||erro)});throw erro}
   };
-  window.__erimaxPerfMostrarBotao=function(){
-    const aba=document.getElementById('tab-ordens-servico');
-    let b=document.getElementById('erimaxPerfDiagBtn');
-    if(!aba||!aba.classList.contains('active')){if(b)b.style.display='none';return;}
-    if(b){b.style.display='block';return;}
-    b=document.createElement('button');b.id='erimaxPerfDiagBtn';b.type='button';b.textContent='Copiar diagnóstico';
-    b.style.cssText='position:fixed;right:12px;bottom:82px;z-index:99999;border:1px solid #b8c5d6;border-radius:18px;background:#17365d;color:#fff;padding:9px 13px;font:600 12px Arial;box-shadow:0 2px 8px #0003';
-    b.addEventListener('click',async()=>{
-      const relatorio={versao:window.__erimaxPerfDiag.versao,inicio:window.__erimaxPerfDiag.inicio,coleta:new Date().toISOString(),quantidadeOS:Array.isArray(chamados)?chamados.length:null,historicoPausas:Array.isArray(HISTORICO_PAUSAS)?HISTORICO_PAUSAS.length:null,historicoTransferencias:Array.isArray(HISTORICO_TRANSFERENCIAS)?HISTORICO_TRANSFERENCIAS.length:null,historicoSituacao:Array.isArray(HISTORICO_SITUACAO_OS)?HISTORICO_SITUACAO_OS.length:null,eventos:window.__erimaxPerfDiag.eventos};
-      const txt=JSON.stringify(relatorio,null,2);
-      try{await navigator.clipboard.writeText(txt);b.textContent='Diagnóstico copiado';}
-      catch(e){const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');b.textContent='Diagnóstico copiado';}catch(_){b.textContent='Não foi possível copiar';}ta.remove();}
-      setTimeout(()=>{if(b.isConnected)b.textContent='Copiar diagnóstico'},2200);
-    });
-    document.body.appendChild(b);
-  };
+  window.__erimaxPerfMostrarBotao=function(){};
   try{if('PerformanceObserver'in window){const obs=new PerformanceObserver(lista=>lista.getEntries().forEach(e=>window.__erimaxPerfRegistrar('tarefa-longa',e.duration)));obs.observe({entryTypes:['longtask']});}}catch(e){}
 })();
 // Histórico encerrado é consultado em páginas somente quando a área precisa dele.
