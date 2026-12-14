@@ -9170,6 +9170,7 @@ function aplicarMudancaOSRealtime(payload){
   if(abaAbertas?.classList.contains('active'))renderizarChamados('listaOSAbertas',true);
   if(abaPausadas?.classList.contains('active'))renderizarChamados('listaOSPausadas',false,true);
   if(document.getElementById('tab-painel')?.classList.contains('active'))renderPainelMaquinasSupervisor();
+  if(evento==='INSERT'||evento==='DELETE')agendarAtualizacaoTotalTodasOS();
 }
 function alertarNovaOSRealtime(os){
   if(!os)return;
@@ -10854,7 +10855,29 @@ function abrirDetalheIndicadorOS(status){
   filtrarOSRapido(status);
   document.getElementById('listaOS')?.scrollIntoView({behavior:'smooth',block:'start'});
 }
-async function carregarTotalTodasOS(){
+async function agendarAtualizacaoTotalTodasOS(){
+  if(window.__erimaxTotalTodasOSTimer)clearTimeout(window.__erimaxTotalTodasOSTimer);
+  const sequencia=(Number(window.__erimaxTotalTodasOSSeq)||0)+1;
+  window.__erimaxTotalTodasOSSeq=sequencia;
+  window.__erimaxTotalTodasOSTimer=setTimeout(async()=>{
+    window.__erimaxTotalTodasOSTimer=null;
+    try{
+      const {count,error}=await _supabase.from('os').select('id',{count:'exact',head:true});
+      if(error)throw error;
+      if(window.__erimaxTotalTodasOSSeq!==sequencia)return;
+      window.__erimaxTotalTodasOS=Number(count)||0;
+      const estado=window.__erimaxHistoricoOSConsulta;
+      if(estado)estado.totalTodas=window.__erimaxTotalTodasOS;
+      const texto=window.__erimaxTotalTodasOS.toLocaleString('pt-BR');
+      const badge=document.getElementById('osQuickTodas'),total=document.getElementById('osTotalRegistradas');
+      if(badge)badge.textContent=texto;
+      if(total)total.textContent=texto;
+    }catch(e){
+      console.warn('Não foi possível atualizar a contagem total das O.S. após alteração.',e);
+    }
+  },400);
+}
+function carregarTotalTodasOS(){
   if(window.__erimaxTotalTodasOS!==undefined&&window.__erimaxTotalTodasOS!==null)return window.__erimaxTotalTodasOS;
   if(window.__erimaxTotalTodasOSPromise)return window.__erimaxTotalTodasOSPromise;
   window.__erimaxTotalTodasOSPromise=(async()=>{
