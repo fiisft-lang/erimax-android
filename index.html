@@ -11645,13 +11645,24 @@ async function confirmarConclusao(){
   if(!concluida){await carregarDadosSupabase();return alert('Esta O.S. já foi alterada por outra pessoa. A lista foi atualizada e a conclusão não foi repetida.');}
   let erroAtualizacaoPreventiva=null;
   if(os0.preventiva_id){
-    const {data:prevCfg,error:prevCfgError}=await _supabase.from('preventivas').select('intervalo_dias').eq('id',os0.preventiva_id).single();
+    const {data:prevCfg,error:prevCfgError}=await _supabase.from('preventivas').select('intervalo_dias,data_prevista').eq('id',os0.preventiva_id).single();
     if(prevCfgError||!prevCfg){
       erroAtualizacaoPreventiva=prevCfgError||new Error('Cadastro da preventiva não encontrado.');
     }else{
-      // A próxima data é avançada pela automação na data programada.
-      // Ao concluir a O.S., atualizamos apenas a última execução para não deslocar a cadência.
-      const {error:prevError}=await _supabase.from('preventivas').update({ultima:dataISOlocal(fim)}).eq('id',os0.preventiva_id);
+      // Ao concluir, os alertas param imediatamente. Se o vencimento já chegou,
+      // agenda o próximo ciclo a partir da data prevista; se concluiu antes,
+      // preserva o vencimento futuro já cadastrado.
+      const hojeConclusao=dataISOlocal(fim);
+      const vencimento=String(prevCfg.data_prevista||'').slice(0,10);
+      let proximaData=vencimento||hojeConclusao;
+      if(!vencimento||vencimento<=hojeConclusao){
+        const base=new Date((vencimento||hojeConclusao)+'T12:00:00Z');
+        base.setUTCDate(base.getUTCDate()+Math.max(1,Number(prevCfg.intervalo_dias)||30));
+        proximaData=base.toISOString().slice(0,10);
+      }
+      const {error:prevError}=await _supabase.from('preventivas').update({
+        ultima:hojeConclusao,data_prevista:proximaData
+      }).eq('id',os0.preventiva_id);
       erroAtualizacaoPreventiva=prevError;
     }
   }
