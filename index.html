@@ -8467,10 +8467,12 @@ function mudarAba(id,evt,opcoes={}){
   // explícitas cuidam das alterações. A troca de tela só renderiza o estado atual.
   const carregamento=id==='almoxarifado'?carregarAlmoxarifado():(precisaAtualizar&&!dadosSupabaseCarregados?carregarDadosSupabase():Promise.resolve());
   if(id==='painel')renderPainelMaquinasSupervisor();
-  if(id==='ordens-servico'&&!precisaAtualizar)renderizarChamados();
+  // Ao voltar para uma aba com dados já carregados, redesenha apenas sua lista local.
+  if(dadosSupabaseCarregados&&id==='ordens-servico')renderizarChamados();
+  if(dadosSupabaseCarregados&&id==='ordens-abertas')renderizarChamados('listaOSAbertas',true);
   if(id==='presenca'&&MEU_ID==='e978d5b1-9382-41de-be43-549a4e1e081e')carregarPresencas();
   atualizarBotaoVoltarSistema();
-  return carregamento.then(()=>{if(id==='metricas'){atualizarMaquinasMetrica();atualizarMetricasReais()}});
+  return carregamento.then(()=>{if(id==='metricas'){atualizarMaquinasMetrica();atualizarMetricasReais()}if(id==='ranking-os')renderRankingOperadores()});
 }
 
 async function carregarDadosSupabase(){
