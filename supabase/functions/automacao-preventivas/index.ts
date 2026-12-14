@@ -93,6 +93,21 @@ Deno.serve(async (req: Request) => {
       const due = String(p.data_prevista || '').slice(0, 10)
       if (!/^\d{4}-\d{2}-\d{2}$/.test(due)) continue
       const intervalo = Math.max(1, Number(p.intervalo_dias) || 30)
+      // Uma O.S. concluída no próprio vencimento (inclusive sábado/domingo)
+      // encerra o ciclo. Não aplicar a janela deslocada para segunda-feira.
+      const nextDue = addDays(due, intervalo)
+      const { data: concluidaNoCiclo, error: concluidaError } = await admin.from('os')
+        .select('id,data_conclusao').eq('preventiva_id', p.id).eq('status', 'Concluída')
+        .gte('data_conclusao', due + 'T00:00:00-03:00')
+        .lt('data_conclusao', nextDue + 'T00:00:00-03:00')
+        .order('data_conclusao', { ascending: false }).limit(1).maybeSingle()
+      if (concluidaError) throw concluidaError
+      if (concluidaNoCiclo) {
+        const { error: encerrarError } = await admin.from('preventivas')
+          .update({ ultima: due, data_prevista: nextDue }).eq('id', p.id).eq('data_prevista', due)
+        if (encerrarError) throw encerrarError
+        continue
+      }
       const start = notificationStart(due, intervalo)
       if (!start) { ignoradas++; continue }
       if (today < start) continue
@@ -243,6 +258,25 @@ Deno.serve(async (req: Request) => {
     if (execError) throw execError
 
     for (const execution of executions || []) {
+      // Se outra O.S. da mesma preventiva já foi concluída dentro deste ciclo,
+      // encerra a execução antiga e interrompe lembretes da O.S. duplicada.
+      const cfg = (preventivas || []).find((p: any) => Number(p.id) === Number(execution.preventiva_id))
+      const dueExecution = String(execution.data_vencimento).slice(0, 10)
+      const nextExecution = addDays(dueExecution, Math.max(1, Number(cfg?.intervalo_dias) || 30))
+      const { data: siblingDone, error: siblingError } = await admin.from('os')
+        .select('id').eq('preventiva_id', execution.preventiva_id).eq('status', 'Concluída')
+        .neq('id', execution.os_id)
+        .gte('data_conclusao', dueExecution + 'T00:00:00-03:00')
+        .lt('data_conclusao', nextExecution + 'T00:00:00-03:00')
+        .limit(1).maybeSingle()
+      if (siblingError) throw siblingError
+      if (siblingDone) {
+        const { error: closeExecutionError } = await admin.from('preventiva_execucoes')
+          .update({ status: 'concluida', atualizado_em: now.toISOString() })
+          .eq('id', execution.id).in('status', ['aberta', 'atrasada'])
+        if (closeExecutionError) throw closeExecutionError
+        continue
+      }
       const { data: os, error: osError } = await admin.from('os')
         .select('id,numero_mes,setor,maquina,descricao,status,tecnico,tecnicos_participantes,maquinas_execucao')
         .eq('id', execution.os_id).maybeSingle()
