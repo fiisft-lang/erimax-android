@@ -9680,15 +9680,24 @@ async function carregarHistoricoOSSupervisor(){
     const limite=new Date(Date.now()-30*24*60*60*1000).toISOString();
     const contagem=await _supabase.from('os').select('id',{count:'exact',head:true}).eq('status','Concluída');
     if(contagem.error)throw contagem.error;
-    const recentes=[];
-    for(let inicio=0;;inicio+=500){
-      const {data,error}=await _supabase.from('os').select('*').eq('status','Concluída')
-        .gte('created_at',limite).order('created_at',{ascending:false}).order('id',{ascending:false}).range(inicio,inicio+499);
-      if(error)throw error;
-      const lote=data||[];
-      recentes.push(...lote.map(os=>({...os,setor:normSetor(os.setor)})));
-      if(lote.length<500)break;
-    }
+    const buscarJanela=async coluna=>{
+      const registros=[];
+      for(let inicio=0;;inicio+=500){
+        const {data,error}=await _supabase.from('os').select('*').eq('status','Concluída')
+          .gte(coluna,limite).order(coluna,{ascending:false}).order('id',{ascending:false}).range(inicio,inicio+499);
+        if(error)throw error;
+        const lote=data||[];
+        registros.push(...lote);
+        if(lote.length<500)break;
+      }
+      return registros;
+    };
+    const [abertasRecentes,concluidasRecentes]=await Promise.all([
+      buscarJanela('created_at'),buscarJanela('data_conclusao')
+    ]);
+    const unicas=new Map();
+    [...abertasRecentes,...concluidasRecentes].forEach(os=>unicas.set(Number(os.id),os));
+    const recentes=[...unicas.values()].map(os=>({...os,setor:normSetor(os.setor)}));
     window.__erimaxSupervisorHistoricoCache=recentes;
     window.__erimaxSupervisorOSConcluidasTotal=Number(contagem.count)||0;
     window.__erimaxSupervisorHistoricoAtualizadoEm=Date.now();
@@ -10174,7 +10183,8 @@ function renderPainelMaquinasSupervisor(){
   const itens=[...nomes.values()].map(item=>{
     item.ordens.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
     item.ativas=item.ordens.filter(o=>['Aberta','Em Atendimento','Pausada'].includes(String(o.status||'')));
-    item.concluidas=item.ordens.filter(o=>o.status==='Concluída');
+    item.concluidas=item.ordens.filter(o=>o.status==='Concluída')
+      .sort((a,b)=>new Date(b.data_conclusao||b.created_at||0)-new Date(a.data_conclusao||a.created_at||0));
     const situacoes=item.ativas.filter(o=>o.status==='Aberta').map(o=>String(o.situacao_equipamento||'').trim().toLocaleLowerCase('pt-BR'));
     const parada=situacoes.includes('parado'),rodando=situacoes.includes('rodando');
     const semSituacao=situacoes.some(s=>s!=='parado'&&s!=='rodando');
