@@ -9192,46 +9192,52 @@ function iniciarSincronizacaoFallback(){
     if(document.visibilityState==='hidden'||sincronizacaoFallbackEmCurso||!MEU_ID)return;
     sincronizacaoFallbackEmCurso=true;
     try{
-      // Confere os estados resumidos de todas as O.S. para recuperar alterações
-      // perdidas durante quedas do Realtime, sem baixar todo o histórico a cada ciclo.
+      // A sincronização de segurança acompanha somente O.S. operacionais.
+      // O histórico concluído permanece no cache local para indicadores e relatórios,
+      // mas não precisa ser baixado novamente a cada ciclo de segurança.
+      const statusAtivos=['Aberta','Em Atendimento','Pausada'];
       const {data:resumo,error:resumoError}=await _supabase.from('os')
-        .select('id,status,tecnico,maquina,setor,prioridade,descricao');
+        .select('id,status,tecnico,maquina,setor,prioridade,descricao')
+        .in('status',statusAtivos);
       if(resumoError)throw resumoError;
-      const locais=new Map((chamados||[]).map(os=>[Number(os.id),os]));
-      const idsServidor=new Set((resumo||[]).map(os=>Number(os.id)));
-      const idsLocais=new Set(locais.keys());
-      const haNovas=(resumo||[]).some(os=>!idsLocais.has(Number(os.id)));
-      const haExcluidas=(chamados||[]).some(os=>!idsServidor.has(Number(os.id)));
+      const locaisAtivos=new Map((chamados||[])
+        .filter(os=>statusAtivos.includes(String(os.status||'')))
+        .map(os=>[Number(os.id),os]));
+      const resumoPorId=new Map((resumo||[]).map(os=>[Number(os.id),os]));
+      const idsParaBuscar=new Set();
+      (resumo||[]).forEach(os=>{
+        const id=Number(os.id),local=locaisAtivos.get(id);
+        if(!local||local.status!==os.status||local.tecnico!==os.tecnico||
+          local.maquina!==os.maquina||normSetor(local.setor)!==normSetor(os.setor)||
+          local.prioridade!==os.prioridade||local.descricao!==os.descricao){
+          if(Number.isFinite(id))idsParaBuscar.add(id);
+        }
+      });
+      // Uma O.S. ativa que saiu do conjunto pode ter sido concluída, cancelada
+      // ou excluída. Busca apenas esses IDs para distinguir cada situação.
+      locaisAtivos.forEach((local,id)=>{
+        if(!resumoPorId.has(id))idsParaBuscar.add(id);
+      });
       let mudou=false;
       let listaOSMudou=false;
-      let listaFoiRecarregada=false;
-      if(haNovas||haExcluidas){
-        await carregarDadosSupabase();
-        mudou=true;
-        listaOSMudou=true;
-        listaFoiRecarregada=true;
-      }else{
-        const alteradas=(resumo||[]).filter(os=>{
-          const local=locais.get(Number(os.id));
-          return local&&(
-            local.status!==os.status||
-            local.tecnico!==os.tecnico||
-            local.maquina!==os.maquina||
-            normSetor(local.setor)!==normSetor(os.setor)||
-            local.prioridade!==os.prioridade||
-            local.descricao!==os.descricao
-          );
-        }).map(os=>Number(os.id));
-        if(alteradas.length){
-          const {data:completas,error:completasError}=await _supabase.from('os').select('*').in('id',alteradas);
-          if(completasError)throw completasError;
-          (completas||[]).forEach(os=>{
-            const i=chamados.findIndex(local=>Number(local.id)===Number(os.id));
-            if(i>=0)chamados[i]={...chamados[i],...os,setor:normSetor(os.setor)};
-          });
+      if(idsParaBuscar.size){
+        const ids=[...idsParaBuscar];
+        const {data:completas,error:completasError}=await _supabase.from('os').select('*').in('id',ids);
+        if(completasError)throw completasError;
+        const servidorPorId=new Map((completas||[]).map(os=>[Number(os.id),os]));
+        ids.forEach(id=>{
+          const os=servidorPorId.get(id);
+          const indice=chamados.findIndex(local=>Number(local.id)===id);
+          if(os){
+            const normalizada={...os,setor:normSetor(os.setor)};
+            if(indice>=0)chamados[indice]={...chamados[indice],...normalizada};
+            else chamados.unshift(normalizada);
+          }else if(indice>=0){
+            chamados.splice(indice,1);
+          }
           mudou=true;
           listaOSMudou=true;
-        }
+        });
       }
       const {data:status,error:statusError}=await _supabase.from('status_tecnicos')
         .select('user_id,status,turno_ativo,turno_inicio,turno_fim,os_atual_id,atualizado_em');
@@ -9248,15 +9254,12 @@ function iniciarSincronizacaoFallback(){
         renderPainelMaquinasSupervisor();
         const badge=document.getElementById('badgePendentes');
         if(badge)badge.innerText=chamados.filter(os=>os.status==='Aberta').length;
-        // Métricas não são redesenhadas pela sincronização de fundo; isso evita movimento periódico dos gráficos.
       }
-      // Só reconstrói os cards quando a consulta de segurança encontrou mudança real
-      // nas O.S. Novas/excluídas já foram redesenhadas por carregarDadosSupabase().
-      if(listaOSMudou&&!listaFoiRecarregada){
+      if(listaOSMudou){
         if(document.getElementById('tab-ordens-servico')?.classList.contains('active'))renderizarChamados();
         if(document.getElementById('tab-ordens-abertas')?.classList.contains('active'))renderizarChamados('listaOSAbertas',true);
+        if(document.getElementById('tab-ordens-pausadas')?.classList.contains('active'))renderizarChamados('listaOSPausadas',false,true);
       }
-      // Mantém a contagem de duração atualizada sem recriar os cards nem interromper a rolagem.
       atualizarDuracoesOSVisiveis();
     }catch(e){console.error('Sincronização automática de segurança falhou:',e.message||e)}
     finally{sincronizacaoFallbackEmCurso=false}
@@ -9267,7 +9270,6 @@ function iniciarSincronizacaoFallback(){
   sincronizar();
   intervaloSincronizacaoFallback=setInterval(sincronizar,60000);
 }
-
 function dispararSireneEVibracao(){
   const a=document.getElementById('audioSirene');
   if(a){a.currentTime=0;a.play().catch(()=>console.log('Áudio bloqueado.'))}
