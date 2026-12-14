@@ -9081,6 +9081,43 @@ function ativarAudioManual(){
 function estaNoAppAndroid(){
   return !!(window.Capacitor && typeof window.Capacitor.getPlatform==='function' && window.Capacitor.getPlatform()==='android');
 }
+function aplicarMudancaOSRealtime(payload){
+  const registro=payload?.eventType==='DELETE'?payload.old:payload?.new;
+  if(!registro||registro.id==null)return;
+  const id=Number(registro.id);
+  if(!Number.isFinite(id))return;
+  const evento=String(payload.eventType||'').toUpperCase();
+  const indice=chamados.findIndex(os=>Number(os.id)===id);
+  const status=String(registro.status||'');
+  const ativa=['Aberta','Em Atendimento','Pausada'].includes(status);
+  if(evento==='DELETE'){
+    if(indice>=0)chamados.splice(indice,1);
+    if(window.__erimaxOSHistoricoCarregado)
+      window.__erimaxOSHistoricoCache=window.__erimaxOSHistoricoCache.filter(os=>Number(os.id)!==id);
+  }else{
+    const normalizada={...(indice>=0?chamados[indice]:{}),...registro,setor:normSetor(registro.setor)};
+    if(ativa){
+      if(indice>=0)chamados[indice]=normalizada;
+      else chamados.unshift(normalizada);
+    }else if(indice>=0){
+      chamados[indice]=normalizada;
+    }
+    if(window.__erimaxOSHistoricoCarregado){
+      const pos=window.__erimaxOSHistoricoCache.findIndex(os=>Number(os.id)===id);
+      if(pos>=0)window.__erimaxOSHistoricoCache[pos]=normalizada;
+      else if(['Concluída','Cancelada'].includes(status))window.__erimaxOSHistoricoCache.unshift(normalizada);
+    }
+  }
+  const badge=document.getElementById('badgePendentes');
+  if(badge)badge.innerText=chamados.filter(os=>os.status==='Aberta').length;
+  const abaOS=document.getElementById('tab-ordens-servico');
+  const abaAbertas=document.getElementById('tab-ordens-abertas');
+  const abaPausadas=document.getElementById('tab-ordens-pausadas');
+  if(abaOS?.classList.contains('active'))renderizarChamados();
+  if(abaAbertas?.classList.contains('active'))renderizarChamados('listaOSAbertas',true);
+  if(abaPausadas?.classList.contains('active'))renderizarChamados('listaOSPausadas',false,true);
+  if(document.getElementById('tab-painel')?.classList.contains('active'))renderPainelMaquinasSupervisor();
+}
 function alertarNovaOSRealtime(os){
   if(!os)return;
   const idAtual=Number(os.id);
@@ -9141,8 +9178,11 @@ function iniciarTempoReal(){
   iniciarSincronizacaoFallback();
   if(canalOSTempoReal)return;
   const canal=_supabase.channel('tabela-os-realtime')
-   .on('postgres_changes',{event:'INSERT',schema:'public',table:'os'},p=>alertarNovaOSRealtime(p.new))
-   .on('postgres_changes',{event:'*',schema:'public',table:'os'},agendarCarregamentoDadosRealtime)
+   .on('postgres_changes',{event:'*',schema:'public',table:'os'},p=>{
+     if(p.eventType==='INSERT')alertarNovaOSRealtime(p.new);
+     aplicarMudancaOSRealtime(p);
+     agendarCarregamentoDadosRealtime();
+   })
    .on('postgres_changes',{event:'*',schema:'public',table:'status_tecnicos'},agendarCarregamentoDadosRealtime)
    .on('postgres_changes',{event:'*',schema:'public',table:'erimax_presencas'},()=>{if(MEU_ID==='e978d5b1-9382-41de-be43-549a4e1e081e')carregarPresencas()})
    .on('postgres_changes',{event:'*',schema:'public',table:'maquinas'},()=>carregarMaquinas())
@@ -9854,9 +9894,16 @@ async function abrirDetalheHistoricoPaginado(id){
 
 // Compartilha uma única consulta entre navegação, Realtime e atualizações simultâneas.
 function carregarDadosSupabase(){
-  if(window.__erimaxDadosSupabaseEmCurso)return window.__erimaxDadosSupabaseEmCurso;
+  if(window.__erimaxDadosSupabaseEmCurso){
+    window.__erimaxDadosSupabaseRecarregar=true;
+    return window.__erimaxDadosSupabaseEmCurso;
+  }
   const promessa=carregarDadosSupabaseInterno().finally(()=>{
     if(window.__erimaxDadosSupabaseEmCurso===promessa)window.__erimaxDadosSupabaseEmCurso=null;
+    if(window.__erimaxDadosSupabaseRecarregar){
+      window.__erimaxDadosSupabaseRecarregar=false;
+      setTimeout(()=>carregarDadosSupabase(),0);
+    }
   });
   window.__erimaxDadosSupabaseEmCurso=promessa;
   return promessa;
