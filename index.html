@@ -2349,6 +2349,15 @@ tbody tr:hover{background:#eef6f5}
 #tab-ordens-servico .os-historico-filtros-titulo{display:flex;flex-direction:column;gap:3px;margin:12px 0 0;padding:11px 13px;border:1px solid #cbdde5;border-radius:10px;background:#eef5f7;color:#244b60}
 #tab-ordens-servico .os-historico-filtros-titulo strong{font-size:.7rem;letter-spacing:.045em}
 #tab-ordens-servico .os-historico-filtros-titulo span{font-size:.68rem;color:#557184}
+#tab-ordens-servico .os-historico-filtros-painel{margin-top:12px;border:1px solid #cbdde5;border-radius:10px;background:#fff;overflow:hidden}
+#tab-ordens-servico .os-historico-filtros-painel>.os-historico-filtros-titulo{display:flex;align-items:center;gap:8px;margin:0;border:0;border-radius:0;cursor:pointer;list-style:none;user-select:none}
+#tab-ordens-servico .os-historico-filtros-painel>.os-historico-filtros-titulo::-webkit-details-marker{display:none}
+#tab-ordens-servico .os-historico-filtros-painel>.os-historico-filtros-titulo span{flex:1}
+#tab-ordens-servico .os-historico-filtros-seta{font-size:1.1rem;transition:transform .18s ease}
+#tab-ordens-servico .os-historico-filtros-painel[open] .os-historico-filtros-seta{transform:rotate(180deg)}
+#tab-ordens-servico .os-historico-filtros-conteudo{padding:0 12px 12px}
+#tab-ordens-servico .os-historico-filtros-conteudo .os-advanced-grid{margin-top:0}
+
 #tab-ordens-servico .os-advanced-grid .form-group{margin:0}
 #tab-ordens-servico .os-historico-filtros input{width:100%;min-height:38px;box-sizing:border-box;padding:7px 10px;border:1px solid #dce5eb;border-radius:8px;background:#fff;color:#334f61;font-size:.75rem}
 #tab-ordens-servico .os-historico-atalhos{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -8596,7 +8605,9 @@ function atualizarNavegacaoMobileEriMax(id){
     <button type="button" class="os-quick" data-status="Concluída" onclick="filtrarOSRapido('Concluída')">Concluídas <b id="osQuickConcluidas">0</b></button>
     <button type="button" class="os-quick" data-status="Cancelada" onclick="filtrarOSRapido('Cancelada')">Canceladas <b id="osQuickCanceladas">0</b></button>
   </div>
-  <div class="os-historico-filtros-titulo"><strong>FILTRAR HISTÓRICO DE O.S.</strong><span>Escolha data, horário, status ou número da ordem.</span></div>
+  <details id="osHistoricoFiltrosPainel" class="os-historico-filtros-painel">
+  <summary class="os-historico-filtros-titulo"><strong>FILTRAR HISTÓRICO DE O.S.</strong><span>Toque para abrir ou fechar os filtros de data e horário.</span><b class="os-historico-filtros-seta" aria-hidden="true">⌄</b></summary>
+  <div class="os-historico-filtros-conteudo">
   <div class="os-advanced-grid os-historico-filtros">
     <div class="form-group"><label for="osHistDataInicio">DATA INICIAL</label><input id="osHistDataInicio" type="date" onchange="abrirConsultaHistoricoOS()"></div>
     <div class="form-group"><label for="osHistDataFim">DATA FINAL</label><input id="osHistDataFim" type="date" onchange="abrirConsultaHistoricoOS()"></div>
@@ -8616,6 +8627,8 @@ function atualizarNavegacaoMobileEriMax(id){
     <button type="button" class="os-quick" onclick="atalhoPeriodoHistoricoOS('limpar')">Limpar datas</button>
   </div>
   <p class="os-modern-hint os-historico-ajuda">Data e horário consideram a abertura da O.S. Os filtros podem ser combinados.</p>
+  </div>
+</details>
   <div class="os-modern-toolbar">
     <div class="os-modern-field"><label for="ordenarOS">ORDENAÇÃO</label><select id="ordenarOS" disabled aria-label="Ordenação fixa: mais recentes primeiro"><option value="recentes">Mais recentes primeiro</option></select></div>
     <details class="os-advanced-filters"><summary>＋ Filtros avançados</summary>
@@ -9834,6 +9847,8 @@ async function carregarHistoricoOSSupervisor(){
 // Histórico e pesquisa geral usam paginação real no Supabase; a lista operacional não recebe milhares de O.S. encerradas.
 window.__erimaxHistoricoOSConsulta=window.__erimaxHistoricoOSConsulta||{modo:'concluidas',pagina:0,total:0,tamanho:30,seq:0,timer:null};
 function abrirConsultaHistoricoOS(){
+  const filtrosPainel=document.getElementById('osHistoricoFiltrosPainel');
+  if(filtrosPainel)filtrosPainel.open=true;
   const lista=document.getElementById('listaOS'),painel=document.getElementById('osHistoricoPaginado');
   if(lista)lista.style.display='none';
   if(painel)painel.style.display='block';
