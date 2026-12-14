@@ -9886,6 +9886,16 @@ async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
       });
     }
     estado.total=Number(count)||0;
+    // Guarda o total real do histórico somente quando "Todas" está sem filtros.
+    const consultaTodasCompleta=modoAtual==='todas'&&!mes&&!setor&&!maquina&&!tecnico;
+    if(consultaTodasCompleta){
+      estado.totalTodas=estado.total;
+      const totalTodasTexto=estado.totalTodas.toLocaleString('pt-BR');
+      const badgeTodas=document.getElementById('osQuickTodas');
+      const totalRegistradas=document.getElementById('osTotalRegistradas');
+      if(badgeTodas)badgeTodas.textContent=totalTodasTexto;
+      if(totalRegistradas)totalRegistradas.textContent=totalTodasTexto;
+    }
     if(contagem)contagem.textContent=estado.total.toLocaleString('pt-BR')+' O.S. encontradas • Página '+(estado.pagina+1)+' de '+Math.max(1,Math.ceil(estado.total/tamanho));
     if(anterior)anterior.disabled=estado.pagina===0;
     if(proxima)proxima.disabled=(estado.pagina+1)*tamanho>=estado.total;
@@ -10737,14 +10747,16 @@ function abrirDetalheIndicadorOS(status){
 }
 function atualizarResumoDashboardOS(){
   const total=chamados.length;
+  const totalHistorico=window.__erimaxHistoricoOSConsulta?.totalTodas;
+  const totalTodas=Number.isFinite(totalHistorico)?totalHistorico:'—';
   const contar=status=>chamados.filter(os=>os.status===status).length;
   const valores=[
-    ['osQuickAtivas',contar('Aberta')+contar('Em Atendimento')+contar('Pausada')],['osQuickTodas',total],['osQuickAbertas',contar('Aberta')],
+    ['osQuickAtivas',contar('Aberta')+contar('Em Atendimento')+contar('Pausada')],['osQuickTodas',totalTodas],['osQuickAbertas',contar('Aberta')],
     ['osQuickAtendimento',contar('Em Atendimento')],['osQuickPausadas',contar('Pausada')],
     ['osQuickConcluidas',contar('Concluída')],['osQuickCanceladas',contar('Cancelada')]
   ];
   valores.forEach(([id,n])=>{const el=document.getElementById(id);if(el)el.textContent=n});
-  const totalEl=document.getElementById('osTotalRegistradas');if(totalEl)totalEl.textContent=total;
+  const totalEl=document.getElementById('osTotalRegistradas');if(totalEl)totalEl.textContent=totalTodas;
   const filtro=document.getElementById('filtroStatus');
   const resumo=document.getElementById('osResumoDashboard');
   if(resumo){
