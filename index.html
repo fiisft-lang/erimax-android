@@ -9673,7 +9673,7 @@ async function carregarHistoricoOSSupervisor(){
   const promessa=(async()=>{
     const limite=new Date(Date.now()-30*24*60*60*1000).toISOString();
     const contagem=window.__erimaxOSHistoricoCarregado
-      ?{count:window.__erimaxOSHistoricoCache.length,error:null}
+      ?{count:window.__erimaxOSHistoricoCache.filter(os=>os.status==='Concluída').length,error:null}
       :await _supabase.from('os').select('id',{count:'exact',head:true}).eq('status','Concluída');
     if(contagem.error)throw contagem.error;
     const buscarJanela=async coluna=>{
@@ -10375,7 +10375,7 @@ async function abrirDetalheIndicadorSupervisor(tipo){
   const painel=box&&box.querySelector('#svMetricDetail');
   let dados=window.__erimaxSvMetricData;
   if(!painel||!dados)return;
-  if(tipo==='concluidas'&&(!window.__erimaxOSHistoricoCarregado||dados.concluidas.length<window.__erimaxOSHistoricoCache.length)){
+  if(tipo==='concluidas'&&(!window.__erimaxOSHistoricoCarregado||dados.concluidas.length<window.__erimaxOSHistoricoCache.filter(os=>os.status==='Concluída').length)){
     painel.hidden=false;
     painel.innerHTML='<div class="sv-metric-detail-head"><div><span class="sv-kicker">HISTÓRICO COMPLETO</span><h3>Consultando O.S. concluídas...</h3><p>O histórico completo será carregado somente porque você abriu este detalhamento.</p></div></div>';
     try{
@@ -10383,7 +10383,7 @@ async function abrirDetalheIndicadorSupervisor(tipo){
       if(!document.getElementById('tab-painel')?.classList.contains('active'))return;
       const ativas=(chamados||[]).filter(os=>['Aberta','Em Atendimento','Pausada'].includes(String(os.status||'')));
       chamados=[...ativas,...window.__erimaxOSHistoricoCache];
-      window.__erimaxSupervisorOSConcluidasTotal=window.__erimaxOSHistoricoCache.length;
+      window.__erimaxSupervisorOSConcluidasTotal=window.__erimaxOSHistoricoCache.filter(os=>os.status==='Concluída').length;
       renderPainelMaquinasSupervisor();
       return abrirDetalheIndicadorSupervisor(tipo);
     }catch(erro){
