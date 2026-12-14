@@ -9540,7 +9540,7 @@ function mudarAba(id,evt,opcoes={}){
   if(typeof atualizarNavegacaoMobileEriMax==='function')atualizarNavegacaoMobileEriMax(id);
 
   const precisaAtualizar=['painel','ordens-servico','ordens-abertas','metricas','ranking-os'].includes(id);
-  const carregamento=id==='almoxarifado'?carregarAlmoxarifado():(id==='auditoria-ordens'?carregarAuditoriaOrdens():(precisaAtualizar?carregarDadosSupabase().then(()=>['painel','metricas','ranking-os'].includes(id)?carregarHistoricoOSCompleto():null):Promise.resolve()));
+  const carregamento=id==='almoxarifado'?carregarAlmoxarifado():(id==='auditoria-ordens'?carregarAuditoriaOrdens():(precisaAtualizar?carregarDadosSupabase().then(()=>['painel','metricas'].includes(id)?carregarHistoricoOSCompleto():null):Promise.resolve()));
   if(id==='painel')agendarAuditoriaSupervisor();
   if(id==='ordens-servico'&&!precisaAtualizar)renderizarChamados();
   if(id==='presenca'&&MEU_ID==='e978d5b1-9382-41de-be43-549a4e1e081e')carregarPresencas();
@@ -9880,37 +9880,80 @@ async function salvarOS(e){
   }
 }
 
-function abrirRankingOSDoTecnico(botao){
+// Ranking mensal: consulta apenas as O.S. concluídas no período selecionado.
+window.__erimaxRankingOSCache=window.__erimaxRankingOSCache||{};
+window.__erimaxRankingOSPromessas=window.__erimaxRankingOSPromessas||{};
+window.__erimaxRankingOSSeq=window.__erimaxRankingOSSeq||0;
+async function consultarOSConcluidasMes(mes){
+  if(!/^[0-9]{4}-[0-9]{2}$/.test(String(mes||'')))return [];
+  if(window.__erimaxRankingOSCache[mes])return window.__erimaxRankingOSCache[mes];
+  if(window.__erimaxRankingOSPromessas[mes])return window.__erimaxRankingOSPromessas[mes];
+  const promessa=(async()=>{
+    const [ano,numeroMes]=mes.split('-').map(Number);
+    const inicio=new Date(ano,numeroMes-1,1).toISOString();
+    const fim=new Date(ano,numeroMes,1).toISOString();
+    const tamanho=500,registros=[];
+    for(let offset=0;;offset+=tamanho){
+      const {data,error}=await _supabase.from('os').select('*')
+        .eq('status','Concluída').gte('data_conclusao',inicio).lt('data_conclusao',fim)
+        .order('data_conclusao',{ascending:false}).order('id',{ascending:false})
+        .range(offset,offset+tamanho-1);
+      if(error)throw error;
+      const lote=Array.isArray(data)?data:[];
+      registros.push(...lote.map(os=>({...os,setor:normSetor(os.setor)})));
+      if(lote.length<tamanho)break;
+    }
+    window.__erimaxRankingOSCache[mes]=registros;
+    return registros;
+  })().finally(()=>{delete window.__erimaxRankingOSPromessas[mes]});
+  window.__erimaxRankingOSPromessas[mes]=promessa;
+  return promessa;
+}
+async function abrirRankingOSDoTecnico(botao){
   if(!botao||botao.disabled)return;
   const nome=String(botao.dataset.tecnico||'').trim(),mes=String(botao.dataset.mes||'').trim();
   if(!nome||!/^[0-9]{4}-[0-9]{2}$/.test(mes))return;
-  const normalizarNome=valor=>String(valor||'').trim().normalize('NFC').toLocaleLowerCase('pt-BR');
-  const lista=chamados.filter(c=>
-    c.status==='Concluída'&&c.data_conclusao&&
-    normalizarNome(c.tecnico)===normalizarNome(nome)&&
-    diaLocal(c.data_conclusao).slice(0,7)===mes
-  ).sort((a,b)=>new Date(b.data_conclusao)-new Date(a.data_conclusao));
-  const [ano,numeroMes]=mes.split('-');
-  const periodo=new Date(Number(ano),Number(numeroMes)-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
-  mostrarOSDetalhe('O.S. concluídas por '+nome+' — '+periodo,lista);
+  try{
+    const registros=await consultarOSConcluidasMes(mes);
+    const normalizarNome=valor=>String(valor||'').trim().normalize('NFC').toLocaleLowerCase('pt-BR');
+    const lista=registros.filter(c=>normalizarNome(c.tecnico)===normalizarNome(nome))
+      .sort((a,b)=>new Date(b.data_conclusao)-new Date(a.data_conclusao));
+    const [ano,numeroMes]=mes.split('-');
+    const periodo=new Date(Number(ano),Number(numeroMes)-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+    mostrarOSDetalhe('O.S. concluídas por '+nome+' — '+periodo,lista);
+  }catch(erro){
+    console.error('Não foi possível consultar as O.S. do técnico:',erro);
+    mostrarToastOS('Não foi possível consultar as O.S. deste técnico.');
+  }
 }
-function renderRankingOperadores(){
+async function renderRankingOperadores(){
   const box=document.getElementById("boxRankingOperadores"),campo=document.getElementById("rankingMes");
   if(!box||!campo)return;
   if(!campo.value){const agora=new Date();campo.value=agora.getFullYear()+"-"+String(agora.getMonth()+1).padStart(2,"0")}
-  const mes=campo.value,contagem={},ordensPorTecnico={};
-  (TECNICOS||[]).forEach(t=>{contagem[t.nome]=0;ordensPorTecnico[t.nome]=[]});
-  chamados.filter(c=>c.status==="Concluída"&&c.data_conclusao&&c.tecnico&&diaLocal(c.data_conclusao).slice(0,7)===mes)
-    .forEach(c=>{contagem[c.tecnico]=(contagem[c.tecnico]||0)+1;(ordensPorTecnico[c.tecnico]||(ordensPorTecnico[c.tecnico]=[])).push(c)});
-  const lista=Object.entries(contagem).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"pt-BR")),medalhas=["🥇","🥈","🥉"];
-  const maior=Math.max(1,...lista.map(item=>item[1]));
-  if(!lista.length){box.innerHTML="<p style=\"color:#64748b;text-align:center\">Nenhum técnico cadastrado.</p>";return}
-  box.previousElementSibling?.classList.contains('ranking-os-summary')&&box.previousElementSibling.remove();
+  const mes=campo.value,seq=++window.__erimaxRankingOSSeq,contagem={},ordensPorTecnico={};
+  box.innerHTML='<p style="color:#64748b;text-align:center">Consultando O.S. concluídas do mês...</p>';
+  try{
+    const registros=await consultarOSConcluidasMes(mes);
+    if(seq!==window.__erimaxRankingOSSeq||campo.value!==mes)return;
+    (TECNICOS||[]).forEach(t=>{contagem[t.nome]=0;ordensPorTecnico[t.nome]=[]});
+    registros.filter(c=>c.tecnico).forEach(c=>{
+      contagem[c.tecnico]=(contagem[c.tecnico]||0)+1;
+      (ordensPorTecnico[c.tecnico]||(ordensPorTecnico[c.tecnico]=[])).push(c);
+    });
+    const lista=Object.entries(contagem).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"pt-BR")),medalhas=["🥇","🥈","🥉"];
+    const maior=Math.max(1,...lista.map(item=>item[1]));
+    if(!lista.length){box.innerHTML="<p style=\\"color:#64748b;text-align:center\\">Nenhum técnico cadastrado.</p>";return}
+    box.previousElementSibling?.classList.contains('ranking-os-summary')&&box.previousElementSibling.remove();
     box.innerHTML=lista.map(([nome,total],i)=>{
-    const seguro=escaparHtml(nome),percentual=total?Math.round(total/maior*100):0;
-    const qtd=ordensPorTecnico[nome]?.length||0;
-    return '<div class="maq-row ranking-os-row"><b class="ranking-os-position">'+(medalhas[i]||(i+1)+'º')+'</b><span class="ranking-os-person"><b>'+seguro+'</b><small class="ranking-os-progress-label">'+percentual+'% do maior resultado</small><span class="ranking-os-progress"><i style="width:'+percentual+'%"></i></span></span><button type="button" class="ranking-os-count" data-tecnico="'+seguro+'" data-mes="'+mes+'" onclick="abrirRankingOSDoTecnico(this)" '+(qtd?'':'disabled')+' aria-label="Ver '+qtd+' O.S. concluídas por '+seguro+' em '+mes+'"><b>'+total+'</b><small>O.S.</small><span aria-hidden="true">›</span></button></div>';
-  }).join("");
+      const seguro=escaparHtml(nome),percentual=total?Math.round(total/maior*100):0;
+      const qtd=ordensPorTecnico[nome]?.length||0;
+      return '<div class="maq-row ranking-os-row"><b class="ranking-os-position">'+(medalhas[i]||(i+1)+'º')+'</b><span class="ranking-os-person"><b>'+seguro+'</b><small class="ranking-os-progress-label">'+percentual+'% do maior resultado</small><span class="ranking-os-progress"><i style="width:'+percentual+'%"></i></span></span><button type="button" class="ranking-os-count" data-tecnico="'+seguro+'" data-mes="'+mes+'" onclick="abrirRankingOSDoTecnico(this)" '+(qtd?'':'disabled')+' aria-label="Ver '+qtd+' O.S. concluídas por '+seguro+' em '+mes+'"><b>'+total+'</b><small>O.S.</small><span aria-hidden="true">›</span></button></div>';
+    }).join("");
+  }catch(erro){
+    if(seq!==window.__erimaxRankingOSSeq)return;
+    console.error('Não foi possível carregar o ranking de O.S.:',erro);
+    box.innerHTML='<p style="color:#b42318;text-align:center">Não foi possível carregar o ranking. Tente novamente.</p>';
+  }
 }
 
 function camposAlteradosAuditoria(registro){
