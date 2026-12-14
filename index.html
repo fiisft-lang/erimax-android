@@ -9669,16 +9669,12 @@ window.__erimaxSupervisorHistoricoPromessa=window.__erimaxSupervisorHistoricoPro
 window.__erimaxSupervisorHistoricoAtualizadoEm=window.__erimaxSupervisorHistoricoAtualizadoEm||0;
 window.__erimaxSupervisorOSConcluidasTotal=Number(window.__erimaxSupervisorOSConcluidasTotal)||0;
 async function carregarHistoricoOSSupervisor(){
-  if(window.__erimaxOSHistoricoCarregado){
-    window.__erimaxSupervisorOSConcluidasTotal=window.__erimaxOSHistoricoCache.length;
-    return window.__erimaxOSHistoricoCache;
-  }
   if(window.__erimaxSupervisorHistoricoPromessa)return window.__erimaxSupervisorHistoricoPromessa;
-  if(Date.now()-window.__erimaxSupervisorHistoricoAtualizadoEm<60000&&Array.isArray(window.__erimaxSupervisorHistoricoCache))
-    return window.__erimaxSupervisorHistoricoCache;
   const promessa=(async()=>{
     const limite=new Date(Date.now()-30*24*60*60*1000).toISOString();
-    const contagem=await _supabase.from('os').select('id',{count:'exact',head:true}).eq('status','Concluída');
+    const contagem=window.__erimaxOSHistoricoCarregado
+      ?{count:window.__erimaxOSHistoricoCache.length,error:null}
+      :await _supabase.from('os').select('id',{count:'exact',head:true}).eq('status','Concluída');
     if(contagem.error)throw contagem.error;
     const buscarJanela=async coluna=>{
       const registros=[];
@@ -9948,9 +9944,14 @@ async function carregarDadosSupabaseInterno(){
   consultarHistoricosOS(osAtivasCarregadas.map(os=>os.id),document.getElementById('tab-painel')?.classList.contains('active'))
     .then(historicosOS=>{
       if(window.__erimaxCargaOSSeq!==seqHistoricos)return;
-      HISTORICO_PAUSAS=historicosOS.pausas||[];
-      HISTORICO_TRANSFERENCIAS=historicosOS.transferencias||[];
-      HISTORICO_SITUACAO_OS=historicosOS.situacao||[];
+      const idsHistoricosAtivos=new Set(osAtivasCarregadas.map(os=>Number(os.id)));
+      const mesclarHistoricosAtivos=(atuais,novos)=>[
+        ...(atuais||[]).filter(reg=>!idsHistoricosAtivos.has(Number(reg.os_id))),
+        ...(novos||[])
+      ];
+      HISTORICO_PAUSAS=mesclarHistoricosAtivos(HISTORICO_PAUSAS,historicosOS.pausas);
+      HISTORICO_TRANSFERENCIAS=mesclarHistoricosAtivos(HISTORICO_TRANSFERENCIAS,historicosOS.transferencias);
+      HISTORICO_SITUACAO_OS=mesclarHistoricosAtivos(HISTORICO_SITUACAO_OS,historicosOS.situacao);
       renderizarAbasVisiveis();
       window.__erimaxPerfRegistrar('historicos-em-segundo-plano',performance.now()-__diagCargaInicio,{os:osAtivasCarregadas.length,erros:(historicosOS.erros||[]).length});
       window.__erimaxPerfMostrarBotao();
@@ -10374,12 +10375,14 @@ async function abrirDetalheIndicadorSupervisor(tipo){
   const painel=box&&box.querySelector('#svMetricDetail');
   let dados=window.__erimaxSvMetricData;
   if(!painel||!dados)return;
-  if(tipo==='concluidas'&&!window.__erimaxOSHistoricoCarregado){
+  if(tipo==='concluidas'&&(!window.__erimaxOSHistoricoCarregado||dados.concluidas.length<window.__erimaxOSHistoricoCache.length)){
     painel.hidden=false;
     painel.innerHTML='<div class="sv-metric-detail-head"><div><span class="sv-kicker">HISTÓRICO COMPLETO</span><h3>Consultando O.S. concluídas...</h3><p>O histórico completo será carregado somente porque você abriu este detalhamento.</p></div></div>';
     try{
       await carregarHistoricoOSCompleto();
       if(!document.getElementById('tab-painel')?.classList.contains('active'))return;
+      const ativas=(chamados||[]).filter(os=>['Aberta','Em Atendimento','Pausada'].includes(String(os.status||'')));
+      chamados=[...ativas,...window.__erimaxOSHistoricoCache];
       window.__erimaxSupervisorOSConcluidasTotal=window.__erimaxOSHistoricoCache.length;
       renderPainelMaquinasSupervisor();
       return abrirDetalheIndicadorSupervisor(tipo);
