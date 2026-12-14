@@ -9715,7 +9715,17 @@ async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
       HISTORICO_PAUSAS=mesclarHistorico(HISTORICO_PAUSAS,historicosPagina.pausas);
       HISTORICO_TRANSFERENCIAS=mesclarHistorico(HISTORICO_TRANSFERENCIAS,historicosPagina.transferencias);
       HISTORICO_SITUACAO_OS=mesclarHistorico(HISTORICO_SITUACAO_OS,historicosPagina.situacao);
-      // Ações operacionais trabalham sobre a coleção em memória; inclui também as O.S. paginadas.
+      // Sem o histórico completo carregado, mantenha na coleção operacional apenas
+      // as O.S. ativas e as ordens da página atual. Isso evita acumular páginas
+      // encerradas na memória ao navegar repetidamente pela pesquisa.
+      if(!window.__erimaxOSHistoricoCarregado){
+        const idsPaginaSet=new Set(idsPagina);
+        chamados=(chamados||[]).filter(atual=>
+          !['Concluída','Cancelada'].includes(String(atual.status||''))||
+          idsPaginaSet.has(Number(atual.id))
+        );
+      }
+      // Ações da página atual continuam usando a coleção em memória.
       itens.forEach(os=>{
         const indice=chamados.findIndex(atual=>Number(atual.id)===Number(os.id));
         if(indice>=0)chamados[indice]={...chamados[indice],...os};
