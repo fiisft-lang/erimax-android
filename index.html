@@ -10262,6 +10262,18 @@ function renderizarChamados(destino='listaOS',apenasAbertas=false,apenasPausadas
     const titulo=document.getElementById('oaTituloLista');if(titulo)titulo.textContent=titulos[window.__erimaxFiltroOSAbertas||'Todas'];
   }
   if(!lista.length){box.innerHTML='<div class="card" style="text-align:center;color:#64748b">'+(destino==='listaOSAbertas'?'Nenhuma ordem corresponde a este indicador.':'Nenhum chamado encontrado.')+'</div>';return}
+  // Indexa pausas ativas uma única vez. Antes, cada O.S. pausada filtrava e
+  // ordenava todo o histórico novamente, multiplicando o trabalho conforme a lista crescia.
+  const idsOSPausadas=new Set(lista.filter(os=>os.status==='Pausada').map(os=>Number(os.id)));
+  const pausasAtivasPorOS=new Map();
+  if(idsOSPausadas.size){
+    HISTORICO_PAUSAS.forEach(p=>{
+      const idPausa=Number(p.os_id);
+      if(!idsOSPausadas.has(idPausa)||p.retomada_em)return;
+      const atual=pausasAtivasPorOS.get(idPausa);
+      if(!atual||Number(p.id)>Number(atual.id))pausasAtivasPorOS.set(idPausa,p);
+    });
+  }
   lista.forEach(os=>{
     const id=Number(os.id);
     if(!Number.isSafeInteger(id)||id<=0)return;
@@ -10302,7 +10314,7 @@ function renderizarChamados(destino='listaOS',apenasAbertas=false,apenasPausadas
         adicionarOpcao('<button type="button" class="btn-action btn-transferir" role="menuitem" onclick="recusarTransferenciaOS('+id+')">✖️ Recusar transferência</button>');
       }
     }else if(status==='Pausada'){
-      const pausaAtiva=[...HISTORICO_PAUSAS].filter(p=>Number(p.os_id)===id&&!p.retomada_em).sort((a,b)=>Number(b.id)-Number(a.id))[0];
+      const pausaAtiva=pausasAtivasPorOS.get(id)||null;
       const tecnicoQuePausou=PERFIL&&ehTecnicoAtual()&&pausaAtiva&&pausaAtiva.tecnico===PERFIL.nome;
       if(gestor||tecnicoAtual||tecnicoQuePausou)adicionarOpcao('<button type="button" class="btn-action btn-assumir" role="menuitem" onclick="event.preventDefault();event.stopPropagation();retomarOS('+id+',event)">▶️ Retomar</button>');
     }
