@@ -2347,6 +2347,9 @@ tbody tr:hover{background:#eef6f5}
 #tab-ordens-servico .os-advanced-filters>summary::-webkit-details-marker{display:none}
 #tab-ordens-servico .os-advanced-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:11px;padding:13px;border:1px solid #e4ebef;border-radius:10px;background:#f9fbfc}
 #tab-ordens-servico .os-advanced-grid .form-group{margin:0}
+#tab-ordens-servico .os-historico-filtros-titulo{display:flex;flex-direction:column;gap:3px;margin:12px 0 0;padding:11px 13px;border:1px solid #cbdde5;border-radius:10px;background:#eef5f7;color:#244b60}
+#tab-ordens-servico .os-historico-filtros-titulo strong{font-size:.7rem;letter-spacing:.045em}
+#tab-ordens-servico .os-historico-filtros-titulo span{font-size:.68rem;color:#557184}
 #tab-ordens-servico .os-modern-list{display:grid;gap:11px}
 #tab-ordens-servico .os-card{border:1px solid #dce5eb!important;border-radius:14px!important;background:#fff!important;box-shadow:0 4px 15px rgba(21,48,67,.045)!important;overflow:hidden}
 #tab-ordens-servico .os-card .os-header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid #edf1f4}
@@ -8399,6 +8402,24 @@ html body #login .box {
 }
 </style>
 
+<style id="erimax-historico-filtros-integrado">
+.os-historico-filtros-painel{margin-top:12px;border:1px solid #cbdde5;border-radius:10px;background:#fff;overflow:hidden}
+#tab-ordens-servico .os-historico-filtros-painel>.os-historico-filtros-titulo{display:flex;align-items:center;gap:8px;margin:0;border:0;border-radius:0;cursor:pointer;list-style:none;user-select:none}
+#tab-ordens-servico .os-historico-filtros-painel>.os-historico-filtros-titulo::-webkit-details-marker{display:none}
+#tab-ordens-servico .os-historico-filtros-painel>.os-historico-filtros-titulo span{flex:1}
+#tab-ordens-servico .os-historico-filtros-seta{font-size:1.1rem;transition:transform .18s ease}
+#tab-ordens-servico .os-historico-filtros-painel[open] .os-historico-filtros-seta{transform:rotate(180deg)}
+#tab-ordens-servico .os-historico-filtros-conteudo{padding:0 12px 12px}
+#tab-ordens-servico .os-historico-filtros-conteudo .os-advanced-grid{margin-top:0}
+
+#tab-ordens-servico .os-advanced-grid .form-group{margin:0}
+#tab-ordens-servico .os-historico-filtros input{width:100%;min-height:38px;box-sizing:border-box;padding:7px 10px;border:1px solid #dce5eb;border-radius:8px;background:#fff;color:#334f61;font-size:.75rem}
+#tab-ordens-servico .os-historico-atalhos{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+#tab-ordens-servico .os-historico-atalhos>span{color:#6a8090;font-size:.7rem;font-weight:750}
+#tab-ordens-servico .os-historico-ajuda{margin:8px 0 0;font-size:.68rem}
+@media(max-width:520px){#tab-ordens-servico .os-historico-filtros{grid-template-columns:minmax(0,1fr)!important}}
+
+</style>
 </head>
 <body>
 <header><button id="btnVoltarSistema" type="button" onclick="voltarSistema()" aria-label="Voltar para a tela anterior" style="display:none;align-items:center;gap:7px;min-height:40px;padding:8px 12px;border:1px solid #d6e0e8;border-radius:9px;background:#fff;color:#244e68;font-size:.82rem;font-weight:750;white-space:nowrap">← <span>Voltar</span></button><div class="menu-control"><button id="btnMenuLateral" class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" onclick="alternarMenuLateral()"><span></span><span></span><span></span></button><span class="menu-caption" aria-hidden="true">Menu</span></div><img class="logo" alt="ERIMAX"></header><div id="menuBackdrop" onclick="fecharMenuLateral()" aria-hidden="true"></div>
@@ -8588,6 +8609,27 @@ function atualizarNavegacaoMobileEriMax(id){
     <button type="button" class="os-quick" data-status="Concluída" onclick="filtrarOSRapido('Concluída')">Concluídas <b id="osQuickConcluidas">0</b></button>
     <button type="button" class="os-quick" data-status="Cancelada" onclick="filtrarOSRapido('Cancelada')">Canceladas <b id="osQuickCanceladas">0</b></button>
   </div>
+  <details id="osHistoricoFiltrosPainel" class="os-historico-filtros-painel">
+  <summary class="os-historico-filtros-titulo"><strong>FILTRAR HISTÓRICO DE O.S.</strong><span>Toque para abrir ou fechar os filtros.</span><b class="os-historico-filtros-seta" aria-hidden="true">⌄</b></summary>
+  <div class="os-historico-filtros-conteudo">
+  <div class="os-advanced-grid os-historico-filtros">
+    <div class="form-group"><label for="osHistDataInicio">DATA INICIAL</label><input id="osHistDataInicio" type="date" onchange="abrirConsultaHistoricoOS()"></div>
+    <div class="form-group"><label for="osHistDataFim">DATA FINAL</label><input id="osHistDataFim" type="date" onchange="abrirConsultaHistoricoOS()"></div>
+    <div class="form-group"><label for="osHistStatus">STATUS</label><select id="osHistStatus" onchange="abrirConsultaHistoricoOS()"><option value="">Todos os status</option><option value="Aberta">Aberta</option><option value="Em Atendimento">Em atendimento</option><option value="Pausada">Pausada</option><option value="Concluída">Concluída</option><option value="Cancelada">Cancelada</option></select></div>
+    <div class="form-group"><label for="osHistNumero">NÚMERO DA O.S.</label><input id="osHistNumero" type="search" inputmode="numeric" placeholder="Ex.: 1234" oninput="agendarFiltroHistoricoOS()"></div>
+    <div class="form-group"><label for="osHistSetor">SETOR</label><select id="osHistSetor" onchange="abrirConsultaHistoricoOS()"><option value="">Todos os setores</option></select></div>
+    <div class="form-group"><label for="osHistMaquina">MÁQUINA</label><select id="osHistMaquina" onchange="abrirConsultaHistoricoOS()"><option value="">Todas as máquinas</option></select></div>
+    <div class="form-group"><label for="osHistTecnico">RESPONSÁVEL / TÉCNICO</label><select id="osHistTecnico" onchange="abrirConsultaHistoricoOS()"><option value="">Todos os responsáveis</option></select></div>
+  </div>
+  <div class="os-historico-atalhos">
+    <span>Atalhos de período:</span>
+    <button type="button" class="os-quick" onclick="atalhoPeriodoHistoricoOS('hoje')">Hoje</button>
+    <button type="button" class="os-quick" onclick="atalhoPeriodoHistoricoOS('mes')">Este mês</button>
+    <button type="button" class="os-quick" onclick="atalhoPeriodoHistoricoOS('limpar')">Limpar datas</button>
+  </div>
+  <p class="os-modern-hint os-historico-ajuda">As datas consideram o dia de abertura da O.S. Os filtros podem ser combinados.</p>
+  </div>
+</details>
   <div class="os-modern-toolbar">
     <div class="os-modern-field"><label for="ordenarOS">ORDENAÇÃO</label><select id="ordenarOS" disabled aria-label="Ordenação fixa: mais recentes primeiro"><option value="recentes">Mais recentes primeiro</option></select></div>
     <details class="os-advanced-filters"><summary>＋ Filtros avançados</summary>
@@ -8612,18 +8654,12 @@ function atualizarNavegacaoMobileEriMax(id){
     <button type="button" class="os-quick" id="osHistModoTodas" onclick="carregarPaginaHistoricoOS(0,'todas')">Todas as O.S.</button>
     <button type="button" class="os-quick" id="osHistModoCanceladas" onclick="carregarPaginaHistoricoOS(0,'canceladas')">Canceladas</button>
   </div>
-  <div class="os-advanced-grid">
-    <div class="form-group"><label for="osHistMes">MÊS / ANO</label><input id="osHistMes" type="month" onchange="carregarPaginaHistoricoOS(0)"></div>
-    <div class="form-group"><label for="osHistSetor">SETOR</label><input id="osHistSetor" type="search" placeholder="Filtrar setor" oninput="agendarFiltroHistoricoOS()"></div>
-    <div class="form-group"><label for="osHistMaquina">MÁQUINA</label><input id="osHistMaquina" type="search" placeholder="Filtrar máquina" oninput="agendarFiltroHistoricoOS()"></div>
-    <div class="form-group"><label for="osHistTecnico">RESPONSÁVEL</label><input id="osHistTecnico" type="search" placeholder="Filtrar responsável" oninput="agendarFiltroHistoricoOS()"></div>
-  </div>
   <div id="osHistoricoResultado" class="os-modern-list" aria-live="polite"><p>Selecione uma consulta para carregar as ordens.</p></div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px">
     <span id="osHistoricoContagem" class="os-modern-hint">—</span>
     <div style="display:flex;gap:8px"><button type="button" class="os-quick" id="osHistAnterior" onclick="carregarPaginaHistoricoOS(-1)" disabled>← Anterior</button><button type="button" class="os-quick" id="osHistProxima" onclick="carregarPaginaHistoricoOS(1)" disabled>Próxima →</button></div>
   </div>
-</section>
+</section></section>
 </div>
 <!-- ORDENS ABERTAS -->
 <div id="tab-ordens-abertas" class="tab-content">
@@ -9135,6 +9171,7 @@ function aplicarMudancaOSRealtime(payload){
   if(abaAbertas?.classList.contains('active'))renderizarChamados('listaOSAbertas',true);
   if(abaPausadas?.classList.contains('active'))renderizarChamados('listaOSPausadas',false,true);
   if(document.getElementById('tab-painel')?.classList.contains('active'))renderPainelMaquinasSupervisor();
+  if(evento==='INSERT'||evento==='DELETE')agendarAtualizacaoTotalTodasOS();
 }
 function alertarNovaOSRealtime(os){
   if(!os)return;
@@ -9811,17 +9848,82 @@ async function carregarHistoricoOSSupervisor(){
 
 // Histórico e pesquisa geral usam paginação real no Supabase; a lista operacional não recebe milhares de O.S. encerradas.
 window.__erimaxHistoricoOSConsulta=window.__erimaxHistoricoOSConsulta||{modo:'concluidas',pagina:0,total:0,tamanho:30,seq:0,timer:null};
+window.__erimaxOpcoesHistoricoPromise=window.__erimaxOpcoesHistoricoPromise||null;
+async function carregarOpcoesHistoricoOS(){
+  const ids=['osHistSetor','osHistMaquina','osHistTecnico'];
+  if(ids.every(id=>document.getElementById(id)?.dataset.carregado==='1'))return;
+  if(!window.__erimaxOpcoesHistoricoPromise){
+    window.__erimaxOpcoesHistoricoPromise=(async()=>{
+      const [setoresResp,maquinasResp,perfisResp]=await Promise.all([
+        _supabase.from('setores_config').select('setor').order('setor'),
+        _supabase.from('maquinas').select('nome,setor').order('setor').order('nome'),
+        _supabase.from('perfis').select('id,nome,perfil').order('nome')
+      ]);
+      const setoresBase=!setoresResp.error?(setoresResp.data||[]).map(x=>normSetor(x.setor)):[];
+      const setores=[...new Set([...(setoresBase.length?setoresBase:(SETORES||[])),...(SETORES||[])].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR',{sensitivity:'base'}));
+      const maquinas=!maquinasResp.error?(maquinasResp.data||[]).map(x=>String(x.nome||'').trim()).filter(Boolean):((MAQUINAS||[]).map(x=>String(x.nome||'').trim()).filter(Boolean));
+      const perfis=!perfisResp.error?(perfisResp.data||[]).filter(ehMembroEquipeTecnica).map(x=>String(x.nome||'').trim()).filter(Boolean):((TECNICOS||[]).map(x=>String(x.nome||'').trim()).filter(Boolean));
+      return {
+        setores:[...new Set(setores)],
+        maquinas:[...new Set(maquinas)].sort((a,b)=>a.localeCompare(b,'pt-BR',{sensitivity:'base'})),
+        tecnicos:[...new Set(perfis)].sort((a,b)=>a.localeCompare(b,'pt-BR',{sensitivity:'base'}))
+      };
+    })().catch(erro=>{window.__erimaxOpcoesHistoricoPromise=null;console.error('Não foi possível carregar os cadastros dos filtros:',erro);return {setores:SETORES||[],maquinas:(MAQUINAS||[]).map(x=>x.nome).filter(Boolean),tecnicos:(TECNICOS||[]).map(x=>x.nome).filter(Boolean)}});
+  }
+  const opcoes=await window.__erimaxOpcoesHistoricoPromise;
+  const preencher=(id,rotulo,valores)=>{
+    const campo=document.getElementById(id);if(!campo)return;
+    const selecionado=campo.value;
+    const escapar=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    campo.innerHTML='<option value="">'+rotulo+'</option>'+[...new Set((valores||[]).map(v=>String(v||'').trim()).filter(Boolean))].map(v=>'<option value="'+escapar(v)+'">'+escapar(id==='osHistSetor'?normSetor(v):v)+'</option>').join('');
+    campo.value=selecionado;
+    campo.dataset.carregado='1';
+  };
+  preencher('osHistSetor','Todos os setores',opcoes.setores);
+  preencher('osHistMaquina','Todas as máquinas',opcoes.maquinas);
+  preencher('osHistTecnico','Todos os responsáveis',opcoes.tecnicos);
+}
+function abrirConsultaHistoricoOS(){
+  carregarOpcoesHistoricoOS();
+  const filtrosPainel=document.getElementById('osHistoricoFiltrosPainel');
+  if(filtrosPainel)filtrosPainel.open=true;
+  const lista=document.getElementById('listaOS'),painel=document.getElementById('osHistoricoPaginado');
+  if(lista)lista.style.display='none';
+  if(painel)painel.style.display='block';
+  const estado=window.__erimaxHistoricoOSConsulta;
+  if(estado)estado.modo='todas';
+  document.querySelectorAll('#osFiltrosRapidos [data-status]').forEach(btn=>btn.classList.toggle('active',btn.dataset.status==='Todas'));
+  carregarPaginaHistoricoOS(0);
+}
 function agendarFiltroHistoricoOS(){
   const estado=window.__erimaxHistoricoOSConsulta;
   if(estado.timer)clearTimeout(estado.timer);
-  estado.timer=setTimeout(()=>{estado.timer=null;carregarPaginaHistoricoOS(0)},350);
+  estado.timer=setTimeout(()=>{estado.timer=null;abrirConsultaHistoricoOS()},350);
+}
+function atalhoPeriodoHistoricoOS(tipo){
+  const inicio=document.getElementById('osHistDataInicio');
+  const fim=document.getElementById('osHistDataFim');
+  const hoje=new Date();
+  const formatarData=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+  if(tipo==='hoje'){
+    const data=formatarData(hoje);
+    if(inicio)inicio.value=data;
+    if(fim)fim.value=data;
+  }else if(tipo==='mes'){
+    if(inicio)inicio.value=formatarData(new Date(hoje.getFullYear(),hoje.getMonth(),1));
+    if(fim)fim.value=formatarData(new Date(hoje.getFullYear(),hoje.getMonth()+1,0));
+  }else{
+    if(inicio)inicio.value='';
+    if(fim)fim.value='';
+  }
+  abrirConsultaHistoricoOS();
 }
 async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
   const estado=window.__erimaxHistoricoOSConsulta;
   if(modo)estado.modo=modo;
   // Ao escolher Todas, remover filtros anteriores para consultar o histórico inteiro.
   if(modo==='todas'){
-    ['osHistMes','osHistSetor','osHistMaquina','osHistTecnico'].forEach(id=>{
+    ['osHistDataInicio','osHistDataFim','osHistStatus','osHistNumero','osHistSetor','osHistMaquina','osHistTecnico'].forEach(id=>{
       const campo=document.getElementById(id);
       if(campo)campo.value='';
     });
@@ -9833,26 +9935,36 @@ async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
   const modoAtual=estado.modo||'concluidas',tamanho=estado.tamanho||30;
   if(box)box.innerHTML='<p class="os-modern-hint">Consultando o banco de dados...</p>';
   const limpar=v=>String(v||'').trim();
-  const mes=limpar(document.getElementById('osHistMes')?.value);
+  const dataInicio=limpar(document.getElementById('osHistDataInicio')?.value);
+  const dataFim=limpar(document.getElementById('osHistDataFim')?.value);
+  const statusFiltro=limpar(document.getElementById('osHistStatus')?.value);
+  const numeroOS=limpar(document.getElementById('osHistNumero')?.value);
   const setor=limpar(document.getElementById('osHistSetor')?.value);
   const maquina=limpar(document.getElementById('osHistMaquina')?.value);
   const tecnico=limpar(document.getElementById('osHistTecnico')?.value);
+  if(dataInicio&&dataFim&&dataInicio>dataFim){
+    if(box)box.innerHTML='<p class="os-modern-hint">A data inicial não pode ser posterior à data final.</p>';
+    if(contagem)contagem.textContent='Corrija o período informado';
+    return;
+  }
   try{
     let consulta=_supabase.from('os').select('*',{count:'exact'}).order('created_at',{ascending:false}).order('id',{ascending:false});
-    if(modoAtual==='concluidas')consulta=consulta.eq('status','Concluída');
+    if(statusFiltro)consulta=consulta.eq('status',statusFiltro);
+    else if(modoAtual==='concluidas')consulta=consulta.eq('status','Concluída');
     else if(modoAtual==='canceladas')consulta=consulta.eq('status','Cancelada');
-    if(mes){
-      const [ano,numeroMes]=mes.split('-').map(Number);
-      if(ano&&numeroMes){
-        const inicio=new Date(Date.UTC(ano,numeroMes-1,1)).toISOString();
-        const fim=new Date(Date.UTC(ano,numeroMes,1)).toISOString();
-        const colunaData=modoAtual==='concluidas'?'data_conclusao':'created_at';
-        consulta=consulta.gte(colunaData,inicio).lt(colunaData,fim);
-      }
+    if(numeroOS){
+      const numeroLimpo=numeroOS.replace(/[^0-9]/g,'');
+      if(numeroLimpo)consulta=consulta.or('numero.ilike.%'+numeroLimpo+'%,id.eq.'+Number(numeroLimpo));
+      else consulta=consulta.ilike('numero','%'+numeroOS+'%');
     }
-    if(setor)consulta=consulta.ilike('setor','%'+setor+'%');
-    if(maquina)consulta=consulta.ilike('maquina','%'+maquina+'%');
-    if(tecnico)consulta=consulta.ilike('tecnico','%'+tecnico+'%');
+    // Datas inclusivas pelo dia inteiro, usando o fuso local do aparelho.
+    const inicioDia=data=>{const [ano,mes,dia]=data.split('-').map(Number);return new Date(ano,mes-1,dia,0,0,0,0).toISOString()};
+    const fimDia=data=>{const [ano,mes,dia]=data.split('-').map(Number);return new Date(ano,mes-1,dia,23,59,59,999).toISOString()};
+    if(dataInicio)consulta=consulta.gte('created_at',inicioDia(dataInicio));
+    if(dataFim)consulta=consulta.lte('created_at',fimDia(dataFim));
+    if(setor)consulta=consulta.ilike('setor',setor);
+    if(maquina)consulta=consulta.ilike('maquina',maquina);
+    if(tecnico)consulta=consulta.ilike('tecnico',tecnico);
     const inicio=estado.pagina*tamanho;
     const {data,error,count}=await consulta.range(inicio,inicio+tamanho-1);
     if(seq!==estado.seq)return;
@@ -9886,6 +9998,20 @@ async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
       });
     }
     estado.total=Number(count)||0;
+    // Guarda o total real do histórico somente quando "Todas" está sem filtros.
+    const consultaTodasCompleta=modoAtual==='todas'&&!dataInicio&&!dataFim&&!statusFiltro&&!numeroOS&&!setor&&!maquina&&!tecnico;
+    if(consultaTodasCompleta){
+      estado.totalTodas=Number(estado.total)||0;
+      window.__erimaxTotalTodasOS=estado.totalTodas;
+      const totalTodasTexto=estado.totalTodas.toLocaleString('pt-BR');
+      const badgeTodas=document.getElementById('osQuickTodas');
+      const totalRegistradas=document.getElementById('osTotalRegistradas');
+      if(badgeTodas)badgeTodas.textContent=totalTodasTexto;
+      if(totalRegistradas)totalRegistradas.textContent=totalTodasTexto;
+      // Reaplica o total depois da consulta para impedir que um redesenho do resumo
+      // substitua o valor real por um traço.
+      if(typeof atualizarResumoDashboardOS==='function')atualizarResumoDashboardOS();
+    }
     if(contagem)contagem.textContent=estado.total.toLocaleString('pt-BR')+' O.S. encontradas • Página '+(estado.pagina+1)+' de '+Math.max(1,Math.ceil(estado.total/tamanho));
     if(anterior)anterior.disabled=estado.pagina===0;
     if(proxima)proxima.disabled=(estado.pagina+1)*tamanho>=estado.total;
@@ -10735,16 +10861,66 @@ function abrirDetalheIndicadorOS(status){
   filtrarOSRapido(status);
   document.getElementById('listaOS')?.scrollIntoView({behavior:'smooth',block:'start'});
 }
+function agendarAtualizacaoTotalTodasOS(){
+  if(window.__erimaxTotalTodasOSTimer)clearTimeout(window.__erimaxTotalTodasOSTimer);
+  const sequencia=(Number(window.__erimaxTotalTodasOSSeq)||0)+1;
+  window.__erimaxTotalTodasOSSeq=sequencia;
+  window.__erimaxTotalTodasOSTimer=setTimeout(async()=>{
+    window.__erimaxTotalTodasOSTimer=null;
+    try{
+      const {count,error}=await _supabase.from('os').select('id',{count:'exact',head:true});
+      if(error)throw error;
+      if(window.__erimaxTotalTodasOSSeq!==sequencia)return;
+      window.__erimaxTotalTodasOS=Number(count)||0;
+      const estado=window.__erimaxHistoricoOSConsulta;
+      if(estado)estado.totalTodas=window.__erimaxTotalTodasOS;
+      const texto=window.__erimaxTotalTodasOS.toLocaleString('pt-BR');
+      const badge=document.getElementById('osQuickTodas'),total=document.getElementById('osTotalRegistradas');
+      if(badge)badge.textContent=texto;
+      if(total)total.textContent=texto;
+    }catch(e){
+      console.warn('Não foi possível atualizar a contagem total das O.S. após alteração.',e);
+    }
+  },400);
+}
+function carregarTotalTodasOS(){
+  if(window.__erimaxTotalTodasOS!==undefined&&window.__erimaxTotalTodasOS!==null)return window.__erimaxTotalTodasOS;
+  if(window.__erimaxTotalTodasOSPromise)return window.__erimaxTotalTodasOSPromise;
+  window.__erimaxTotalTodasOSPromise=(async()=>{
+    try{
+      const {count,error}=await _supabase.from('os').select('id',{count:'exact',head:true});
+      if(error)throw error;
+      if(count===null||count===undefined)throw new Error('Contagem total indisponível');
+      window.__erimaxTotalTodasOS=Number(count)||0;
+      const estado=window.__erimaxHistoricoOSConsulta;
+      if(estado)estado.totalTodas=window.__erimaxTotalTodasOS;
+      const texto=window.__erimaxTotalTodasOS.toLocaleString('pt-BR');
+      const badge=document.getElementById('osQuickTodas'),total=document.getElementById('osTotalRegistradas');
+      if(badge)badge.textContent=texto;
+      if(total)total.textContent=texto;
+      return window.__erimaxTotalTodasOS;
+    }catch(e){
+      console.warn('Não foi possível carregar a contagem total das O.S.',e);
+      return null;
+    }finally{
+      window.__erimaxTotalTodasOSPromise=null;
+    }
+  })();
+  return window.__erimaxTotalTodasOSPromise;
+}
 function atualizarResumoDashboardOS(){
+  if(window.__erimaxTotalTodasOS===undefined||window.__erimaxTotalTodasOS===null)carregarTotalTodasOS();
   const total=chamados.length;
+  const totalHistorico=window.__erimaxTotalTodasOS??window.__erimaxHistoricoOSConsulta?.totalTodas;
+  const totalTodas=totalHistorico!==undefined&&totalHistorico!==null&&Number.isFinite(Number(totalHistorico))?Number(totalHistorico).toLocaleString('pt-BR'):'—';
   const contar=status=>chamados.filter(os=>os.status===status).length;
   const valores=[
-    ['osQuickAtivas',contar('Aberta')+contar('Em Atendimento')+contar('Pausada')],['osQuickTodas',total],['osQuickAbertas',contar('Aberta')],
+    ['osQuickAtivas',contar('Aberta')+contar('Em Atendimento')+contar('Pausada')],['osQuickTodas',totalTodas],['osQuickAbertas',contar('Aberta')],
     ['osQuickAtendimento',contar('Em Atendimento')],['osQuickPausadas',contar('Pausada')],
     ['osQuickConcluidas',contar('Concluída')],['osQuickCanceladas',contar('Cancelada')]
   ];
   valores.forEach(([id,n])=>{const el=document.getElementById(id);if(el)el.textContent=n});
-  const totalEl=document.getElementById('osTotalRegistradas');if(totalEl)totalEl.textContent=total;
+  const totalEl=document.getElementById('osTotalRegistradas');if(totalEl)totalEl.textContent=totalTodas;
   const filtro=document.getElementById('filtroStatus');
   const resumo=document.getElementById('osResumoDashboard');
   if(resumo){
@@ -12405,7 +12581,6 @@ function atualizarMetricasReais(){
     const idMaquina=resolverMaquinaIdOS(os),chave=chaveMetricaMaq(os.setor,os.maquina,idMaquina);
     const correspondeNome=maquinasEscopoPorNome.has(JSON.stringify([normSetor(os.setor),String(os.maquina||'').trim()]));
     if(!idMaquina||!setoresComHorarioSet.has(os.setor)||!correspondeNome||!eventoNoPeriodo(os.created_at)||(tn!=='Todos'&&!eventoNoTurno(os,os.created_at)))return;
-    OS_MTBF_ATUAL.push(os);
     OS_MTBF_ATUAL.push(os);
     if(!idMaquina)return;
     const info=metricasPorMaquinaTurno.get(chave)||{falhas:0,sRep:0,nRep:0,reinc:0};
