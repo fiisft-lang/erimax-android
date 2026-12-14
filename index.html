@@ -10299,6 +10299,8 @@ function __renderizarChamadosOriginal(destino='listaOS',apenasAbertas=false,apen
     const titulo=document.getElementById('oaTituloLista');if(titulo)titulo.textContent=titulos[window.__erimaxFiltroOSAbertas||'Todas'];
   }
   if(!lista.length){box.innerHTML='<div class="card" style="text-align:center;color:#64748b">'+(destino==='listaOSAbertas'?'Nenhuma ordem corresponde a este indicador.':'Nenhum chamado encontrado.')+'</div>';return}
+  // Monta os 1.000 cards fora da árvore ativa e insere todos de uma vez.
+  const fragmentoCards=document.createDocumentFragment();
   // Indexa pausas ativas uma única vez. Antes, cada O.S. pausada filtrava e
   // ordenava todo o histórico novamente, multiplicando o trabalho conforme a lista crescia.
   const idsOSPausadas=new Set(lista.filter(os=>os.status==='Pausada').map(os=>Number(os.id)));
@@ -10398,8 +10400,9 @@ function __renderizarChamadosOriginal(destino='listaOS',apenasAbertas=false,apen
     if(listaAbertasCompacta)html+='</div></details>';
     html+='<div class="os-actions">'+b+'</div>';
     card.innerHTML=html;
-    box.appendChild(card);
+    fragmentoCards.appendChild(card);
   });
+  box.appendChild(fragmentoCards);
   atualizarTemposParadaPainel();
 }
 
