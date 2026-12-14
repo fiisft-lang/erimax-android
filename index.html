@@ -9014,7 +9014,14 @@ function ehMembroEquipeTecnica(usuario){
 let intervaloPresenca=null,ultimaPresencaEnviada=0,PRESENCA_EM_ENVIO=false;
 let SETOR_MAQUINAS_EM_EDICAO=null;
 let MAQUINA_EM_EDICAO=null;
-let canalOSTempoReal=null,timerReconexaoOS=null,intervaloVerificacaoOS=null,intervaloStatusTecnicos=null,atualizacaoStatusEmCurso=false,ultimoIdOSRealtime=null,intervaloSincronizacaoFallback=null,sincronizacaoFallbackEmCurso=false;
+let canalOSTempoReal=null,timerReconexaoOS=null,intervaloVerificacaoOS=null,intervaloStatusTecnicos=null,atualizacaoStatusEmCurso=false,ultimoIdOSRealtime=null,intervaloSincronizacaoFallback=null,sincronizacaoFallbackEmCurso=false,verificacaoOSEmCurso=false,timerCarregamentoDadosRealtime=null;
+function agendarCarregamentoDadosRealtime(){
+  if(timerCarregamentoDadosRealtime)clearTimeout(timerCarregamentoDadosRealtime);
+  timerCarregamentoDadosRealtime=setTimeout(()=>{
+    timerCarregamentoDadosRealtime=null;
+    carregarDadosSupabase();
+  },350);
+}
 const idsOSAlertadas=new Set();
 const nOS=o=>o.numero||('OS #'+String(o.id).padStart(4,'0'));
 // Ordenação padrão das relações de O.S.: data/hora de abertura mais recente primeiro.
@@ -9073,6 +9080,8 @@ function agendarReconexaoTempoReal(){
 function iniciarVerificacaoOS(){
   if(intervaloVerificacaoOS)return;
   const verificar=async()=>{
+    if(document.visibilityState==='hidden'||verificacaoOSEmCurso)return;
+    verificacaoOSEmCurso=true;
     try{
       if(ultimoIdOSRealtime===null){
         const {data,error}=await _supabase.from('os').select('id').order('id',{ascending:false}).limit(1);
@@ -9091,9 +9100,10 @@ function iniciarVerificacaoOS(){
         carregarDadosSupabase();
       }
     }catch(e){console.error('Verificação automática de novas O.S. falhou:',e.message||e)}
+    finally{verificacaoOSEmCurso=false}
   };
   verificar();
-  intervaloVerificacaoOS=setInterval(verificar,12000);
+  intervaloVerificacaoOS=setInterval(verificar,60000);
 }
 let intervaloAtualizacaoTempoParada=null;
 function iniciarAtualizacaoTempoParada(){
@@ -9112,8 +9122,8 @@ function iniciarTempoReal(){
   if(canalOSTempoReal)return;
   const canal=_supabase.channel('tabela-os-realtime')
    .on('postgres_changes',{event:'INSERT',schema:'public',table:'os'},p=>alertarNovaOSRealtime(p.new))
-   .on('postgres_changes',{event:'*',schema:'public',table:'os'},()=>carregarDadosSupabase())
-   .on('postgres_changes',{event:'*',schema:'public',table:'status_tecnicos'},()=>carregarDadosSupabase())
+   .on('postgres_changes',{event:'*',schema:'public',table:'os'},agendarCarregamentoDadosRealtime)
+   .on('postgres_changes',{event:'*',schema:'public',table:'status_tecnicos'},agendarCarregamentoDadosRealtime)
    .on('postgres_changes',{event:'*',schema:'public',table:'erimax_presencas'},()=>{if(MEU_ID==='e978d5b1-9382-41de-be43-549a4e1e081e')carregarPresencas()})
    .on('postgres_changes',{event:'*',schema:'public',table:'maquinas'},()=>carregarMaquinas())
    .on('postgres_changes',{event:'*',schema:'public',table:'setores_config'},()=>carregarCfg())
@@ -9174,7 +9184,7 @@ function iniciarAtualizacaoAutomaticaStatusTecnicos(){
     finally{atualizacaoStatusEmCurso=false}
   };
   atualizar();
-  intervaloStatusTecnicos=setInterval(atualizar,8000);
+  intervaloStatusTecnicos=setInterval(atualizar,30000);
 }
 function iniciarSincronizacaoFallback(){
   if(intervaloSincronizacaoFallback)return;
@@ -9255,7 +9265,7 @@ function iniciarSincronizacaoFallback(){
     if(document.visibilityState==='visible')sincronizar();
   });
   sincronizar();
-  intervaloSincronizacaoFallback=setInterval(sincronizar,10000);
+  intervaloSincronizacaoFallback=setInterval(sincronizar,60000);
 }
 
 function dispararSireneEVibracao(){
