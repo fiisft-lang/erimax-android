@@ -9716,7 +9716,7 @@ async function carregarHistoricoOSMetricas(){
     if(primeira.error)throw primeira.error;
     const loteInicial=Array.isArray(primeira.data)?primeira.data:[];
     registros.push(...loteInicial.map(os=>({...os,setor:normSetor(os.setor)})));
-    const total=Number(primeira.count);
+    const total=primeira.count==null?NaN:Number(primeira.count);
     if(Number.isFinite(total)&&total>pagina){
       // Limita a concorrência para acelerar a leitura sem disparar dezenas
       // de consultas simultâneas no banco.
