@@ -2347,6 +2347,11 @@ tbody tr:hover{background:#eef6f5}
 #tab-ordens-servico .os-advanced-filters>summary::-webkit-details-marker{display:none}
 #tab-ordens-servico .os-advanced-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:11px;padding:13px;border:1px solid #e4ebef;border-radius:10px;background:#f9fbfc}
 #tab-ordens-servico .os-advanced-grid .form-group{margin:0}
+#tab-ordens-servico .os-historico-filtros input{width:100%;min-height:38px;box-sizing:border-box;padding:7px 10px;border:1px solid #dce5eb;border-radius:8px;background:#fff;color:#334f61;font-size:.75rem}
+#tab-ordens-servico .os-historico-atalhos{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+#tab-ordens-servico .os-historico-atalhos>span{color:#6a8090;font-size:.7rem;font-weight:750}
+#tab-ordens-servico .os-historico-ajuda{margin:8px 0 0;font-size:.68rem}
+@media(max-width:520px){#tab-ordens-servico .os-historico-filtros{grid-template-columns:minmax(0,1fr)!important}}
 #tab-ordens-servico .os-modern-list{display:grid;gap:11px}
 #tab-ordens-servico .os-card{border:1px solid #dce5eb!important;border-radius:14px!important;background:#fff!important;box-shadow:0 4px 15px rgba(21,48,67,.045)!important;overflow:hidden}
 #tab-ordens-servico .os-card .os-header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid #edf1f4}
@@ -8612,12 +8617,25 @@ function atualizarNavegacaoMobileEriMax(id){
     <button type="button" class="os-quick" id="osHistModoTodas" onclick="carregarPaginaHistoricoOS(0,'todas')">Todas as O.S.</button>
     <button type="button" class="os-quick" id="osHistModoCanceladas" onclick="carregarPaginaHistoricoOS(0,'canceladas')">Canceladas</button>
   </div>
-  <div class="os-advanced-grid">
+  <div class="os-advanced-grid os-historico-filtros">
+    <div class="form-group"><label for="osHistDataInicio">DATA INICIAL</label><input id="osHistDataInicio" type="date" onchange="carregarPaginaHistoricoOS(0)"></div>
+    <div class="form-group"><label for="osHistDataFim">DATA FINAL</label><input id="osHistDataFim" type="date" onchange="carregarPaginaHistoricoOS(0)"></div>
+    <div class="form-group"><label for="osHistHoraInicio">HORÁRIO A PARTIR DE</label><input id="osHistHoraInicio" type="time" onchange="carregarPaginaHistoricoOS(0)"></div>
+    <div class="form-group"><label for="osHistHoraFim">HORÁRIO ATÉ</label><input id="osHistHoraFim" type="time" onchange="carregarPaginaHistoricoOS(0)"></div>
+    <div class="form-group"><label for="osHistStatus">STATUS</label><select id="osHistStatus" onchange="carregarPaginaHistoricoOS(0)"><option value="">Todos os status</option><option value="Aberta">Aberta</option><option value="Em Atendimento">Em atendimento</option><option value="Pausada">Pausada</option><option value="Concluída">Concluída</option><option value="Cancelada">Cancelada</option></select></div>
+    <div class="form-group"><label for="osHistNumero">NÚMERO DA O.S.</label><input id="osHistNumero" type="search" inputmode="numeric" placeholder="Ex.: 1234" oninput="agendarFiltroHistoricoOS()"></div>
     <div class="form-group"><label for="osHistMes">MÊS / ANO</label><input id="osHistMes" type="month" onchange="carregarPaginaHistoricoOS(0)"></div>
     <div class="form-group"><label for="osHistSetor">SETOR</label><input id="osHistSetor" type="search" placeholder="Filtrar setor" oninput="agendarFiltroHistoricoOS()"></div>
     <div class="form-group"><label for="osHistMaquina">MÁQUINA</label><input id="osHistMaquina" type="search" placeholder="Filtrar máquina" oninput="agendarFiltroHistoricoOS()"></div>
     <div class="form-group"><label for="osHistTecnico">RESPONSÁVEL</label><input id="osHistTecnico" type="search" placeholder="Filtrar responsável" oninput="agendarFiltroHistoricoOS()"></div>
   </div>
+  <div class="os-historico-atalhos">
+    <span>Atalhos de período:</span>
+    <button type="button" class="os-quick" onclick="atalhoPeriodoHistoricoOS('hoje')">Hoje</button>
+    <button type="button" class="os-quick" onclick="atalhoPeriodoHistoricoOS('mes')">Este mês</button>
+    <button type="button" class="os-quick" onclick="atalhoPeriodoHistoricoOS('limpar')">Limpar datas</button>
+  </div>
+  <p class="os-modern-hint os-historico-ajuda">Data e horário consideram a abertura da O.S. Os filtros podem ser combinados.</p>
   <div id="osHistoricoResultado" class="os-modern-list" aria-live="polite"><p>Selecione uma consulta para carregar as ordens.</p></div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px">
     <span id="osHistoricoContagem" class="os-modern-hint">—</span>
@@ -9816,12 +9834,34 @@ function agendarFiltroHistoricoOS(){
   if(estado.timer)clearTimeout(estado.timer);
   estado.timer=setTimeout(()=>{estado.timer=null;carregarPaginaHistoricoOS(0)},350);
 }
+function atalhoPeriodoHistoricoOS(tipo){
+  const inicio=document.getElementById('osHistDataInicio');
+  const fim=document.getElementById('osHistDataFim');
+  const horaInicio=document.getElementById('osHistHoraInicio');
+  const horaFim=document.getElementById('osHistHoraFim');
+  const hoje=new Date();
+  const formatarData=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+  if(tipo==='hoje'){
+    const data=formatarData(hoje);
+    if(inicio)inicio.value=data;
+    if(fim)fim.value=data;
+  }else if(tipo==='mes'){
+    if(inicio)inicio.value=formatarData(new Date(hoje.getFullYear(),hoje.getMonth(),1));
+    if(fim)fim.value=formatarData(new Date(hoje.getFullYear(),hoje.getMonth()+1,0));
+  }else{
+    if(inicio)inicio.value='';
+    if(fim)fim.value='';
+    if(horaInicio)horaInicio.value='';
+    if(horaFim)horaFim.value='';
+  }
+  carregarPaginaHistoricoOS(0);
+}
 async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
   const estado=window.__erimaxHistoricoOSConsulta;
   if(modo)estado.modo=modo;
   // Ao escolher Todas, remover filtros anteriores para consultar o histórico inteiro.
   if(modo==='todas'){
-    ['osHistMes','osHistSetor','osHistMaquina','osHistTecnico'].forEach(id=>{
+    ['osHistMes','osHistDataInicio','osHistDataFim','osHistHoraInicio','osHistHoraFim','osHistStatus','osHistNumero','osHistSetor','osHistMaquina','osHistTecnico'].forEach(id=>{
       const campo=document.getElementById(id);
       if(campo)campo.value='';
     });
@@ -9834,13 +9874,50 @@ async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
   if(box)box.innerHTML='<p class="os-modern-hint">Consultando o banco de dados...</p>';
   const limpar=v=>String(v||'').trim();
   const mes=limpar(document.getElementById('osHistMes')?.value);
+  const dataInicio=limpar(document.getElementById('osHistDataInicio')?.value);
+  const dataFim=limpar(document.getElementById('osHistDataFim')?.value);
+  const horaInicio=limpar(document.getElementById('osHistHoraInicio')?.value);
+  const horaFim=limpar(document.getElementById('osHistHoraFim')?.value);
+  const statusFiltro=limpar(document.getElementById('osHistStatus')?.value);
+  const numeroOS=limpar(document.getElementById('osHistNumero')?.value);
   const setor=limpar(document.getElementById('osHistSetor')?.value);
   const maquina=limpar(document.getElementById('osHistMaquina')?.value);
   const tecnico=limpar(document.getElementById('osHistTecnico')?.value);
+  if((horaInicio||horaFim)&&!dataInicio&&!dataFim){
+    if(box)box.innerHTML='<p class="os-modern-hint">Informe uma data inicial ou final para aplicar o filtro de horário.</p>';
+    if(contagem)contagem.textContent='Informe uma data para filtrar por horário';
+    return;
+  }
+  if(dataInicio&&dataFim&&dataInicio>dataFim){
+    if(box)box.innerHTML='<p class="os-modern-hint">A data inicial não pode ser posterior à data final.</p>';
+    if(contagem)contagem.textContent='Corrija o período informado';
+    return;
+  }
+  if(horaInicio&&horaFim&&horaInicio>horaFim&&dataInicio===dataFim){
+    if(box)box.innerHTML='<p class="os-modern-hint">O horário inicial não pode ser posterior ao horário final no mesmo dia.</p>';
+    if(contagem)contagem.textContent='Corrija o horário informado';
+    return;
+  }
   try{
     let consulta=_supabase.from('os').select('*',{count:'exact'}).order('created_at',{ascending:false}).order('id',{ascending:false});
     if(modoAtual==='concluidas')consulta=consulta.eq('status','Concluída');
     else if(modoAtual==='canceladas')consulta=consulta.eq('status','Cancelada');
+    if(statusFiltro)consulta=consulta.eq('status',statusFiltro);
+    if(numeroOS){
+      const numeroLimpo=numeroOS.replace(/[^0-9]/g,'');
+      if(numeroLimpo)consulta=consulta.or('numero.ilike.%'+numeroLimpo+'%,id.eq.'+Number(numeroLimpo));
+      else consulta=consulta.ilike('numero','%'+numeroOS+'%');
+    }
+    // Intervalo de abertura: converter horário local do navegador para ISO antes da consulta.
+    const paraISO=(data,hora,limiteFim=false)=>{
+      if(!data)return null;
+      const [ano,mesDia,dia]=data.split('-').map(Number);
+      const [hh,mm]=String(hora||(limiteFim?'23:59':'00:00')).split(':').map(Number);
+      const local=new Date(ano,mesDia-1,dia,hh,mm,limiteFim?59:0,limiteFim?999:0);
+      return local.toISOString();
+    };
+    if(dataInicio)consulta=consulta.gte('created_at',paraISO(dataInicio,horaInicio,false));
+    if(dataFim)consulta=consulta.lte('created_at',paraISO(dataFim,horaFim,true));
     if(mes){
       const [ano,numeroMes]=mes.split('-').map(Number);
       if(ano&&numeroMes){
@@ -9887,7 +9964,7 @@ async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
     }
     estado.total=Number(count)||0;
     // Guarda o total real do histórico somente quando "Todas" está sem filtros.
-    const consultaTodasCompleta=modoAtual==='todas'&&!mes&&!setor&&!maquina&&!tecnico;
+    const consultaTodasCompleta=modoAtual==='todas'&&!mes&&!dataInicio&&!dataFim&&!horaInicio&&!horaFim&&!statusFiltro&&!numeroOS&&!setor&&!maquina&&!tecnico;
     if(consultaTodasCompleta){
       estado.totalTodas=estado.total;
       const totalTodasTexto=estado.totalTodas.toLocaleString('pt-BR');
