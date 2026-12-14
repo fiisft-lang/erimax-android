@@ -9644,10 +9644,54 @@ async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
       if(ano&&numeroMes){
         const inicio=new Date(Date.UTC(ano,numeroMes-1,1)).toISOString();
         const fim=new Date(Date.UTC(ano,numeroMes,1)).toISOString();
-        consulta=consulta.gte(modoAtual==='concluidas'?'data_conclusao':'created_at',inicio).lt(modoAtual==='concluidas'?'data_conclusao':'created_at',fim);
+        const colunaData=modoAtual==='concluidas'?'data_conclusao':'created_at';
+        consulta=consulta.gte(colunaData,inicio).lt(colunaData,fim);
       }
     }
-    if(setor)consulta=consulta.ilike('setor','%'+setor.replace(/[%_]/g,'\\// Compartilha uma única consulta entre navegação, Realtime e atualizações simultâneas.')+'%');
+    if(setor)consulta=consulta.ilike('setor','%'+setor+'%');
+    if(maquina)consulta=consulta.ilike('maquina','%'+maquina+'%');
+    if(tecnico)consulta=consulta.ilike('tecnico','%'+tecnico+'%');
+    const inicio=estado.pagina*tamanho;
+    const {data,error,count}=await consulta.range(inicio,inicio+tamanho-1);
+    if(seq!==estado.seq)return;
+    if(error)throw error;
+    const itens=(data||[]).map(os=>({...os,setor:normSetor(os.setor)}));
+    estado.total=Number(count)||0;
+    if(contagem)contagem.textContent=estado.total.toLocaleString('pt-BR')+' O.S. encontradas • Página '+(estado.pagina+1)+' de '+Math.max(1,Math.ceil(estado.total/tamanho));
+    if(anterior)anterior.disabled=estado.pagina===0;
+    if(proxima)proxima.disabled=(estado.pagina+1)*tamanho>=estado.total;
+    document.querySelectorAll('#osHistoricoPaginado .os-quick').forEach(btn=>btn.classList.remove('active'));
+    const ativo=document.getElementById(modoAtual==='concluidas'?'osHistModoConcluidas':modoAtual==='canceladas'?'osHistModoCanceladas':'osHistModoTodas');
+    ativo?.classList.add('active');
+    if(!box)return;
+    if(!itens.length){box.innerHTML='<div class="card" style="text-align:center;color:#64748b">Nenhuma O.S. encontrada com esses filtros.</div>';return;}
+    box.innerHTML=itens.map(os=>{
+      const id=Number(os.id),data=modoAtual==='concluidas'?os.data_conclusao:os.created_at;
+      const dataTexto=data?new Date(data).toLocaleString('pt-BR'):'Data não informada';
+      const statusClasse=String(os.status||'').replace(/\s+/g,'');
+      return '<article class="os-card" style="margin:8px 0"><div class="os-header"><span class="os-id">'+escaparHtml(nOS(os))+' — '+escaparHtml(os.maquina||'Máquina não informada')+'</span><span class="os-badge status-'+escaparHtml(statusClasse)+'">'+escaparHtml(os.status||'')+'</span></div><p style="font-size:.78rem;color:#64748b">'+escaparHtml(os.setor||'')+' • '+escaparHtml(os.turno||'')+' • '+escaparHtml(dataTexto)+'</p><p style="font-size:.82rem;margin:6px 0"><b>Problema:</b> '+escaparHtml(os.descricao||'Não informado')+'</p><p style="font-size:.78rem;color:#64748b"><b>Responsável:</b> '+escaparHtml(os.tecnico||'Não informado')+' • <b>Prioridade:</b> '+escaparHtml(os.prioridade||'Não informada')+'</p><button type="button" class="btn-action btn-historico" onclick="abrirDetalheHistoricoPaginado('+id+')">Ver histórico e detalhes</button></article>';
+    }).join('');
+  }catch(e){
+    if(seq!==estado.seq)return;
+    console.error('Falha ao consultar histórico paginado de O.S.:',e);
+    if(box)box.innerHTML='<div class="card" style="text-align:center;color:#b42318">Não foi possível consultar o histórico. Tente novamente.</div>';
+    if(contagem)contagem.textContent='Falha na consulta';
+  }
+}
+async function abrirDetalheHistoricoPaginado(id){
+  try{
+    const {data,error}=await _supabase.from('os').select('*').eq('id',Number(id)).maybeSingle();
+    if(error)throw error;
+    if(!data){mostrarToastOS('Esta O.S. não está mais disponível.');return;}
+    const indice=chamados.findIndex(os=>Number(os.id)===Number(id));
+    const normalizada={...data,setor:normSetor(data.setor)};
+    if(indice>=0)chamados[indice]={...chamados[indice],...normalizada};
+    else chamados.unshift(normalizada);
+    await verHistorico(Number(id));
+  }catch(e){console.error('Não foi possível abrir o histórico da O.S.:',e);mostrarToastOS('Não foi possível abrir os detalhes desta O.S.');}
+}
+
+// Compartilha uma única consulta entre navegação, Realtime e atualizações simultâneas.')+'%');
     if(maquina)consulta=consulta.ilike('maquina','%'+maquina.replace(/[%_]/g,'\\// Compartilha uma única consulta entre navegação, Realtime e atualizações simultâneas.')+'%');
     if(tecnico)consulta=consulta.ilike('tecnico','%'+tecnico.replace(/[%_]/g,'\\// Compartilha uma única consulta entre navegação, Realtime e atualizações simultâneas.')+'%');
     const inicio=estado.pagina*tamanho;
