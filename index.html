@@ -9108,15 +9108,22 @@ function aplicarMudancaOSRealtime(payload){
       chamados.splice(indice,1);
     }
     if(window.__erimaxOSHistoricoCarregado){
-      const pos=window.__erimaxOSHistoricoCache.findIndex(os=>Number(os.id)===id);
-      if(pos>=0)window.__erimaxOSHistoricoCache[pos]=normalizada;
-      else if(['Concluída','Cancelada'].includes(status))window.__erimaxOSHistoricoCache.unshift(normalizada);
+      if(ativa){
+        window.__erimaxOSHistoricoCache=window.__erimaxOSHistoricoCache.filter(os=>Number(os.id)!==id);
+      }else{
+        const pos=window.__erimaxOSHistoricoCache.findIndex(os=>Number(os.id)===id);
+        if(pos>=0)window.__erimaxOSHistoricoCache[pos]=normalizada;
+        else if(['Concluída','Cancelada'].includes(status))window.__erimaxOSHistoricoCache.unshift(normalizada);
+      }
     }
     if(Array.isArray(window.__erimaxMetricasOSCache)){
-      const pos=window.__erimaxMetricasOSCache.findIndex(os=>Number(os.id)===id);
-      if(pos>=0)window.__erimaxMetricasOSCache[pos]=normalizada;
-      else if(['Concluída','Cancelada'].includes(status))window.__erimaxMetricasOSCache.unshift(normalizada);
-      else if(indice>=0)window.__erimaxMetricasOSCache=window.__erimaxMetricasOSCache.filter(os=>Number(os.id)!==id);
+      if(ativa){
+        window.__erimaxMetricasOSCache=window.__erimaxMetricasOSCache.filter(os=>Number(os.id)!==id);
+      }else{
+        const pos=window.__erimaxMetricasOSCache.findIndex(os=>Number(os.id)===id);
+        if(pos>=0)window.__erimaxMetricasOSCache[pos]=normalizada;
+        else if(['Concluída','Cancelada'].includes(status))window.__erimaxMetricasOSCache.unshift(normalizada);
+      }
     }
   }
   const badge=document.getElementById('badgePendentes');
