@@ -12553,7 +12553,6 @@ function atualizarMetricasReais(){
     const correspondeNome=maquinasEscopoPorNome.has(JSON.stringify([normSetor(os.setor),String(os.maquina||'').trim()]));
     if(!idMaquina||!setoresComHorarioSet.has(os.setor)||!correspondeNome||!eventoNoPeriodo(os.created_at)||(tn!=='Todos'&&!eventoNoTurno(os,os.created_at)))return;
     OS_MTBF_ATUAL.push(os);
-    OS_MTBF_ATUAL.push(os);
     if(!idMaquina)return;
     const info=metricasPorMaquinaTurno.get(chave)||{falhas:0,sRep:0,nRep:0,reinc:0};
     info.falhas++;
