@@ -9718,7 +9718,7 @@ async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
       const id=Number(os.id),data=modoAtual==='concluidas'?os.data_conclusao:os.created_at;
       const dataTexto=data?new Date(data).toLocaleString('pt-BR'):'Data não informada';
       const statusClasse=String(os.status||'').replace(/\s+/g,'');
-      return '<article class="os-card" style="margin:8px 0"><div class="os-header"><span class="os-id">'+escaparHtml(nOS(os))+' — '+escaparHtml(os.maquina||'Máquina não informada')+'</span><span class="os-badge status-'+escaparHtml(statusClasse)+'">'+escaparHtml(os.status||'')+'</span></div><p style="font-size:.78rem;color:#64748b">'+escaparHtml(os.setor||'')+' • '+escaparHtml(os.turno||'')+' • '+escaparHtml(dataTexto)+'</p><p style="font-size:.82rem;margin:6px 0"><b>Problema:</b> '+escaparHtml(os.descricao||'Não informado')+'</p><p style="font-size:.78rem;color:#64748b"><b>Responsável:</b> '+escaparHtml(os.tecnico||'Não informado')+' • <b>Prioridade:</b> '+escaparHtml(os.prioridade||'Não informada')+'</p><button type="button" class="btn-action btn-historico" onclick="abrirDetalheHistoricoPaginado('+id+')">Ver histórico e detalhes</button></article>';
+      return '<article class="os-card" style="margin:8px 0"><div class="os-header"><span class="os-id">'+escaparHtml(nOS(os))+' — '+escaparHtml(os.maquina||'Máquina não informada')+'</span><span class="os-badge status-'+escaparHtml(statusClasse)+'">'+escaparHtml(os.status||'')+'</span></div><p style="font-size:.78rem;color:#64748b">'+escaparHtml(os.setor||'')+' • '+escaparHtml(os.turno||'')+' • '+escaparHtml(dataTexto)+'</p><p style="font-size:.82rem;margin:6px 0"><b>Problema:</b> '+escaparHtml(os.descricao||'Não informado')+'</p><p style="font-size:.78rem;color:#64748b"><b>Responsável:</b> '+escaparHtml(os.tecnico||'Não informado')+' • <b>Prioridade:</b> '+escaparHtml(os.prioridade||'Não informada')+'</p>'+(PERFIL&&PERFIL.perfil==='gestor'?'<button type="button" class="btn-action btn-transferir" onclick="abrirEdicaoCompletaOS('+id+')">✏️ Editar O.S.</button>':'')+'<button type="button" class="btn-action btn-historico" onclick="abrirDetalheHistoricoPaginado('+id+')">Ver histórico e detalhes</button></article>';
     }).join('');
   }catch(e){
     if(seq!==estado.seq)return;
@@ -10856,7 +10856,7 @@ async function retomarOS(id,evt){
 }
 
 async function transferirOS(id){
-  const os=chamados.find(c=>c.id===id);if(!os)return;
+  const os=chamados.find(c=>Number(c.id)===Number(id));if(!os)return;
   const gestor=PERFIL&&PERFIL.perfil==='gestor';
   const tecnicoAtual=PERFIL&&ehTecnicoAtual()&&os.tecnico===PERFIL.nome;
   if(!gestor&&!tecnicoAtual)return alert('Somente o técnico responsável ou o gestor pode iniciar uma transferência.');
@@ -10881,7 +10881,7 @@ async function transferirOS(id){
 }
 async function aceitarTransferenciaOS(id){
   if(!PERFIL||!ehTecnicoAtual())return alert('Somente o técnico destinatário pode aceitar esta transferência.');
-  const os=chamados.find(c=>c.id===id);
+  const os=chamados.find(c=>Number(c.id)===Number(id));
   if(!os||os.transferencia_para!==PERFIL.nome)return alert('Esta transferência não está destinada a você.');
   const {error}=await _supabase.rpc('erimax_aceitar_transferencia_os',{p_os_id:id});
   if(error)return alert('Não foi possível aceitar a responsabilidade: '+error.message);
@@ -11007,9 +11007,16 @@ function atualizarMaquinasEdicaoOS(limpar=true,maquinaInicial=''){
  const info=document.getElementById('editarOSCompletaInfo');
  if(info&&setor.value&&!lista.length)info.textContent=nOS(osEdicaoCompleta)+' • Não há máquinas cadastradas neste setor. Confira o cadastro de máquinas.';
 }
-function abrirEdicaoCompletaOS(id){
+async function abrirEdicaoCompletaOS(id){
  if(!PERFIL||PERFIL.perfil!=='gestor')return alert('Somente o gestor pode editar todos os dados da O.S.');
- const o=chamados.find(c=>Number(c.id)===Number(id));if(!o)return;
+ let o=chamados.find(c=>Number(c.id)===Number(id));
+ if(!o){
+  const {data,error}=await _supabase.from('os').select('*').eq('id',Number(id)).maybeSingle();
+  if(error)return alert('Não foi possível carregar esta O.S. para edição: '+error.message);
+  if(!data)return alert('Esta O.S. não foi encontrada. Atualize a consulta e tente novamente.');
+  o={...data,setor:normSetor(data.setor)};
+  chamados.unshift(o);
+ }
  osEdicaoCompleta=o;
  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.value=v??''};
  const setores=[...new Set([...(SETORES||[]),...(MAQUINAS||[]).map(m=>m&&m.setor),o.setor].filter(Boolean).map(normSetor))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
