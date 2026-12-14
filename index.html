@@ -9912,7 +9912,7 @@ function atalhoPeriodoHistoricoOS(tipo){
     if(inicio)inicio.value='';
     if(fim)fim.value='';
   }
-  abrirConsultaHistoricoOS();
+  const painel=document.getElementById('osHistoricoFiltrosPainel');if(painel)painel.open=true;
 }
 async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
   const estado=window.__erimaxHistoricoOSConsulta;
