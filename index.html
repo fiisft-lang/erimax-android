@@ -9679,6 +9679,27 @@ function mudarAba(id,evt,opcoes={}){
   const alvo=document.getElementById('tab-'+id);if(alvo)alvo.classList.add('active');
   if(typeof atualizarNavegacaoMobileEriMax==='function')atualizarNavegacaoMobileEriMax(id);
 
+  // erimax-reset-os-ativas-ao-entrar: ao retornar de qualquer outra página,
+  // iniciar a central de O.S. na visão leve de ordens ativas. A escolha "Todas"
+  // continua valendo enquanto o usuário permanece nesta mesma página.
+  if(id==='ordens-servico'&&idAtual!=='ordens-servico'){
+    const filtroInicial=document.getElementById('filtroStatus');
+    if(filtroInicial)filtroInicial.value='Ativas';
+    const buscaInicial=document.getElementById('buscaOS');
+    if(buscaInicial)buscaInicial.value='';
+    const listaInicial=document.getElementById('listaOS');
+    const historicoInicial=document.getElementById('osHistoricoPaginado');
+    if(listaInicial)listaInicial.style.display='';
+    if(historicoInicial)historicoInicial.style.display='none';
+    document.querySelectorAll('#osFiltrosRapidos [data-status]').forEach(btn=>{
+      btn.classList.toggle('active',btn.dataset.status==='Ativas');
+    });
+    if(window.__erimaxHistoricoOSConsulta){
+      window.__erimaxHistoricoOSConsulta.modo='concluidas';
+      window.__erimaxHistoricoOSConsulta.pagina=0;
+      window.__erimaxHistoricoOSConsulta.seq++;
+    }
+  }
   const precisaAtualizar=['painel','ordens-servico','ordens-abertas','metricas','ranking-os'].includes(id);
   // Métricas não deve prender a navegação aguardando milhares de O.S. encerradas.
   // O histórico completo é carregado depois que a aba já teve oportunidade de pintar.
