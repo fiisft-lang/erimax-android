@@ -8241,7 +8241,7 @@ function iniciarAtualizacaoAutomaticaStatusTecnicos(){
     try{
       const {data:status,error:statusError}=await _supabase.from('status_tecnicos').select('user_id,status,turno_ativo,turno_inicio,turno_fim,os_atual_id,atualizado_em');
       if(statusError)throw statusError;
-      const {data:ativas,error:ativasError}=await _supabase.from('os').select('*').eq('status','Em Atendimento');
+      const {data:ativas,error:ativasError}=await _supabase.from('os').select('id,status,tecnico').eq('status','Em Atendimento');
       if(ativasError)throw ativasError;
       const ativasPorId=new Map((ativas||[]).map(o=>[Number(o.id),o]));
       const idsConhecidos=chamados.filter(o=>o.status==='Em Atendimento').map(o=>Number(o.id)).filter(Number.isFinite);
@@ -8255,8 +8255,9 @@ function iniciarAtualizacaoAutomaticaStatusTecnicos(){
       let mudou=false;
       (ativas||[]).forEach(os=>{
         const i=chamados.findIndex(c=>Number(c.id)===Number(os.id));
-        if(i<0){chamados.unshift({...os,setor:normSetor(os.setor)});mudou=true}
-        else if(chamados[i].status!==os.status||chamados[i].tecnico!==os.tecnico){chamados[i]={...chamados[i],...os,setor:normSetor(os.setor)};mudou=true}
+        if(i>=0&&(chamados[i].status!==os.status||chamados[i].tecnico!==os.tecnico)){
+          chamados[i]={...chamados[i],status:os.status,tecnico:os.tecnico};mudou=true;
+        }
       });
       estadosFechados.forEach(os=>{
         const i=chamados.findIndex(c=>Number(c.id)===Number(os.id));
@@ -8271,7 +8272,7 @@ function iniciarAtualizacaoAutomaticaStatusTecnicos(){
     finally{atualizacaoStatusEmCurso=false}
   };
   atualizar();
-  intervaloStatusTecnicos=setInterval(atualizar,8000);
+  intervaloStatusTecnicos=setInterval(atualizar,15000);
 }
 function iniciarSincronizacaoFallback(){
   if(intervaloSincronizacaoFallback)return;
