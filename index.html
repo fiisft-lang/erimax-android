@@ -8588,6 +8588,29 @@ function atualizarNavegacaoMobileEriMax(id){
     <button type="button" class="os-quick" data-status="Concluída" onclick="filtrarOSRapido('Concluída')">Concluídas <b id="osQuickConcluidas">0</b></button>
     <button type="button" class="os-quick" data-status="Cancelada" onclick="filtrarOSRapido('Cancelada')">Canceladas <b id="osQuickCanceladas">0</b></button>
   </div>
+  <details id="osHistoricoFiltrosPainel" class="os-historico-filtros-painel" ontoggle="if(this.open)carregarOpcoesHistoricoOS()">
+  <summary class="os-historico-filtros-titulo"><strong>FILTRAR HISTÓRICO DE O.S.</strong><span>Toque para abrir ou fechar os filtros de O.S.</span><b class="os-historico-filtros-seta" aria-hidden="true">⌄</b></summary>
+  <div class="os-historico-filtros-conteudo">
+  <div class="os-advanced-grid os-historico-filtros">
+    <div class="form-group"><label for="osHistDataInicio">DATA INICIAL</label><input id="osHistDataInicio" type="date"></div>
+    <div class="form-group"><label for="osHistDataFim">DATA FINAL</label><input id="osHistDataFim" type="date"></div>
+    <div class="form-group"><label for="osHistStatus">STATUS</label><select id="osHistStatus"><option value="">Todos os status</option><option value="Aberta">Aberta</option><option value="Em Atendimento">Em atendimento</option><option value="Pausada">Pausada</option><option value="Concluída">Concluída</option><option value="Cancelada">Cancelada</option></select></div>
+    <div class="form-group"><label for="osHistNumero">NÚMERO DA O.S.</label><input id="osHistNumero" type="search" inputmode="numeric" placeholder="Ex.: 1234"></div>
+    <div class="form-group"><label for="osHistMes">MÊS / ANO</label><input id="osHistMes" type="month"></div>
+    <div class="form-group"><label for="osHistSetor">SETOR</label><select id="osHistSetor"><option value="">Todos os setores</option></select></div>
+    <div class="form-group"><label for="osHistMaquina">MÁQUINA</label><select id="osHistMaquina"><option value="">Todas as máquinas</option></select></div>
+    <div class="form-group"><label for="osHistTecnico">RESPONSÁVEL / TÉCNICO</label><select id="osHistTecnico"><option value="">Todos os responsáveis</option></select></div>
+  </div>
+  <div class="os-historico-atalhos">
+    <span>Atalhos de período:</span>
+    <button type="button" class="os-quick" onclick="atalhoPeriodoHistoricoOS('hoje')">Hoje</button>
+    <button type="button" class="os-quick" onclick="atalhoPeriodoHistoricoOS('mes')">Este mês</button>
+    <button type="button" class="os-quick" onclick="atalhoPeriodoHistoricoOS('limpar')">Limpar datas</button>
+  </div>
+  <button type="button" id="osHistBuscarBtn" class="os-historico-buscar-btn" onclick="aplicarFiltrosHistoricoOS()"><span class="os-historico-buscar-icone" aria-hidden="true">⌕</span><span>BUSCAR O.S.</span><span class="os-historico-buscar-seta" aria-hidden="true">→</span></button>
+  <p class="os-modern-hint os-historico-ajuda">Escolha o dia, mês ou outros critérios e toque em Buscar O.S. para aplicar os filtros.</p>
+  </div>
+</details>
   <div class="os-modern-toolbar">
     <div class="os-modern-field"><label for="ordenarOS">ORDENAÇÃO</label><select id="ordenarOS" disabled aria-label="Ordenação fixa: mais recentes primeiro"><option value="recentes">Mais recentes primeiro</option></select></div>
     <details class="os-advanced-filters"><summary>＋ Filtros avançados</summary>
@@ -8611,12 +8634,6 @@ function atualizarNavegacaoMobileEriMax(id){
     <button type="button" class="os-quick" id="osHistModoConcluidas" onclick="carregarPaginaHistoricoOS(0,'concluidas')">Histórico de concluídas</button>
     <button type="button" class="os-quick" id="osHistModoTodas" onclick="carregarPaginaHistoricoOS(0,'todas')">Todas as O.S.</button>
     <button type="button" class="os-quick" id="osHistModoCanceladas" onclick="carregarPaginaHistoricoOS(0,'canceladas')">Canceladas</button>
-  </div>
-  <div class="os-advanced-grid">
-    <div class="form-group"><label for="osHistMes">MÊS / ANO</label><input id="osHistMes" type="month" onchange="carregarPaginaHistoricoOS(0)"></div>
-    <div class="form-group"><label for="osHistSetor">SETOR</label><input id="osHistSetor" type="search" placeholder="Filtrar setor" oninput="agendarFiltroHistoricoOS()"></div>
-    <div class="form-group"><label for="osHistMaquina">MÁQUINA</label><input id="osHistMaquina" type="search" placeholder="Filtrar máquina" oninput="agendarFiltroHistoricoOS()"></div>
-    <div class="form-group"><label for="osHistTecnico">RESPONSÁVEL</label><input id="osHistTecnico" type="search" placeholder="Filtrar responsável" oninput="agendarFiltroHistoricoOS()"></div>
   </div>
   <div id="osHistoricoResultado" class="os-modern-list" aria-live="polite"><p>Selecione uma consulta para carregar as ordens.</p></div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px">
@@ -9811,6 +9828,58 @@ async function carregarHistoricoOSSupervisor(){
 
 // Histórico e pesquisa geral usam paginação real no Supabase; a lista operacional não recebe milhares de O.S. encerradas.
 window.__erimaxHistoricoOSConsulta=window.__erimaxHistoricoOSConsulta||{modo:'concluidas',pagina:0,total:0,tamanho:30,seq:0,timer:null};
+window.__erimaxOpcoesHistoricoPromise=window.__erimaxOpcoesHistoricoPromise||null;
+async function carregarOpcoesHistoricoOS(){
+  const ids=['osHistSetor','osHistMaquina','osHistTecnico'];
+  if(ids.every(id=>document.getElementById(id)?.dataset.carregado==='1'))return;
+  if(!window.__erimaxOpcoesHistoricoPromise){
+    window.__erimaxOpcoesHistoricoPromise=(async()=>{
+      const [setoresResp,maquinasResp,perfisResp]=await Promise.all([
+        _supabase.from('setores_config').select('setor').order('setor'),
+        _supabase.from('maquinas').select('nome,setor').order('setor').order('nome'),
+        _supabase.from('perfis').select('id,nome,perfil').order('nome')
+      ]);
+      const setoresBase=!setoresResp.error?(setoresResp.data||[]).map(x=>normSetor(x.setor)):[];
+      const setores=[...new Set([...(setoresBase.length?setoresBase:(SETORES||[])),...(SETORES||[])].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR',{sensitivity:'base'}));
+      const maquinas=!maquinasResp.error?(maquinasResp.data||[]).map(x=>String(x.nome||'').trim()).filter(Boolean):((MAQUINAS||[]).map(x=>String(x.nome||'').trim()).filter(Boolean));
+      const perfis=!perfisResp.error?(perfisResp.data||[]).filter(ehMembroEquipeTecnica).map(x=>String(x.nome||'').trim()).filter(Boolean):((TECNICOS||[]).map(x=>String(x.nome||'').trim()).filter(Boolean));
+      return {setores:[...new Set(setores)],maquinas:[...new Set(maquinas)].sort((a,b)=>a.localeCompare(b,'pt-BR',{sensitivity:'base'})),tecnicos:[...new Set(perfis)].sort((a,b)=>a.localeCompare(b,'pt-BR',{sensitivity:'base'}))};
+    })().catch(erro=>{window.__erimaxOpcoesHistoricoPromise=null;console.error('Não foi possível carregar os cadastros dos filtros:',erro);return {setores:SETORES||[],maquinas:(MAQUINAS||[]).map(x=>x.nome).filter(Boolean),tecnicos:(TECNICOS||[]).map(x=>x.nome).filter(Boolean)}});
+  }
+  const opcoes=await window.__erimaxOpcoesHistoricoPromise;
+  const preencher=(id,rotulo,valores)=>{
+    const campo=document.getElementById(id);if(!campo)return;
+    const selecionado=campo.value;
+    const escapar=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    campo.innerHTML='<option value="">'+rotulo+'</option>'+[...new Set((valores||[]).map(v=>String(v||'').trim()).filter(Boolean))].map(v=>'<option value="'+escapar(v)+'">'+escapar(id==='osHistSetor'?normSetor(v):v)+'</option>').join('');
+    campo.value=selecionado;campo.dataset.carregado='1';
+  };
+  preencher('osHistSetor','Todos os setores',opcoes.setores);
+  preencher('osHistMaquina','Todas as máquinas',opcoes.maquinas);
+  preencher('osHistTecnico','Todos os responsáveis',opcoes.tecnicos);
+}
+function aplicarFiltrosHistoricoOS(){
+  window.__erimaxHistoricoScrollAposBusca=true;
+  abrirConsultaHistoricoOS();
+}
+function concluirRolagemBuscaHistoricoOS(){
+  if(!window.__erimaxHistoricoScrollAposBusca)return;
+  window.__erimaxHistoricoScrollAposBusca=false;
+  const alvo=document.getElementById('osHistoricoPaginado');
+  if(alvo)alvo.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+}
+function abrirConsultaHistoricoOS(){
+  carregarOpcoesHistoricoOS();
+  const filtrosPainel=document.getElementById('osHistoricoFiltrosPainel');
+  if(filtrosPainel)filtrosPainel.open=true;
+  const lista=document.getElementById('listaOS'),painel=document.getElementById('osHistoricoPaginado');
+  if(lista)lista.style.display='none';
+  if(painel)painel.style.display='block';
+  const estado=window.__erimaxHistoricoOSConsulta;
+  if(estado)estado.modo='todas';
+  document.querySelectorAll('#osFiltrosRapidos [data-status]').forEach(btn=>btn.classList.toggle('active',btn.dataset.status==='Todas'));
+  carregarPaginaHistoricoOS(0);
+}
 function agendarFiltroHistoricoOS(){
   const estado=window.__erimaxHistoricoOSConsulta;
   if(estado.timer)clearTimeout(estado.timer);
@@ -9821,7 +9890,7 @@ async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
   if(modo)estado.modo=modo;
   // Ao escolher Todas, remover filtros anteriores para consultar o histórico inteiro.
   if(modo==='todas'){
-    ['osHistMes','osHistSetor','osHistMaquina','osHistTecnico'].forEach(id=>{
+    ['osHistMes','osHistDataInicio','osHistDataFim','osHistStatus','osHistNumero','osHistSetor','osHistMaquina','osHistTecnico'].forEach(id=>{
       const campo=document.getElementById(id);
       if(campo)campo.value='';
     });
@@ -9834,13 +9903,37 @@ async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
   if(box)box.innerHTML='<p class="os-modern-hint">Consultando o banco de dados...</p>';
   const limpar=v=>String(v||'').trim();
   const mes=limpar(document.getElementById('osHistMes')?.value);
+  const dataInicio=limpar(document.getElementById('osHistDataInicio')?.value);
+  const dataFim=limpar(document.getElementById('osHistDataFim')?.value);
+  const statusFiltro=limpar(document.getElementById('osHistStatus')?.value);
+  const numeroOS=limpar(document.getElementById('osHistNumero')?.value);
   const setor=limpar(document.getElementById('osHistSetor')?.value);
   const maquina=limpar(document.getElementById('osHistMaquina')?.value);
   const tecnico=limpar(document.getElementById('osHistTecnico')?.value);
+  if(dataInicio&&dataFim&&dataInicio>dataFim){
+    if(box)box.innerHTML='<p class="os-modern-hint">A data inicial não pode ser posterior à data final.</p>';
+    if(contagem)contagem.textContent='Corrija o período informado';
+    return;
+  }
   try{
     let consulta=_supabase.from('os').select('*',{count:'exact'}).order('created_at',{ascending:false}).order('id',{ascending:false});
-    if(modoAtual==='concluidas')consulta=consulta.eq('status','Concluída');
+    if(statusFiltro)consulta=consulta.eq('status',statusFiltro);
+    else if(modoAtual==='concluidas')consulta=consulta.eq('status','Concluída');
     else if(modoAtual==='canceladas')consulta=consulta.eq('status','Cancelada');
+    if(numeroOS){
+      const numeroLimpo=numeroOS.replace(/[^0-9]/g,'');
+      if(numeroLimpo)consulta=consulta.or('numero.ilike.%'+numeroLimpo+'%,id.eq.'+Number(numeroLimpo));
+      else consulta=consulta.ilike('numero','%'+numeroOS+'%');
+    }
+    const paraISO=(data,limiteFim=false)=>{
+      if(!data)return null;
+      const [ano,mesDia,dia]=data.split('-').map(Number);
+      const [hh,mm]=limiteFim?[23,59]:[0,0];
+      const local=new Date(ano,mesDia-1,dia,hh,mm,limiteFim?59:0,limiteFim?999:0);
+      return local.toISOString();
+    };
+    if(dataInicio)consulta=consulta.gte('created_at',paraISO(dataInicio,false));
+    if(dataFim)consulta=consulta.lte('created_at',paraISO(dataFim,true));
     if(mes){
       const [ano,numeroMes]=mes.split('-').map(Number);
       if(ano&&numeroMes){
@@ -9850,9 +9943,9 @@ async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
         consulta=consulta.gte(colunaData,inicio).lt(colunaData,fim);
       }
     }
-    if(setor)consulta=consulta.ilike('setor','%'+setor+'%');
-    if(maquina)consulta=consulta.ilike('maquina','%'+maquina+'%');
-    if(tecnico)consulta=consulta.ilike('tecnico','%'+tecnico+'%');
+    if(setor)consulta=consulta.ilike('setor',setor);
+    if(maquina)consulta=consulta.ilike('maquina',maquina);
+    if(tecnico)consulta=consulta.ilike('tecnico',tecnico);
     const inicio=estado.pagina*tamanho;
     const {data,error,count}=await consulta.range(inicio,inicio+tamanho-1);
     if(seq!==estado.seq)return;
@@ -9886,6 +9979,17 @@ async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
       });
     }
     estado.total=Number(count)||0;
+    const consultaTodasCompleta=modoAtual==='todas'&&!mes&&!dataInicio&&!dataFim&&!statusFiltro&&!numeroOS&&!setor&&!maquina&&!tecnico;
+    if(consultaTodasCompleta){
+      estado.totalTodas=Number(estado.total)||0;
+      window.__erimaxTotalTodasOS=estado.totalTodas;
+      const totalTodasTexto=estado.totalTodas.toLocaleString('pt-BR');
+      const badgeTodas=document.getElementById('osQuickTodas');
+      const totalRegistradas=document.getElementById('osTotalRegistradas');
+      if(badgeTodas)badgeTodas.textContent=totalTodasTexto;
+      if(totalRegistradas)totalRegistradas.textContent=totalTodasTexto;
+      if(typeof atualizarResumoDashboardOS==='function')atualizarResumoDashboardOS();
+    }
     if(contagem)contagem.textContent=estado.total.toLocaleString('pt-BR')+' O.S. encontradas • Página '+(estado.pagina+1)+' de '+Math.max(1,Math.ceil(estado.total/tamanho));
     if(anterior)anterior.disabled=estado.pagina===0;
     if(proxima)proxima.disabled=(estado.pagina+1)*tamanho>=estado.total;
@@ -9893,7 +9997,7 @@ async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
     const ativo=document.getElementById(modoAtual==='concluidas'?'osHistModoConcluidas':modoAtual==='canceladas'?'osHistModoCanceladas':'osHistModoTodas');
     ativo?.classList.add('active');
     if(!box)return;
-    if(!itens.length){box.innerHTML='<div class="card" style="text-align:center;color:#64748b">Nenhuma O.S. encontrada com esses filtros.</div>';return;}
+    if(!itens.length){box.innerHTML='<div class="card" style="text-align:center;color:#64748b">Nenhuma O.S. encontrada com esses filtros.</div>';concluirRolagemBuscaHistoricoOS();return;}
     box.innerHTML=itens.map(os=>{
       const id=Number(os.id),data=modoAtual==='concluidas'?os.data_conclusao:os.created_at;
       const dataTexto=data?new Date(data).toLocaleString('pt-BR'):'Data não informada';
@@ -9935,6 +10039,7 @@ async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
       botoes+='<details class="os-actions-menu"><summary class="os-actions-more" aria-label="Mais opções da ordem de serviço" title="Mais opções" aria-haspopup="menu"><span aria-hidden="true">⋮</span></summary><div class="os-actions-menu-panel" role="menu">'+(menu.length?menu.join(''):'<span class="os-actions-empty">Nenhuma outra ação disponível</span>')+'</div></details>';
       return '<article class="os-card" style="margin:8px 0"><div class="os-header"><span class="os-id">'+escaparHtml(nOS(os))+' — '+escaparHtml(os.maquina||'Máquina não informada')+'</span><span class="os-badge status-'+escaparHtml(statusClasse)+'">'+escaparHtml(os.status||'')+'</span></div><p style="font-size:.78rem;color:#64748b">'+escaparHtml(os.setor||'')+' • '+escaparHtml(os.turno||'')+' • '+escaparHtml(dataTexto)+'</p><p style="font-size:.82rem;margin:6px 0"><b>Problema:</b> '+escaparHtml(os.descricao||'Não informado')+'</p><p style="font-size:.78rem;color:#64748b"><b>Responsável:</b> '+escaparHtml(os.tecnico||'Não informado')+' • <b>Prioridade:</b> '+escaparHtml(os.prioridade||'Não informada')+'</p><div class="os-actions">'+botoes+'</div></article>';
     }).join('');
+    concluirRolagemBuscaHistoricoOS();
   }catch(e){
     if(seq!==estado.seq)return;
     console.error('Falha ao consultar histórico paginado de O.S.:',e);
@@ -20828,4 +20933,59 @@ body.almox-dialog-open{overflow:hidden!important}
     transform:none!important;
   }
 }
+/* Filtro de histórico: botão de busca com hierarquia visual e toque confortável. */
+#osHistoricoFiltrosPainel .os-historico-buscar-btn{
+  box-sizing:border-box;
+  width:100%;
+  min-height:54px;
+  margin:16px 0 8px;
+  padding:0 18px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:11px;
+  border:1px solid #0b5f91;
+  border-radius:14px;
+  background:linear-gradient(135deg,#123b63 0%,#087eaa 100%);
+  color:#fff;
+  font:800  .96rem/1 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  letter-spacing:.045em;
+  box-shadow:0 7px 16px rgba(8,91,137,.22),inset 0 1px 0 rgba(255,255,255,.18);
+  cursor:pointer;
+  transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+#osHistoricoFiltrosPainel .os-historico-buscar-btn:hover{
+  filter:brightness(1.07);
+  box-shadow:0 9px 20px rgba(8,91,137,.28),inset 0 1px 0 rgba(255,255,255,.2);
+}
+#osHistoricoFiltrosPainel .os-historico-buscar-btn:active{
+  transform:translateY(1px) scale(.99);
+  box-shadow:0 3px 8px rgba(8,91,137,.2);
+}
+#osHistoricoFiltrosPainel .os-historico-buscar-btn:focus-visible{
+  outline:3px solid rgba(14,165,233,.4);
+  outline-offset:3px;
+}
+#osHistoricoFiltrosPainel .os-historico-buscar-icone{
+  font-size:1.8rem;
+  font-weight:500;
+  line-height:.7;
+}
+#osHistoricoFiltrosPainel .os-historico-buscar-seta{
+  margin-left:auto;
+  font-size:1.35rem;
+  font-weight:500;
+  opacity:.9;
+}
+#osHistoricoFiltrosPainel .os-historico-buscar-btn>span:nth-child(2){flex:1;text-align:center}
+#osHistoricoContagem{scroll-margin-top:18px}
+#osHistoricoResultado{scroll-margin-top:18px}
+@media(max-width:520px){
+  #osHistoricoFiltrosPainel .os-historico-buscar-btn{min-height:56px;border-radius:13px;font-size:.92rem}
+}
+@media(prefers-reduced-motion:reduce){
+  #osHistoricoFiltrosPainel .os-historico-buscar-btn{transition:none}
+}
+
 </style>
