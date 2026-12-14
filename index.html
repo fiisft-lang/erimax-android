@@ -8605,6 +8605,25 @@ function atualizarNavegacaoMobileEriMax(id){
 <div id="boxTec"></div>
 <div id="boxPrev"></div>
 <div id="listaOS" class="os-modern-list"></div>
+<section id="osHistoricoPaginado" class="os-modern-controls" style="display:none;margin-top:16px">
+  <div class="os-modern-control-head"><div><span class="os-modern-kicker">CONSULTA NO BANCO</span><h3>Histórico e todas as O.S.</h3></div><span class="os-modern-hint">Resultados por página</span></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+    <button type="button" class="os-quick" id="osHistModoConcluidas" onclick="carregarPaginaHistoricoOS(0,'concluidas')">Histórico de concluídas</button>
+    <button type="button" class="os-quick" id="osHistModoTodas" onclick="carregarPaginaHistoricoOS(0,'todas')">Todas as O.S.</button>
+    <button type="button" class="os-quick" id="osHistModoCanceladas" onclick="carregarPaginaHistoricoOS(0,'canceladas')">Canceladas</button>
+  </div>
+  <div class="os-advanced-grid">
+    <div class="form-group"><label for="osHistMes">MÊS / ANO</label><input id="osHistMes" type="month" onchange="carregarPaginaHistoricoOS(0)"></div>
+    <div class="form-group"><label for="osHistSetor">SETOR</label><input id="osHistSetor" type="search" placeholder="Filtrar setor" oninput="agendarFiltroHistoricoOS()"></div>
+    <div class="form-group"><label for="osHistMaquina">MÁQUINA</label><input id="osHistMaquina" type="search" placeholder="Filtrar máquina" oninput="agendarFiltroHistoricoOS()"></div>
+    <div class="form-group"><label for="osHistTecnico">RESPONSÁVEL</label><input id="osHistTecnico" type="search" placeholder="Filtrar responsável" oninput="agendarFiltroHistoricoOS()"></div>
+  </div>
+  <div id="osHistoricoResultado" class="os-modern-list" aria-live="polite"><p>Selecione uma consulta para carregar as ordens.</p></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px">
+    <span id="osHistoricoContagem" class="os-modern-hint">—</span>
+    <div style="display:flex;gap:8px"><button type="button" class="os-quick" id="osHistAnterior" onclick="carregarPaginaHistoricoOS(-1)" disabled>← Anterior</button><button type="button" class="os-quick" id="osHistProxima" onclick="carregarPaginaHistoricoOS(1)" disabled>Próxima →</button></div>
+  </div>
+</section>
 </div>
 <!-- ORDENS ABERTAS -->
 <div id="tab-ordens-abertas" class="tab-content">
@@ -9595,6 +9614,81 @@ async function carregarHistoricoOSCompleto(){
   return promessa;
 }
 
+// Histórico e pesquisa geral usam paginação real no Supabase; a lista operacional não recebe milhares de O.S. encerradas.
+window.__erimaxHistoricoOSConsulta=window.__erimaxHistoricoOSConsulta||{modo:'concluidas',pagina:0,total:0,tamanho:30,seq:0,timer:null};
+function agendarFiltroHistoricoOS(){
+  const estado=window.__erimaxHistoricoOSConsulta;
+  if(estado.timer)clearTimeout(estado.timer);
+  estado.timer=setTimeout(()=>{estado.timer=null;carregarPaginaHistoricoOS(0)},350);
+}
+async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
+  const estado=window.__erimaxHistoricoOSConsulta;
+  if(modo)estado.modo=modo;
+  estado.pagina=Math.max(0,Number(paginaOuDelta)<0?estado.pagina-1:Number(paginaOuDelta)>0?estado.pagina+1:Number(paginaOuDelta)||0);
+  const seq=++estado.seq,box=document.getElementById('osHistoricoResultado');
+  const contagem=document.getElementById('osHistoricoContagem');
+  const anterior=document.getElementById('osHistAnterior'),proxima=document.getElementById('osHistProxima');
+  const modoAtual=estado.modo||'concluidas',tamanho=estado.tamanho||30;
+  if(box)box.innerHTML='<p class="os-modern-hint">Consultando o banco de dados...</p>';
+  const limpar=v=>String(v||'').trim();
+  const mes=limpar(document.getElementById('osHistMes')?.value);
+  const setor=limpar(document.getElementById('osHistSetor')?.value);
+  const maquina=limpar(document.getElementById('osHistMaquina')?.value);
+  const tecnico=limpar(document.getElementById('osHistTecnico')?.value);
+  try{
+    let consulta=_supabase.from('os').select('*',{count:'exact'}).order('created_at',{ascending:false}).order('id',{ascending:false});
+    if(modoAtual==='concluidas')consulta=consulta.eq('status','Concluída');
+    else if(modoAtual==='canceladas')consulta=consulta.eq('status','Cancelada');
+    if(mes){
+      const [ano,numeroMes]=mes.split('-').map(Number);
+      if(ano&&numeroMes){
+        const inicio=new Date(Date.UTC(ano,numeroMes-1,1)).toISOString();
+        const fim=new Date(Date.UTC(ano,numeroMes,1)).toISOString();
+        consulta=consulta.gte(modoAtual==='concluidas'?'data_conclusao':'created_at',inicio).lt(modoAtual==='concluidas'?'data_conclusao':'created_at',fim);
+      }
+    }
+    if(setor)consulta=consulta.ilike('setor','%'+setor.replace(/[%_]/g,'\\// Compartilha uma única consulta entre navegação, Realtime e atualizações simultâneas.')+'%');
+    if(maquina)consulta=consulta.ilike('maquina','%'+maquina.replace(/[%_]/g,'\\// Compartilha uma única consulta entre navegação, Realtime e atualizações simultâneas.')+'%');
+    if(tecnico)consulta=consulta.ilike('tecnico','%'+tecnico.replace(/[%_]/g,'\\// Compartilha uma única consulta entre navegação, Realtime e atualizações simultâneas.')+'%');
+    const inicio=estado.pagina*tamanho;
+    const {data,error,count}=await consulta.range(inicio,inicio+tamanho-1);
+    if(seq!==estado.seq)return;
+    if(error)throw error;
+    const itens=(data||[]).map(os=>({...os,setor:normSetor(os.setor)}));
+    estado.total=Number(count)||0;
+    if(contagem)contagem.textContent=estado.total.toLocaleString('pt-BR')+' O.S. encontradas • Página '+(estado.pagina+1)+' de '+Math.max(1,Math.ceil(estado.total/tamanho));
+    if(anterior)anterior.disabled=estado.pagina===0;
+    if(proxima)proxima.disabled=(estado.pagina+1)*tamanho>=estado.total;
+    document.querySelectorAll('#osHistoricoPaginado .os-quick').forEach(btn=>btn.classList.remove('active'));
+    const ativo=document.getElementById(modoAtual==='concluidas'?'osHistModoConcluidas':modoAtual==='canceladas'?'osHistModoCanceladas':'osHistModoTodas');
+    ativo?.classList.add('active');
+    if(!box)return;
+    if(!itens.length){box.innerHTML='<div class="card" style="text-align:center;color:#64748b">Nenhuma O.S. encontrada com esses filtros.</div>';return;}
+    box.innerHTML=itens.map(os=>{
+      const id=Number(os.id),data=modoAtual==='concluidas'?os.data_conclusao:os.created_at;
+      const dataTexto=data?new Date(data).toLocaleString('pt-BR'):'Data não informada';
+      return '<article class="os-card" style="margin:8px 0"><div class="os-header"><span class="os-id">'+escaparHtml(nOS(os))+' — '+escaparHtml(os.maquina||'Máquina não informada')+'</span><span class="os-badge status-'+escaparHtml(String(os.status||'').replace(/\\s+/g,''))+'">'+escaparHtml(os.status||'')+'</span></div><p style="font-size:.78rem;color:#64748b">'+escaparHtml(os.setor||'')+' • '+escaparHtml(os.turno||'')+' • '+escaparHtml(dataTexto)+'</p><p style="font-size:.82rem;margin:6px 0"><b>Problema:</b> '+escaparHtml(os.descricao||'Não informado')+'</p><p style="font-size:.78rem;color:#64748b"><b>Responsável:</b> '+escaparHtml(os.tecnico||'Não informado')+' • <b>Prioridade:</b> '+escaparHtml(os.prioridade||'Não informada')+'</p><button type="button" class="btn-action btn-historico" onclick="abrirDetalheHistoricoPaginado('+id+')">Ver histórico e detalhes</button></article>';
+    }).join('');
+  }catch(e){
+    if(seq!==estado.seq)return;
+    console.error('Falha ao consultar histórico paginado de O.S.:',e);
+    if(box)box.innerHTML='<div class="card" style="text-align:center;color:#b42318">Não foi possível consultar o histórico. Tente novamente.</div>';
+    if(contagem)contagem.textContent='Falha na consulta';
+  }
+}
+async function abrirDetalheHistoricoPaginado(id){
+  try{
+    const {data,error}=await _supabase.from('os').select('*').eq('id',Number(id)).maybeSingle();
+    if(error)throw error;
+    if(!data){mostrarToastOS('Esta O.S. não está mais disponível.');return;}
+    const indice=chamados.findIndex(os=>Number(os.id)===Number(id));
+    const normalizada={...data,setor:normSetor(data.setor)};
+    if(indice>=0)chamados[indice]={...chamados[indice],...normalizada};
+    else chamados.unshift(normalizada);
+    await verHistorico(Number(id));
+  }catch(e){console.error('Não foi possível abrir o histórico da O.S.:',e);mostrarToastOS('Não foi possível abrir os detalhes desta O.S.');}
+}
+
 // Compartilha uma única consulta entre navegação, Realtime e atualizações simultâneas.
 function carregarDadosSupabase(){
   if(window.__erimaxDadosSupabaseEmCurso)return window.__erimaxDadosSupabaseEmCurso;
@@ -10225,10 +10319,19 @@ async function filtrarOSRapido(status){
   const filtro=document.getElementById('filtroStatus');
   if(!filtro)return;
   if(['Todas','Concluída','Cancelada'].includes(status)){
-    const box=document.getElementById('listaOS');
-    if(box)box.innerHTML='<div class="card" style="text-align:center;color:#64748b">Carregando histórico de ordens...</div>';
-    try{await carregarHistoricoOSCompleto()}catch(e){console.error('Erro ao carregar histórico de O.S.:',e);mostrarToastOS('Não foi possível carregar o histórico de O.S.');return}
+    const modo=status==='Concluída'?'concluidas':status==='Cancelada'?'canceladas':'todas';
+    filtro.value=status;
+    document.querySelectorAll('#osFiltrosRapidos [data-status]').forEach(btn=>btn.classList.toggle('active',btn.dataset.status===status));
+    const lista=document.getElementById('listaOS'),painel=document.getElementById('osHistoricoPaginado');
+    if(lista)lista.style.display='none';
+    if(painel)painel.style.display='block';
+    await carregarPaginaHistoricoOS(0,modo);
+    painel?.scrollIntoView({behavior:'smooth',block:'start'});
+    return;
   }
+  const lista=document.getElementById('listaOS'),painel=document.getElementById('osHistoricoPaginado');
+  if(lista)lista.style.display='';
+  if(painel)painel.style.display='none';
   filtro.value=status;
   const botoes=document.querySelectorAll('#osFiltrosRapidos [data-status]');
   botoes.forEach(btn=>btn.classList.toggle('active',btn.dataset.status===status));
