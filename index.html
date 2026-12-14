@@ -8580,7 +8580,8 @@ function atualizarNavegacaoMobileEriMax(id){
   <div class="os-modern-control-head"><div><span class="os-modern-kicker">LOCALIZAR ORDEM</span><h3>Consulta rápida</h3></div><span class="os-modern-hint">Use os atalhos ou refine a busca</span></div>
   <div class="os-modern-search"><span aria-hidden="true">⌕</span><input id="buscaOS" type="search" placeholder="Buscar número, máquina, setor ou defeito..." oninput="renderizarChamados()" aria-label="Buscar ordem de serviço"></div>
   <div class="os-modern-quick" id="osFiltrosRapidos" aria-label="Filtros rápidos">
-    <button type="button" class="os-quick active" data-status="Todas" onclick="filtrarOSRapido('Todas')">Todas <b id="osQuickTodas">0</b></button>
+    <button type="button" class="os-quick active" data-status="Ativas" onclick="filtrarOSRapido('Ativas')">Ativas <b id="osQuickAtivas">0</b></button>
+    <button type="button" class="os-quick" data-status="Todas" onclick="filtrarOSRapido('Todas')">Todas <b id="osQuickTodas">0</b></button>
     <button type="button" class="os-quick" data-status="Aberta" onclick="filtrarOSRapido('Aberta')">Abertas <b id="osQuickAbertas">0</b></button>
     <button type="button" class="os-quick" data-status="Em Atendimento" onclick="filtrarOSRapido('Em Atendimento')">Em atendimento <b id="osQuickAtendimento">0</b></button>
     <button type="button" class="os-quick" data-status="Pausada" onclick="filtrarOSRapido('Pausada')">Pausadas <b id="osQuickPausadas">0</b></button>
@@ -8591,7 +8592,7 @@ function atualizarNavegacaoMobileEriMax(id){
     <div class="os-modern-field"><label for="ordenarOS">ORDENAÇÃO</label><select id="ordenarOS" disabled aria-label="Ordenação fixa: mais recentes primeiro"><option value="recentes">Mais recentes primeiro</option></select></div>
     <details class="os-advanced-filters"><summary>＋ Filtros avançados</summary>
       <div class="os-advanced-grid">
-        <div class="form-group"><label for="filtroStatus">STATUS</label><select id="filtroStatus" onchange="renderizarChamados()"><option value="Todas">Todas as ordens</option><option value="Aberta">Abertas</option><option value="Em Atendimento">Em atendimento</option><option value="Pausada">Pausadas</option><option value="Concluída">Concluídas</option><option value="Cancelada">Canceladas</option></select></div>
+        <div class="form-group"><label for="filtroStatus">STATUS</label><select id="filtroStatus" onchange="renderizarChamados()"><option value="Ativas" selected>Ordens em andamento</option><option value="Todas">Todas as ordens</option><option value="Aberta">Abertas</option><option value="Em Atendimento">Em atendimento</option><option value="Pausada">Pausadas</option><option value="Concluída">Concluídas</option><option value="Cancelada">Canceladas</option></select></div>
         <div class="form-group"><label for="filtroPrioridadeOS">PRIORIDADE</label><select id="filtroPrioridadeOS" onchange="renderizarChamados()"><option value="Todas">Todas as prioridades</option><option value="Alta">Alta</option><option value="Média">Média</option><option value="Baixa">Baixa</option></select></div>
         <div class="form-group"><label for="filtroSetorOS">SETOR</label><select id="filtroSetorOS" onchange="renderizarChamados()"><option value="Todos">Todos os setores</option></select></div>
         <div class="form-group"><label for="filtroTecnicoOS">MANUTENTOR RESPONSÁVEL</label><select id="filtroTecnicoOS" onchange="renderizarChamados()"><option value="Todos">Todos os manutentores</option></select></div>
@@ -8604,6 +8605,25 @@ function atualizarNavegacaoMobileEriMax(id){
 <div id="boxTec"></div>
 <div id="boxPrev"></div>
 <div id="listaOS" class="os-modern-list"></div>
+<section id="osHistoricoPaginado" class="os-modern-controls" style="display:none;margin-top:16px">
+  <div class="os-modern-control-head"><div><span class="os-modern-kicker">CONSULTA NO BANCO</span><h3>Histórico e todas as O.S.</h3></div><span class="os-modern-hint">Resultados por página</span></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+    <button type="button" class="os-quick" id="osHistModoConcluidas" onclick="carregarPaginaHistoricoOS(0,'concluidas')">Histórico de concluídas</button>
+    <button type="button" class="os-quick" id="osHistModoTodas" onclick="carregarPaginaHistoricoOS(0,'todas')">Todas as O.S.</button>
+    <button type="button" class="os-quick" id="osHistModoCanceladas" onclick="carregarPaginaHistoricoOS(0,'canceladas')">Canceladas</button>
+  </div>
+  <div class="os-advanced-grid">
+    <div class="form-group"><label for="osHistMes">MÊS / ANO</label><input id="osHistMes" type="month" onchange="carregarPaginaHistoricoOS(0)"></div>
+    <div class="form-group"><label for="osHistSetor">SETOR</label><input id="osHistSetor" type="search" placeholder="Filtrar setor" oninput="agendarFiltroHistoricoOS()"></div>
+    <div class="form-group"><label for="osHistMaquina">MÁQUINA</label><input id="osHistMaquina" type="search" placeholder="Filtrar máquina" oninput="agendarFiltroHistoricoOS()"></div>
+    <div class="form-group"><label for="osHistTecnico">RESPONSÁVEL</label><input id="osHistTecnico" type="search" placeholder="Filtrar responsável" oninput="agendarFiltroHistoricoOS()"></div>
+  </div>
+  <div id="osHistoricoResultado" class="os-modern-list" aria-live="polite"><p>Selecione uma consulta para carregar as ordens.</p></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px">
+    <span id="osHistoricoContagem" class="os-modern-hint">—</span>
+    <div style="display:flex;gap:8px"><button type="button" class="os-quick" id="osHistAnterior" onclick="carregarPaginaHistoricoOS(-1)" disabled>← Anterior</button><button type="button" class="os-quick" id="osHistProxima" onclick="carregarPaginaHistoricoOS(1)" disabled>Próxima →</button></div>
+  </div>
+</section>
 </div>
 <!-- ORDENS ABERTAS -->
 <div id="tab-ordens-abertas" class="tab-content">
@@ -9014,7 +9034,14 @@ function ehMembroEquipeTecnica(usuario){
 let intervaloPresenca=null,ultimaPresencaEnviada=0,PRESENCA_EM_ENVIO=false;
 let SETOR_MAQUINAS_EM_EDICAO=null;
 let MAQUINA_EM_EDICAO=null;
-let canalOSTempoReal=null,timerReconexaoOS=null,intervaloVerificacaoOS=null,intervaloStatusTecnicos=null,atualizacaoStatusEmCurso=false,ultimoIdOSRealtime=null,intervaloSincronizacaoFallback=null,sincronizacaoFallbackEmCurso=false;
+let canalOSTempoReal=null,timerReconexaoOS=null,intervaloVerificacaoOS=null,intervaloStatusTecnicos=null,atualizacaoStatusEmCurso=false,ultimoIdOSRealtime=null,intervaloSincronizacaoFallback=null,sincronizacaoFallbackEmCurso=false,verificacaoOSEmCurso=false,timerCarregamentoDadosRealtime=null;
+function agendarCarregamentoDadosRealtime(){
+  if(timerCarregamentoDadosRealtime)clearTimeout(timerCarregamentoDadosRealtime);
+  timerCarregamentoDadosRealtime=setTimeout(()=>{
+    timerCarregamentoDadosRealtime=null;
+    carregarDadosSupabase();
+  },350);
+}
 const idsOSAlertadas=new Set();
 const nOS=o=>o.numero||('OS #'+String(o.id).padStart(4,'0'));
 // Ordenação padrão das relações de O.S.: data/hora de abertura mais recente primeiro.
@@ -9054,6 +9081,61 @@ function ativarAudioManual(){
 function estaNoAppAndroid(){
   return !!(window.Capacitor && typeof window.Capacitor.getPlatform==='function' && window.Capacitor.getPlatform()==='android');
 }
+function aplicarMudancaOSRealtime(payload){
+  const registro=payload?.eventType==='DELETE'?payload.old:payload?.new;
+  if(!registro||registro.id==null)return;
+  const id=Number(registro.id);
+  if(!Number.isFinite(id))return;
+  const evento=String(payload.eventType||'').toUpperCase();
+  const indice=chamados.findIndex(os=>Number(os.id)===id);
+  const status=String(registro.status||'');
+  const ativa=['Aberta','Em Atendimento','Pausada'].includes(status);
+  if(evento==='DELETE'){
+    if(indice>=0)chamados.splice(indice,1);
+    if(window.__erimaxOSHistoricoCarregado)
+      window.__erimaxOSHistoricoCache=window.__erimaxOSHistoricoCache.filter(os=>Number(os.id)!==id);
+    if(Array.isArray(window.__erimaxMetricasOSCache))
+      window.__erimaxMetricasOSCache=window.__erimaxMetricasOSCache.filter(os=>Number(os.id)!==id);
+  }else{
+    const normalizada={...(indice>=0?chamados[indice]:{}),...registro,setor:normSetor(registro.setor)};
+    if(ativa){
+      if(indice>=0)chamados[indice]=normalizada;
+      else chamados.unshift(normalizada);
+    }else if(window.__erimaxOSHistoricoCarregado){
+      if(indice>=0)chamados[indice]=normalizada;
+      else if(['Concluída','Cancelada'].includes(status))chamados.unshift(normalizada);
+    }else if(indice>=0){
+      chamados.splice(indice,1);
+    }
+    if(window.__erimaxOSHistoricoCarregado){
+      if(ativa){
+        window.__erimaxOSHistoricoCache=window.__erimaxOSHistoricoCache.filter(os=>Number(os.id)!==id);
+      }else{
+        const pos=window.__erimaxOSHistoricoCache.findIndex(os=>Number(os.id)===id);
+        if(pos>=0)window.__erimaxOSHistoricoCache[pos]=normalizada;
+        else if(['Concluída','Cancelada'].includes(status))window.__erimaxOSHistoricoCache.unshift(normalizada);
+      }
+    }
+    if(Array.isArray(window.__erimaxMetricasOSCache)){
+      if(ativa){
+        window.__erimaxMetricasOSCache=window.__erimaxMetricasOSCache.filter(os=>Number(os.id)!==id);
+      }else{
+        const pos=window.__erimaxMetricasOSCache.findIndex(os=>Number(os.id)===id);
+        if(pos>=0)window.__erimaxMetricasOSCache[pos]=normalizada;
+        else if(['Concluída','Cancelada'].includes(status))window.__erimaxMetricasOSCache.unshift(normalizada);
+      }
+    }
+  }
+  const badge=document.getElementById('badgePendentes');
+  if(badge)badge.innerText=chamados.filter(os=>os.status==='Aberta').length;
+  const abaOS=document.getElementById('tab-ordens-servico');
+  const abaAbertas=document.getElementById('tab-ordens-abertas');
+  const abaPausadas=document.getElementById('tab-ordens-pausadas');
+  if(abaOS?.classList.contains('active'))renderizarChamados();
+  if(abaAbertas?.classList.contains('active'))renderizarChamados('listaOSAbertas',true);
+  if(abaPausadas?.classList.contains('active'))renderizarChamados('listaOSPausadas',false,true);
+  if(document.getElementById('tab-painel')?.classList.contains('active'))renderPainelMaquinasSupervisor();
+}
 function alertarNovaOSRealtime(os){
   if(!os)return;
   const idAtual=Number(os.id);
@@ -9073,6 +9155,8 @@ function agendarReconexaoTempoReal(){
 function iniciarVerificacaoOS(){
   if(intervaloVerificacaoOS)return;
   const verificar=async()=>{
+    if(document.visibilityState==='hidden'||verificacaoOSEmCurso)return;
+    verificacaoOSEmCurso=true;
     try{
       if(ultimoIdOSRealtime===null){
         const {data,error}=await _supabase.from('os').select('id').order('id',{ascending:false}).limit(1);
@@ -9091,9 +9175,10 @@ function iniciarVerificacaoOS(){
         carregarDadosSupabase();
       }
     }catch(e){console.error('Verificação automática de novas O.S. falhou:',e.message||e)}
+    finally{verificacaoOSEmCurso=false}
   };
   verificar();
-  intervaloVerificacaoOS=setInterval(verificar,12000);
+  intervaloVerificacaoOS=setInterval(verificar,60000);
 }
 let intervaloAtualizacaoTempoParada=null;
 function iniciarAtualizacaoTempoParada(){
@@ -9111,9 +9196,12 @@ function iniciarTempoReal(){
   iniciarSincronizacaoFallback();
   if(canalOSTempoReal)return;
   const canal=_supabase.channel('tabela-os-realtime')
-   .on('postgres_changes',{event:'INSERT',schema:'public',table:'os'},p=>alertarNovaOSRealtime(p.new))
-   .on('postgres_changes',{event:'*',schema:'public',table:'os'},()=>carregarDadosSupabase())
-   .on('postgres_changes',{event:'*',schema:'public',table:'status_tecnicos'},()=>carregarDadosSupabase())
+   .on('postgres_changes',{event:'*',schema:'public',table:'os'},p=>{
+     if(p.eventType==='INSERT')alertarNovaOSRealtime(p.new);
+     aplicarMudancaOSRealtime(p);
+     agendarCarregamentoDadosRealtime();
+   })
+   .on('postgres_changes',{event:'*',schema:'public',table:'status_tecnicos'},agendarCarregamentoDadosRealtime)
    .on('postgres_changes',{event:'*',schema:'public',table:'erimax_presencas'},()=>{if(MEU_ID==='e978d5b1-9382-41de-be43-549a4e1e081e')carregarPresencas()})
    .on('postgres_changes',{event:'*',schema:'public',table:'maquinas'},()=>carregarMaquinas())
    .on('postgres_changes',{event:'*',schema:'public',table:'setores_config'},()=>carregarCfg())
@@ -9174,7 +9262,7 @@ function iniciarAtualizacaoAutomaticaStatusTecnicos(){
     finally{atualizacaoStatusEmCurso=false}
   };
   atualizar();
-  intervaloStatusTecnicos=setInterval(atualizar,8000);
+  intervaloStatusTecnicos=setInterval(atualizar,30000);
 }
 function iniciarSincronizacaoFallback(){
   if(intervaloSincronizacaoFallback)return;
@@ -9182,46 +9270,52 @@ function iniciarSincronizacaoFallback(){
     if(document.visibilityState==='hidden'||sincronizacaoFallbackEmCurso||!MEU_ID)return;
     sincronizacaoFallbackEmCurso=true;
     try{
-      // Confere os estados resumidos de todas as O.S. para recuperar alterações
-      // perdidas durante quedas do Realtime, sem baixar todo o histórico a cada ciclo.
+      // A sincronização de segurança acompanha somente O.S. operacionais.
+      // O histórico concluído permanece no cache local para indicadores e relatórios,
+      // mas não precisa ser baixado novamente a cada ciclo de segurança.
+      const statusAtivos=['Aberta','Em Atendimento','Pausada'];
       const {data:resumo,error:resumoError}=await _supabase.from('os')
-        .select('id,status,tecnico,maquina,setor,prioridade,descricao');
+        .select('id,status,tecnico,maquina,setor,prioridade,descricao')
+        .in('status',statusAtivos);
       if(resumoError)throw resumoError;
-      const locais=new Map((chamados||[]).map(os=>[Number(os.id),os]));
-      const idsServidor=new Set((resumo||[]).map(os=>Number(os.id)));
-      const idsLocais=new Set(locais.keys());
-      const haNovas=(resumo||[]).some(os=>!idsLocais.has(Number(os.id)));
-      const haExcluidas=(chamados||[]).some(os=>!idsServidor.has(Number(os.id)));
+      const locaisAtivos=new Map((chamados||[])
+        .filter(os=>statusAtivos.includes(String(os.status||'')))
+        .map(os=>[Number(os.id),os]));
+      const resumoPorId=new Map((resumo||[]).map(os=>[Number(os.id),os]));
+      const idsParaBuscar=new Set();
+      (resumo||[]).forEach(os=>{
+        const id=Number(os.id),local=locaisAtivos.get(id);
+        if(!local||local.status!==os.status||local.tecnico!==os.tecnico||
+          local.maquina!==os.maquina||normSetor(local.setor)!==normSetor(os.setor)||
+          local.prioridade!==os.prioridade||local.descricao!==os.descricao){
+          if(Number.isFinite(id))idsParaBuscar.add(id);
+        }
+      });
+      // Uma O.S. ativa que saiu do conjunto pode ter sido concluída, cancelada
+      // ou excluída. Busca apenas esses IDs para distinguir cada situação.
+      locaisAtivos.forEach((local,id)=>{
+        if(!resumoPorId.has(id))idsParaBuscar.add(id);
+      });
       let mudou=false;
       let listaOSMudou=false;
-      let listaFoiRecarregada=false;
-      if(haNovas||haExcluidas){
-        await carregarDadosSupabase();
-        mudou=true;
-        listaOSMudou=true;
-        listaFoiRecarregada=true;
-      }else{
-        const alteradas=(resumo||[]).filter(os=>{
-          const local=locais.get(Number(os.id));
-          return local&&(
-            local.status!==os.status||
-            local.tecnico!==os.tecnico||
-            local.maquina!==os.maquina||
-            normSetor(local.setor)!==normSetor(os.setor)||
-            local.prioridade!==os.prioridade||
-            local.descricao!==os.descricao
-          );
-        }).map(os=>Number(os.id));
-        if(alteradas.length){
-          const {data:completas,error:completasError}=await _supabase.from('os').select('*').in('id',alteradas);
-          if(completasError)throw completasError;
-          (completas||[]).forEach(os=>{
-            const i=chamados.findIndex(local=>Number(local.id)===Number(os.id));
-            if(i>=0)chamados[i]={...chamados[i],...os,setor:normSetor(os.setor)};
-          });
+      if(idsParaBuscar.size){
+        const ids=[...idsParaBuscar];
+        const {data:completas,error:completasError}=await _supabase.from('os').select('*').in('id',ids);
+        if(completasError)throw completasError;
+        const servidorPorId=new Map((completas||[]).map(os=>[Number(os.id),os]));
+        ids.forEach(id=>{
+          const os=servidorPorId.get(id);
+          const indice=chamados.findIndex(local=>Number(local.id)===id);
+          if(os){
+            const normalizada={...os,setor:normSetor(os.setor)};
+            if(indice>=0)chamados[indice]={...chamados[indice],...normalizada};
+            else chamados.unshift(normalizada);
+          }else if(indice>=0){
+            chamados.splice(indice,1);
+          }
           mudou=true;
           listaOSMudou=true;
-        }
+        });
       }
       const {data:status,error:statusError}=await _supabase.from('status_tecnicos')
         .select('user_id,status,turno_ativo,turno_inicio,turno_fim,os_atual_id,atualizado_em');
@@ -9238,15 +9332,12 @@ function iniciarSincronizacaoFallback(){
         renderPainelMaquinasSupervisor();
         const badge=document.getElementById('badgePendentes');
         if(badge)badge.innerText=chamados.filter(os=>os.status==='Aberta').length;
-        // Métricas não são redesenhadas pela sincronização de fundo; isso evita movimento periódico dos gráficos.
       }
-      // Só reconstrói os cards quando a consulta de segurança encontrou mudança real
-      // nas O.S. Novas/excluídas já foram redesenhadas por carregarDadosSupabase().
-      if(listaOSMudou&&!listaFoiRecarregada){
+      if(listaOSMudou){
         if(document.getElementById('tab-ordens-servico')?.classList.contains('active'))renderizarChamados();
         if(document.getElementById('tab-ordens-abertas')?.classList.contains('active'))renderizarChamados('listaOSAbertas',true);
+        if(document.getElementById('tab-ordens-pausadas')?.classList.contains('active'))renderizarChamados('listaOSPausadas',false,true);
       }
-      // Mantém a contagem de duração atualizada sem recriar os cards nem interromper a rolagem.
       atualizarDuracoesOSVisiveis();
     }catch(e){console.error('Sincronização automática de segurança falhou:',e.message||e)}
     finally{sincronizacaoFallbackEmCurso=false}
@@ -9255,9 +9346,8 @@ function iniciarSincronizacaoFallback(){
     if(document.visibilityState==='visible')sincronizar();
   });
   sincronizar();
-  intervaloSincronizacaoFallback=setInterval(sincronizar,10000);
+  intervaloSincronizacaoFallback=setInterval(sincronizar,60000);
 }
-
 function dispararSireneEVibracao(){
   const a=document.getElementById('audioSirene');
   if(a){a.currentTime=0;a.play().catch(()=>console.log('Áudio bloqueado.'))}
@@ -9483,6 +9573,53 @@ function filtrarAuditoriaOrdens(){
 }
 function mudarPaginaAuditoriaOrdens(delta){ERIMAX_AUDITORIA_PAGINA=Math.max(1,ERIMAX_AUDITORIA_PAGINA+delta);filtrarAuditoriaOrdens()}
 function limparFiltrosAuditoriaOrdens(){['auditOrdensTipo','auditOrdensNumero','auditOrdensResponsavel','auditOrdensSetor','auditOrdensDe','auditOrdensAte'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=id==='auditOrdensTipo'?'Todas':''});ERIMAX_AUDITORIA_PAGINA=1;filtrarAuditoriaOrdens()}
+// Prepara Métricas sem bloquear a primeira pintura da página.
+// O histórico encerrado fica em cache separado, sem inflar a lista operacional.
+window.__erimaxMetricasCargaPromessa=window.__erimaxMetricasCargaPromessa||null;
+function iniciarCarregamentoMetricasProgressivo(){
+  const aba=document.getElementById('tab-metricas');
+  if(!aba||!aba.classList.contains('active'))return;
+  if(window.__erimaxMetricasCargaPromessa)return;
+  let aviso=document.getElementById('metricsLoadingState');
+  if(!aviso){
+    aviso=document.createElement('div');
+    aviso.id='metricsLoadingState';
+    aviso.className='card';
+    aviso.style.cssText='margin:12px 0;padding:12px 14px;border:1px solid #cbd5e1;background:var(--surface,#fff);color:var(--text,#334155);border-radius:12px;font-size:.84rem';
+    aviso.textContent='Preparando os dados históricos para calcular as métricas…';
+    aba.insertBefore(aviso,aba.firstChild);
+  }
+  aviso.style.display='block';
+  const filtros=['filtroDia','filtroMes','filtroDataInicio','filtroDataFim','filtroTurnoMetrica','filtroTipoMetrica','filtroSetorMetrica','filtroMaquinaMetrica'];
+  filtros.forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=true});
+  const aguardarPintura=()=>new Promise(resolve=>{
+    requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(resolve,80)));
+  });
+  const promessa=(async()=>{
+    try{
+      await aguardarPintura();
+      if(!aba.classList.contains('active'))return;
+      await carregarHistoricoOSMetricas();
+      if(!aba.classList.contains('active'))return;
+      aviso.textContent='Dados históricos carregados. Calculando indicadores e gráficos…';
+      await aguardarPintura();
+      if(!aba.classList.contains('active'))return;
+      const inicio=performance.now();
+      atualizarMaquinasMetrica();
+      atualizarMetricasReais();
+      window.__erimaxPerfRegistrar?.('metricas-calculo-total',performance.now()-inicio,{os:Array.isArray(chamados)?chamados.length:0});
+      aviso.style.display='none';
+    }catch(erro){
+      console.error('EriMax: não foi possível preparar as métricas:',erro);
+      aviso.textContent='Não foi possível carregar o histórico das métricas. Verifique a conexão e abra a página novamente.';
+      aviso.style.display='block';
+    }finally{
+      filtros.forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=false});
+      if(window.__erimaxMetricasCargaPromessa===promessa)window.__erimaxMetricasCargaPromessa=null;
+    }
+  })();
+  window.__erimaxMetricasCargaPromessa=promessa;
+}
 function mudarAba(id,evt,opcoes={}){
   if(id==='cadastro'&&!erimaxExigirGestorCadastro())return Promise.resolve(false);
   if(id==='auditoria-ordens'&&!erimaxEhGestor()){alert('Acesso exclusivo do Gestor.');return Promise.resolve(false);}
@@ -9490,6 +9627,11 @@ function mudarAba(id,evt,opcoes={}){
   if(id==='almoxarifado'&&(!PERFIL||!['gestor','tecnico','operador'].includes(PERFIL.perfil))){alert('Acesso não disponível para este perfil.');return Promise.resolve()}
   const abaAtual=document.querySelector('.tab-content.active');
   const idAtual=abaAtual&&abaAtual.id?abaAtual.id.replace(/^tab-/,''):'abrir';
+  // Toques repetidos na aba já aberta não devem disparar uma nova carga.
+  if(id===idAtual&&evt&&evt.currentTarget&&evt.currentTarget.classList.contains('active')){
+    fecharMenuLateral();
+    return Promise.resolve(false);
+  }
   if(!opcoes.fromHistory&&id!==idAtual){
     try{history.pushState({...history.state,erimaxTab:id},'',location.href);}catch(e){console.warn('[EriMax] Histórico de navegação:',e);}
   }
@@ -9503,58 +9645,421 @@ function mudarAba(id,evt,opcoes={}){
   if(typeof atualizarNavegacaoMobileEriMax==='function')atualizarNavegacaoMobileEriMax(id);
 
   const precisaAtualizar=['painel','ordens-servico','ordens-abertas','metricas','ranking-os'].includes(id);
-  const carregamento=id==='almoxarifado'?carregarAlmoxarifado():(id==='auditoria-ordens'?carregarAuditoriaOrdens():(precisaAtualizar?carregarDadosSupabase():Promise.resolve()));
-  if(id==='painel')renderPainelMaquinasSupervisor();
+  // Métricas não deve prender a navegação aguardando milhares de O.S. encerradas.
+  // O histórico completo é carregado depois que a aba já teve oportunidade de pintar.
+  const carregamento=id==='almoxarifado'?carregarAlmoxarifado():(id==='auditoria-ordens'?carregarAuditoriaOrdens():(precisaAtualizar?carregarDadosSupabase().then(()=>id==='painel'?carregarHistoricoOSSupervisor():null):Promise.resolve()));
+  if(id==='painel')agendarAuditoriaSupervisor();
   if(id==='ordens-servico'&&!precisaAtualizar)renderizarChamados();
   if(id==='presenca'&&MEU_ID==='e978d5b1-9382-41de-be43-549a4e1e081e')carregarPresencas();
   atualizarBotaoVoltarSistema();
-  return carregamento.then(()=>{if(id==='metricas'){atualizarMaquinasMetrica();atualizarMetricasReais()}});
+  return carregamento.then(()=>{
+    const abaAindaAtiva=document.getElementById('tab-'+id)?.classList.contains('active');
+    if(id==='painel'&&abaAindaAtiva)renderPainelMaquinasSupervisor();
+    if(id==='ranking-os'&&abaAindaAtiva)renderRankingOperadores();
+    if(id==='metricas'&&abaAindaAtiva)iniciarCarregamentoMetricasProgressivo();
+  });
 }
 
-async function carregarDadosSupabase(){
-  // Consultas independentes em paralelo para reduzir o tempo de abertura das O.S.
-  const consultaAuditoria=PERFIL&&PERFIL.perfil==='gestor'
-    ?_supabase.from('historico_edicoes_os').select('*').order('alterado_em',{ascending:false}).limit(500)
-    :Promise.resolve({data:[],error:null});
-  const [{data,error},{data:hp,error:hpError},{data:ht,error:htError},{data:hs,error:hsError},{data:pf},{data:st,error:stError},{data:auditoria,error:auditoriaError}]=await Promise.all([
-    _supabase.from('os').select('*').order('id',{ascending:false}),
-    _supabase.from('historico_pausas_os').select('*').order('id',{ascending:false}),
-    _supabase.from('historico_transferencias_os').select('*').order('solicitada_em',{ascending:false}),
-    _supabase.from('historico_situacao_os').select('*').order('registrado_em',{ascending:false}),
-    _supabase.from('perfis').select('id,nome,perfil'),
-    _supabase.from('status_tecnicos').select('user_id,status,turno_ativo,turno_inicio,turno_fim,os_atual_id,atualizado_em'),
-    consultaAuditoria
+// Diagnóstico temporário de desempenho: registra somente tempos e quantidades, sem dados pessoais.
+(function(){
+  if(window.__erimaxPerfDiag)return;
+  window.__erimaxPerfDiag={versao:'diag-os-1',inicio:new Date().toISOString(),eventos:[]};
+  window.__erimaxPerfRegistrar=function(nome,ms,extra={}){
+    const d=window.__erimaxPerfDiag;if(!d)return;
+    d.eventos.push({etapa:nome,ms:Math.round(ms*10)/10,...extra});
+    if(d.eventos.length>80)d.eventos.splice(0,d.eventos.length-80);
+    window.__erimaxPerfMostrarBotao();
+  };
+  window.__erimaxMedirConsulta=async function(nome,promessa){
+    const t=performance.now();
+    try{const resultado=await promessa;window.__erimaxPerfRegistrar('consulta:'+nome,performance.now()-t,{ok:!resultado?.error});return resultado}
+    catch(erro){window.__erimaxPerfRegistrar('consulta:'+nome,performance.now()-t,{ok:false,erro:String(erro&&erro.message||erro)});throw erro}
+  };
+  window.__erimaxPerfMostrarBotao=function(){};
+  try{if('PerformanceObserver'in window){const obs=new PerformanceObserver(lista=>lista.getEntries().forEach(e=>window.__erimaxPerfRegistrar('tarefa-longa',e.duration)));obs.observe({entryTypes:['longtask']});}}catch(e){}
+})();
+// Histórico encerrado é consultado em páginas somente quando a área precisa dele.
+window.__erimaxOSHistoricoCache=window.__erimaxOSHistoricoCache||[];
+window.__erimaxOSHistoricoCarregado=!!window.__erimaxOSHistoricoCarregado;
+window.__erimaxOSHistoricoPromessa=window.__erimaxOSHistoricoPromessa||null;
+window.__erimaxMetricasOSCache=window.__erimaxMetricasOSCache||null;
+window.__erimaxMetricasOSPromessa=window.__erimaxMetricasOSPromessa||null;
+async function carregarHistoricoOSMetricas(){
+  if(Array.isArray(window.__erimaxMetricasOSCache))return window.__erimaxMetricasOSCache;
+  if(window.__erimaxMetricasOSPromessa)return window.__erimaxMetricasOSPromessa;
+  const promessa=(async()=>{
+    if(window.__erimaxOSHistoricoCarregado){
+      window.__erimaxMetricasOSCache=window.__erimaxOSHistoricoCache.filter(os=>['Concluída','Cancelada'].includes(String(os.status||'')));
+      return window.__erimaxMetricasOSCache;
+    }
+    const pagina=500,registros=[];
+    // Busca a primeira página junto da contagem exata para evitar uma sequência
+    // de viagens à rede quando o histórico possui muitas páginas.
+    const primeira=await _supabase.from('os').select('*',{count:'exact'})
+      .in('status',['Concluída','Cancelada'])
+      .order('id',{ascending:false}).range(0,pagina-1);
+    if(primeira.error)throw primeira.error;
+    const loteInicial=Array.isArray(primeira.data)?primeira.data:[];
+    registros.push(...loteInicial.map(os=>({...os,setor:normSetor(os.setor)})));
+    const total=primeira.count==null?NaN:Number(primeira.count);
+    if(Number.isFinite(total)&&total>pagina){
+      // Limita a concorrência para acelerar a leitura sem disparar dezenas
+      // de consultas simultâneas no banco.
+      const concorrencia=4;
+      for(let inicio=pagina;inicio<total;inicio+=pagina*concorrencia){
+        const offsets=Array.from({length:Math.min(concorrencia,Math.ceil((total-inicio)/pagina))},(_,i)=>inicio+i*pagina);
+        const lotes=await Promise.all(offsets.map(offset=>_supabase.from('os').select('*')
+          .in('status',['Concluída','Cancelada'])
+          .order('id',{ascending:false}).range(offset,offset+pagina-1)));
+        lotes.forEach(resultado=>{
+          if(resultado.error)throw resultado.error;
+          const lote=Array.isArray(resultado.data)?resultado.data:[];
+          registros.push(...lote.map(os=>({...os,setor:normSetor(os.setor)})));
+        });
+      }
+    }else if(!Number.isFinite(total)){
+      // Compatibilidade com clientes que não retornem count.
+      for(let inicio=pagina;;inicio+=pagina){
+        const {data,error}=await _supabase.from('os').select('*')
+          .in('status',['Concluída','Cancelada'])
+          .order('id',{ascending:false}).range(inicio,inicio+pagina-1);
+        if(error)throw error;
+        const lote=Array.isArray(data)?data:[];
+        registros.push(...lote.map(os=>({...os,setor:normSetor(os.setor)})));
+        if(lote.length<pagina)break;
+      }
+    }
+    window.__erimaxMetricasOSCache=registros;
+    return registros;
+  })().finally(()=>{if(window.__erimaxMetricasOSPromessa===promessa)window.__erimaxMetricasOSPromessa=null});
+  window.__erimaxMetricasOSPromessa=promessa;
+  return promessa;
+}
+async function carregarHistoricoOSCompleto(){
+  if(window.__erimaxOSHistoricoCarregado)return window.__erimaxOSHistoricoCache;
+  if(window.__erimaxOSHistoricoPromessa)return window.__erimaxOSHistoricoPromessa;
+  const promessa=(async()=>{
+    const pagina=500,registros=[];
+    for(let inicio=0;;inicio+=pagina){
+      const {data,error}=await _supabase.from('os').select('*')
+        .in('status',['Concluída','Cancelada'])
+        .order('id',{ascending:false}).range(inicio,inicio+pagina-1);
+      if(error)throw error;
+      const lote=Array.isArray(data)?data:[];
+      registros.push(...lote.map(os=>({...os,setor:normSetor(os.setor)})));
+      if(lote.length<pagina)break;
+    }
+    window.__erimaxOSHistoricoCache=registros;
+    window.__erimaxOSHistoricoCarregado=true;
+    const ativas=(chamados||[]).filter(os=>['Aberta','Em Atendimento','Pausada'].includes(String(os.status||'')));
+    chamados=[...ativas,...registros];
+    return registros;
+  })().finally(()=>{if(window.__erimaxOSHistoricoPromessa===promessa)window.__erimaxOSHistoricoPromessa=null});
+  window.__erimaxOSHistoricoPromessa=promessa;
+  return promessa;
+}
+
+// A Supervisão precisa das O.S. ativas e da janela recente para recorrência,
+// movimentações e últimas concluídas. A consulta histórica completa fica sob demanda.
+window.__erimaxSupervisorHistoricoPromessa=window.__erimaxSupervisorHistoricoPromessa||null;
+window.__erimaxSupervisorHistoricoAtualizadoEm=window.__erimaxSupervisorHistoricoAtualizadoEm||0;
+window.__erimaxSupervisorOSConcluidasTotal=Number(window.__erimaxSupervisorOSConcluidasTotal)||0;
+async function carregarHistoricoOSSupervisor(){
+  if(window.__erimaxSupervisorHistoricoPromessa)return window.__erimaxSupervisorHistoricoPromessa;
+  const promessa=(async()=>{
+    const limite=new Date(Date.now()-30*24*60*60*1000).toISOString();
+    const contagem=window.__erimaxOSHistoricoCarregado
+      ?{count:window.__erimaxOSHistoricoCache.filter(os=>os.status==='Concluída').length,error:null}
+      :await _supabase.from('os').select('id',{count:'exact',head:true}).eq('status','Concluída');
+    if(contagem.error)throw contagem.error;
+    const buscarJanela=async coluna=>{
+      const registros=[];
+      for(let inicio=0;;inicio+=500){
+        const {data,error}=await _supabase.from('os').select('*').eq('status','Concluída')
+          .gte(coluna,limite).order(coluna,{ascending:false}).order('id',{ascending:false}).range(inicio,inicio+499);
+        if(error)throw error;
+        const lote=data||[];
+        registros.push(...lote);
+        if(lote.length<500)break;
+      }
+      return registros;
+    };
+    const [abertasRecentes,concluidasRecentes]=await Promise.all([
+      buscarJanela('created_at'),buscarJanela('data_conclusao')
+    ]);
+    const unicas=new Map();
+    [...abertasRecentes,...concluidasRecentes].forEach(os=>unicas.set(Number(os.id),os));
+    const recentes=[...unicas.values()].map(os=>({...os,setor:normSetor(os.setor)}));
+    window.__erimaxSupervisorHistoricoCache=recentes;
+    window.__erimaxSupervisorOSConcluidasTotal=Number(contagem.count)||0;
+    window.__erimaxSupervisorHistoricoAtualizadoEm=Date.now();
+    const ativos=(chamados||[]).filter(os=>['Aberta','Em Atendimento','Pausada'].includes(String(os.status||'')));
+    chamados=[...ativos,...recentes];
+    if(recentes.length){
+      const ids=recentes.map(os=>os.id);
+      const h=await consultarHistoricosOS(ids,false);
+      const set=new Set(ids.map(Number));
+      HISTORICO_PAUSAS=[...(HISTORICO_PAUSAS||[]).filter(x=>!set.has(Number(x.os_id))),...(h.pausas||[])];
+      HISTORICO_TRANSFERENCIAS=[...(HISTORICO_TRANSFERENCIAS||[]).filter(x=>!set.has(Number(x.os_id))),...(h.transferencias||[])];
+      HISTORICO_SITUACAO_OS=[...(HISTORICO_SITUACAO_OS||[]).filter(x=>!set.has(Number(x.os_id))),...(h.situacao||[])];
+    }
+    return recentes;
+  })().finally(()=>{if(window.__erimaxSupervisorHistoricoPromessa===promessa)window.__erimaxSupervisorHistoricoPromessa=null});
+  window.__erimaxSupervisorHistoricoPromessa=promessa;
+  return promessa;
+}
+
+// Histórico e pesquisa geral usam paginação real no Supabase; a lista operacional não recebe milhares de O.S. encerradas.
+window.__erimaxHistoricoOSConsulta=window.__erimaxHistoricoOSConsulta||{modo:'concluidas',pagina:0,total:0,tamanho:30,seq:0,timer:null};
+function agendarFiltroHistoricoOS(){
+  const estado=window.__erimaxHistoricoOSConsulta;
+  if(estado.timer)clearTimeout(estado.timer);
+  estado.timer=setTimeout(()=>{estado.timer=null;carregarPaginaHistoricoOS(0)},350);
+}
+async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
+  const estado=window.__erimaxHistoricoOSConsulta;
+  if(modo)estado.modo=modo;
+  estado.pagina=Math.max(0,Number(paginaOuDelta)<0?estado.pagina-1:Number(paginaOuDelta)>0?estado.pagina+1:Number(paginaOuDelta)||0);
+  const seq=++estado.seq,box=document.getElementById('osHistoricoResultado');
+  const contagem=document.getElementById('osHistoricoContagem');
+  const anterior=document.getElementById('osHistAnterior'),proxima=document.getElementById('osHistProxima');
+  const modoAtual=estado.modo||'concluidas',tamanho=estado.tamanho||30;
+  if(box)box.innerHTML='<p class="os-modern-hint">Consultando o banco de dados...</p>';
+  const limpar=v=>String(v||'').trim();
+  const mes=limpar(document.getElementById('osHistMes')?.value);
+  const setor=limpar(document.getElementById('osHistSetor')?.value);
+  const maquina=limpar(document.getElementById('osHistMaquina')?.value);
+  const tecnico=limpar(document.getElementById('osHistTecnico')?.value);
+  try{
+    let consulta=_supabase.from('os').select('*',{count:'exact'}).order('created_at',{ascending:false}).order('id',{ascending:false});
+    if(modoAtual==='concluidas')consulta=consulta.eq('status','Concluída');
+    else if(modoAtual==='canceladas')consulta=consulta.eq('status','Cancelada');
+    if(mes){
+      const [ano,numeroMes]=mes.split('-').map(Number);
+      if(ano&&numeroMes){
+        const inicio=new Date(Date.UTC(ano,numeroMes-1,1)).toISOString();
+        const fim=new Date(Date.UTC(ano,numeroMes,1)).toISOString();
+        const colunaData=modoAtual==='concluidas'?'data_conclusao':'created_at';
+        consulta=consulta.gte(colunaData,inicio).lt(colunaData,fim);
+      }
+    }
+    if(setor)consulta=consulta.ilike('setor','%'+setor+'%');
+    if(maquina)consulta=consulta.ilike('maquina','%'+maquina+'%');
+    if(tecnico)consulta=consulta.ilike('tecnico','%'+tecnico+'%');
+    const inicio=estado.pagina*tamanho;
+    const {data,error,count}=await consulta.range(inicio,inicio+tamanho-1);
+    if(seq!==estado.seq)return;
+    if(error)throw error;
+    const itens=(data||[]).map(os=>({...os,setor:normSetor(os.setor)}));
+    // A lista "Todas as O.S." usa a mesma base de ações dos cartões operacionais.
+    // Carrega os eventos da página para identificar corretamente quem pode retomar uma pausa.
+    if(itens.length){
+      const idsPagina=itens.map(os=>Number(os.id));
+      const historicosPagina=await consultarHistoricosOS(idsPagina,false);
+      if(seq!==estado.seq)return;
+      const mesclarHistorico=(atuais,novos)=>[...(atuais||[]).filter(reg=>!idsPagina.includes(Number(reg.os_id))),...(novos||[])];
+      HISTORICO_PAUSAS=mesclarHistorico(HISTORICO_PAUSAS,historicosPagina.pausas);
+      HISTORICO_TRANSFERENCIAS=mesclarHistorico(HISTORICO_TRANSFERENCIAS,historicosPagina.transferencias);
+      HISTORICO_SITUACAO_OS=mesclarHistorico(HISTORICO_SITUACAO_OS,historicosPagina.situacao);
+      // Sem o histórico completo carregado, mantenha na coleção operacional apenas
+      // as O.S. ativas e as ordens da página atual. Isso evita acumular páginas
+      // encerradas na memória ao navegar repetidamente pela pesquisa.
+      if(!window.__erimaxOSHistoricoCarregado){
+        const idsPaginaSet=new Set(idsPagina);
+        chamados=(chamados||[]).filter(atual=>
+          !['Concluída','Cancelada'].includes(String(atual.status||''))||
+          idsPaginaSet.has(Number(atual.id))
+        );
+      }
+      // Ações da página atual continuam usando a coleção em memória.
+      itens.forEach(os=>{
+        const indice=chamados.findIndex(atual=>Number(atual.id)===Number(os.id));
+        if(indice>=0)chamados[indice]={...chamados[indice],...os};
+        else chamados.push(os);
+      });
+    }
+    estado.total=Number(count)||0;
+    if(contagem)contagem.textContent=estado.total.toLocaleString('pt-BR')+' O.S. encontradas • Página '+(estado.pagina+1)+' de '+Math.max(1,Math.ceil(estado.total/tamanho));
+    if(anterior)anterior.disabled=estado.pagina===0;
+    if(proxima)proxima.disabled=(estado.pagina+1)*tamanho>=estado.total;
+    document.querySelectorAll('#osHistoricoPaginado .os-quick').forEach(btn=>btn.classList.remove('active'));
+    const ativo=document.getElementById(modoAtual==='concluidas'?'osHistModoConcluidas':modoAtual==='canceladas'?'osHistModoCanceladas':'osHistModoTodas');
+    ativo?.classList.add('active');
+    if(!box)return;
+    if(!itens.length){box.innerHTML='<div class="card" style="text-align:center;color:#64748b">Nenhuma O.S. encontrada com esses filtros.</div>';return;}
+    box.innerHTML=itens.map(os=>{
+      const id=Number(os.id),data=modoAtual==='concluidas'?os.data_conclusao:os.created_at;
+      const dataTexto=data?new Date(data).toLocaleString('pt-BR'):'Data não informada';
+      const statusClasse=String(os.status||'').replace(/\s+/g,'');
+      const status=String(os.status||'');
+      const statusNormalizado=status.trim().normalize('NFC').toLocaleLowerCase('pt-BR');
+      const gestor=PERFIL&&String(PERFIL.perfil||'').trim().toLocaleLowerCase('pt-BR')==='gestor';
+      const tecnicoAtual=!!(PERFIL&&ehTecnicoAtual()&&os.tecnico===PERFIL.nome);
+      const tecnicoPreventivaPodeFinalizar=os.tipo==='Preventiva'&&tecnicoResponsavelPreventiva(os);
+      const podeRegistrarPreventiva=os.tipo==='Preventiva'&&!!PERFIL&&ehTecnicoAtual();
+      const podeConcluir=os.tipo==='Preventiva'?tecnicoPreventivaPodeFinalizar:(gestor||tecnicoAtual);
+      const menu=[];
+      let botoes='';
+      if(statusNormalizado==='aberta'&&PERFIL&&['tecnico','gestor'].includes(String(PERFIL.perfil||'').trim().toLocaleLowerCase('pt-BR'))){
+        botoes+='<button type="button" class="btn-action btn-assumir os-action-primary" onclick="assumirOS('+id+')">Assumir</button>';
+        if(ehTecnicoAtual())menu.push('<button type="button" class="btn-action btn-transferir" role="menuitem" onclick="silenciarAlarmeNativo()">🔕 Silenciar alerta</button>');
+      }else if(statusNormalizado==='concluída'&&gestor){
+        botoes+='<button type="button" class="btn-action btn-transferir os-action-primary" onclick="abrirModalReabrirOS('+id+')">Reabrir O.S.</button>';
+      }
+      if(status==='Em Atendimento'){
+        if(gestor)botoes+='<button type="button" class="btn-action btn-transferir os-action-primary" onclick="abrirModalReabrirOS('+id+')">Reabrir O.S.</button>';
+        if(podeConcluir||podeRegistrarPreventiva)botoes+='<button type="button" class="btn-action btn-concluir os-action-primary" onclick="concluirOS('+id+')">'+(os.tipo==='Preventiva'&&!podeConcluir?'Registrar máquinas':'Concluir')+'</button>';
+        if(gestor||tecnicoAtual)menu.push('<button type="button" class="btn-action btn-transferir" role="menuitem" onclick="pausarOS('+id+')">⏸️ Pausar</button>');
+        if(gestor||tecnicoAtual)menu.push('<button type="button" class="btn-action btn-transferir" role="menuitem" onclick="transferirOS('+id+')">🔄 Transferir</button>');
+        if(PERFIL&&ehTecnicoAtual()&&os.transferencia_para===PERFIL.nome){
+          menu.push('<button type="button" class="btn-action btn-assumir" role="menuitem" onclick="aceitarTransferenciaOS('+id+')">🤝 Aceitar transferência</button>');
+          menu.push('<button type="button" class="btn-action btn-transferir" role="menuitem" onclick="recusarTransferenciaOS('+id+')">✖️ Recusar transferência</button>');
+        }
+      }else if(status==='Pausada'){
+        const pausasDaOS=HISTORICO_PAUSAS.filter(p=>Number(p.os_id)===id&&!p.retomada_em).sort((a,b)=>Number(b.id)-Number(a.id));
+        const pausaAtiva=pausasDaOS[0]||null;
+        const tecnicoQuePausou=!!(PERFIL&&ehTecnicoAtual()&&pausaAtiva&&pausaAtiva.tecnico===PERFIL.nome);
+        if(gestor||tecnicoAtual||tecnicoQuePausou)menu.push('<button type="button" class="btn-action btn-assumir" role="menuitem" onclick="event.preventDefault();event.stopPropagation();retomarOS('+id+',event)">▶️ Retomar</button>');
+      }
+      if(gestor&&['Aberta','Em Atendimento','Pausada'].includes(status))menu.push('<button type="button" class="btn-action btn-transferir" role="menuitem" onclick="cancelarOS('+id+')">🚫 Cancelar</button>');
+      if(gestor&&['Aberta','Em Atendimento','Pausada','Concluída'].includes(status))menu.push('<button type="button" class="btn-action btn-transferir" role="menuitem" onclick="abrirEdicaoCompletaOS('+id+')">✏️ Editar O.S.</button>');
+      if(gestor)menu.push('<button type="button" class="btn-action btn-excluir" role="menuitem" onclick="excluirOS('+id+')">🗑️ Excluir definitivamente</button>');
+      botoes+='<button type="button" class="btn-action btn-historico os-action-history" onclick="abrirDetalheHistoricoPaginado('+id+')">Histórico</button>';
+      botoes+='<details class="os-actions-menu"><summary class="os-actions-more" aria-label="Mais opções da ordem de serviço" title="Mais opções" aria-haspopup="menu"><span aria-hidden="true">⋮</span></summary><div class="os-actions-menu-panel" role="menu">'+(menu.length?menu.join(''):'<span class="os-actions-empty">Nenhuma outra ação disponível</span>')+'</div></details>';
+      return '<article class="os-card" style="margin:8px 0"><div class="os-header"><span class="os-id">'+escaparHtml(nOS(os))+' — '+escaparHtml(os.maquina||'Máquina não informada')+'</span><span class="os-badge status-'+escaparHtml(statusClasse)+'">'+escaparHtml(os.status||'')+'</span></div><p style="font-size:.78rem;color:#64748b">'+escaparHtml(os.setor||'')+' • '+escaparHtml(os.turno||'')+' • '+escaparHtml(dataTexto)+'</p><p style="font-size:.82rem;margin:6px 0"><b>Problema:</b> '+escaparHtml(os.descricao||'Não informado')+'</p><p style="font-size:.78rem;color:#64748b"><b>Responsável:</b> '+escaparHtml(os.tecnico||'Não informado')+' • <b>Prioridade:</b> '+escaparHtml(os.prioridade||'Não informada')+'</p><div class="os-actions">'+botoes+'</div></article>';
+    }).join('');
+  }catch(e){
+    if(seq!==estado.seq)return;
+    console.error('Falha ao consultar histórico paginado de O.S.:',e);
+    if(box)box.innerHTML='<div class="card" style="text-align:center;color:#b42318">Não foi possível consultar o histórico. Tente novamente.</div>';
+    if(contagem)contagem.textContent='Falha na consulta';
+  }
+}
+async function abrirDetalheHistoricoPaginado(id){
+  try{
+    const {data,error}=await _supabase.from('os').select('*').eq('id',Number(id)).maybeSingle();
+    if(error)throw error;
+    if(!data){mostrarToastOS('Esta O.S. não está mais disponível.');return;}
+    const indice=chamados.findIndex(os=>Number(os.id)===Number(id));
+    const normalizada={...data,setor:normSetor(data.setor)};
+    if(indice>=0)chamados[indice]={...chamados[indice],...normalizada};
+    else chamados.unshift(normalizada);
+    await verHistorico(Number(id));
+  }catch(e){console.error('Não foi possível abrir o histórico da O.S.:',e);mostrarToastOS('Não foi possível abrir os detalhes desta O.S.');}
+}
+
+// Compartilha uma única consulta entre navegação, Realtime e atualizações simultâneas.
+function carregarDadosSupabase(){
+  if(window.__erimaxDadosSupabaseEmCurso){
+    window.__erimaxDadosSupabaseRecarregar=true;
+    return window.__erimaxDadosSupabaseEmCurso;
+  }
+  const promessa=carregarDadosSupabaseInterno().finally(()=>{
+    if(window.__erimaxDadosSupabaseEmCurso===promessa)window.__erimaxDadosSupabaseEmCurso=null;
+    if(window.__erimaxDadosSupabaseRecarregar){
+      window.__erimaxDadosSupabaseRecarregar=false;
+      setTimeout(()=>carregarDadosSupabase(),0);
+    }
+  });
+  window.__erimaxDadosSupabaseEmCurso=promessa;
+  return promessa;
+}
+// Busca o histórico apenas das O.S. operacionais; a Supervisão também recebe uma pequena janela
+// dos eventos mais recentes para montar a linha do tempo sem baixar tabelas históricas inteiras.
+async function consultarHistoricosOS(idsOS=[],incluirRecentes=false){
+  const ids=[...new Set((idsOS||[]).map(Number).filter(Number.isFinite))];
+  const tabelas=[
+    {chave:'pausas',nome:'histórico de pausas',tabela:'historico_pausas_os',ordem:'id'},
+    {chave:'transferencias',nome:'histórico de transferências',tabela:'historico_transferencias_os',ordem:'solicitada_em'},
+    {chave:'situacao',nome:'histórico de situação',tabela:'historico_situacao_os',ordem:'registrado_em'}
+  ];
+  const resultados=await Promise.all(tabelas.map(async spec=>{
+    const inicioConsulta=performance.now(),linhas=[];
+    try{
+      for(let inicio=0;inicio<ids.length;inicio+=100){
+        const loteIds=ids.slice(inicio,inicio+100);
+        const resposta=await _supabase.from(spec.tabela).select('*').in('os_id',loteIds).order(spec.ordem,{ascending:false});
+        if(resposta.error)throw resposta.error;
+        linhas.push(...(resposta.data||[]));
+      }
+      if(incluirRecentes){
+        const resposta=await _supabase.from(spec.tabela).select('*').order(spec.ordem,{ascending:false}).limit(30);
+        if(resposta.error)throw resposta.error;
+        linhas.push(...(resposta.data||[]));
+      }
+      const unicos=new Map();
+      linhas.forEach(linha=>unicos.set(linha.id!=null?String(linha.id):JSON.stringify(linha),linha));
+      window.__erimaxPerfRegistrar('consulta:historico_'+spec.chave,performance.now()-inicioConsulta,{registros:unicos.size});
+      return {chave:spec.chave,dados:[...unicos.values()],erro:null};
+    }catch(erro){
+      console.error('Erro ao carregar '+spec.nome+':',erro?.message||erro);
+      return {chave:spec.chave,dados:linhas,erro};
+    }
+  }));
+  return {...Object.fromEntries(resultados.map(r=>[r.chave,r.dados])),erros:resultados.filter(r=>r.erro).map(r=>r.erro)};
+}
+
+async function carregarDadosSupabaseInterno(){
+  const __diagCargaInicio=performance.now();
+  // Auditoria é carregada sob demanda, somente quando a Supervisão é aberta.
+  const [{data,error},{data:pf},{data:st,error:stError}]=await Promise.all([
+    __erimaxMedirConsulta('os_ativas',_supabase.from('os').select('*').in('status',['Aberta','Em Atendimento','Pausada']).order('id',{ascending:false})),
+    __erimaxMedirConsulta('perfis',_supabase.from('perfis').select('id,nome,perfil')),
+    __erimaxMedirConsulta('status_tecnicos',_supabase.from('status_tecnicos').select('user_id,status,turno_ativo,turno_inicio,turno_fim,os_atual_id,atualizado_em'))
   ]);
+  window.__erimaxPerfRegistrar('consultas-paralelas-total',performance.now()-__diagCargaInicio,{os:(data||[]).length,tecnicos:(pf||[]).length});
   if(error){console.error('Erro ao buscar OS:',error);return}
-  chamados=(data||[]).map(c=>({...c,setor:normSetor(c.setor)}));
-  if(hpError)console.error('Erro ao carregar histórico de pausas:',hpError.message);
-  HISTORICO_PAUSAS=hp||[];
-  if(htError)console.error('Erro ao carregar histórico de transferências:',htError.message);
-  HISTORICO_TRANSFERENCIAS=ht||[];
-  if(hsError)console.error('Erro ao carregar histórico de situação da máquina:',hsError.message);
-  HISTORICO_SITUACAO_OS=hs||[];
-  if(auditoriaError)console.error('Erro ao carregar auditoria das O.S.:',auditoriaError.message);
-  HISTORICO_EDICOES_OS=auditoria||[];
-  TODOS_USUARIOS=pf||[];const equipeTecnica=(pf||[]).filter(ehMembroEquipeTecnica);TECNICOS=equipeTecnica;USUARIOS_STATUS=equipeTecnica;
+  const osAtivasCarregadas=(data||[]).map(c=>({...c,setor:normSetor(c.setor)}));
+  chamados=window.__erimaxOSHistoricoCarregado?[...osAtivasCarregadas,...window.__erimaxOSHistoricoCache]:osAtivasCarregadas;
+  TODOS_USUARIOS=pf||[];
+  const equipeTecnica=(pf||[]).filter(ehMembroEquipeTecnica);
+  TECNICOS=equipeTecnica;USUARIOS_STATUS=equipeTecnica;
   // Atualiza os seletores da preventiva após carregar os usuários técnicos.
   popularTecnicosPreventiva();
   if(stError)console.error('Erro ao carregar status dos técnicos:',stError.message);
   STATUS_TECNICOS=st||[];
   if(MEU_ID==='e978d5b1-9382-41de-be43-549a4e1e081e')carregarPresencas();
-  renderPainelMaquinasSupervisor();
-  renderTecnicos();renderStatusTurno();renderRankingOperadores();
-  // A Activity de alerta pode chamar esta rotina antes de todos os painéis
-  // estarem montados no WebView. A atualização dos dados não deve falhar
-  // apenas porque uma aba ou badge não existe nesta tela.
-  const abaOS=document.getElementById('tab-ordens-servico');
-  const abaAbertas=document.getElementById('tab-ordens-abertas');
-  const abaPausadas=document.getElementById('tab-ordens-pausadas');
-  if(abaOS?.classList.contains('active'))renderizarChamados();
-  if(abaAbertas?.classList.contains('active'))renderizarChamados('listaOSAbertas',true);
-  if(abaPausadas?.classList.contains('active'))renderizarChamados('listaOSPausadas',false,true);
-  // A aba Métricas atualiza seus gráficos ao ser aberta ou quando os filtros mudam.
-  const badgePendentes=document.getElementById('badgePendentes');
-  if(badgePendentes)badgePendentes.innerText=chamados.filter(c=>c.status==='Aberta').length;
+
+  // Primeiro pinta a lista operacional. Os históricos são auxiliares e não devem
+  // segurar a abertura da aba Ordens de Serviço no WebView.
+  const seqHistoricos=(Number(window.__erimaxCargaOSSeq)||0)+1;
+  window.__erimaxCargaOSSeq=seqHistoricos;
+  const renderizarAbasVisiveis=()=>{
+    const abaPainel=document.getElementById('tab-painel');
+    const abaRanking=document.getElementById('tab-ranking-os');
+    const abaOS=document.getElementById('tab-ordens-servico');
+    const abaAbertas=document.getElementById('tab-ordens-abertas');
+    const abaPausadas=document.getElementById('tab-ordens-pausadas');
+    if(abaPainel?.classList.contains('active'))renderPainelMaquinasSupervisor();
+    if(abaRanking?.classList.contains('active'))renderRankingOperadores();
+    if(abaOS?.classList.contains('active'))renderizarChamados();
+    if(abaAbertas?.classList.contains('active'))renderizarChamados('listaOSAbertas',true);
+    if(abaPausadas?.classList.contains('active'))renderizarChamados('listaOSPausadas',false,true);
+    const badgePendentes=document.getElementById('badgePendentes');
+    if(badgePendentes)badgePendentes.innerText=chamados.filter(c=>c.status==='Aberta').length;
+  };
+  renderizarAbasVisiveis();
+  window.__erimaxPerfRegistrar('primeira-renderizacao-operacional',performance.now()-__diagCargaInicio,{os:osAtivasCarregadas.length});
+  window.__erimaxPerfMostrarBotao();
+
+  // Carrega pausas, transferências e mudanças de situação em segundo plano.
+  // O identificador evita que uma resposta antiga sobrescreva uma carga mais nova.
+  consultarHistoricosOS(osAtivasCarregadas.map(os=>os.id),document.getElementById('tab-painel')?.classList.contains('active'))
+    .then(historicosOS=>{
+      if(window.__erimaxCargaOSSeq!==seqHistoricos)return;
+      const idsHistoricosAtivos=new Set(osAtivasCarregadas.map(os=>Number(os.id)));
+      const mesclarHistoricosAtivos=(atuais,novos)=>[
+        ...(atuais||[]).filter(reg=>!idsHistoricosAtivos.has(Number(reg.os_id))),
+        ...(novos||[])
+      ];
+      HISTORICO_PAUSAS=mesclarHistoricosAtivos(HISTORICO_PAUSAS,historicosOS.pausas);
+      HISTORICO_TRANSFERENCIAS=mesclarHistoricosAtivos(HISTORICO_TRANSFERENCIAS,historicosOS.transferencias);
+      HISTORICO_SITUACAO_OS=mesclarHistoricosAtivos(HISTORICO_SITUACAO_OS,historicosOS.situacao);
+      renderizarAbasVisiveis();
+      window.__erimaxPerfRegistrar('historicos-em-segundo-plano',performance.now()-__diagCargaInicio,{os:osAtivasCarregadas.length,erros:(historicosOS.erros||[]).length});
+      window.__erimaxPerfMostrarBotao();
+    })
+    .catch(erro=>console.error('Erro ao carregar históricos auxiliares das O.S.:',erro));
 }
 
 function mostrarToastOS(mensagem){
@@ -9619,37 +10124,80 @@ async function salvarOS(e){
   }
 }
 
-function abrirRankingOSDoTecnico(botao){
+// Ranking mensal: consulta apenas as O.S. concluídas no período selecionado.
+window.__erimaxRankingOSCache=window.__erimaxRankingOSCache||{};
+window.__erimaxRankingOSPromessas=window.__erimaxRankingOSPromessas||{};
+window.__erimaxRankingOSSeq=window.__erimaxRankingOSSeq||0;
+async function consultarOSConcluidasMes(mes){
+  if(!/^[0-9]{4}-[0-9]{2}$/.test(String(mes||'')))return [];
+  if(window.__erimaxRankingOSCache[mes])return window.__erimaxRankingOSCache[mes];
+  if(window.__erimaxRankingOSPromessas[mes])return window.__erimaxRankingOSPromessas[mes];
+  const promessa=(async()=>{
+    const [ano,numeroMes]=mes.split('-').map(Number);
+    const inicio=new Date(ano,numeroMes-1,1).toISOString();
+    const fim=new Date(ano,numeroMes,1).toISOString();
+    const tamanho=500,registros=[];
+    for(let offset=0;;offset+=tamanho){
+      const {data,error}=await _supabase.from('os').select('*')
+        .eq('status','Concluída').gte('data_conclusao',inicio).lt('data_conclusao',fim)
+        .order('data_conclusao',{ascending:false}).order('id',{ascending:false})
+        .range(offset,offset+tamanho-1);
+      if(error)throw error;
+      const lote=Array.isArray(data)?data:[];
+      registros.push(...lote.map(os=>({...os,setor:normSetor(os.setor)})));
+      if(lote.length<tamanho)break;
+    }
+    window.__erimaxRankingOSCache[mes]=registros;
+    return registros;
+  })().finally(()=>{delete window.__erimaxRankingOSPromessas[mes]});
+  window.__erimaxRankingOSPromessas[mes]=promessa;
+  return promessa;
+}
+async function abrirRankingOSDoTecnico(botao){
   if(!botao||botao.disabled)return;
   const nome=String(botao.dataset.tecnico||'').trim(),mes=String(botao.dataset.mes||'').trim();
   if(!nome||!/^[0-9]{4}-[0-9]{2}$/.test(mes))return;
-  const normalizarNome=valor=>String(valor||'').trim().normalize('NFC').toLocaleLowerCase('pt-BR');
-  const lista=chamados.filter(c=>
-    c.status==='Concluída'&&c.data_conclusao&&
-    normalizarNome(c.tecnico)===normalizarNome(nome)&&
-    diaLocal(c.data_conclusao).slice(0,7)===mes
-  ).sort((a,b)=>new Date(b.data_conclusao)-new Date(a.data_conclusao));
-  const [ano,numeroMes]=mes.split('-');
-  const periodo=new Date(Number(ano),Number(numeroMes)-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
-  mostrarOSDetalhe('O.S. concluídas por '+nome+' — '+periodo,lista);
+  try{
+    const registros=await consultarOSConcluidasMes(mes);
+    const normalizarNome=valor=>String(valor||'').trim().normalize('NFC').toLocaleLowerCase('pt-BR');
+    const lista=registros.filter(c=>normalizarNome(c.tecnico)===normalizarNome(nome))
+      .sort((a,b)=>new Date(b.data_conclusao)-new Date(a.data_conclusao));
+    const [ano,numeroMes]=mes.split('-');
+    const periodo=new Date(Number(ano),Number(numeroMes)-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+    mostrarOSDetalhe('O.S. concluídas por '+nome+' — '+periodo,lista);
+  }catch(erro){
+    console.error('Não foi possível consultar as O.S. do técnico:',erro);
+    mostrarToastOS('Não foi possível consultar as O.S. deste técnico.');
+  }
 }
-function renderRankingOperadores(){
+async function renderRankingOperadores(){
   const box=document.getElementById("boxRankingOperadores"),campo=document.getElementById("rankingMes");
   if(!box||!campo)return;
   if(!campo.value){const agora=new Date();campo.value=agora.getFullYear()+"-"+String(agora.getMonth()+1).padStart(2,"0")}
-  const mes=campo.value,contagem={},ordensPorTecnico={};
-  (TECNICOS||[]).forEach(t=>{contagem[t.nome]=0;ordensPorTecnico[t.nome]=[]});
-  chamados.filter(c=>c.status==="Concluída"&&c.data_conclusao&&c.tecnico&&diaLocal(c.data_conclusao).slice(0,7)===mes)
-    .forEach(c=>{contagem[c.tecnico]=(contagem[c.tecnico]||0)+1;(ordensPorTecnico[c.tecnico]||(ordensPorTecnico[c.tecnico]=[])).push(c)});
-  const lista=Object.entries(contagem).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"pt-BR")),medalhas=["🥇","🥈","🥉"];
-  const maior=Math.max(1,...lista.map(item=>item[1]));
-  if(!lista.length){box.innerHTML="<p style=\"color:#64748b;text-align:center\">Nenhum técnico cadastrado.</p>";return}
-  box.previousElementSibling?.classList.contains('ranking-os-summary')&&box.previousElementSibling.remove();
+  const mes=campo.value,seq=++window.__erimaxRankingOSSeq,contagem={},ordensPorTecnico={};
+  box.innerHTML='<p style="color:#64748b;text-align:center">Consultando O.S. concluídas do mês...</p>';
+  try{
+    const registros=await consultarOSConcluidasMes(mes);
+    if(seq!==window.__erimaxRankingOSSeq||campo.value!==mes)return;
+    (TECNICOS||[]).forEach(t=>{contagem[t.nome]=0;ordensPorTecnico[t.nome]=[]});
+    registros.filter(c=>c.tecnico).forEach(c=>{
+      contagem[c.tecnico]=(contagem[c.tecnico]||0)+1;
+      (ordensPorTecnico[c.tecnico]||(ordensPorTecnico[c.tecnico]=[])).push(c);
+    });
+    const lista=Object.entries(contagem).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"pt-BR")),medalhas=["🥇","🥈","🥉"];
+    const maior=Math.max(1,...lista.map(item=>item[1]));
+    if(!lista.length){box.innerHTML='<p style="color:#64748b;text-align:center">Nenhum técnico cadastrado.</p>';return}
+    box.previousElementSibling?.classList.contains('ranking-os-summary')&&box.previousElementSibling.remove();
     box.innerHTML=lista.map(([nome,total],i)=>{
-    const seguro=escaparHtml(nome),percentual=total?Math.round(total/maior*100):0;
-    const qtd=ordensPorTecnico[nome]?.length||0;
-    return '<div class="maq-row ranking-os-row"><b class="ranking-os-position">'+(medalhas[i]||(i+1)+'º')+'</b><span class="ranking-os-person"><b>'+seguro+'</b><small class="ranking-os-progress-label">'+percentual+'% do maior resultado</small><span class="ranking-os-progress"><i style="width:'+percentual+'%"></i></span></span><button type="button" class="ranking-os-count" data-tecnico="'+seguro+'" data-mes="'+mes+'" onclick="abrirRankingOSDoTecnico(this)" '+(qtd?'':'disabled')+' aria-label="Ver '+qtd+' O.S. concluídas por '+seguro+' em '+mes+'"><b>'+total+'</b><small>O.S.</small><span aria-hidden="true">›</span></button></div>';
-  }).join("");
+      const seguro=escaparHtml(nome),percentual=total?Math.round(total/maior*100):0;
+      const qtd=ordensPorTecnico[nome]?.length||0;
+      return '<div class="maq-row ranking-os-row"><b class="ranking-os-position">'+(medalhas[i]||(i+1)+'º')+'</b><span class="ranking-os-person"><b>'+seguro+'</b><small class="ranking-os-progress-label">'+percentual+'% do maior resultado</small><span class="ranking-os-progress"><i style="width:'+percentual+'%"></i></span></span><button type="button" class="ranking-os-count" data-tecnico="'+seguro+'" data-mes="'+mes+'" onclick="abrirRankingOSDoTecnico(this)" '+(qtd?'':'disabled')+' aria-label="Ver '+qtd+' O.S. concluídas por '+seguro+' em '+mes+'"><b>'+total+'</b><small>O.S.</small><span aria-hidden="true">›</span></button></div>';
+    }).join("");
+  }catch(erro){
+    if(seq!==window.__erimaxRankingOSSeq)return;
+    console.error('Não foi possível carregar o ranking de O.S.:',erro);
+    box.innerHTML='<p style="color:#b42318;text-align:center">Não foi possível carregar o ranking. Tente novamente.</p>';
+  }
 }
 
 function camposAlteradosAuditoria(registro){
@@ -9664,6 +10212,26 @@ function formatarValorAuditoria(v){
   if(typeof v==='object')return JSON.stringify(v);
   if(typeof v==='string'&&/^\\d{4}-\\d{2}-\\d{2}T/.test(v)){const d=new Date(v);if(Number.isFinite(d.getTime()))return d.toLocaleString('pt-BR')}
   return String(v);
+}
+let ERIMAX_SUPERVISOR_AUDITORIA_PROMESSA=null;
+let ERIMAX_SUPERVISOR_AUDITORIA_CARREGADA=false;
+function agendarAuditoriaSupervisor(){
+  if(ERIMAX_SUPERVISOR_AUDITORIA_CARREGADA||ERIMAX_SUPERVISOR_AUDITORIA_PROMESSA||!erimaxEhGestor())return;
+  const executar=()=>{
+    if(!document.getElementById('tab-painel')?.classList.contains('active'))return;
+    ERIMAX_SUPERVISOR_AUDITORIA_PROMESSA=_supabase.from('historico_edicoes_os')
+      .select('*').order('alterado_em',{ascending:false}).limit(500)
+      .then(({data,error})=>{
+        if(error)throw error;
+        HISTORICO_EDICOES_OS=data||[];
+        ERIMAX_SUPERVISOR_AUDITORIA_CARREGADA=true;
+        if(document.getElementById('tab-painel')?.classList.contains('active'))renderListaAuditoriaSupervisor();
+      })
+      .catch(error=>console.warn('Não foi possível carregar a auditoria da Supervisão:',error))
+      .finally(()=>{ERIMAX_SUPERVISOR_AUDITORIA_PROMESSA=null});
+  };
+  if(typeof requestIdleCallback==='function')requestIdleCallback(executar,{timeout:1800});
+  else setTimeout(executar,250);
 }
 function renderListaAuditoriaSupervisor(){
   const box=document.getElementById('svAuditResults');
@@ -9719,7 +10287,8 @@ function renderPainelMaquinasSupervisor(){
   const itens=[...nomes.values()].map(item=>{
     item.ordens.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
     item.ativas=item.ordens.filter(o=>['Aberta','Em Atendimento','Pausada'].includes(String(o.status||'')));
-    item.concluidas=item.ordens.filter(o=>o.status==='Concluída');
+    item.concluidas=item.ordens.filter(o=>o.status==='Concluída')
+      .sort((a,b)=>new Date(b.data_conclusao||b.created_at||0)-new Date(a.data_conclusao||a.created_at||0));
     const situacoes=item.ativas.filter(o=>o.status==='Aberta').map(o=>String(o.situacao_equipamento||'').trim().toLocaleLowerCase('pt-BR'));
     const parada=situacoes.includes('parado'),rodando=situacoes.includes('rodando');
     const semSituacao=situacoes.some(s=>s!=='parado'&&s!=='rodando');
@@ -9744,6 +10313,7 @@ function renderPainelMaquinasSupervisor(){
   ];
   const osAtivas=ativas.length;
   const osConcluidas=chamados.filter(os=>String(os.status||'')==='Concluída');
+  const osConcluidasTotal=window.__erimaxSupervisorOSConcluidasTotal||osConcluidas.length;
   const maquinasComOS=itens.filter(x=>x.ativas.length).length;
   const tempoParadaTotal=chamados.reduce((total,os)=>{
     const situacaoAtual=String(os.situacao_equipamento||'').trim().toLocaleLowerCase('pt-BR');
@@ -9751,7 +10321,7 @@ function renderPainelMaquinasSupervisor(){
     const turno=Number((String(os.turno||'').match(/\d+/)||[])[0])||null;
     try{return total+Math.max(0,Number(paradaProd(os,turno))||0)}catch(e){return total}
   },0);
-  window.__erimaxSvMetricData={ativas,itens,concluidas:ordenarOSRecentes(osConcluidas),tempoParadaTotal};
+  window.__erimaxSvMetricData={ativas,itens,concluidas:ordenarOSRecentes(osConcluidas),concluidasTotal:osConcluidasTotal,tempoParadaTotal};
   const agoraSupervisor=Date.now();
   const minutosDesde=(data)=>{const ts=data?new Date(data).getTime():NaN;return Number.isFinite(ts)?Math.max(0,(agoraSupervisor-ts)/60000):0};
   const pausaAbertaOS=(os)=>{
@@ -9802,8 +10372,8 @@ function renderPainelMaquinasSupervisor(){
     +'<button type="button" class="sv-metric" data-sv-metric="maquinas" aria-expanded="false" onclick="abrirDetalheIndicadorSupervisor(\'maquinas\')"><span>Máquinas com O.S.</span><strong>'+maquinasComOS+'</strong><small>Equipamentos com ordem não concluída</small></button>'
     +'<button type="button" class="sv-metric" data-sv-metric="paradas" aria-expanded="false" onclick="abrirDetalheIndicadorSupervisor(\'paradas\')"><span>Paradas informadas</span><strong>'+qtd('Parada informada na O.S.')+'</strong><small>Condição registrada nas ordens ativas</small></button>'
     +'<button type="button" class="sv-metric" data-sv-metric="manutencao" aria-expanded="false" onclick="abrirDetalheIndicadorSupervisor(\'manutencao\')"><span>Em manutenção</span><strong>'+qtd('Manutenção em andamento')+'</strong><small>Atendimentos em andamento</small></button>'
-    +'<button type="button" class="sv-metric" data-sv-metric="concluidas" aria-expanded="false" onclick="abrirDetalheIndicadorSupervisor(\'concluidas\')"><span>O.S. concluídas</span><strong>'+osConcluidas.length+'</strong><small>Histórico completo • toque para consultar</small></button>'
-    +'<div class="sv-metric sv-metric-static"><span>Tempo de parada registrado</span><strong>'+fmt(Math.round(tempoParadaTotal))+'</strong><small>Tempo produtivo calculado nas O.S. informadas como paradas</small></div>'
+    +'<button type="button" class="sv-metric" data-sv-metric="concluidas" aria-expanded="false" onclick="abrirDetalheIndicadorSupervisor(\'concluidas\')"><span>O.S. concluídas</span><strong>'+osConcluidasTotal+'</strong><small>Total geral • toque para abrir o histórico completo</small></button>'
+    +'<div class="sv-metric sv-metric-static"><span>Tempo de parada recente</span><strong>'+fmt(Math.round(tempoParadaTotal))+'</strong><small>O.S. ativas e concluídas nos últimos 30 dias</small></div>'
     +'</div></section><section id="svMetricDetail" class="sv-metric-detail" hidden></section>';
   html+='<section class="sv-attention"><div class="sv-attention-head"><div><span class="sv-kicker">AÇÃO DO SUPERVISOR</span><h3>O.S. que precisam de atenção</h3><p>Alertas por tempo de parada, pausa prolongada, prioridade, falta de responsável e reincidência nos últimos 30 dias.</p></div><strong>'+alertasSupervisor.length+'</strong></div>';
   if(alertasSupervisor.length){
@@ -9878,13 +10448,13 @@ function renderPainelMaquinasSupervisor(){
         });
       }else html+='<div class="sv-no-os">Nenhuma O.S. ativa para esta máquina.</div>';
       if(item.concluidas.length){
-        html+='<details class="sv-history"><summary>Histórico de concluídas <span>'+item.concluidas.length+'</span></summary>';
+        html+='<details class="sv-history"><summary>Concluídas recentes (30 dias) <span>'+item.concluidas.length+'</span></summary>';
         item.concluidas.slice(0,8).forEach(os=>{
           html+='<button type="button" class="sv-history-item" onclick="abrirOSDaSupervisao('+Number(os.id)+')"><b>'+escaparHtml(nOS(os))+' • Concluída</b><small>'+(os.data_conclusao?'Conclusão: '+escaparHtml(new Date(os.data_conclusao).toLocaleString('pt-BR')):'Data de conclusão não informada')+(os.tecnico?' • '+escaparHtml(os.tecnico):'')+'</small>'+(os.causa?'<small>Causa: '+escaparHtml(os.causa)+'</small>':'')+(os.servico_executado?'<small>Serviço: '+escaparHtml(os.servico_executado)+'</small>':'')+'</button>';
         });
         if(item.concluidas.length>8)html+='<small class="sv-history-more">Exibindo as 8 mais recentes de '+item.concluidas.length+'.</small>';
         html+='</details>';
-      }else html+='<div class="sv-no-history">Ainda não há O.S. concluída.</div>';
+      }else html+='<div class="sv-no-history">Nenhuma O.S. concluída nos últimos 30 dias.</div>';
       html+='</div></details>';
     });
     html+='</div></details>';
@@ -9903,11 +10473,28 @@ function fecharDetalheIndicadorSupervisor(){
   if(box)box.querySelectorAll('[data-sv-metric]').forEach(btn=>btn.setAttribute('aria-expanded','false'));
   window.__erimaxSvMetricAtivo=null;
 }
-function abrirDetalheIndicadorSupervisor(tipo){
+async function abrirDetalheIndicadorSupervisor(tipo){
   const box=document.getElementById('painelMaquinasSupervisor');
   const painel=box&&box.querySelector('#svMetricDetail');
-  const dados=window.__erimaxSvMetricData;
+  let dados=window.__erimaxSvMetricData;
   if(!painel||!dados)return;
+  if(tipo==='concluidas'&&(!window.__erimaxOSHistoricoCarregado||dados.concluidas.length<window.__erimaxOSHistoricoCache.filter(os=>os.status==='Concluída').length)){
+    painel.hidden=false;
+    painel.innerHTML='<div class="sv-metric-detail-head"><div><span class="sv-kicker">HISTÓRICO COMPLETO</span><h3>Consultando O.S. concluídas...</h3><p>O histórico completo será carregado somente porque você abriu este detalhamento.</p></div></div>';
+    try{
+      await carregarHistoricoOSCompleto();
+      if(!document.getElementById('tab-painel')?.classList.contains('active'))return;
+      const ativas=(chamados||[]).filter(os=>['Aberta','Em Atendimento','Pausada'].includes(String(os.status||'')));
+      chamados=[...ativas,...window.__erimaxOSHistoricoCache];
+      window.__erimaxSupervisorOSConcluidasTotal=window.__erimaxOSHistoricoCache.filter(os=>os.status==='Concluída').length;
+      renderPainelMaquinasSupervisor();
+      return abrirDetalheIndicadorSupervisor(tipo);
+    }catch(erro){
+      console.error('Não foi possível abrir o histórico completo da Supervisão:',erro);
+      painel.innerHTML='<div class="sv-metric-detail-empty">Não foi possível consultar o histórico completo. Tente novamente.</div>';
+      return;
+    }
+  }
   if(window.__erimaxSvMetricAtivo===tipo){fecharDetalheIndicadorSupervisor();return;}
   const titulos={
     ativas:['Ordens de serviço ativas','Todas as ordens ainda não concluídas. Toque em uma O.S. para abrir os detalhes.'],
@@ -10108,9 +10695,23 @@ function atualizarTemposParadaPainel(){
     }
   });
 }
-function filtrarOSRapido(status){
+async function filtrarOSRapido(status){
   const filtro=document.getElementById('filtroStatus');
   if(!filtro)return;
+  if(['Todas','Concluída','Cancelada'].includes(status)){
+    const modo=status==='Concluída'?'concluidas':status==='Cancelada'?'canceladas':'todas';
+    filtro.value=status;
+    document.querySelectorAll('#osFiltrosRapidos [data-status]').forEach(btn=>btn.classList.toggle('active',btn.dataset.status===status));
+    const lista=document.getElementById('listaOS'),painel=document.getElementById('osHistoricoPaginado');
+    if(lista)lista.style.display='none';
+    if(painel)painel.style.display='block';
+    await carregarPaginaHistoricoOS(0,modo);
+    painel?.scrollIntoView({behavior:'smooth',block:'start'});
+    return;
+  }
+  const lista=document.getElementById('listaOS'),painel=document.getElementById('osHistoricoPaginado');
+  if(lista)lista.style.display='';
+  if(painel)painel.style.display='none';
   filtro.value=status;
   const botoes=document.querySelectorAll('#osFiltrosRapidos [data-status]');
   botoes.forEach(btn=>btn.classList.toggle('active',btn.dataset.status===status));
@@ -10131,7 +10732,7 @@ function atualizarResumoDashboardOS(){
   const total=chamados.length;
   const contar=status=>chamados.filter(os=>os.status===status).length;
   const valores=[
-    ['osQuickTodas',total],['osQuickAbertas',contar('Aberta')],
+    ['osQuickAtivas',contar('Aberta')+contar('Em Atendimento')+contar('Pausada')],['osQuickTodas',total],['osQuickAbertas',contar('Aberta')],
     ['osQuickAtendimento',contar('Em Atendimento')],['osQuickPausadas',contar('Pausada')],
     ['osQuickConcluidas',contar('Concluída')],['osQuickCanceladas',contar('Cancelada')]
   ];
@@ -10159,7 +10760,9 @@ function filtrarOSAbertasIndicador(tipo){
   document.getElementById('tab-ordens-abertas')?.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
-function renderizarChamados(destino='listaOS',apenasAbertas=false,apenasPausadas=false){renderTecnicos();renderStatusTurno();if(destino==='listaOS')atualizarResumoDashboardOS();
+async function __renderizarChamadosOriginal(destino='listaOS',apenasAbertas=false,apenasPausadas=false){
+  const __renderSeq=(window.__erimaxRenderSeqOS||(window.__erimaxRenderSeqOS={}));
+  const __renderId=__renderSeq[destino]=(Number(__renderSeq[destino])||0)+1;renderTecnicos();renderStatusTurno();if(destino==='listaOS')atualizarResumoDashboardOS();
   const box=document.getElementById(destino),filtro=apenasAbertas?'Abertas':document.getElementById('filtroStatus').value;
   if(destino==='listaOSAbertas'){
     const ativasAbertas=chamados.filter(os=>['Aberta','Em Atendimento'].includes(String(os.status||'')));
@@ -10204,7 +10807,8 @@ function renderizarChamados(destino='listaOS',apenasAbertas=false,apenasPausadas
       if(filtroCard==='Pausadas'&&c.status!=='Pausada')return false;
       if(filtroCard==='Prioridade'&&!['Alta','Urgente','Crítica','Critica'].includes(String(c.prioridade||'').trim()))return false;
     }
-    if(!apenasPausadas&&!apenasAbertas&&filtro!=='Todas'&&c.status!==filtro)return false;
+    if(!apenasPausadas&&!apenasAbertas&&filtro==='Ativas'&&!['Aberta','Em Atendimento','Pausada'].includes(String(c.status||'')))return false;
+    if(!apenasPausadas&&!apenasAbertas&&filtro!=='Todas'&&filtro!=='Ativas'&&c.status!==filtro)return false;
     if(pf!=='Todas'&&c.prioridade!==pf)return false;
     if(sf!=='Todos'&&normSetor(c.setor)!==sf)return false;
     if(tf!=='Todos'&&c.tecnico!==tf)return false;
@@ -10220,9 +10824,30 @@ function renderizarChamados(destino='listaOS',apenasAbertas=false,apenasPausadas
     const titulo=document.getElementById('oaTituloLista');if(titulo)titulo.textContent=titulos[window.__erimaxFiltroOSAbertas||'Todas'];
   }
   if(!lista.length){box.innerHTML='<div class="card" style="text-align:center;color:#64748b">'+(destino==='listaOSAbertas'?'Nenhuma ordem corresponde a este indicador.':'Nenhum chamado encontrado.')+'</div>';return}
-  lista.forEach(os=>{
+  // Monta os 1.000 cards fora da árvore ativa e insere todos de uma vez.
+  let fragmentoCards=document.createDocumentFragment();
+  // Indexa pausas ativas uma única vez. Antes, cada O.S. pausada filtrava e
+  // ordenava todo o histórico novamente, multiplicando o trabalho conforme a lista crescia.
+  const idsOSPausadas=new Set(lista.filter(os=>os.status==='Pausada').map(os=>Number(os.id)));
+  const pausasAtivasPorOS=new Map();
+  if(idsOSPausadas.size){
+    HISTORICO_PAUSAS.forEach(p=>{
+      const idPausa=Number(p.os_id);
+      if(!idsOSPausadas.has(idPausa)||p.retomada_em)return;
+      const atual=pausasAtivasPorOS.get(idPausa);
+      if(!atual||Number(p.id)>Number(atual.id))pausasAtivasPorOS.set(idPausa,p);
+    });
+  }
+  for(let __indiceOS=0;__indiceOS<lista.length;__indiceOS++){
+    if(__indiceOS>0&&__indiceOS%25===0){
+      box.appendChild(fragmentoCards);
+      fragmentoCards=document.createDocumentFragment();
+      await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
+      if(__renderSeq[destino]!==__renderId)return;
+    }
+    const os=lista[__indiceOS];
     const id=Number(os.id);
-    if(!Number.isSafeInteger(id)||id<=0)return;
+    if(!Number.isSafeInteger(id)||id<=0)continue;
     const prioridade=['Alta','Média','Baixa'].includes(os.prioridade)?os.prioridade:'Baixa';
     const status=String(os.status||'');
     const statusNormalizado=status.trim().normalize('NFC').toLocaleLowerCase('pt-BR');
@@ -10260,7 +10885,7 @@ function renderizarChamados(destino='listaOS',apenasAbertas=false,apenasPausadas
         adicionarOpcao('<button type="button" class="btn-action btn-transferir" role="menuitem" onclick="recusarTransferenciaOS('+id+')">✖️ Recusar transferência</button>');
       }
     }else if(status==='Pausada'){
-      const pausaAtiva=[...HISTORICO_PAUSAS].filter(p=>Number(p.os_id)===id&&!p.retomada_em).sort((a,b)=>Number(b.id)-Number(a.id))[0];
+      const pausaAtiva=pausasAtivasPorOS.get(id)||null;
       const tecnicoQuePausou=PERFIL&&ehTecnicoAtual()&&pausaAtiva&&pausaAtiva.tecnico===PERFIL.nome;
       if(gestor||tecnicoAtual||tecnicoQuePausou)adicionarOpcao('<button type="button" class="btn-action btn-assumir" role="menuitem" onclick="event.preventDefault();event.stopPropagation();retomarOS('+id+',event)">▶️ Retomar</button>');
     }
@@ -10307,9 +10932,17 @@ function renderizarChamados(destino='listaOS',apenasAbertas=false,apenasPausadas
     if(listaAbertasCompacta)html+='</div></details>';
     html+='<div class="os-actions">'+b+'</div>';
     card.innerHTML=html;
-    box.appendChild(card);
-  });
+    fragmentoCards.appendChild(card);
+  }
+  if(__renderSeq[destino]!==__renderId)return;
+  box.appendChild(fragmentoCards);
   atualizarTemposParadaPainel();
+}
+
+async function renderizarChamados(destino='listaOS',apenasAbertas=false,apenasPausadas=false){
+  const __t=performance.now();
+  try{return await __renderizarChamadosOriginal(destino,apenasAbertas,apenasPausadas)}
+  finally{window.__erimaxPerfRegistrar('renderizarChamados:'+destino,performance.now()-__t,{os:Array.isArray(chamados)?chamados.length:0});window.__erimaxPerfMostrarBotao();}
 }
 
 function salvarNomeTecnico(){localStorage.setItem('erimax_tecnico',document.getElementById('nomeTecnico').value);renderizarChamados()}
@@ -10479,12 +11112,12 @@ async function retomarOS(id,evt){
 }
 
 async function transferirOS(id){
-  const os=chamados.find(c=>c.id===id);if(!os)return;
+  const os=chamados.find(c=>Number(c.id)===Number(id));if(!os)return;
   const gestor=PERFIL&&PERFIL.perfil==='gestor';
   const tecnicoAtual=PERFIL&&ehTecnicoAtual()&&os.tecnico===PERFIL.nome;
   if(!gestor&&!tecnicoAtual)return alert('Somente o técnico responsável ou o gestor pode iniciar uma transferência.');
   if(os.transferencia_para)return alert('Esta O.S. já tem uma transferência aguardando aceite.');
-  const novo=await erimaxPrompt(`${nOS(os)} atualmente com: ${os.tecnico}\n\nDigite o nome do técnico que receberá a O.S.:`);
+  const novo=await erimaxPrompt(`${nOS(os)} atualmente com: ${os.tecnico}\n\nDigite o nome do técnico que receberá a O.S.\n\nAtenção: o destinatário precisa estar ONLINE, com o turno ativo e sem outra O.S. em atendimento:`);
   if(!novo||!novo.trim())return;
   const novoTec=TECNICOS.find(x=>x.nome.toLowerCase()===novo.trim().toLowerCase());
   if(!novoTec)return alert('Não encontrei esse técnico cadastrado.');
@@ -10504,7 +11137,7 @@ async function transferirOS(id){
 }
 async function aceitarTransferenciaOS(id){
   if(!PERFIL||!ehTecnicoAtual())return alert('Somente o técnico destinatário pode aceitar esta transferência.');
-  const os=chamados.find(c=>c.id===id);
+  const os=chamados.find(c=>Number(c.id)===Number(id));
   if(!os||os.transferencia_para!==PERFIL.nome)return alert('Esta transferência não está destinada a você.');
   const {error}=await _supabase.rpc('erimax_aceitar_transferencia_os',{p_os_id:id});
   if(error)return alert('Não foi possível aceitar a responsabilidade: '+error.message);
@@ -10630,9 +11263,16 @@ function atualizarMaquinasEdicaoOS(limpar=true,maquinaInicial=''){
  const info=document.getElementById('editarOSCompletaInfo');
  if(info&&setor.value&&!lista.length)info.textContent=nOS(osEdicaoCompleta)+' • Não há máquinas cadastradas neste setor. Confira o cadastro de máquinas.';
 }
-function abrirEdicaoCompletaOS(id){
+async function abrirEdicaoCompletaOS(id){
  if(!PERFIL||PERFIL.perfil!=='gestor')return alert('Somente o gestor pode editar todos os dados da O.S.');
- const o=chamados.find(c=>Number(c.id)===Number(id));if(!o)return;
+ let o=chamados.find(c=>Number(c.id)===Number(id));
+ if(!o){
+  const {data,error}=await _supabase.from('os').select('*').eq('id',Number(id)).maybeSingle();
+  if(error)return alert('Não foi possível carregar esta O.S. para edição: '+error.message);
+  if(!data)return alert('Esta O.S. não foi encontrada. Atualize a consulta e tente novamente.');
+  o={...data,setor:normSetor(data.setor)};
+  chamados.unshift(o);
+ }
  osEdicaoCompleta=o;
  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.value=v??''};
  const setores=[...new Set([...(SETORES||[]),...(MAQUINAS||[]).map(m=>m&&m.setor),o.setor].filter(Boolean).map(normSetor))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
@@ -10849,6 +11489,16 @@ async function verHistorico(id){
   window.__erimaxHistoricoOverflow=document.body.style.overflow;
   const os=chamados.find(c=>Number(c.id)===Number(id));
   if(!os)return;
+  const historicosOS=await consultarHistoricosOS([Number(id)],false);
+  if(historicosOS.erros?.length){
+    console.error('Não foi possível carregar o histórico completo da O.S.:',historicosOS.erros[0]);
+    mostrarToastOS('Não foi possível carregar o histórico desta O.S. Tente novamente.');
+    return;
+  }
+  const substituir=(atuais,novos)=>[...(atuais||[]).filter(registro=>Number(registro.os_id)!==Number(id)),...(novos||[])];
+  HISTORICO_PAUSAS=substituir(HISTORICO_PAUSAS,historicosOS.pausas);
+  HISTORICO_TRANSFERENCIAS=substituir(HISTORICO_TRANSFERENCIAS,historicosOS.transferencias);
+  HISTORICO_SITUACAO_OS=substituir(HISTORICO_SITUACAO_OS,historicosOS.situacao);
   const pausas=HISTORICO_PAUSAS.filter(p=>Number(p.os_id)===Number(id)).sort((a,b)=>new Date(a.pausada_em)-new Date(b.pausada_em));
   const transferencias=HISTORICO_TRANSFERENCIAS.filter(t=>Number(t.os_id)===Number(id)).sort((a,b)=>new Date(a.solicitada_em)-new Date(b.solicitada_em));
   const mudancasSituacao=HISTORICO_SITUACAO_OS.filter(t=>Number(t.os_id)===Number(id)).sort((a,b)=>new Date(a.registrado_em)-new Date(b.registrado_em));
@@ -11491,6 +12141,8 @@ function abrirDetalheMetrica(tipo){
 }
 
 function atualizarMetricasReais(){
+  // O histórico concluído/cancelado fica em cache próprio: não infla a lista operacional.
+  const metricasOS=[...(chamados||[]).filter(os=>['Aberta','Em Atendimento','Pausada'].includes(String(os.status||''))),...(window.__erimaxMetricasOSCache||[])];
   const dia=filtroDia.value,mes=filtroMes.value,dataInicio=document.getElementById('filtroDataInicio')?.value||'',dataFim=document.getElementById('filtroDataFim')?.value||'',periodoPersonalizado=!!(dataInicio&&dataFim),tn=filtroTurnoMetrica.value,st=filtroSetorMetrica.value,mq=filtroMaquinaMetrica.value,tp=filtroTipoMetrica.value;
   const resolverMaquinaIdOS=resolverIdMaquinaRegistro;
   const dataBR=v=>v?String(v).split('-').reverse().join('/'):'';
@@ -11524,7 +12176,7 @@ function atualizarMetricasReais(){
     const numero=(texto.match(/(?:^|\D)0?([1-3])(?:\D|$)/)||[])[1];
     return numero?'Turno '+numero:(texto||'Não informado');
   };
-  const f=chamados.filter(c=>{
+  const f=metricasOS.filter(c=>{
     const d=c.created_at?diaLocal(c.created_at):'';
     const dentroPeriodo=periodoPersonalizado?(d>=dataInicio&&d<=dataFim):dia?d===dia:mes?d.startsWith(mes):true;
     return dentroPeriodo&&(tn==='Todos'||normalizarTurnoMetrica(c.turno)===tn)&&(st==='Todos'||c.setor===st)&&(mq==='Todas'||String(resolverMaquinaIdOS(c)||'')===String(mq))&&c.tipo!=='Preventiva'&&(tp==='Todos'||c.tipo===tp);
@@ -11536,7 +12188,7 @@ function atualizarMetricasReais(){
   // Escopo pelas dimensões não temporais: cada evento entra quando sua própria data pertence ao período.
   // A evolução registra cada acontecimento no turno em que ele realmente ocorreu,
   // não no turno de abertura da O.S. (que pode ser diferente do turno da conclusão).
-  const baseEscopo=chamados.filter(os=>
+  const baseEscopo=metricasOS.filter(os=>
     os.status!=='Cancelada'&&(st==='Todos'||os.setor===st)&&
     (mq==='Todas'||String(resolverMaquinaIdOS(os)||'')===String(mq))&&os.tipo!=='Preventiva'&&(tp==='Todos'||os.tipo===tp)
   );
@@ -11545,7 +12197,7 @@ function atualizarMetricasReais(){
     const d=diaLocal(data);
     return periodoPersonalizado?(d>=dataInicio&&d<=dataFim):dia?d===dia:mes?d.startsWith(mes):true;
   };
-  const eventoNoTurno=(os,data)=>{
+  const calcularEventoNoTurno=(os,data)=>{
     if(tn==='Todos')return true;
     if(!os||!os.setor||!data)return false;
     const instante=new Date(data).getTime();
@@ -11576,6 +12228,20 @@ function atualizarMetricasReais(){
     const responsavel=Number(String(os.turno||'').match(/(1|2|3)/)?.[1]||0);
     const atribuido=ativos.length===1?ativos[0]:responsavel;
     return atribuido===turnoNum&&ativos.includes(atribuido);
+  };
+  // O mesmo evento é consultado em vários indicadores. Memoriza o resultado
+  // durante esta atualização para não recalcular a grade de turnos repetidamente.
+  const cacheEventoNoTurno=new Map();
+  const eventoNoTurno=(os,data)=>{
+    if(tn==='Todos')return true;
+    if(!os||!os.setor||!data)return false;
+    const instante=new Date(data).getTime();
+    if(!Number.isFinite(instante))return false;
+    const chave=String(os.id||'')+'|'+String(os.setor)+'|'+instante+'|'+String(os.turno||'');
+    if(cacheEventoNoTurno.has(chave))return cacheEventoNoTurno.get(chave);
+    const resultado=calcularEventoNoTurno(os,data);
+    cacheEventoNoTurno.set(chave,resultado);
+    return resultado;
   };
   // MTTR segue a data e o turno da conclusão; tempo de resposta segue a abertura.
   const fConclusao=baseEscopo.filter(os=>os.status==='Concluída'&&os.data_atendimento&&os.data_conclusao&&eventoNoPeriodo(os.data_conclusao)&&eventoNoTurno(os,os.data_conclusao));
@@ -11616,7 +12282,7 @@ function atualizarMetricasReais(){
   else{
     // O histórico do período não pode depender do turno de abertura selecionado:
     // uma O.S. aberta no Turno 1 pode gerar parada atribuída ao Turno 2.
-    const chamadosEscopo=chamados.filter(c=>
+    const chamadosEscopo=metricasOS.filter(c=>
       setoresEscopo.includes(c.setor)&&c.tipo!=='Preventiva'&&c.status!=='Cancelada'&&
       (st==='Todos'||c.setor===st)&&(mq==='Todas'||String(resolverMaquinaIdOS(c)||'')===String(mq))&&(tp==='Todos'||c.tipo===tp)
     );
@@ -11628,7 +12294,7 @@ function atualizarMetricasReais(){
   // Não filtra pela coluna c.turno: ela guarda o turno de abertura da O.S.
   // O cálculo cruza o intervalo real da O.S. com a grade de cada turno.
   const tnum=tn==='Todos'?null:+tn.slice(-1);
-  const fp=chamados.filter(c=>{
+  const fp=metricasOS.filter(c=>{
     if(c.tipo==='Preventiva'||c.status==='Cancelada')return false;
     if(!setoresComHorarioSet.has(c.setor))return false;
     if((st!=='Todos'&&c.setor!==st)||(mq!=='Todas'&&String(resolverMaquinaIdOS(c)||'')!==String(mq))||(tp!=='Todos'&&c.tipo!==tp))return false;
@@ -11694,7 +12360,7 @@ function atualizarMetricasReais(){
 
   // Compara cada O.S. filtrada com todo o histórico anterior da mesma máquina.
   // A classificação usa descrição normalizada e só conta quando há termos suficientes em comum.
-  const reincidenciasHistorico=calcularReincidenciasHistorico(chamados);
+  const reincidenciasHistorico=calcularReincidenciasHistorico(metricasOS);
   let reincOS=0;
   fIndicadores.forEach(c=>{
     if(reincidenciasHistorico.has(String(c.id))){
@@ -11707,8 +12373,10 @@ function atualizarMetricasReais(){
 
   // base de tempo: dias do período × máquinas × 540 min
   // período filtrado e minutos produtivos esperados (conforme o horário de cada setor)
+  const cacheBaseProdutivaPorSetor=new Map();
   const baseDe=sx=>{
     if(!setoresComHorarioSet.has(sx))return 0;
+    if(cacheBaseProdutivaPorSetor.has(sx))return cacheBaseProdutivaPorSetor.get(sx);
     let total=0,limiteIni=new Date(pIni),limiteFim=new Date(pFim);
     limiteIni.setHours(0,0,0,0);limiteFim.setHours(0,0,0,0);limiteFim.setDate(limiteFim.getDate()+1);
     // Não projeta horas futuras como se a máquina já tivesse rodado.
@@ -11717,16 +12385,18 @@ function atualizarMetricasReais(){
     const filtroTurno=tn==='Todos'?null:+tn.slice(-1);
     const intervalos=filtroTurno?intervalosProdutivosTurnoExclusivo(sx,limiteIni.getTime(),limiteFimEfetivo,filtroTurno):intervalosProdutivosPeriodo(sx,limiteIni.getTime(),limiteFimEfetivo,null);
     total=intervalos.reduce((s,p)=>s+(p[1]-p[0])/60000,0);
+    cacheBaseProdutivaPorSetor.set(sx,total);
     return total};
   const maqsBase=maquinasMetricaEscopo.filter(m=>setoresComHorarioSet.has(m.setor));
   const maqsBaseAgrupadas=maqsBase.map(m=>({id:Number(m.id),nome:m.nome,prefixo:m.prefixo||'',setor:m.setor,quantidade:1}));
   const base=maqsBase.reduce((t,m)=>t+baseDe(m.setor),0);
   const chavesMaquinasBase=new Set(maqsBase.map(m=>chaveMetricaMaq(m.setor,m.nome,m.id)));
   const metricasPorMaquinaTurno=new Map();
+  const maquinasEscopoPorNome=new Set(maquinasMetricaEscopo.map(m=>JSON.stringify([normSetor(m.setor),String(m.nome||'').trim()])));
   OS_MTBF_ATUAL=[];
   baseEscopo.forEach(os=>{
     const idMaquina=resolverMaquinaIdOS(os),chave=chaveMetricaMaq(os.setor,os.maquina,idMaquina);
-    const correspondeNome=maquinasMetricaEscopo.some(m=>normSetor(m.setor)===normSetor(os.setor)&&String(m.nome||'').trim()===String(os.maquina||'').trim());
+    const correspondeNome=maquinasEscopoPorNome.has(JSON.stringify([normSetor(os.setor),String(os.maquina||'').trim()]));
     if(!idMaquina||!setoresComHorarioSet.has(os.setor)||!correspondeNome||!eventoNoPeriodo(os.created_at)||(tn!=='Todos'&&!eventoNoTurno(os,os.created_at)))return;
     OS_MTBF_ATUAL.push(os);
     OS_MTBF_ATUAL.push(os);
@@ -12455,6 +13125,7 @@ async function entrar(){
     if(botao){botao.disabled=false;botao.textContent='Entrar'}
   }
 }
+window.entrar=entrar;
 async function sair(){
   try{const t=localStorage.getItem('push_token');if(t){await _supabase.rpc('desregistrar_dispositivo',{p_token:t});localStorage.removeItem('push_token')}}catch(e){}
   await removerWebPush();
@@ -15665,7 +16336,7 @@ function renderSolicitacoesAlmox(){
   return '<article class="almox-request"><div class="almox-request-top"><div><strong>'+htmlAlmox(s.nome_material)+'</strong><span class="'+classe+'">'+status+'</span><small>O.S. #'+s.os_id+' • Quantidade: '+Number(s.quantidade).toLocaleString('pt-BR')+' '+htmlAlmox(s.unidade)+' • '+new Date(s.criado_em).toLocaleString('pt-BR')+'</small>'+(s.observacao?'<small>'+htmlAlmox(s.observacao)+'</small>':'')+'</div>'+menu+'</div>'+controls+'</article>';
  }).join('');
 }
-async async function editarSolicitacaoAlmox(id){
+async function editarSolicitacaoAlmox(id){
  if(!gestorAlmox())return alert('Acesso exclusivo do Gestor.');
  const s=ALMOX_SOLICITACOES.find(x=>String(x.id)===String(id));
  if(!s)return alert('Peça informada não encontrada. Atualize o Almoxarifado e tente novamente.');
@@ -16046,7 +16717,7 @@ async function salvarMaterialAlmox(e){
  }
 }
 async function movimentarEstoqueAlmox(e){e.preventDefault();if(!gestorAlmox())return alert('Acesso exclusivo do Gestor.');const tipo=document.getElementById('almoxMovTipo').value,material=document.getElementById('almoxMovMaterial').value,qtd=Number(document.getElementById('almoxMovQtd').value),motivo=document.getElementById('almoxMovMotivo').value.trim(),os=document.getElementById('almoxMovOS').value;if(!material||!Number.isFinite(qtd)||qtd<=0||motivo.length<3)return alert('Confira material, quantidade e motivo.');if(tipo==='saida'){const item=ALMOX_MATERIAIS.find(x=>String(x.id)===String(material)&&x.ativo!==false),saldo=Math.max(0,Number(item?.quantidade_atual)||0);if(!item)return alert('Material não encontrado. Atualize o estoque e tente novamente.');if(qtd>saldo)return alert('A quantidade da baixa não pode ser maior que o saldo disponível ('+saldo.toLocaleString('pt-BR')+' '+(item.unidade||'')+').');}const {error}=await _supabase.from('almox_movimentacoes').insert({material_id:material,tipo,quantidade:qtd,motivo,os_id:os?Number(os):null,criado_por:MEU_ID});if(error){alert('Movimentação não realizada: '+error.message);return}document.getElementById('almoxFormMov').reset();document.getElementById('almoxMovQtd').removeAttribute('max');atualizarRotuloAjusteAlmox();alert('Movimentação registrada e saldo atualizado.');await carregarAlmoxarifado()}
-async async function aprovarSolicitacaoAlmox(id,materialSelecionado){
+async function aprovarSolicitacaoAlmox(id,materialSelecionado){
  if(!gestorAlmox())return alert('Acesso exclusivo do Gestor.');
  const material=String(materialSelecionado||'').trim();
  if(!material)return alert('Selecione o material correspondente ou cadastre-o antes de aprovar.');
