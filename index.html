@@ -8595,7 +8595,28 @@ function atualizarNavegacaoMobileEriMax(id){
     <button type="button" class="os-quick" data-status="Pausada" onclick="filtrarOSRapido('Pausada')">Pausadas <b id="osQuickPausadas">0</b></button>
     <button type="button" class="os-quick" data-status="Concluída" onclick="filtrarOSRapido('Concluída')">Concluídas <b id="osQuickConcluidas">0</b></button>
     <button type="button" class="os-quick" data-status="Cancelada" onclick="filtrarOSRapido('Cancelada')">Canceladas <b id="osQuickCanceladas">0</b></button>
+  </d
+  <div class="os-historico-filtros-titulo"><strong>FILTRAR HISTÓRICO DE O.S.</strong><span>Escolha data, horário, status ou número da ordem.</span></div>
+  <div class="os-advanced-grid os-historico-filtros">
+    <div class="form-group"><label for="osHistDataInicio">DATA INICIAL</label><input id="osHistDataInicio" type="date" onchange="abrirConsultaHistoricoOS()"></div>
+    <div class="form-group"><label for="osHistDataFim">DATA FINAL</label><input id="osHistDataFim" type="date" onchange="abrirConsultaHistoricoOS()"></div>
+    <div class="form-group"><label for="osHistHoraInicio">HORÁRIO A PARTIR DE</label><input id="osHistHoraInicio" type="time" onchange="abrirConsultaHistoricoOS()"></div>
+    <div class="form-group"><label for="osHistHoraFim">HORÁRIO ATÉ</label><input id="osHistHoraFim" type="time" onchange="abrirConsultaHistoricoOS()"></div>
+    <div class="form-group"><label for="osHistStatus">STATUS</label><select id="osHistStatus" onchange="abrirConsultaHistoricoOS()"><option value="">Todos os status</option><option value="Aberta">Aberta</option><option value="Em Atendimento">Em atendimento</option><option value="Pausada">Pausada</option><option value="Concluída">Concluída</option><option value="Cancelada">Cancelada</option></select></div>
+    <div class="form-group"><label for="osHistNumero">NÚMERO DA O.S.</label><input id="osHistNumero" type="search" inputmode="numeric" placeholder="Ex.: 1234" oninput="agendarFiltroHistoricoOS()"></div>
+    <div class="form-group"><label for="osHistMes">MÊS / ANO</label><input id="osHistMes" type="month" onchange="abrirConsultaHistoricoOS()"></div>
+    <div class="form-group"><label for="osHistSetor">SETOR</label><input id="osHistSetor" type="search" placeholder="Filtrar setor" oninput="agendarFiltroHistoricoOS()"></div>
+    <div class="form-group"><label for="osHistMaquina">MÁQUINA</label><input id="osHistMaquina" type="search" placeholder="Filtrar máquina" oninput="agendarFiltroHistoricoOS()"></div>
+    <div class="form-group"><label for="osHistTecnico">RESPONSÁVEL</label><input id="osHistTecnico" type="search" placeholder="Filtrar responsável" oninput="agendarFiltroHistoricoOS()"></div>
   </div>
+  <div class="os-historico-atalhos">
+    <span>Atalhos de período:</span>
+    <button type="button" class="os-quick" onclick="atalhoPeriodoHistoricoOS('hoje')">Hoje</button>
+    <button type="button" class="os-quick" onclick="atalhoPeriodoHistoricoOS('mes')">Este mês</button>
+    <button type="button" class="os-quick" onclick="atalhoPeriodoHistoricoOS('limpar')">Limpar datas</button>
+  </div>
+  <p class="os-modern-hint os-historico-ajuda">Data e horário consideram a abertura da O.S. Os filtros podem ser combinados.</p>
+iv>
   <div class="os-modern-toolbar">
     <div class="os-modern-field"><label for="ordenarOS">ORDENAÇÃO</label><select id="ordenarOS" disabled aria-label="Ordenação fixa: mais recentes primeiro"><option value="recentes">Mais recentes primeiro</option></select></div>
     <details class="os-advanced-filters"><summary>＋ Filtros avançados</summary>
@@ -8620,26 +8641,6 @@ function atualizarNavegacaoMobileEriMax(id){
     <button type="button" class="os-quick" id="osHistModoTodas" onclick="carregarPaginaHistoricoOS(0,'todas')">Todas as O.S.</button>
     <button type="button" class="os-quick" id="osHistModoCanceladas" onclick="carregarPaginaHistoricoOS(0,'canceladas')">Canceladas</button>
   </div>
-  <div class="os-historico-filtros-titulo"><strong>FILTRAR HISTÓRICO DE O.S.</strong><span>Escolha data, horário, status ou número da ordem.</span></div>
-  <div class="os-advanced-grid os-historico-filtros">
-    <div class="form-group"><label for="osHistDataInicio">DATA INICIAL</label><input id="osHistDataInicio" type="date" onchange="carregarPaginaHistoricoOS(0)"></div>
-    <div class="form-group"><label for="osHistDataFim">DATA FINAL</label><input id="osHistDataFim" type="date" onchange="carregarPaginaHistoricoOS(0)"></div>
-    <div class="form-group"><label for="osHistHoraInicio">HORÁRIO A PARTIR DE</label><input id="osHistHoraInicio" type="time" onchange="carregarPaginaHistoricoOS(0)"></div>
-    <div class="form-group"><label for="osHistHoraFim">HORÁRIO ATÉ</label><input id="osHistHoraFim" type="time" onchange="carregarPaginaHistoricoOS(0)"></div>
-    <div class="form-group"><label for="osHistStatus">STATUS</label><select id="osHistStatus" onchange="carregarPaginaHistoricoOS(0)"><option value="">Todos os status</option><option value="Aberta">Aberta</option><option value="Em Atendimento">Em atendimento</option><option value="Pausada">Pausada</option><option value="Concluída">Concluída</option><option value="Cancelada">Cancelada</option></select></div>
-    <div class="form-group"><label for="osHistNumero">NÚMERO DA O.S.</label><input id="osHistNumero" type="search" inputmode="numeric" placeholder="Ex.: 1234" oninput="agendarFiltroHistoricoOS()"></div>
-    <div class="form-group"><label for="osHistMes">MÊS / ANO</label><input id="osHistMes" type="month" onchange="carregarPaginaHistoricoOS(0)"></div>
-    <div class="form-group"><label for="osHistSetor">SETOR</label><input id="osHistSetor" type="search" placeholder="Filtrar setor" oninput="agendarFiltroHistoricoOS()"></div>
-    <div class="form-group"><label for="osHistMaquina">MÁQUINA</label><input id="osHistMaquina" type="search" placeholder="Filtrar máquina" oninput="agendarFiltroHistoricoOS()"></div>
-    <div class="form-group"><label for="osHistTecnico">RESPONSÁVEL</label><input id="osHistTecnico" type="search" placeholder="Filtrar responsável" oninput="agendarFiltroHistoricoOS()"></div>
-  </div>
-  <div class="os-historico-atalhos">
-    <span>Atalhos de período:</span>
-    <button type="button" class="os-quick" onclick="atalhoPeriodoHistoricoOS('hoje')">Hoje</button>
-    <button type="button" class="os-quick" onclick="atalhoPeriodoHistoricoOS('mes')">Este mês</button>
-    <button type="button" class="os-quick" onclick="atalhoPeriodoHistoricoOS('limpar')">Limpar datas</button>
-  </div>
-  <p class="os-modern-hint os-historico-ajuda">Data e horário consideram a abertura da O.S. Os filtros podem ser combinados.</p>
   <div id="osHistoricoResultado" class="os-modern-list" aria-live="polite"><p>Selecione uma consulta para carregar as ordens.</p></div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px">
     <span id="osHistoricoContagem" class="os-modern-hint">—</span>
@@ -9833,10 +9834,19 @@ async function carregarHistoricoOSSupervisor(){
 
 // Histórico e pesquisa geral usam paginação real no Supabase; a lista operacional não recebe milhares de O.S. encerradas.
 window.__erimaxHistoricoOSConsulta=window.__erimaxHistoricoOSConsulta||{modo:'concluidas',pagina:0,total:0,tamanho:30,seq:0,timer:null};
+function abrirConsultaHistoricoOS(){
+  const lista=document.getElementById('listaOS'),painel=document.getElementById('osHistoricoPaginado');
+  if(lista)lista.style.display='none';
+  if(painel)painel.style.display='block';
+  const estado=window.__erimaxHistoricoOSConsulta;
+  if(estado)estado.modo='todas';
+  document.querySelectorAll('#osFiltrosRapidos [data-status]').forEach(btn=>btn.classList.toggle('active',btn.dataset.status==='Todas'));
+  carregarPaginaHistoricoOS(0);
+}
 function agendarFiltroHistoricoOS(){
   const estado=window.__erimaxHistoricoOSConsulta;
   if(estado.timer)clearTimeout(estado.timer);
-  estado.timer=setTimeout(()=>{estado.timer=null;carregarPaginaHistoricoOS(0)},350);
+  estado.timer=setTimeout(()=>{estado.timer=null;abrirConsultaHistoricoOS()},350);
 }
 function atalhoPeriodoHistoricoOS(tipo){
   const inicio=document.getElementById('osHistDataInicio');
@@ -9858,7 +9868,7 @@ function atalhoPeriodoHistoricoOS(tipo){
     if(horaInicio)horaInicio.value='';
     if(horaFim)horaFim.value='';
   }
-  carregarPaginaHistoricoOS(0);
+  abrirConsultaHistoricoOS();
 }
 async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
   const estado=window.__erimaxHistoricoOSConsulta;
@@ -10832,8 +10842,8 @@ function abrirDetalheIndicadorOS(status){
 }
 function atualizarResumoDashboardOS(){
   const total=chamados.length;
-  const totalHistorico=window.__erimaxHistoricoOSConsulta?.totalTodas??window.__erimaxTotalTodasOS;
-  const totalTodas=Number.isFinite(Number(totalHistorico))?Number(totalHistorico):'—';
+  const totalHistorico=window.__erimaxTotalTodasOS??window.__erimaxHistoricoOSConsulta?.totalTodas;
+  const totalTodas=totalHistorico!==undefined&&totalHistorico!==null&&Number.isFinite(Number(totalHistorico))?Number(totalHistorico).toLocaleString('pt-BR'):'—';
   const contar=status=>chamados.filter(os=>os.status===status).length;
   const valores=[
     ['osQuickAtivas',contar('Aberta')+contar('Em Atendimento')+contar('Pausada')],['osQuickTodas',totalTodas],['osQuickAbertas',contar('Aberta')],
