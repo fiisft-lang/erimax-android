@@ -8142,30 +8142,54 @@ function agendarReconexaoTempoReal(){
     iniciarTempoReal();
   },5000);
 }
+async function sincronizarOSPorId(id){
+  const numero=Number(id);if(!Number.isSafeInteger(numero)||numero<=0)return;
+  const {data,error}=await _supabase.from('os').select('*').eq('id',numero).maybeSingle();
+  if(error)throw error;
+  const indice=chamados.findIndex(os=>Number(os.id)===numero);
+  if(!data){
+    if(indice>=0)chamados.splice(indice,1);
+  }else{
+    const atual={...data,setor:normSetor(data.setor)};
+    if(indice>=0)chamados[indice]={...chamados[indice],...atual};
+    else chamados.unshift(atual);
+    if(ultimoIdOSRealtime===null||numero>ultimoIdOSRealtime)ultimoIdOSRealtime=numero;
+  }
+  chamados.sort((a,b)=>Number(b.id)-Number(a.id));
+  const osTab=document.getElementById('tab-ordens-servico');
+  const abertasTab=document.getElementById('tab-ordens-abertas');
+  const pausadasTab=document.getElementById('tab-ordens-pausadas');
+  if(osTab?.classList.contains('active'))renderizarChamados();
+  if(abertasTab?.classList.contains('active'))renderizarChamados('listaOSAbertas',true);
+  if(pausadasTab?.classList.contains('active'))renderizarChamados('listaOSPausadas',false,true);
+  const badge=document.getElementById('badgePendentes');
+  if(badge)badge.innerText=chamados.filter(os=>os.status==='Aberta').length;
+}
 function iniciarVerificacaoOS(){
   if(intervaloVerificacaoOS)return;
   const verificar=async()=>{
     try{
+      if(document.visibilityState==='hidden'||!MEU_ID)return;
       if(ultimoIdOSRealtime===null){
         const {data,error}=await _supabase.from('os').select('id').order('id',{ascending:false}).limit(1);
         if(error)throw error;
         ultimoIdOSRealtime=Number(data&&data[0]?data[0].id:0);
         return;
       }
-      const {data,error}=await _supabase.from('os').select('*').gt('id',ultimoIdOSRealtime).order('id',{ascending:true});
+      const {data,error}=await _supabase.from('os').select('id').gt('id',ultimoIdOSRealtime).order('id',{ascending:true});
       if(error)throw error;
-      if(data&&data.length){
-        data.forEach(os=>{
-          const id=Number(os.id);
-          if(Number.isFinite(id)&&id>ultimoIdOSRealtime)ultimoIdOSRealtime=id;
-          alertarNovaOSRealtime(os);
-        });
-        carregarDadosSupabase();
+      for(const registro of data||[]){
+        const id=Number(registro.id);
+        if(!Number.isSafeInteger(id)||id<=ultimoIdOSRealtime)continue;
+        ultimoIdOSRealtime=id;
+        const {data:os,error:osError}=await _supabase.from('os').select('*').eq('id',id).maybeSingle();
+        if(osError)throw osError;
+        if(os){alertarNovaOSRealtime(os);await sincronizarOSPorId(id)}
       }
     }catch(e){console.error('Verificação automática de novas O.S. falhou:',e.message||e)}
   };
   verificar();
-  intervaloVerificacaoOS=setInterval(verificar,12000);
+  intervaloVerificacaoOS=setInterval(verificar,20000);
 }
 let intervaloAtualizacaoTempoParada=null;
 function iniciarAtualizacaoTempoParada(){
@@ -8183,9 +8207,10 @@ function iniciarTempoReal(){
   iniciarSincronizacaoFallback();
   if(canalOSTempoReal)return;
   const canal=_supabase.channel('tabela-os-realtime')
-   .on('postgres_changes',{event:'INSERT',schema:'public',table:'os'},p=>alertarNovaOSRealtime(p.new))
-   .on('postgres_changes',{event:'*',schema:'public',table:'os'},()=>carregarDadosSupabase())
-   .on('postgres_changes',{event:'*',schema:'public',table:'status_tecnicos'},()=>carregarDadosSupabase())
+   .on('postgres_changes',{event:'INSERT',schema:'public',table:'os'},p=>{alertarNovaOSRealtime(p.new);sincronizarOSPorId(p.new?.id).catch(e=>console.warn('Não foi possível sincronizar a nova O.S.:',e.message||e))})
+   .on('postgres_changes',{event:'UPDATE',schema:'public',table:'os'},p=>sincronizarOSPorId(p.new?.id).catch(e=>console.warn('Não foi possível sincronizar a O.S. alterada:',e.message||e)))
+   .on('postgres_changes',{event:'DELETE',schema:'public',table:'os'},p=>sincronizarOSPorId(p.old?.id).catch(e=>console.warn('Não foi possível sincronizar a exclusão da O.S.:',e.message||e)))
+   .on('postgres_changes',{event:'*',schema:'public',table:'status_tecnicos'},()=>{})
    .on('postgres_changes',{event:'*',schema:'public',table:'erimax_presencas'},()=>{if(MEU_ID==='e978d5b1-9382-41de-be43-549a4e1e081e')carregarPresencas()})
    .on('postgres_changes',{event:'*',schema:'public',table:'maquinas'},()=>carregarMaquinas())
    .on('postgres_changes',{event:'*',schema:'public',table:'setores_config'},()=>carregarCfg())
