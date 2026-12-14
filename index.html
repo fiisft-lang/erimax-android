@@ -9519,7 +9519,7 @@ function mudarAba(id,evt,opcoes={}){
 
   const precisaAtualizar=['painel','ordens-servico','ordens-abertas','metricas','ranking-os'].includes(id);
   const carregamento=id==='almoxarifado'?carregarAlmoxarifado():(id==='auditoria-ordens'?carregarAuditoriaOrdens():(precisaAtualizar?carregarDadosSupabase():Promise.resolve()));
-  if(id==='painel')renderPainelMaquinasSupervisor();
+  if(id==='painel')agendarAuditoriaSupervisor();
   if(id==='ordens-servico'&&!precisaAtualizar)renderizarChamados();
   if(id==='presenca'&&MEU_ID==='e978d5b1-9382-41de-be43-549a4e1e081e')carregarPresencas();
   atualizarBotaoVoltarSistema();
@@ -9539,18 +9539,14 @@ function carregarDadosSupabase(){
   return promessa;
 }
 async function carregarDadosSupabaseInterno(){
-  // Consultas independentes em paralelo para reduzir o tempo de abertura das O.S.
-  const consultaAuditoria=PERFIL&&PERFIL.perfil==='gestor'
-    ?_supabase.from('historico_edicoes_os').select('*').order('alterado_em',{ascending:false}).limit(500)
-    :Promise.resolve({data:[],error:null});
-  const [{data,error},{data:hp,error:hpError},{data:ht,error:htError},{data:hs,error:hsError},{data:pf},{data:st,error:stError},{data:auditoria,error:auditoriaError}]=await Promise.all([
+  // Auditoria é carregada sob demanda, somente quando a Supervisão é aberta.
+  const [{data,error},{data:hp,error:hpError},{data:ht,error:htError},{data:hs,error:hsError},{data:pf},{data:st,error:stError}]=await Promise.all([
     _supabase.from('os').select('*').order('id',{ascending:false}),
     _supabase.from('historico_pausas_os').select('*').order('id',{ascending:false}),
     _supabase.from('historico_transferencias_os').select('*').order('solicitada_em',{ascending:false}),
     _supabase.from('historico_situacao_os').select('*').order('registrado_em',{ascending:false}),
     _supabase.from('perfis').select('id,nome,perfil'),
-    _supabase.from('status_tecnicos').select('user_id,status,turno_ativo,turno_inicio,turno_fim,os_atual_id,atualizado_em'),
-    consultaAuditoria
+    _supabase.from('status_tecnicos').select('user_id,status,turno_ativo,turno_inicio,turno_fim,os_atual_id,atualizado_em')
   ]);
   if(error){console.error('Erro ao buscar OS:',error);return}
   chamados=(data||[]).map(c=>({...c,setor:normSetor(c.setor)}));
@@ -9560,22 +9556,21 @@ async function carregarDadosSupabaseInterno(){
   HISTORICO_TRANSFERENCIAS=ht||[];
   if(hsError)console.error('Erro ao carregar histórico de situação da máquina:',hsError.message);
   HISTORICO_SITUACAO_OS=hs||[];
-  if(auditoriaError)console.error('Erro ao carregar auditoria das O.S.:',auditoriaError.message);
-  HISTORICO_EDICOES_OS=auditoria||[];
-  TODOS_USUARIOS=pf||[];const equipeTecnica=(pf||[]).filter(ehMembroEquipeTecnica);TECNICOS=equipeTecnica;USUARIOS_STATUS=equipeTecnica;
+   TODOS_USUARIOS=pf||[];const equipeTecnica=(pf||[]).filter(ehMembroEquipeTecnica);TECNICOS=equipeTecnica;USUARIOS_STATUS=equipeTecnica;
   // Atualiza os seletores da preventiva após carregar os usuários técnicos.
   popularTecnicosPreventiva();
   if(stError)console.error('Erro ao carregar status dos técnicos:',stError.message);
   STATUS_TECNICOS=st||[];
   if(MEU_ID==='e978d5b1-9382-41de-be43-549a4e1e081e')carregarPresencas();
-  renderPainelMaquinasSupervisor();
-  renderTecnicos();renderStatusTurno();renderRankingOperadores();
-  // A Activity de alerta pode chamar esta rotina antes de todos os painéis
-  // estarem montados no WebView. A atualização dos dados não deve falhar
-  // apenas porque uma aba ou badge não existe nesta tela.
+  // Renderiza somente o conteúdo visível. Montar painéis ocultos em toda troca
+  // de página bloqueava a thread principal do WebView sem benefício visual.
+  const abaPainel=document.getElementById('tab-painel');
+  const abaRanking=document.getElementById('tab-ranking-os');
   const abaOS=document.getElementById('tab-ordens-servico');
   const abaAbertas=document.getElementById('tab-ordens-abertas');
   const abaPausadas=document.getElementById('tab-ordens-pausadas');
+  if(abaPainel?.classList.contains('active'))renderPainelMaquinasSupervisor();
+  if(abaRanking?.classList.contains('active'))renderRankingOperadores();
   if(abaOS?.classList.contains('active'))renderizarChamados();
   if(abaAbertas?.classList.contains('active'))renderizarChamados('listaOSAbertas',true);
   if(abaPausadas?.classList.contains('active'))renderizarChamados('listaOSPausadas',false,true);
@@ -9691,6 +9686,26 @@ function formatarValorAuditoria(v){
   if(typeof v==='object')return JSON.stringify(v);
   if(typeof v==='string'&&/^\\d{4}-\\d{2}-\\d{2}T/.test(v)){const d=new Date(v);if(Number.isFinite(d.getTime()))return d.toLocaleString('pt-BR')}
   return String(v);
+}
+let ERIMAX_SUPERVISOR_AUDITORIA_PROMESSA=null;
+let ERIMAX_SUPERVISOR_AUDITORIA_CARREGADA=false;
+function agendarAuditoriaSupervisor(){
+  if(ERIMAX_SUPERVISOR_AUDITORIA_CARREGADA||ERIMAX_SUPERVISOR_AUDITORIA_PROMESSA||!erimaxEhGestor())return;
+  const executar=()=>{
+    if(!document.getElementById('tab-painel')?.classList.contains('active'))return;
+    ERIMAX_SUPERVISOR_AUDITORIA_PROMESSA=_supabase.from('historico_edicoes_os')
+      .select('*').order('alterado_em',{ascending:false}).limit(500)
+      .then(({data,error})=>{
+        if(error)throw error;
+        HISTORICO_EDICOES_OS=data||[];
+        ERIMAX_SUPERVISOR_AUDITORIA_CARREGADA=true;
+        if(document.getElementById('tab-painel')?.classList.contains('active'))renderListaAuditoriaSupervisor();
+      })
+      .catch(error=>console.warn('Não foi possível carregar a auditoria da Supervisão:',error))
+      .finally(()=>{ERIMAX_SUPERVISOR_AUDITORIA_PROMESSA=null});
+  };
+  if(typeof requestIdleCallback==='function')requestIdleCallback(executar,{timeout:1800});
+  else setTimeout(executar,250);
 }
 function renderListaAuditoriaSupervisor(){
   const box=document.getElementById('svAuditResults');
