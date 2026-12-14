@@ -9746,7 +9746,7 @@ async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
       let botoes='';
       if(statusNormalizado==='aberta'&&PERFIL&&['tecnico','gestor'].includes(String(PERFIL.perfil||'').trim().toLocaleLowerCase('pt-BR'))){
         botoes+='<button type="button" class="btn-action btn-assumir os-action-primary" onclick="assumirOS('+id+')">Assumir</button>';
-        if(ehTecnicoAtual())menu.push('<button type="button" class="btn-action btn-transferir" role="menuitem" onclick="silenciarAlarmeNativo();mostrarToastOS(\\'🔕 Alerta sonoro e vibração silenciados.\\')">Silenciar alerta</button>');
+        if(ehTecnicoAtual())menu.push('<button type="button" class="btn-action btn-transferir" role="menuitem" onclick="silenciarAlarmeNativo()">🔕 Silenciar alerta</button>');
       }else if(statusNormalizado==='concluída'&&gestor){
         botoes+='<button type="button" class="btn-action btn-transferir os-action-primary" onclick="abrirModalReabrirOS('+id+')">Reabrir O.S.</button>';
       }
