@@ -2346,6 +2346,9 @@ tbody tr:hover{background:#eef6f5}
 #tab-ordens-servico .os-advanced-filters>summary{display:inline-flex;align-items:center;min-height:38px;padding:7px 11px;border:1px solid #dce5eb;border-radius:8px;background:#f8fafb;color:#426176;cursor:pointer;font-size:.7rem;font-weight:750;list-style:none}
 #tab-ordens-servico .os-advanced-filters>summary::-webkit-details-marker{display:none}
 #tab-ordens-servico .os-advanced-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:11px;padding:13px;border:1px solid #e4ebef;border-radius:10px;background:#f9fbfc}
+#tab-ordens-servico .os-historico-filtros-titulo{display:flex;flex-direction:column;gap:3px;margin:12px 0 0;padding:11px 13px;border:1px solid #cbdde5;border-radius:10px;background:#eef5f7;color:#244b60}
+#tab-ordens-servico .os-historico-filtros-titulo strong{font-size:.7rem;letter-spacing:.045em}
+#tab-ordens-servico .os-historico-filtros-titulo span{font-size:.68rem;color:#557184}
 #tab-ordens-servico .os-advanced-grid .form-group{margin:0}
 #tab-ordens-servico .os-historico-filtros input{width:100%;min-height:38px;box-sizing:border-box;padding:7px 10px;border:1px solid #dce5eb;border-radius:8px;background:#fff;color:#334f61;font-size:.75rem}
 #tab-ordens-servico .os-historico-atalhos{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -8617,6 +8620,7 @@ function atualizarNavegacaoMobileEriMax(id){
     <button type="button" class="os-quick" id="osHistModoTodas" onclick="carregarPaginaHistoricoOS(0,'todas')">Todas as O.S.</button>
     <button type="button" class="os-quick" id="osHistModoCanceladas" onclick="carregarPaginaHistoricoOS(0,'canceladas')">Canceladas</button>
   </div>
+  <div class="os-historico-filtros-titulo"><strong>FILTRAR HISTÓRICO DE O.S.</strong><span>Escolha data, horário, status ou número da ordem.</span></div>
   <div class="os-advanced-grid os-historico-filtros">
     <div class="form-group"><label for="osHistDataInicio">DATA INICIAL</label><input id="osHistDataInicio" type="date" onchange="carregarPaginaHistoricoOS(0)"></div>
     <div class="form-group"><label for="osHistDataFim">DATA FINAL</label><input id="osHistDataFim" type="date" onchange="carregarPaginaHistoricoOS(0)"></div>
@@ -9966,12 +9970,16 @@ async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
     // Guarda o total real do histórico somente quando "Todas" está sem filtros.
     const consultaTodasCompleta=modoAtual==='todas'&&!mes&&!dataInicio&&!dataFim&&!horaInicio&&!horaFim&&!statusFiltro&&!numeroOS&&!setor&&!maquina&&!tecnico;
     if(consultaTodasCompleta){
-      estado.totalTodas=estado.total;
+      estado.totalTodas=Number(estado.total)||0;
+      window.__erimaxTotalTodasOS=estado.totalTodas;
       const totalTodasTexto=estado.totalTodas.toLocaleString('pt-BR');
       const badgeTodas=document.getElementById('osQuickTodas');
       const totalRegistradas=document.getElementById('osTotalRegistradas');
       if(badgeTodas)badgeTodas.textContent=totalTodasTexto;
       if(totalRegistradas)totalRegistradas.textContent=totalTodasTexto;
+      // Reaplica o total depois da consulta para impedir que um redesenho do resumo
+      // substitua o valor real por um traço.
+      if(typeof atualizarResumoDashboardOS==='function')atualizarResumoDashboardOS();
     }
     if(contagem)contagem.textContent=estado.total.toLocaleString('pt-BR')+' O.S. encontradas • Página '+(estado.pagina+1)+' de '+Math.max(1,Math.ceil(estado.total/tamanho));
     if(anterior)anterior.disabled=estado.pagina===0;
@@ -10824,8 +10832,8 @@ function abrirDetalheIndicadorOS(status){
 }
 function atualizarResumoDashboardOS(){
   const total=chamados.length;
-  const totalHistorico=window.__erimaxHistoricoOSConsulta?.totalTodas;
-  const totalTodas=Number.isFinite(totalHistorico)?totalHistorico:'—';
+  const totalHistorico=window.__erimaxHistoricoOSConsulta?.totalTodas??window.__erimaxTotalTodasOS;
+  const totalTodas=Number.isFinite(Number(totalHistorico))?Number(totalHistorico):'—';
   const contar=status=>chamados.filter(os=>os.status===status).length;
   const valores=[
     ['osQuickAtivas',contar('Aberta')+contar('Em Atendimento')+contar('Pausada')],['osQuickTodas',totalTodas],['osQuickAbertas',contar('Aberta')],
