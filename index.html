@@ -12835,6 +12835,7 @@ async function entrar(){
     if(botao){botao.disabled=false;botao.textContent='Entrar'}
   }
 }
+window.entrar=entrar;
 async function sair(){
   try{const t=localStorage.getItem('push_token');if(t){await _supabase.rpc('desregistrar_dispositivo',{p_token:t});localStorage.removeItem('push_token')}}catch(e){}
   await removerWebPush();
