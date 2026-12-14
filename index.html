@@ -9094,13 +9094,18 @@ function aplicarMudancaOSRealtime(payload){
     if(indice>=0)chamados.splice(indice,1);
     if(window.__erimaxOSHistoricoCarregado)
       window.__erimaxOSHistoricoCache=window.__erimaxOSHistoricoCache.filter(os=>Number(os.id)!==id);
+    if(Array.isArray(window.__erimaxMetricasOSCache))
+      window.__erimaxMetricasOSCache=window.__erimaxMetricasOSCache.filter(os=>Number(os.id)!==id);
   }else{
     const normalizada={...(indice>=0?chamados[indice]:{}),...registro,setor:normSetor(registro.setor)};
     if(ativa){
       if(indice>=0)chamados[indice]=normalizada;
       else chamados.unshift(normalizada);
+    }else if(window.__erimaxOSHistoricoCarregado){
+      if(indice>=0)chamados[indice]=normalizada;
+      else if(['Concluída','Cancelada'].includes(status))chamados.unshift(normalizada);
     }else if(indice>=0){
-      chamados[indice]=normalizada;
+      chamados.splice(indice,1);
     }
     if(window.__erimaxOSHistoricoCarregado){
       const pos=window.__erimaxOSHistoricoCache.findIndex(os=>Number(os.id)===id);
@@ -9562,7 +9567,7 @@ function filtrarAuditoriaOrdens(){
 function mudarPaginaAuditoriaOrdens(delta){ERIMAX_AUDITORIA_PAGINA=Math.max(1,ERIMAX_AUDITORIA_PAGINA+delta);filtrarAuditoriaOrdens()}
 function limparFiltrosAuditoriaOrdens(){['auditOrdensTipo','auditOrdensNumero','auditOrdensResponsavel','auditOrdensSetor','auditOrdensDe','auditOrdensAte'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=id==='auditOrdensTipo'?'Todas':''});ERIMAX_AUDITORIA_PAGINA=1;filtrarAuditoriaOrdens()}
 // Prepara Métricas sem bloquear a primeira pintura da página.
-// O histórico completo continua sendo carregado e usado nos mesmos cálculos.
+// O histórico encerrado fica em cache separado, sem inflar a lista operacional.
 window.__erimaxMetricasCargaPromessa=window.__erimaxMetricasCargaPromessa||null;
 function iniciarCarregamentoMetricasProgressivo(){
   const aba=document.getElementById('tab-metricas');
@@ -9574,7 +9579,7 @@ function iniciarCarregamentoMetricasProgressivo(){
     aviso.id='metricsLoadingState';
     aviso.className='card';
     aviso.style.cssText='margin:12px 0;padding:12px 14px;border:1px solid #cbd5e1;background:var(--surface,#fff);color:var(--text,#334155);border-radius:12px;font-size:.84rem';
-    aviso.textContent='Preparando o histórico completo para calcular as métricas…';
+    aviso.textContent='Preparando os dados históricos para calcular as métricas…';
     aba.insertBefore(aviso,aba.firstChild);
   }
   aviso.style.display='block';
@@ -9589,7 +9594,7 @@ function iniciarCarregamentoMetricasProgressivo(){
       if(!aba.classList.contains('active'))return;
       await carregarHistoricoOSMetricas();
       if(!aba.classList.contains('active'))return;
-      aviso.textContent='Histórico carregado. Calculando indicadores e gráficos…';
+      aviso.textContent='Dados históricos carregados. Calculando indicadores e gráficos…';
       await aguardarPintura();
       if(!aba.classList.contains('active'))return;
       const inicio=performance.now();
