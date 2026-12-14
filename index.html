@@ -16235,22 +16235,68 @@ async function gerarOSPrev(id){
   }
 }
 
+/* Abre a linha do tempo diretamente a partir dos resultados da busca textual. */
+async function abrirHistoricoConsultaOS(id){
+  const numero=Number(id);
+  if(!Number.isFinite(numero)||numero<=0)return;
+  try{
+    const {data,error}=await _supabase.from('os').select('*').eq('id',numero).maybeSingle();
+    if(error)throw error;
+    if(!data){mostrarToastOS('Esta O.S. não foi encontrada no histórico.');return}
+    const registro={...data,setor:normSetor(data.setor)};
+    const indice=(chamados||[]).findIndex(os=>Number(os.id)===numero);
+    if(indice>=0)chamados[indice]=registro;
+    else chamados.unshift(registro);
+    await verHistorico(numero);
+  }catch(erro){
+    console.error('Não foi possível abrir o histórico da O.S. pesquisada:',erro);
+    mostrarToastOS('Não foi possível abrir o histórico desta O.S. Tente novamente.');
+  }
+}
+
 /* ===== CONSULTAS LOCAIS DO HISTÓRICO (SEM IA EXTERNA) ===== */
-function executarConsultaHistorico(){
+async function executarConsultaHistorico(){
   const mes=document.getElementById('consultaMes')?.value||'';
   const tipo=document.getElementById('consultaTipo')?.value||'motores';
-  const filtro=(document.getElementById('consultaFiltro')?.value||'').trim().toLocaleLowerCase('pt-BR');
+  const filtro=(document.getElementById('consultaFiltro')?.value||'').trim();
   const box=document.getElementById('resultadoConsulta');
   if(!box)return;
-  const registros=ordenarOSRecentes(chamados.filter(c=>{
+  const escapeHTML=v=>String(v??'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+  const normalizarBusca=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');
+  const periodo=mes?mes.split('-').reverse().join('/'):'todo o histórico';
+  let base=chamados||[];
+  // A busca por palavra consulta a tabela inteira em páginas, não apenas as O.S.
+  // operacionais que ficam carregadas na memória do painel.
+  if(tipo==='termo'){
+    if(!filtro){box.innerHTML='<p>Digite uma palavra, parte da descrição, máquina, setor ou qualquer informação da O.S.</p>';return}
+    box.innerHTML='<p style="text-align:center;color:#64748b">Pesquisando em todo o histórico de ordens de serviço...</p>';
+    try{
+      const todos=[],tamanho=500;
+      for(let inicio=0;;inicio+=tamanho){
+        const {data,error}=await _supabase.from('os').select('*').order('id',{ascending:true}).range(inicio,inicio+tamanho-1);
+        if(error)throw error;
+        const lote=data||[];
+        todos.push(...lote);
+        if(lote.length<tamanho)break;
+      }
+      base=todos;
+    }catch(erro){
+      console.error('Falha na busca completa do histórico de O.S.:',erro);
+      box.innerHTML='<p style="color:#b42318">Não foi possível pesquisar todo o histórico. Tente novamente.</p>';
+      return;
+    }
+  }
+  const registros=ordenarOSRecentes(base.filter(c=>{
     const data=c.created_at?diaLocal(c.created_at):'';
     const noMes=!mes||data.startsWith(mes);
-    const texto=[c.maquina,c.setor,c.tipo,c.descricao,c.causa,c.peca,c.servico_executado,c.tecnico].filter(Boolean).join(' ').toLocaleLowerCase('pt-BR');
-    const bateFiltro=!filtro||texto.includes(filtro);
-    return noMes&&bateFiltro&&c.tipo!=='Preventiva';
+    if(!noMes)return false;
+    if(tipo==='termo'){
+      const conteudo=normalizarBusca(Object.entries(c||{}).map(([chave,valor])=>chave+' '+(typeof valor==='object'&&valor!==null?JSON.stringify(valor):String(valor??''))).join(' '));
+      const palavras=normalizarBusca(filtro).split(/\s+/).filter(Boolean);
+      return palavras.every(palavra=>conteudo.includes(palavra));
+    }
+    return c.tipo!=='Preventiva';
   }));
-  const escapeHTML=v=>String(v??'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
-  const periodo=mes?mes.split('-').reverse().join('/'):'todo o histórico';
   if(tipo==='motores'){
     const motores=ordenarOSRecentes(registros.filter(c=>/motor(?:es)?.{0,50}queim|queim.{0,50}motor(?:es)?/i.test([c.tipo,c.descricao,c.causa,c.peca,c.servico_executado].filter(Boolean).join(' '))));
     box.innerHTML='<h4>Resultado: '+motores.length+' O.S. com relato de motor queimado em '+escapeHTML(periodo)+'</h4>'+
@@ -16273,9 +16319,8 @@ function executarConsultaHistorico(){
       (lista.length?lista.map(([nome,total])=>'<div class="maq-row"><b>'+escapeHTML(nome)+'</b><strong>'+total+'</strong></div>').join(''):'<p>Nenhuma causa registrada nesse período.</p>');
     return;
   }
-  if(!filtro){box.innerHTML='<p>Digite uma palavra ou nome de máquina para pesquisar.</p>';return}
   box.innerHTML='<h4>'+registros.length+' O.S. encontradas para “'+escapeHTML(filtro)+'” em '+escapeHTML(periodo)+'</h4>'+
-    (registros.length?registros.map(c=>'<div class="maq-row" style="display:block"><b>'+escapeHTML(nOS(c))+' • '+escapeHTML(c.maquina)+'</b><div style="font-size:.76rem;color:#64748b">'+escapeHTML(c.setor)+' • '+escapeHTML(c.status)+' • '+escapeHTML(c.tecnico||'Sem técnico')+'</div><div style="font-size:.82rem;margin-top:4px">'+escapeHTML(c.descricao)+'</div></div>').join(''):'<p>Nenhum registro corresponde à pesquisa.</p>');
+    (registros.length?registros.map(c=>'<div class="maq-row" style="display:block"><b>'+escapeHTML(nOS(c))+' • '+escapeHTML(c.maquina||'Máquina não informada')+'</b><div style="font-size:.76rem;color:#64748b">'+escapeHTML(c.setor||'Setor não informado')+' • '+escapeHTML(c.status||'')+' • '+escapeHTML(c.tecnico||'Sem técnico')+'</div><div style="font-size:.82rem;margin-top:4px">'+escapeHTML(c.descricao||c.tipo||'Sem descrição')+'</div><div style="font-size:.76rem;color:#137333;margin-top:4px">'+escapeHTML([c.causa,c.peca,c.servico_executado,c.observacao,c.observacoes].filter(Boolean).join(' • '))+'</div><button type="button" class="btn-submit" style="display:block!important;visibility:visible!important;opacity:1!important;width:100%;min-height:44px;margin-top:12px;background:#1e526e!important;color:#fff!important;border:0;border-radius:9px;font-weight:800" onclick="abrirHistoricoConsultaOS('+Number(c.id)+')">📋 MOSTRAR HISTÓRICO DA O.S.</button></div>').join(''):'<p>Nenhuma O.S. corresponde a essa palavra no período selecionado.</p>');
 }
 navigator.serviceWorker?.addEventListener('message',event=>{
   if(event.origin!==location.origin)return;
