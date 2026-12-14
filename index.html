@@ -9529,6 +9529,38 @@ function mudarAba(id,evt,opcoes={}){
   });
 }
 
+// Diagnóstico temporário de desempenho: registra somente tempos e quantidades, sem dados pessoais.
+(function(){
+  if(window.__erimaxPerfDiag)return;
+  window.__erimaxPerfDiag={versao:'diag-os-1',inicio:new Date().toISOString(),eventos:[]};
+  window.__erimaxPerfRegistrar=function(nome,ms,extra={}){
+    const d=window.__erimaxPerfDiag;if(!d)return;
+    d.eventos.push({etapa:nome,ms:Math.round(ms*10)/10,...extra});
+    if(d.eventos.length>80)d.eventos.splice(0,d.eventos.length-80);
+    window.__erimaxPerfMostrarBotao();
+  };
+  window.__erimaxMedirConsulta=async function(nome,promessa){
+    const t=performance.now();
+    try{const resultado=await promessa;window.__erimaxPerfRegistrar('consulta:'+nome,performance.now()-t,{ok:!resultado?.error});return resultado}
+    catch(erro){window.__erimaxPerfRegistrar('consulta:'+nome,performance.now()-t,{ok:false,erro:String(erro&&erro.message||erro)});throw erro}
+  };
+  window.__erimaxPerfMostrarBotao=function(){
+    const aba=document.getElementById('tab-ordens-servico');
+    if(!aba||!aba.classList.contains('active'))return;
+    let b=document.getElementById('erimaxPerfDiagBtn');if(b)return;
+    b=document.createElement('button');b.id='erimaxPerfDiagBtn';b.type='button';b.textContent='Copiar diagnóstico';
+    b.style.cssText='position:fixed;right:12px;bottom:82px;z-index:99999;border:1px solid #b8c5d6;border-radius:18px;background:#17365d;color:#fff;padding:9px 13px;font:600 12px Arial;box-shadow:0 2px 8px #0003';
+    b.addEventListener('click',async()=>{
+      const relatorio={versao:window.__erimaxPerfDiag.versao,inicio:window.__erimaxPerfDiag.inicio,coleta:new Date().toISOString(),quantidadeOS:Array.isArray(chamados)?chamados.length:null,historicoPausas:Array.isArray(HISTORICO_PAUSAS)?HISTORICO_PAUSAS.length:null,historicoTransferencias:Array.isArray(HISTORICO_TRANSFERENCIAS)?HISTORICO_TRANSFERENCIAS.length:null,historicoSituacao:Array.isArray(HISTORICO_SITUACAO_OS)?HISTORICO_SITUACAO_OS.length:null,eventos:window.__erimaxPerfDiag.eventos};
+      const txt=JSON.stringify(relatorio,null,2);
+      try{await navigator.clipboard.writeText(txt);b.textContent='Diagnóstico copiado';}
+      catch(e){const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');b.textContent='Diagnóstico copiado';}catch(_){b.textContent='Não foi possível copiar';}ta.remove();}
+      setTimeout(()=>{if(b.isConnected)b.textContent='Copiar diagnóstico'},2200);
+    });
+    document.body.appendChild(b);
+  };
+  try{if('PerformanceObserver'in window){const obs=new PerformanceObserver(lista=>lista.getEntries().forEach(e=>window.__erimaxPerfRegistrar('tarefa-longa',e.duration)));obs.observe({entryTypes:['longtask']});}}catch(e){}
+})();
 // Compartilha uma única consulta entre navegação, Realtime e atualizações simultâneas.
 function carregarDadosSupabase(){
   if(window.__erimaxDadosSupabaseEmCurso)return window.__erimaxDadosSupabaseEmCurso;
@@ -9539,15 +9571,17 @@ function carregarDadosSupabase(){
   return promessa;
 }
 async function carregarDadosSupabaseInterno(){
+  const __diagCargaInicio=performance.now();
   // Auditoria é carregada sob demanda, somente quando a Supervisão é aberta.
   const [{data,error},{data:hp,error:hpError},{data:ht,error:htError},{data:hs,error:hsError},{data:pf},{data:st,error:stError}]=await Promise.all([
-    _supabase.from('os').select('*').order('id',{ascending:false}),
-    _supabase.from('historico_pausas_os').select('*').order('id',{ascending:false}),
-    _supabase.from('historico_transferencias_os').select('*').order('solicitada_em',{ascending:false}),
-    _supabase.from('historico_situacao_os').select('*').order('registrado_em',{ascending:false}),
-    _supabase.from('perfis').select('id,nome,perfil'),
-    _supabase.from('status_tecnicos').select('user_id,status,turno_ativo,turno_inicio,turno_fim,os_atual_id,atualizado_em')
+    __erimaxMedirConsulta('os',_supabase.from('os').select('*').order('id',{ascending:false})),
+    __erimaxMedirConsulta('historico_pausas',_supabase.from('historico_pausas_os').select('*').order('id',{ascending:false})),
+    __erimaxMedirConsulta('historico_transferencias',_supabase.from('historico_transferencias_os').select('*').order('solicitada_em',{ascending:false})),
+    __erimaxMedirConsulta('historico_situacao',_supabase.from('historico_situacao_os').select('*').order('registrado_em',{ascending:false})),
+    __erimaxMedirConsulta('perfis',_supabase.from('perfis').select('id,nome,perfil')),
+    __erimaxMedirConsulta('status_tecnicos',_supabase.from('status_tecnicos').select('user_id,status,turno_ativo,turno_inicio,turno_fim,os_atual_id,atualizado_em'))
   ]);
+  window.__erimaxPerfRegistrar('consultas-paralelas-total',performance.now()-__diagCargaInicio,{os:(data||[]).length,pausas:(hp||[]).length,transferencias:(ht||[]).length,situacao:(hs||[]).length,tecnicos:(pf||[]).length});
   if(error){console.error('Erro ao buscar OS:',error);return}
   chamados=(data||[]).map(c=>({...c,setor:normSetor(c.setor)}));
   if(hpError)console.error('Erro ao carregar histórico de pausas:',hpError.message);
@@ -9577,6 +9611,8 @@ async function carregarDadosSupabaseInterno(){
   // A aba Métricas atualiza seus gráficos ao ser aberta ou quando os filtros mudam.
   const badgePendentes=document.getElementById('badgePendentes');
   if(badgePendentes)badgePendentes.innerText=chamados.filter(c=>c.status==='Aberta').length;
+  window.__erimaxPerfRegistrar('processamento-e-renderizacao-carga',performance.now()-__diagCargaInicio,{os:chamados.length});
+  window.__erimaxPerfMostrarBotao();
 }
 
 function mostrarToastOS(mensagem){
@@ -10201,7 +10237,7 @@ function filtrarOSAbertasIndicador(tipo){
   document.getElementById('tab-ordens-abertas')?.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
-function renderizarChamados(destino='listaOS',apenasAbertas=false,apenasPausadas=false){renderTecnicos();renderStatusTurno();if(destino==='listaOS')atualizarResumoDashboardOS();
+function __renderizarChamadosOriginal(destino='listaOS',apenasAbertas=false,apenasPausadas=false){renderTecnicos();renderStatusTurno();if(destino==='listaOS')atualizarResumoDashboardOS();
   const box=document.getElementById(destino),filtro=apenasAbertas?'Abertas':document.getElementById('filtroStatus').value;
   if(destino==='listaOSAbertas'){
     const ativasAbertas=chamados.filter(os=>['Aberta','Em Atendimento'].includes(String(os.status||'')));
@@ -10364,6 +10400,12 @@ function renderizarChamados(destino='listaOS',apenasAbertas=false,apenasPausadas
     box.appendChild(card);
   });
   atualizarTemposParadaPainel();
+}
+
+function renderizarChamados(destino='listaOS',apenasAbertas=false,apenasPausadas=false){
+  const __t=performance.now();
+  try{return __renderizarChamadosOriginal(destino,apenasAbertas,apenasPausadas)}
+  finally{window.__erimaxPerfRegistrar('renderizarChamados:'+destino,performance.now()-__t,{os:Array.isArray(chamados)?chamados.length:0});window.__erimaxPerfMostrarBotao();}
 }
 
 function salvarNomeTecnico(){localStorage.setItem('erimax_tecnico',document.getElementById('nomeTecnico').value);renderizarChamados()}
