@@ -9500,6 +9500,11 @@ function mudarAba(id,evt,opcoes={}){
   if(id==='almoxarifado'&&(!PERFIL||!['gestor','tecnico','operador'].includes(PERFIL.perfil))){alert('Acesso não disponível para este perfil.');return Promise.resolve()}
   const abaAtual=document.querySelector('.tab-content.active');
   const idAtual=abaAtual&&abaAtual.id?abaAtual.id.replace(/^tab-/,''):'abrir';
+  // Toques repetidos na aba já aberta não devem disparar uma nova carga.
+  if(id===idAtual&&evt&&evt.currentTarget&&evt.currentTarget.classList.contains('active')){
+    fecharMenuLateral();
+    return Promise.resolve(false);
+  }
   if(!opcoes.fromHistory&&id!==idAtual){
     try{history.pushState({...history.state,erimaxTab:id},'',location.href);}catch(e){console.warn('[EriMax] Histórico de navegação:',e);}
   }
@@ -9518,10 +9523,22 @@ function mudarAba(id,evt,opcoes={}){
   if(id==='ordens-servico'&&!precisaAtualizar)renderizarChamados();
   if(id==='presenca'&&MEU_ID==='e978d5b1-9382-41de-be43-549a4e1e081e')carregarPresencas();
   atualizarBotaoVoltarSistema();
-  return carregamento.then(()=>{if(id==='metricas'){atualizarMaquinasMetrica();atualizarMetricasReais()}});
+  return carregamento.then(()=>{
+    const abaAindaAtiva=document.getElementById('tab-'+id)?.classList.contains('active');
+    if(id==='metricas'&&abaAindaAtiva){atualizarMaquinasMetrica();atualizarMetricasReais()}
+  });
 }
 
-async function carregarDadosSupabase(){
+// Compartilha uma única consulta entre navegação, Realtime e atualizações simultâneas.
+function carregarDadosSupabase(){
+  if(window.__erimaxDadosSupabaseEmCurso)return window.__erimaxDadosSupabaseEmCurso;
+  const promessa=carregarDadosSupabaseInterno().finally(()=>{
+    if(window.__erimaxDadosSupabaseEmCurso===promessa)window.__erimaxDadosSupabaseEmCurso=null;
+  });
+  window.__erimaxDadosSupabaseEmCurso=promessa;
+  return promessa;
+}
+async function carregarDadosSupabaseInterno(){
   // Consultas independentes em paralelo para reduzir o tempo de abertura das O.S.
   const consultaAuditoria=PERFIL&&PERFIL.perfil==='gestor'
     ?_supabase.from('historico_edicoes_os').select('*').order('alterado_em',{ascending:false}).limit(500)
