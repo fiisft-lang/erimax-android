@@ -9742,27 +9742,57 @@ function carregarDadosSupabase(){
   window.__erimaxDadosSupabaseEmCurso=promessa;
   return promessa;
 }
+// Busca o histórico apenas das O.S. operacionais; a Supervisão também recebe uma pequena janela
+// dos eventos mais recentes para montar a linha do tempo sem baixar tabelas históricas inteiras.
+async function consultarHistoricosOS(idsOS=[],incluirRecentes=false){
+  const ids=[...new Set((idsOS||[]).map(Number).filter(Number.isFinite))];
+  const tabelas=[
+    {chave:'pausas',nome:'histórico de pausas',tabela:'historico_pausas_os',ordem:'id'},
+    {chave:'transferencias',nome:'histórico de transferências',tabela:'historico_transferencias_os',ordem:'solicitada_em'},
+    {chave:'situacao',nome:'histórico de situação',tabela:'historico_situacao_os',ordem:'registrado_em'}
+  ];
+  const resultados=await Promise.all(tabelas.map(async spec=>{
+    const inicioConsulta=performance.now(),linhas=[];
+    try{
+      for(let inicio=0;inicio<ids.length;inicio+=100){
+        const loteIds=ids.slice(inicio,inicio+100);
+        const resposta=await _supabase.from(spec.tabela).select('*').in('os_id',loteIds).order(spec.ordem,{ascending:false});
+        if(resposta.error)throw resposta.error;
+        linhas.push(...(resposta.data||[]));
+      }
+      if(incluirRecentes){
+        const resposta=await _supabase.from(spec.tabela).select('*').order(spec.ordem,{ascending:false}).limit(30);
+        if(resposta.error)throw resposta.error;
+        linhas.push(...(resposta.data||[]));
+      }
+      const unicos=new Map();
+      linhas.forEach(linha=>unicos.set(linha.id!=null?String(linha.id):JSON.stringify(linha),linha));
+      window.__erimaxPerfRegistrar('consulta:historico_'+spec.chave,performance.now()-inicioConsulta,{registros:unicos.size});
+      return {chave:spec.chave,dados:[...unicos.values()],erro:null};
+    }catch(erro){
+      console.error('Erro ao carregar '+spec.nome+':',erro?.message||erro);
+      return {chave:spec.chave,dados:linhas,erro};
+    }
+  }));
+  return {...Object.fromEntries(resultados.map(r=>[r.chave,r.dados])),erros:resultados.filter(r=>r.erro).map(r=>r.erro)};
+}
+
 async function carregarDadosSupabaseInterno(){
   const __diagCargaInicio=performance.now();
   // Auditoria é carregada sob demanda, somente quando a Supervisão é aberta.
-  const [{data,error},{data:hp,error:hpError},{data:ht,error:htError},{data:hs,error:hsError},{data:pf},{data:st,error:stError}]=await Promise.all([
+  const [{data,error},{data:pf},{data:st,error:stError}]=await Promise.all([
     __erimaxMedirConsulta('os_ativas',_supabase.from('os').select('*').in('status',['Aberta','Em Atendimento','Pausada']).order('id',{ascending:false})),
-    __erimaxMedirConsulta('historico_pausas',_supabase.from('historico_pausas_os').select('*').order('id',{ascending:false})),
-    __erimaxMedirConsulta('historico_transferencias',_supabase.from('historico_transferencias_os').select('*').order('solicitada_em',{ascending:false})),
-    __erimaxMedirConsulta('historico_situacao',_supabase.from('historico_situacao_os').select('*').order('registrado_em',{ascending:false})),
     __erimaxMedirConsulta('perfis',_supabase.from('perfis').select('id,nome,perfil')),
     __erimaxMedirConsulta('status_tecnicos',_supabase.from('status_tecnicos').select('user_id,status,turno_ativo,turno_inicio,turno_fim,os_atual_id,atualizado_em'))
   ]);
-  window.__erimaxPerfRegistrar('consultas-paralelas-total',performance.now()-__diagCargaInicio,{os:(data||[]).length,pausas:(hp||[]).length,transferencias:(ht||[]).length,situacao:(hs||[]).length,tecnicos:(pf||[]).length});
+  window.__erimaxPerfRegistrar('consultas-paralelas-total',performance.now()-__diagCargaInicio,{os:(data||[]).length,tecnicos:(pf||[]).length});
   if(error){console.error('Erro ao buscar OS:',error);return}
   const osAtivasCarregadas=(data||[]).map(c=>({...c,setor:normSetor(c.setor)}));
   chamados=window.__erimaxOSHistoricoCarregado?[...osAtivasCarregadas,...window.__erimaxOSHistoricoCache]:osAtivasCarregadas;
-  if(hpError)console.error('Erro ao carregar histórico de pausas:',hpError.message);
-  HISTORICO_PAUSAS=hp||[];
-  if(htError)console.error('Erro ao carregar histórico de transferências:',htError.message);
-  HISTORICO_TRANSFERENCIAS=ht||[];
-  if(hsError)console.error('Erro ao carregar histórico de situação da máquina:',hsError.message);
-  HISTORICO_SITUACAO_OS=hs||[];
+  const historicosOS=await consultarHistoricosOS(osAtivasCarregadas.map(os=>os.id),document.getElementById('tab-painel')?.classList.contains('active'));
+  HISTORICO_PAUSAS=historicosOS.pausas||[];
+  HISTORICO_TRANSFERENCIAS=historicosOS.transferencias||[];
+  HISTORICO_SITUACAO_OS=historicosOS.situacao||[];
    TODOS_USUARIOS=pf||[];const equipeTecnica=(pf||[]).filter(ehMembroEquipeTecnica);TECNICOS=equipeTecnica;USUARIOS_STATUS=equipeTecnica;
   // Atualiza os seletores da preventiva após carregar os usuários técnicos.
   popularTecnicosPreventiva();
@@ -11146,6 +11176,16 @@ async function verHistorico(id){
   window.__erimaxHistoricoOverflow=document.body.style.overflow;
   const os=chamados.find(c=>Number(c.id)===Number(id));
   if(!os)return;
+  const historicosOS=await consultarHistoricosOS([Number(id)],false);
+  if(historicosOS.erros?.length){
+    console.error('Não foi possível carregar o histórico completo da O.S.:',historicosOS.erros[0]);
+    mostrarToastOS('Não foi possível carregar o histórico desta O.S. Tente novamente.');
+    return;
+  }
+  const substituir=(atuais,novos)=>[...(atuais||[]).filter(registro=>Number(registro.os_id)!==Number(id)),...(novos||[])];
+  HISTORICO_PAUSAS=substituir(HISTORICO_PAUSAS,historicosOS.pausas);
+  HISTORICO_TRANSFERENCIAS=substituir(HISTORICO_TRANSFERENCIAS,historicosOS.transferencias);
+  HISTORICO_SITUACAO_OS=substituir(HISTORICO_SITUACAO_OS,historicosOS.situacao);
   const pausas=HISTORICO_PAUSAS.filter(p=>Number(p.os_id)===Number(id)).sort((a,b)=>new Date(a.pausada_em)-new Date(b.pausada_em));
   const transferencias=HISTORICO_TRANSFERENCIAS.filter(t=>Number(t.os_id)===Number(id)).sort((a,b)=>new Date(a.solicitada_em)-new Date(b.solicitada_em));
   const mudancasSituacao=HISTORICO_SITUACAO_OS.filter(t=>Number(t.os_id)===Number(id)).sort((a,b)=>new Date(a.registrado_em)-new Date(b.registrado_em));
