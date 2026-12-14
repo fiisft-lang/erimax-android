@@ -9848,33 +9848,50 @@ async function carregarDadosSupabaseInterno(){
   if(error){console.error('Erro ao buscar OS:',error);return}
   const osAtivasCarregadas=(data||[]).map(c=>({...c,setor:normSetor(c.setor)}));
   chamados=window.__erimaxOSHistoricoCarregado?[...osAtivasCarregadas,...window.__erimaxOSHistoricoCache]:osAtivasCarregadas;
-  const historicosOS=await consultarHistoricosOS(osAtivasCarregadas.map(os=>os.id),document.getElementById('tab-painel')?.classList.contains('active'));
-  HISTORICO_PAUSAS=historicosOS.pausas||[];
-  HISTORICO_TRANSFERENCIAS=historicosOS.transferencias||[];
-  HISTORICO_SITUACAO_OS=historicosOS.situacao||[];
-   TODOS_USUARIOS=pf||[];const equipeTecnica=(pf||[]).filter(ehMembroEquipeTecnica);TECNICOS=equipeTecnica;USUARIOS_STATUS=equipeTecnica;
+  TODOS_USUARIOS=pf||[];
+  const equipeTecnica=(pf||[]).filter(ehMembroEquipeTecnica);
+  TECNICOS=equipeTecnica;USUARIOS_STATUS=equipeTecnica;
   // Atualiza os seletores da preventiva após carregar os usuários técnicos.
   popularTecnicosPreventiva();
   if(stError)console.error('Erro ao carregar status dos técnicos:',stError.message);
   STATUS_TECNICOS=st||[];
   if(MEU_ID==='e978d5b1-9382-41de-be43-549a4e1e081e')carregarPresencas();
-  // Renderiza somente o conteúdo visível. Montar painéis ocultos em toda troca
-  // de página bloqueava a thread principal do WebView sem benefício visual.
-  const abaPainel=document.getElementById('tab-painel');
-  const abaRanking=document.getElementById('tab-ranking-os');
-  const abaOS=document.getElementById('tab-ordens-servico');
-  const abaAbertas=document.getElementById('tab-ordens-abertas');
-  const abaPausadas=document.getElementById('tab-ordens-pausadas');
-  if(abaPainel?.classList.contains('active'))renderPainelMaquinasSupervisor();
-  if(abaRanking?.classList.contains('active'))renderRankingOperadores();
-  if(abaOS?.classList.contains('active'))renderizarChamados();
-  if(abaAbertas?.classList.contains('active'))renderizarChamados('listaOSAbertas',true);
-  if(abaPausadas?.classList.contains('active'))renderizarChamados('listaOSPausadas',false,true);
-  // A aba Métricas atualiza seus gráficos ao ser aberta ou quando os filtros mudam.
-  const badgePendentes=document.getElementById('badgePendentes');
-  if(badgePendentes)badgePendentes.innerText=chamados.filter(c=>c.status==='Aberta').length;
-  window.__erimaxPerfRegistrar('processamento-e-renderizacao-carga',performance.now()-__diagCargaInicio,{os:chamados.length});
+
+  // Primeiro pinta a lista operacional. Os históricos são auxiliares e não devem
+  // segurar a abertura da aba Ordens de Serviço no WebView.
+  const seqHistoricos=(Number(window.__erimaxCargaOSSeq)||0)+1;
+  window.__erimaxCargaOSSeq=seqHistoricos;
+  const renderizarAbasVisiveis=()=>{
+    const abaPainel=document.getElementById('tab-painel');
+    const abaRanking=document.getElementById('tab-ranking-os');
+    const abaOS=document.getElementById('tab-ordens-servico');
+    const abaAbertas=document.getElementById('tab-ordens-abertas');
+    const abaPausadas=document.getElementById('tab-ordens-pausadas');
+    if(abaPainel?.classList.contains('active'))renderPainelMaquinasSupervisor();
+    if(abaRanking?.classList.contains('active'))renderRankingOperadores();
+    if(abaOS?.classList.contains('active'))renderizarChamados();
+    if(abaAbertas?.classList.contains('active'))renderizarChamados('listaOSAbertas',true);
+    if(abaPausadas?.classList.contains('active'))renderizarChamados('listaOSPausadas',false,true);
+    const badgePendentes=document.getElementById('badgePendentes');
+    if(badgePendentes)badgePendentes.innerText=chamados.filter(c=>c.status==='Aberta').length;
+  };
+  renderizarAbasVisiveis();
+  window.__erimaxPerfRegistrar('primeira-renderizacao-operacional',performance.now()-__diagCargaInicio,{os:osAtivasCarregadas.length});
   window.__erimaxPerfMostrarBotao();
+
+  // Carrega pausas, transferências e mudanças de situação em segundo plano.
+  // O identificador evita que uma resposta antiga sobrescreva uma carga mais nova.
+  consultarHistoricosOS(osAtivasCarregadas.map(os=>os.id),document.getElementById('tab-painel')?.classList.contains('active'))
+    .then(historicosOS=>{
+      if(window.__erimaxCargaOSSeq!==seqHistoricos)return;
+      HISTORICO_PAUSAS=historicosOS.pausas||[];
+      HISTORICO_TRANSFERENCIAS=historicosOS.transferencias||[];
+      HISTORICO_SITUACAO_OS=historicosOS.situacao||[];
+      renderizarAbasVisiveis();
+      window.__erimaxPerfRegistrar('historicos-em-segundo-plano',performance.now()-__diagCargaInicio,{os:osAtivasCarregadas.length,erros:(historicosOS.erros||[]).length});
+      window.__erimaxPerfMostrarBotao();
+    })
+    .catch(erro=>console.error('Erro ao carregar históricos auxiliares das O.S.:',erro));
 }
 
 function mostrarToastOS(mensagem){
