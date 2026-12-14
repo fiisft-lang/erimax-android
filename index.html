@@ -9589,7 +9589,7 @@ function mudarAba(id,evt,opcoes={}){
   const precisaAtualizar=['painel','ordens-servico','ordens-abertas','metricas','ranking-os'].includes(id);
   // Métricas não deve prender a navegação aguardando milhares de O.S. encerradas.
   // O histórico completo é carregado depois que a aba já teve oportunidade de pintar.
-  const carregamento=id==='almoxarifado'?carregarAlmoxarifado():(id==='auditoria-ordens'?carregarAuditoriaOrdens():(precisaAtualizar?carregarDadosSupabase().then(()=>id==='painel'?carregarHistoricoOSCompleto():null):Promise.resolve()));
+  const carregamento=id==='almoxarifado'?carregarAlmoxarifado():(id==='auditoria-ordens'?carregarAuditoriaOrdens():(precisaAtualizar?carregarDadosSupabase().then(()=>id==='painel'?carregarHistoricoOSSupervisor():null):Promise.resolve()));
   if(id==='painel')agendarAuditoriaSupervisor();
   if(id==='ordens-servico'&&!precisaAtualizar)renderizarChamados();
   if(id==='presenca'&&MEU_ID==='e978d5b1-9382-41de-be43-549a4e1e081e')carregarPresencas();
@@ -9660,6 +9660,48 @@ async function carregarHistoricoOSCompleto(){
     return registros;
   })().finally(()=>{if(window.__erimaxOSHistoricoPromessa===promessa)window.__erimaxOSHistoricoPromessa=null});
   window.__erimaxOSHistoricoPromessa=promessa;
+  return promessa;
+}
+
+// A Supervisão precisa das O.S. ativas e da janela recente para recorrência,
+// movimentações e últimas concluídas. A consulta histórica completa fica sob demanda.
+window.__erimaxSupervisorHistoricoPromessa=window.__erimaxSupervisorHistoricoPromessa||null;
+window.__erimaxSupervisorHistoricoAtualizadoEm=window.__erimaxSupervisorHistoricoAtualizadoEm||0;
+window.__erimaxSupervisorOSConcluidasTotal=Number(window.__erimaxSupervisorOSConcluidasTotal)||0;
+async function carregarHistoricoOSSupervisor(){
+  if(window.__erimaxOSHistoricoCarregado){
+    window.__erimaxSupervisorOSConcluidasTotal=window.__erimaxOSHistoricoCache.length;
+    return window.__erimaxOSHistoricoCache;
+  }
+  if(window.__erimaxSupervisorHistoricoPromessa)return window.__erimaxSupervisorHistoricoPromessa;
+  if(Date.now()-window.__erimaxSupervisorHistoricoAtualizadoEm<60000&&Array.isArray(window.__erimaxSupervisorHistoricoCache))
+    return window.__erimaxSupervisorHistoricoCache;
+  const promessa=(async()=>{
+    const limite=new Date(Date.now()-30*24*60*60*1000).toISOString();
+    const [contagem,{data,error}]=await Promise.all([
+      _supabase.from('os').select('id',{count:'exact',head:true}).eq('status','Concluída'),
+      _supabase.from('os').select('*').eq('status','Concluída')
+        .gte('created_at',limite).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(1000)
+    ]);
+    if(contagem.error)throw contagem.error;
+    if(error)throw error;
+    const recentes=(data||[]).map(os=>({...os,setor:normSetor(os.setor)}));
+    window.__erimaxSupervisorHistoricoCache=recentes;
+    window.__erimaxSupervisorOSConcluidasTotal=Number(contagem.count)||0;
+    window.__erimaxSupervisorHistoricoAtualizadoEm=Date.now();
+    const ativos=(chamados||[]).filter(os=>['Aberta','Em Atendimento','Pausada'].includes(String(os.status||'')));
+    chamados=[...ativos,...recentes];
+    if(recentes.length){
+      const ids=recentes.map(os=>os.id);
+      const h=await consultarHistoricosOS(ids,false);
+      const set=new Set(ids.map(Number));
+      HISTORICO_PAUSAS=[...(HISTORICO_PAUSAS||[]).filter(x=>!set.has(Number(x.os_id))),...(h.pausas||[])];
+      HISTORICO_TRANSFERENCIAS=[...(HISTORICO_TRANSFERENCIAS||[]).filter(x=>!set.has(Number(x.os_id))),...(h.transferencias||[])];
+      HISTORICO_SITUACAO_OS=[...(HISTORICO_SITUACAO_OS||[]).filter(x=>!set.has(Number(x.os_id))),...(h.situacao||[])];
+    }
+    return recentes;
+  })().finally(()=>{if(window.__erimaxSupervisorHistoricoPromessa===promessa)window.__erimaxSupervisorHistoricoPromessa=null});
+  window.__erimaxSupervisorHistoricoPromessa=promessa;
   return promessa;
 }
 
@@ -10154,6 +10196,7 @@ function renderPainelMaquinasSupervisor(){
   ];
   const osAtivas=ativas.length;
   const osConcluidas=chamados.filter(os=>String(os.status||'')==='Concluída');
+  const osConcluidasTotal=window.__erimaxSupervisorOSConcluidasTotal||osConcluidas.length;
   const maquinasComOS=itens.filter(x=>x.ativas.length).length;
   const tempoParadaTotal=chamados.reduce((total,os)=>{
     const situacaoAtual=String(os.situacao_equipamento||'').trim().toLocaleLowerCase('pt-BR');
@@ -10161,7 +10204,7 @@ function renderPainelMaquinasSupervisor(){
     const turno=Number((String(os.turno||'').match(/\d+/)||[])[0])||null;
     try{return total+Math.max(0,Number(paradaProd(os,turno))||0)}catch(e){return total}
   },0);
-  window.__erimaxSvMetricData={ativas,itens,concluidas:ordenarOSRecentes(osConcluidas),tempoParadaTotal};
+  window.__erimaxSvMetricData={ativas,itens,concluidas:ordenarOSRecentes(osConcluidas),concluidasTotal:osConcluidasTotal,tempoParadaTotal};
   const agoraSupervisor=Date.now();
   const minutosDesde=(data)=>{const ts=data?new Date(data).getTime():NaN;return Number.isFinite(ts)?Math.max(0,(agoraSupervisor-ts)/60000):0};
   const pausaAbertaOS=(os)=>{
@@ -10212,8 +10255,8 @@ function renderPainelMaquinasSupervisor(){
     +'<button type="button" class="sv-metric" data-sv-metric="maquinas" aria-expanded="false" onclick="abrirDetalheIndicadorSupervisor(\'maquinas\')"><span>Máquinas com O.S.</span><strong>'+maquinasComOS+'</strong><small>Equipamentos com ordem não concluída</small></button>'
     +'<button type="button" class="sv-metric" data-sv-metric="paradas" aria-expanded="false" onclick="abrirDetalheIndicadorSupervisor(\'paradas\')"><span>Paradas informadas</span><strong>'+qtd('Parada informada na O.S.')+'</strong><small>Condição registrada nas ordens ativas</small></button>'
     +'<button type="button" class="sv-metric" data-sv-metric="manutencao" aria-expanded="false" onclick="abrirDetalheIndicadorSupervisor(\'manutencao\')"><span>Em manutenção</span><strong>'+qtd('Manutenção em andamento')+'</strong><small>Atendimentos em andamento</small></button>'
-    +'<button type="button" class="sv-metric" data-sv-metric="concluidas" aria-expanded="false" onclick="abrirDetalheIndicadorSupervisor(\'concluidas\')"><span>O.S. concluídas</span><strong>'+osConcluidas.length+'</strong><small>Histórico completo • toque para consultar</small></button>'
-    +'<div class="sv-metric sv-metric-static"><span>Tempo de parada registrado</span><strong>'+fmt(Math.round(tempoParadaTotal))+'</strong><small>Tempo produtivo calculado nas O.S. informadas como paradas</small></div>'
+    +'<button type="button" class="sv-metric" data-sv-metric="concluidas" aria-expanded="false" onclick="abrirDetalheIndicadorSupervisor(\'concluidas\')"><span>O.S. concluídas</span><strong>'+osConcluidasTotal+'</strong><small>Total geral • toque para abrir o histórico completo</small></button>'
+    +'<div class="sv-metric sv-metric-static"><span>Tempo de parada recente</span><strong>'+fmt(Math.round(tempoParadaTotal))+'</strong><small>O.S. ativas e concluídas nos últimos 30 dias</small></div>'
     +'</div></section><section id="svMetricDetail" class="sv-metric-detail" hidden></section>';
   html+='<section class="sv-attention"><div class="sv-attention-head"><div><span class="sv-kicker">AÇÃO DO SUPERVISOR</span><h3>O.S. que precisam de atenção</h3><p>Alertas por tempo de parada, pausa prolongada, prioridade, falta de responsável e reincidência nos últimos 30 dias.</p></div><strong>'+alertasSupervisor.length+'</strong></div>';
   if(alertasSupervisor.length){
@@ -10288,13 +10331,13 @@ function renderPainelMaquinasSupervisor(){
         });
       }else html+='<div class="sv-no-os">Nenhuma O.S. ativa para esta máquina.</div>';
       if(item.concluidas.length){
-        html+='<details class="sv-history"><summary>Histórico de concluídas <span>'+item.concluidas.length+'</span></summary>';
+        html+='<details class="sv-history"><summary>Concluídas recentes (30 dias) <span>'+item.concluidas.length+'</span></summary>';
         item.concluidas.slice(0,8).forEach(os=>{
           html+='<button type="button" class="sv-history-item" onclick="abrirOSDaSupervisao('+Number(os.id)+')"><b>'+escaparHtml(nOS(os))+' • Concluída</b><small>'+(os.data_conclusao?'Conclusão: '+escaparHtml(new Date(os.data_conclusao).toLocaleString('pt-BR')):'Data de conclusão não informada')+(os.tecnico?' • '+escaparHtml(os.tecnico):'')+'</small>'+(os.causa?'<small>Causa: '+escaparHtml(os.causa)+'</small>':'')+(os.servico_executado?'<small>Serviço: '+escaparHtml(os.servico_executado)+'</small>':'')+'</button>';
         });
         if(item.concluidas.length>8)html+='<small class="sv-history-more">Exibindo as 8 mais recentes de '+item.concluidas.length+'.</small>';
         html+='</details>';
-      }else html+='<div class="sv-no-history">Ainda não há O.S. concluída.</div>';
+      }else html+='<div class="sv-no-history">Nenhuma O.S. concluída nos últimos 30 dias.</div>';
       html+='</div></details>';
     });
     html+='</div></details>';
@@ -10313,11 +10356,26 @@ function fecharDetalheIndicadorSupervisor(){
   if(box)box.querySelectorAll('[data-sv-metric]').forEach(btn=>btn.setAttribute('aria-expanded','false'));
   window.__erimaxSvMetricAtivo=null;
 }
-function abrirDetalheIndicadorSupervisor(tipo){
+async function abrirDetalheIndicadorSupervisor(tipo){
   const box=document.getElementById('painelMaquinasSupervisor');
   const painel=box&&box.querySelector('#svMetricDetail');
-  const dados=window.__erimaxSvMetricData;
+  let dados=window.__erimaxSvMetricData;
   if(!painel||!dados)return;
+  if(tipo==='concluidas'&&!window.__erimaxOSHistoricoCarregado){
+    painel.hidden=false;
+    painel.innerHTML='<div class="sv-metric-detail-head"><div><span class="sv-kicker">HISTÓRICO COMPLETO</span><h3>Consultando O.S. concluídas...</h3><p>O histórico completo será carregado somente porque você abriu este detalhamento.</p></div></div>';
+    try{
+      await carregarHistoricoOSCompleto();
+      if(!document.getElementById('tab-painel')?.classList.contains('active'))return;
+      window.__erimaxSupervisorOSConcluidasTotal=window.__erimaxOSHistoricoCache.length;
+      renderPainelMaquinasSupervisor();
+      return abrirDetalheIndicadorSupervisor(tipo);
+    }catch(erro){
+      console.error('Não foi possível abrir o histórico completo da Supervisão:',erro);
+      painel.innerHTML='<div class="sv-metric-detail-empty">Não foi possível consultar o histórico completo. Tente novamente.</div>';
+      return;
+    }
+  }
   if(window.__erimaxSvMetricAtivo===tipo){fecharDetalheIndicadorSupervisor();return;}
   const titulos={
     ativas:['Ordens de serviço ativas','Todas as ordens ainda não concluídas. Toque em uma O.S. para abrir os detalhes.'],
