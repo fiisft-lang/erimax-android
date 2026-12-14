@@ -8075,6 +8075,8 @@ if(ERIMAX_PREVIEW_READ_ONLY){
 }
 
 let PERFIL=null,MAQUINAS=[],osConcluir=null,FILTRADAS=[],FILTRADAS_TODAS=[],FILTRADAS_MTTR=[],PREV=[],MEU_ID=null,TECNICOS=[],USUARIOS_STATUS=[],STATUS_TECNICOS=[],TODOS_USUARIOS=[],PRESENCAS=[];
+// Evita consultar novamente todas as O.S. e históricos a cada troca de aba.
+let dadosSupabaseCarregados=false, carregamentoDadosSupabaseEmCurso=null;
 function ehTecnicoAtual(){
   return !!PERFIL&&(PERFIL.perfil==='tecnico'||MEU_ID==='e978d5b1-9382-41de-be43-549a4e1e081e'||MEU_ID==='c1b96ae1-aa45-4563-83f6-a9cb33aa0a1c');
 }
@@ -8140,30 +8142,54 @@ function agendarReconexaoTempoReal(){
     iniciarTempoReal();
   },5000);
 }
+async function sincronizarOSPorId(id){
+  const numero=Number(id);if(!Number.isSafeInteger(numero)||numero<=0)return;
+  const {data,error}=await _supabase.from('os').select('*').eq('id',numero).maybeSingle();
+  if(error)throw error;
+  const indice=chamados.findIndex(os=>Number(os.id)===numero);
+  if(!data){
+    if(indice>=0)chamados.splice(indice,1);
+  }else{
+    const atual={...data,setor:normSetor(data.setor)};
+    if(indice>=0)chamados[indice]={...chamados[indice],...atual};
+    else chamados.unshift(atual);
+    if(ultimoIdOSRealtime===null||numero>ultimoIdOSRealtime)ultimoIdOSRealtime=numero;
+  }
+  chamados.sort((a,b)=>Number(b.id)-Number(a.id));
+  const osTab=document.getElementById('tab-ordens-servico');
+  const abertasTab=document.getElementById('tab-ordens-abertas');
+  const pausadasTab=document.getElementById('tab-ordens-pausadas');
+  if(osTab?.classList.contains('active'))renderizarChamados();
+  if(abertasTab?.classList.contains('active'))renderizarChamados('listaOSAbertas',true);
+  if(pausadasTab?.classList.contains('active'))renderizarChamados('listaOSPausadas',false,true);
+  const badge=document.getElementById('badgePendentes');
+  if(badge)badge.innerText=chamados.filter(os=>os.status==='Aberta').length;
+}
 function iniciarVerificacaoOS(){
   if(intervaloVerificacaoOS)return;
   const verificar=async()=>{
     try{
+      if(document.visibilityState==='hidden'||!MEU_ID)return;
       if(ultimoIdOSRealtime===null){
         const {data,error}=await _supabase.from('os').select('id').order('id',{ascending:false}).limit(1);
         if(error)throw error;
         ultimoIdOSRealtime=Number(data&&data[0]?data[0].id:0);
         return;
       }
-      const {data,error}=await _supabase.from('os').select('*').gt('id',ultimoIdOSRealtime).order('id',{ascending:true});
+      const {data,error}=await _supabase.from('os').select('id').gt('id',ultimoIdOSRealtime).order('id',{ascending:true});
       if(error)throw error;
-      if(data&&data.length){
-        data.forEach(os=>{
-          const id=Number(os.id);
-          if(Number.isFinite(id)&&id>ultimoIdOSRealtime)ultimoIdOSRealtime=id;
-          alertarNovaOSRealtime(os);
-        });
-        carregarDadosSupabase();
+      for(const registro of data||[]){
+        const id=Number(registro.id);
+        if(!Number.isSafeInteger(id)||id<=ultimoIdOSRealtime)continue;
+        const {data:os,error:osError}=await _supabase.from('os').select('*').eq('id',id).maybeSingle();
+        if(osError)throw osError;
+        ultimoIdOSRealtime=id;
+        if(os){alertarNovaOSRealtime(os);await sincronizarOSPorId(id)}
       }
     }catch(e){console.error('Verificação automática de novas O.S. falhou:',e.message||e)}
   };
   verificar();
-  intervaloVerificacaoOS=setInterval(verificar,12000);
+  intervaloVerificacaoOS=setInterval(verificar,20000);
 }
 let intervaloAtualizacaoTempoParada=null;
 function iniciarAtualizacaoTempoParada(){
@@ -8181,9 +8207,9 @@ function iniciarTempoReal(){
   iniciarSincronizacaoFallback();
   if(canalOSTempoReal)return;
   const canal=_supabase.channel('tabela-os-realtime')
-   .on('postgres_changes',{event:'INSERT',schema:'public',table:'os'},p=>alertarNovaOSRealtime(p.new))
-   .on('postgres_changes',{event:'*',schema:'public',table:'os'},()=>carregarDadosSupabase())
-   .on('postgres_changes',{event:'*',schema:'public',table:'status_tecnicos'},()=>carregarDadosSupabase())
+   .on('postgres_changes',{event:'INSERT',schema:'public',table:'os'},p=>{alertarNovaOSRealtime(p.new);sincronizarOSPorId(p.new?.id).catch(e=>console.warn('Não foi possível sincronizar a nova O.S.:',e.message||e))})
+   .on('postgres_changes',{event:'UPDATE',schema:'public',table:'os'},p=>sincronizarOSPorId(p.new?.id).catch(e=>console.warn('Não foi possível sincronizar a O.S. alterada:',e.message||e)))
+   .on('postgres_changes',{event:'DELETE',schema:'public',table:'os'},p=>sincronizarOSPorId(p.old?.id).catch(e=>console.warn('Não foi possível sincronizar a exclusão da O.S.:',e.message||e)))
    .on('postgres_changes',{event:'*',schema:'public',table:'erimax_presencas'},()=>{if(MEU_ID==='e978d5b1-9382-41de-be43-549a4e1e081e')carregarPresencas()})
    .on('postgres_changes',{event:'*',schema:'public',table:'maquinas'},()=>carregarMaquinas())
    .on('postgres_changes',{event:'*',schema:'public',table:'setores_config'},()=>carregarCfg())
@@ -8214,7 +8240,7 @@ function iniciarAtualizacaoAutomaticaStatusTecnicos(){
     try{
       const {data:status,error:statusError}=await _supabase.from('status_tecnicos').select('user_id,status,turno_ativo,turno_inicio,turno_fim,os_atual_id,atualizado_em');
       if(statusError)throw statusError;
-      const {data:ativas,error:ativasError}=await _supabase.from('os').select('*').eq('status','Em Atendimento');
+      const {data:ativas,error:ativasError}=await _supabase.from('os').select('id,status,tecnico').eq('status','Em Atendimento');
       if(ativasError)throw ativasError;
       const ativasPorId=new Map((ativas||[]).map(o=>[Number(o.id),o]));
       const idsConhecidos=chamados.filter(o=>o.status==='Em Atendimento').map(o=>Number(o.id)).filter(Number.isFinite);
@@ -8228,8 +8254,9 @@ function iniciarAtualizacaoAutomaticaStatusTecnicos(){
       let mudou=false;
       (ativas||[]).forEach(os=>{
         const i=chamados.findIndex(c=>Number(c.id)===Number(os.id));
-        if(i<0){chamados.unshift({...os,setor:normSetor(os.setor)});mudou=true}
-        else if(chamados[i].status!==os.status||chamados[i].tecnico!==os.tecnico){chamados[i]={...chamados[i],...os,setor:normSetor(os.setor)};mudou=true}
+        if(i>=0&&(chamados[i].status!==os.status||chamados[i].tecnico!==os.tecnico)){
+          chamados[i]={...chamados[i],status:os.status,tecnico:os.tecnico};mudou=true;
+        }
       });
       estadosFechados.forEach(os=>{
         const i=chamados.findIndex(c=>Number(c.id)===Number(os.id));
@@ -8244,7 +8271,7 @@ function iniciarAtualizacaoAutomaticaStatusTecnicos(){
     finally{atualizacaoStatusEmCurso=false}
   };
   atualizar();
-  intervaloStatusTecnicos=setInterval(atualizar,8000);
+  intervaloStatusTecnicos=setInterval(atualizar,15000);
 }
 function iniciarSincronizacaoFallback(){
   if(intervaloSincronizacaoFallback)return;
@@ -8252,71 +8279,60 @@ function iniciarSincronizacaoFallback(){
     if(document.visibilityState==='hidden'||sincronizacaoFallbackEmCurso||!MEU_ID)return;
     sincronizacaoFallbackEmCurso=true;
     try{
-      // Confere os estados resumidos de todas as O.S. para recuperar alterações
-      // perdidas durante quedas do Realtime, sem baixar todo o histórico a cada ciclo.
+      // A verificação de segurança acompanha somente O.S. ativas; o histórico
+      // concluído é sincronizado por Realtime ou por consulta explícita.
       const {data:resumo,error:resumoError}=await _supabase.from('os')
-        .select('id,status,tecnico,maquina,setor,prioridade,descricao');
+        .select('id,status,tecnico,maquina,setor,prioridade,descricao')
+        .in('status',['Aberta','Em Atendimento','Pausada']);
       if(resumoError)throw resumoError;
       const locais=new Map((chamados||[]).map(os=>[Number(os.id),os]));
-      const idsServidor=new Set((resumo||[]).map(os=>Number(os.id)));
-      const idsLocais=new Set(locais.keys());
-      const haNovas=(resumo||[]).some(os=>!idsLocais.has(Number(os.id)));
-      const haExcluidas=(chamados||[]).some(os=>!idsServidor.has(Number(os.id)));
-      let mudou=false;
+      const servidor=new Map((resumo||[]).map(os=>[Number(os.id),os]));
+      const idsAtualizar=new Set();
+      (resumo||[]).forEach(os=>{
+        const local=locais.get(Number(os.id));
+        if(!local||local.status!==os.status||local.tecnico!==os.tecnico||
+          local.maquina!==os.maquina||normSetor(local.setor)!==normSetor(os.setor)||
+          local.prioridade!==os.prioridade||local.descricao!==os.descricao)idsAtualizar.add(Number(os.id));
+      });
+      // Se uma O.S. ativa deixou de aparecer, busca somente esse registro para
+      // descobrir se foi concluída, cancelada ou excluída.
+      (chamados||[]).forEach(os=>{
+        if(['Aberta','Em Atendimento','Pausada'].includes(os.status)&&!servidor.has(Number(os.id)))idsAtualizar.add(Number(os.id));
+      });
       let listaOSMudou=false;
-      let listaFoiRecarregada=false;
-      if(haNovas||haExcluidas){
-        await carregarDadosSupabase();
-        mudou=true;
-        listaOSMudou=true;
-        listaFoiRecarregada=true;
-      }else{
-        const alteradas=(resumo||[]).filter(os=>{
-          const local=locais.get(Number(os.id));
-          return local&&(
-            local.status!==os.status||
-            local.tecnico!==os.tecnico||
-            local.maquina!==os.maquina||
-            normSetor(local.setor)!==normSetor(os.setor)||
-            local.prioridade!==os.prioridade||
-            local.descricao!==os.descricao
-          );
-        }).map(os=>Number(os.id));
-        if(alteradas.length){
-          const {data:completas,error:completasError}=await _supabase.from('os').select('*').in('id',alteradas);
-          if(completasError)throw completasError;
-          (completas||[]).forEach(os=>{
-            const i=chamados.findIndex(local=>Number(local.id)===Number(os.id));
-            if(i>=0)chamados[i]={...chamados[i],...os,setor:normSetor(os.setor)};
-          });
-          mudou=true;
-          listaOSMudou=true;
-        }
+      if(idsAtualizar.size){
+        const ids=[...idsAtualizar];
+        const {data:completas,error:completasError}=await _supabase.from('os').select('*').in('id',ids);
+        if(completasError)throw completasError;
+        ids.forEach(id=>{
+          const indice=chamados.findIndex(os=>Number(os.id)===id);
+          const atual=(completas||[]).find(os=>Number(os.id)===id);
+          if(atual){
+            const normalizada={...atual,setor:normSetor(atual.setor)};
+            if(indice>=0)chamados[indice]={...chamados[indice],...normalizada};
+            else chamados.unshift(normalizada);
+          }else if(indice>=0)chamados.splice(indice,1);
+          if(atual||indice>=0)listaOSMudou=true;
+        });
+        if(listaOSMudou)chamados.sort((a,b)=>Number(b.id)-Number(a.id));
       }
       const {data:status,error:statusError}=await _supabase.from('status_tecnicos')
         .select('user_id,status,turno_ativo,turno_inicio,turno_fim,os_atual_id,atualizado_em');
       if(statusError)throw statusError;
       const assinatura=lista=>(lista||[]).map(x=>[x.user_id,x.status,x.turno_ativo,x.os_atual_id].join('|')).sort().join(';');
-      if(assinatura(status)!==assinatura(STATUS_TECNICOS)){
-        STATUS_TECNICOS=status||[];
-        mudou=true;
-      }
+      const statusMudou=assinatura(status)!==assinatura(STATUS_TECNICOS);
+      if(statusMudou)STATUS_TECNICOS=status||[];
       if(MEU_ID==='e978d5b1-9382-41de-be43-549a4e1e081e')await carregarPresencas();
-      if(mudou){
-        renderTecnicos();
-        renderStatusTurno();
-        renderPainelMaquinasSupervisor();
+      if(listaOSMudou||statusMudou){
+        renderTecnicos();renderStatusTurno();renderPainelMaquinasSupervisor();
         const badge=document.getElementById('badgePendentes');
         if(badge)badge.innerText=chamados.filter(os=>os.status==='Aberta').length;
-        // Métricas não são redesenhadas pela sincronização de fundo; isso evita movimento periódico dos gráficos.
       }
-      // Só reconstrói os cards quando a consulta de segurança encontrou mudança real
-      // nas O.S. Novas/excluídas já foram redesenhadas por carregarDadosSupabase().
-      if(listaOSMudou&&!listaFoiRecarregada){
+      if(listaOSMudou){
         if(document.getElementById('tab-ordens-servico')?.classList.contains('active'))renderizarChamados();
         if(document.getElementById('tab-ordens-abertas')?.classList.contains('active'))renderizarChamados('listaOSAbertas',true);
+        if(document.getElementById('tab-ordens-pausadas')?.classList.contains('active'))renderizarChamados('listaOSPausadas',false,true);
       }
-      // Mantém a contagem de duração atualizada sem recriar os cards nem interromper a rolagem.
       atualizarDuracoesOSVisiveis();
     }catch(e){console.error('Sincronização automática de segurança falhou:',e.message||e)}
     finally{sincronizacaoFallbackEmCurso=false}
@@ -8325,7 +8341,7 @@ function iniciarSincronizacaoFallback(){
     if(document.visibilityState==='visible')sincronizar();
   });
   sincronizar();
-  intervaloSincronizacaoFallback=setInterval(sincronizar,10000);
+  intervaloSincronizacaoFallback=setInterval(sincronizar,20000);
 }
 
 function dispararSireneEVibracao(){
@@ -8461,15 +8477,22 @@ function mudarAba(id,evt,opcoes={}){
   if(typeof atualizarNavegacaoMobileEriMax==='function')atualizarNavegacaoMobileEriMax(id);
 
   const precisaAtualizar=['painel','ordens-servico','ordens-abertas','metricas','ranking-os'].includes(id);
-  const carregamento=id==='almoxarifado'?carregarAlmoxarifado():(precisaAtualizar?carregarDadosSupabase():Promise.resolve());
+  // Os dados operacionais já carregados permanecem em memória; Realtime e ações
+  // explícitas cuidam das alterações. A troca de tela só renderiza o estado atual.
+  const carregamento=id==='almoxarifado'?carregarAlmoxarifado():(precisaAtualizar&&!dadosSupabaseCarregados?carregarDadosSupabase():Promise.resolve());
   if(id==='painel')renderPainelMaquinasSupervisor();
-  if(id==='ordens-servico'&&!precisaAtualizar)renderizarChamados();
+  // Ao voltar para uma aba com dados já carregados, redesenha apenas sua lista local.
+  if(dadosSupabaseCarregados&&id==='ordens-servico')renderizarChamados();
+  if(dadosSupabaseCarregados&&id==='ordens-abertas')renderizarChamados('listaOSAbertas',true);
   if(id==='presenca'&&MEU_ID==='e978d5b1-9382-41de-be43-549a4e1e081e')carregarPresencas();
   atualizarBotaoVoltarSistema();
-  return carregamento.then(()=>{if(id==='metricas'){atualizarMaquinasMetrica();atualizarMetricasReais()}});
+  return carregamento.then(()=>{if(id==='metricas'){atualizarMaquinasMetrica();atualizarMetricasReais()}if(id==='ranking-os')renderRankingOperadores()});
 }
 
 async function carregarDadosSupabase(){
+  // Compartilha uma única carga simultânea e evita consultas duplicadas.
+  if(carregamentoDadosSupabaseEmCurso)return carregamentoDadosSupabaseEmCurso;
+  carregamentoDadosSupabaseEmCurso=(async()=>{
   // Consultas independentes em paralelo para reduzir o tempo de abertura das O.S.
   const consultaAuditoria=PERFIL&&PERFIL.perfil==='gestor'
     ?_supabase.from('historico_edicoes_os').select('*').order('alterado_em',{ascending:false}).limit(500)
@@ -8513,6 +8536,10 @@ async function carregarDadosSupabase(){
   // A aba Métricas atualiza seus gráficos ao ser aberta ou quando os filtros mudam.
   const badgePendentes=document.getElementById('badgePendentes');
   if(badgePendentes)badgePendentes.innerText=chamados.filter(c=>c.status==='Aberta').length;
+  dadosSupabaseCarregados=true;
+  })();
+  try{return await carregamentoDadosSupabaseEmCurso}
+  finally{carregamentoDadosSupabaseEmCurso=null}
 }
 
 function mostrarToastOS(mensagem){
