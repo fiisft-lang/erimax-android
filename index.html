@@ -9819,6 +9819,13 @@ function agendarFiltroHistoricoOS(){
 async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
   const estado=window.__erimaxHistoricoOSConsulta;
   if(modo)estado.modo=modo;
+  // Ao escolher Todas, remover filtros anteriores para consultar o histórico inteiro.
+  if(modo==='todas'){
+    ['osHistMes','osHistSetor','osHistMaquina','osHistTecnico'].forEach(id=>{
+      const campo=document.getElementById(id);
+      if(campo)campo.value='';
+    });
+  }
   estado.pagina=Math.max(0,Number(paginaOuDelta)<0?estado.pagina-1:Number(paginaOuDelta)>0?estado.pagina+1:Number(paginaOuDelta)||0);
   const seq=++estado.seq,box=document.getElementById('osHistoricoResultado');
   const contagem=document.getElementById('osHistoricoContagem');
