@@ -9708,14 +9708,41 @@ async function carregarHistoricoOSMetricas(){
       return window.__erimaxMetricasOSCache;
     }
     const pagina=500,registros=[];
-    for(let inicio=0;;inicio+=pagina){
-      const {data,error}=await _supabase.from('os').select('*')
-        .in('status',['Concluída','Cancelada'])
-        .order('id',{ascending:false}).range(inicio,inicio+pagina-1);
-      if(error)throw error;
-      const lote=Array.isArray(data)?data:[];
-      registros.push(...lote.map(os=>({...os,setor:normSetor(os.setor)})));
-      if(lote.length<pagina)break;
+    // Busca a primeira página junto da contagem exata para evitar uma sequência
+    // de viagens à rede quando o histórico possui muitas páginas.
+    const primeira=await _supabase.from('os').select('*',{count:'exact'})
+      .in('status',['Concluída','Cancelada'])
+      .order('id',{ascending:false}).range(0,pagina-1);
+    if(primeira.error)throw primeira.error;
+    const loteInicial=Array.isArray(primeira.data)?primeira.data:[];
+    registros.push(...loteInicial.map(os=>({...os,setor:normSetor(os.setor)})));
+    const total=Number(primeira.count);
+    if(Number.isFinite(total)&&total>pagina){
+      // Limita a concorrência para acelerar a leitura sem disparar dezenas
+      // de consultas simultâneas no banco.
+      const concorrencia=4;
+      for(let inicio=pagina;inicio<total;inicio+=pagina*concorrencia){
+        const offsets=Array.from({length:Math.min(concorrencia,Math.ceil((total-inicio)/pagina))},(_,i)=>inicio+i*pagina);
+        const lotes=await Promise.all(offsets.map(offset=>_supabase.from('os').select('*')
+          .in('status',['Concluída','Cancelada'])
+          .order('id',{ascending:false}).range(offset,offset+pagina-1)));
+        lotes.forEach(resultado=>{
+          if(resultado.error)throw resultado.error;
+          const lote=Array.isArray(resultado.data)?resultado.data:[];
+          registros.push(...lote.map(os=>({...os,setor:normSetor(os.setor)})));
+        });
+      }
+    }else if(!Number.isFinite(total)){
+      // Compatibilidade com clientes que não retornem count.
+      for(let inicio=pagina;;inicio+=pagina){
+        const {data,error}=await _supabase.from('os').select('*')
+          .in('status',['Concluída','Cancelada'])
+          .order('id',{ascending:false}).range(inicio,inicio+pagina-1);
+        if(error)throw error;
+        const lote=Array.isArray(data)?data:[];
+        registros.push(...lote.map(os=>({...os,setor:normSetor(os.setor)})));
+        if(lote.length<pagina)break;
+      }
     }
     window.__erimaxMetricasOSCache=registros;
     return registros;
