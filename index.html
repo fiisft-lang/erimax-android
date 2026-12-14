@@ -9942,7 +9942,7 @@ async function renderRankingOperadores(){
     });
     const lista=Object.entries(contagem).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"pt-BR")),medalhas=["🥇","🥈","🥉"];
     const maior=Math.max(1,...lista.map(item=>item[1]));
-    if(!lista.length){box.innerHTML="<p style=\\"color:#64748b;text-align:center\\">Nenhum técnico cadastrado.</p>";return}
+    if(!lista.length){box.innerHTML='<p style="color:#64748b;text-align:center">Nenhum técnico cadastrado.</p>';return}
     box.previousElementSibling?.classList.contains('ranking-os-summary')&&box.previousElementSibling.remove();
     box.innerHTML=lista.map(([nome,total],i)=>{
       const seguro=escaparHtml(nome),percentual=total?Math.round(total/maior*100):0;
