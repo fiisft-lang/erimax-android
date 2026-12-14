@@ -10861,7 +10861,7 @@ async function transferirOS(id){
   const tecnicoAtual=PERFIL&&ehTecnicoAtual()&&os.tecnico===PERFIL.nome;
   if(!gestor&&!tecnicoAtual)return alert('Somente o técnico responsável ou o gestor pode iniciar uma transferência.');
   if(os.transferencia_para)return alert('Esta O.S. já tem uma transferência aguardando aceite.');
-  const novo=await erimaxPrompt(`${nOS(os)} atualmente com: ${os.tecnico}\n\nDigite o nome do técnico que receberá a O.S.:`);
+  const novo=await erimaxPrompt(`${nOS(os)} atualmente com: ${os.tecnico}\n\nDigite o nome do técnico que receberá a O.S.\n\nAtenção: o destinatário precisa estar ONLINE, com o turno ativo e sem outra O.S. em atendimento:`);
   if(!novo||!novo.trim())return;
   const novoTec=TECNICOS.find(x=>x.nome.toLowerCase()===novo.trim().toLowerCase());
   if(!novoTec)return alert('Não encontrei esse técnico cadastrado.');
