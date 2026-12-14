@@ -10839,7 +10839,33 @@ function abrirDetalheIndicadorOS(status){
   filtrarOSRapido(status);
   document.getElementById('listaOS')?.scrollIntoView({behavior:'smooth',block:'start'});
 }
+async function carregarTotalTodasOS(){
+  if(window.__erimaxTotalTodasOS!==undefined&&window.__erimaxTotalTodasOS!==null)return window.__erimaxTotalTodasOS;
+  if(window.__erimaxTotalTodasOSPromise)return window.__erimaxTotalTodasOSPromise;
+  window.__erimaxTotalTodasOSPromise=(async()=>{
+    try{
+      const {count,error}=await _supabase.from('os').select('id',{count:'exact',head:true});
+      if(error)throw error;
+      if(count===null||count===undefined)throw new Error('Contagem total indisponível');
+      window.__erimaxTotalTodasOS=Number(count)||0;
+      const estado=window.__erimaxHistoricoOSConsulta;
+      if(estado)estado.totalTodas=window.__erimaxTotalTodasOS;
+      const texto=window.__erimaxTotalTodasOS.toLocaleString('pt-BR');
+      const badge=document.getElementById('osQuickTodas'),total=document.getElementById('osTotalRegistradas');
+      if(badge)badge.textContent=texto;
+      if(total)total.textContent=texto;
+      return window.__erimaxTotalTodasOS;
+    }catch(e){
+      console.warn('Não foi possível carregar a contagem total das O.S.',e);
+      return null;
+    }finally{
+      window.__erimaxTotalTodasOSPromise=null;
+    }
+  })();
+  return window.__erimaxTotalTodasOSPromise;
+}
 function atualizarResumoDashboardOS(){
+  if(window.__erimaxTotalTodasOS===undefined||window.__erimaxTotalTodasOS===null)carregarTotalTodasOS();
   const total=chamados.length;
   const totalHistorico=window.__erimaxTotalTodasOS??window.__erimaxHistoricoOSConsulta?.totalTodas;
   const totalTodas=totalHistorico!==undefined&&totalHistorico!==null&&Number.isFinite(Number(totalHistorico))?Number(totalHistorico).toLocaleString('pt-BR'):'—';
