@@ -11883,7 +11883,7 @@ function atualizarMetricasReais(){
     const d=diaLocal(data);
     return periodoPersonalizado?(d>=dataInicio&&d<=dataFim):dia?d===dia:mes?d.startsWith(mes):true;
   };
-  const eventoNoTurno=(os,data)=>{
+  const calcularEventoNoTurno=(os,data)=>{
     if(tn==='Todos')return true;
     if(!os||!os.setor||!data)return false;
     const instante=new Date(data).getTime();
@@ -11914,6 +11914,20 @@ function atualizarMetricasReais(){
     const responsavel=Number(String(os.turno||'').match(/(1|2|3)/)?.[1]||0);
     const atribuido=ativos.length===1?ativos[0]:responsavel;
     return atribuido===turnoNum&&ativos.includes(atribuido);
+  };
+  // O mesmo evento é consultado em vários indicadores. Memoriza o resultado
+  // durante esta atualização para não recalcular a grade de turnos repetidamente.
+  const cacheEventoNoTurno=new Map();
+  const eventoNoTurno=(os,data)=>{
+    if(tn==='Todos')return true;
+    if(!os||!os.setor||!data)return false;
+    const instante=new Date(data).getTime();
+    if(!Number.isFinite(instante))return false;
+    const chave=String(os.id||'')+'|'+String(os.setor)+'|'+instante+'|'+String(os.turno||'');
+    if(cacheEventoNoTurno.has(chave))return cacheEventoNoTurno.get(chave);
+    const resultado=calcularEventoNoTurno(os,data);
+    cacheEventoNoTurno.set(chave,resultado);
+    return resultado;
   };
   // MTTR segue a data e o turno da conclusão; tempo de resposta segue a abertura.
   const fConclusao=baseEscopo.filter(os=>os.status==='Concluída'&&os.data_atendimento&&os.data_conclusao&&eventoNoPeriodo(os.data_conclusao)&&eventoNoTurno(os,os.data_conclusao));
@@ -12045,8 +12059,10 @@ function atualizarMetricasReais(){
 
   // base de tempo: dias do período × máquinas × 540 min
   // período filtrado e minutos produtivos esperados (conforme o horário de cada setor)
+  const cacheBaseProdutivaPorSetor=new Map();
   const baseDe=sx=>{
     if(!setoresComHorarioSet.has(sx))return 0;
+    if(cacheBaseProdutivaPorSetor.has(sx))return cacheBaseProdutivaPorSetor.get(sx);
     let total=0,limiteIni=new Date(pIni),limiteFim=new Date(pFim);
     limiteIni.setHours(0,0,0,0);limiteFim.setHours(0,0,0,0);limiteFim.setDate(limiteFim.getDate()+1);
     // Não projeta horas futuras como se a máquina já tivesse rodado.
@@ -12055,16 +12071,18 @@ function atualizarMetricasReais(){
     const filtroTurno=tn==='Todos'?null:+tn.slice(-1);
     const intervalos=filtroTurno?intervalosProdutivosTurnoExclusivo(sx,limiteIni.getTime(),limiteFimEfetivo,filtroTurno):intervalosProdutivosPeriodo(sx,limiteIni.getTime(),limiteFimEfetivo,null);
     total=intervalos.reduce((s,p)=>s+(p[1]-p[0])/60000,0);
+    cacheBaseProdutivaPorSetor.set(sx,total);
     return total};
   const maqsBase=maquinasMetricaEscopo.filter(m=>setoresComHorarioSet.has(m.setor));
   const maqsBaseAgrupadas=maqsBase.map(m=>({id:Number(m.id),nome:m.nome,prefixo:m.prefixo||'',setor:m.setor,quantidade:1}));
   const base=maqsBase.reduce((t,m)=>t+baseDe(m.setor),0);
   const chavesMaquinasBase=new Set(maqsBase.map(m=>chaveMetricaMaq(m.setor,m.nome,m.id)));
   const metricasPorMaquinaTurno=new Map();
+  const maquinasEscopoPorNome=new Set(maquinasMetricaEscopo.map(m=>JSON.stringify([normSetor(m.setor),String(m.nome||'').trim()])));
   OS_MTBF_ATUAL=[];
   baseEscopo.forEach(os=>{
     const idMaquina=resolverMaquinaIdOS(os),chave=chaveMetricaMaq(os.setor,os.maquina,idMaquina);
-    const correspondeNome=maquinasMetricaEscopo.some(m=>normSetor(m.setor)===normSetor(os.setor)&&String(m.nome||'').trim()===String(os.maquina||'').trim());
+    const correspondeNome=maquinasEscopoPorNome.has(JSON.stringify([normSetor(os.setor),String(os.maquina||'').trim()]));
     if(!idMaquina||!setoresComHorarioSet.has(os.setor)||!correspondeNome||!eventoNoPeriodo(os.created_at)||(tn!=='Todos'&&!eventoNoTurno(os,os.created_at)))return;
     OS_MTBF_ATUAL.push(os);
     OS_MTBF_ATUAL.push(os);
