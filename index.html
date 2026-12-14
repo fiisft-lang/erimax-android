@@ -10786,7 +10786,7 @@ function renderStatusTurno(){
         <span class="erimax-home-shift-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
         <div><span class="erimax-home-eyebrow">MEU EXPEDIENTE</span><strong class="erimax-home-shift-state" style="--shift-status:${cor}"><i></i>${status}</strong></div>
       </div>
-      <button class="erimax-home-shift-action" type="button" onclick="alternarTurno()" ${emServico?'disabled':''}>${emServico?'O.S. em serviço':ativa?'Encerrar turno':'Iniciar expediente'}<span aria-hidden="true">→</span></button>
+      <button class="erimax-home-shift-action" type="button" onclick="alternarTurno()" ${emServico||window.__erimaxTurnoEmAlteracao?'disabled':''}>${emServico?'O.S. em serviço':window.__erimaxTurnoEmAlteracao?'Salvando...':ativa?'Encerrar turno':'Iniciar expediente'}<span aria-hidden="true">→</span></button>
     </div>
     ${identificacao}
     <p class="erimax-home-shift-help">${apoio}${emServico?' Conclua ou transfira a O.S. atual para encerrar o turno.':''}</p>
@@ -10801,29 +10801,43 @@ function silenciarAlarmeNativo(){
 }
 
 async function alternarTurno(){
+  if(window.__erimaxTurnoEmAlteracao)return;
   if(!PERFIL||!['tecnico','operador','gestor'].includes(PERFIL.perfil))return;
+  window.__erimaxTurnoEmAlteracao=true;
+  renderStatusTurno();
   const atual=STATUS_TECNICOS.find(x=>x.user_id===MEU_ID);
   const agora=new Date().toISOString();
-  if(atual&&atual.turno_ativo){
-    const em=ehTecnicoAtual()?chamados.filter(c=>c.status==='Em Atendimento'&&c.tecnico===PERFIL.nome):[];
-    if(em.length)return alert('Você ainda tem uma O.S. em serviço. Conclua ou transfira antes de encerrar o turno.');
-    const {data:encerrado,error}=await _supabase.from('status_tecnicos').update({status:'OFFLINE',turno_ativo:false,turno_fim:agora,os_atual_id:null,atualizado_em:agora}).eq('user_id',MEU_ID).select('user_id').maybeSingle();
-    if(error)return alert('Não foi possível encerrar o turno: '+error.message);
-    if(!encerrado)return alert('Não foi possível localizar seu registro de expediente. Atualize o EriMax e tente novamente.');
-    silenciarAlarmeNativo();
-  }else{
-    const dadosTurno={status:'ONLINE',turno_ativo:true,turno_inicio:agora,turno_fim:null,os_atual_id:null,atualizado_em:agora};
-    if(atual){
-      const {data:iniciado,error}=await _supabase.from('status_tecnicos').update(dadosTurno).eq('user_id',MEU_ID).select('user_id').maybeSingle();
-      if(error)return alert('Não foi possível iniciar o expediente: '+error.message);
-      if(!iniciado)return alert('Não foi possível localizar seu registro de expediente. Atualize o EriMax e tente novamente.');
+  try{
+    if(atual&&atual.turno_ativo){
+      const em=ehTecnicoAtual()?chamados.filter(c=>c.status==='Em Atendimento'&&c.tecnico===PERFIL.nome):[];
+      if(em.length){alert('Você ainda tem uma O.S. em serviço. Conclua ou transfira antes de encerrar o turno.');return}
+      const {data:encerrado,error}=await _supabase.from('status_tecnicos').update({status:'OFFLINE',turno_ativo:false,turno_fim:agora,os_atual_id:null,atualizado_em:agora}).eq('user_id',MEU_ID).select('user_id').maybeSingle();
+      if(error){alert('Não foi possível encerrar o turno: '+error.message);return}
+      if(!encerrado){alert('Não foi possível localizar seu registro de expediente. Atualize o EriMax e tente novamente.');return}
+      if(atual)Object.assign(atual,{status:'OFFLINE',turno_ativo:false,turno_fim:agora,os_atual_id:null,atualizado_em:agora});
+      silenciarAlarmeNativo();
     }else{
-      const {error}=await _supabase.from('status_tecnicos').insert({user_id:MEU_ID,...dadosTurno});
-      if(error)return alert('Não foi possível iniciar o expediente: '+error.message);
+      const dadosTurno={status:'ONLINE',turno_ativo:true,turno_inicio:agora,turno_fim:null,os_atual_id:null,atualizado_em:agora};
+      if(atual){
+        const {data:iniciado,error}=await _supabase.from('status_tecnicos').update(dadosTurno).eq('user_id',MEU_ID).select('user_id').maybeSingle();
+        if(error){alert('Não foi possível iniciar o expediente: '+error.message);return}
+        if(!iniciado){alert('Não foi possível localizar seu registro de expediente. Atualize o EriMax e tente novamente.');return}
+        Object.assign(atual,dadosTurno);
+      }else{
+        const {data:inserido,error}=await _supabase.from('status_tecnicos').insert({user_id:MEU_ID,...dadosTurno}).select('user_id,status,turno_ativo,turno_inicio,turno_fim,os_atual_id,atualizado_em').maybeSingle();
+        if(error){alert('Não foi possível iniciar o expediente: '+error.message);return}
+        if(inserido)STATUS_TECNICOS.push(inserido);
+      }
     }
+    renderStatusTurno();
+    (async()=>{
+      if(ehTecnicoAtual())await recalcularStatusTecnico(MEU_ID);
+      await carregarDadosSupabase();
+    })().catch(erro=>console.warn('Sincronização complementar do turno:',erro));
+  }finally{
+    window.__erimaxTurnoEmAlteracao=false;
+    renderStatusTurno();
   }
-  if(ehTecnicoAtual())await recalcularStatusTecnico(MEU_ID);
-  await carregarDadosSupabase();
 }
 async function recalcularStatusTecnico(userId){
   const tecnico=TECNICOS.find(t=>t.id===userId);
