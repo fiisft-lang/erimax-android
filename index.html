@@ -9705,6 +9705,23 @@ async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
     if(seq!==estado.seq)return;
     if(error)throw error;
     const itens=(data||[]).map(os=>({...os,setor:normSetor(os.setor)}));
+    // A lista "Todas as O.S." usa a mesma base de ações dos cartões operacionais.
+    // Carrega os eventos da página para identificar corretamente quem pode retomar uma pausa.
+    if(itens.length){
+      const idsPagina=itens.map(os=>Number(os.id));
+      const historicosPagina=await consultarHistoricosOS(idsPagina,false);
+      if(seq!==estado.seq)return;
+      const mesclarHistorico=(atuais,novos)=>[...(atuais||[]).filter(reg=>!idsPagina.includes(Number(reg.os_id))),...(novos||[])];
+      HISTORICO_PAUSAS=mesclarHistorico(HISTORICO_PAUSAS,historicosPagina.pausas);
+      HISTORICO_TRANSFERENCIAS=mesclarHistorico(HISTORICO_TRANSFERENCIAS,historicosPagina.transferencias);
+      HISTORICO_SITUACAO_OS=mesclarHistorico(HISTORICO_SITUACAO_OS,historicosPagina.situacao);
+      // Ações operacionais trabalham sobre a coleção em memória; inclui também as O.S. paginadas.
+      itens.forEach(os=>{
+        const indice=chamados.findIndex(atual=>Number(atual.id)===Number(os.id));
+        if(indice>=0)chamados[indice]={...chamados[indice],...os};
+        else chamados.push(os);
+      });
+    }
     estado.total=Number(count)||0;
     if(contagem)contagem.textContent=estado.total.toLocaleString('pt-BR')+' O.S. encontradas • Página '+(estado.pagina+1)+' de '+Math.max(1,Math.ceil(estado.total/tamanho));
     if(anterior)anterior.disabled=estado.pagina===0;
@@ -9718,7 +9735,42 @@ async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
       const id=Number(os.id),data=modoAtual==='concluidas'?os.data_conclusao:os.created_at;
       const dataTexto=data?new Date(data).toLocaleString('pt-BR'):'Data não informada';
       const statusClasse=String(os.status||'').replace(/\s+/g,'');
-      return '<article class="os-card" style="margin:8px 0"><div class="os-header"><span class="os-id">'+escaparHtml(nOS(os))+' — '+escaparHtml(os.maquina||'Máquina não informada')+'</span><span class="os-badge status-'+escaparHtml(statusClasse)+'">'+escaparHtml(os.status||'')+'</span></div><p style="font-size:.78rem;color:#64748b">'+escaparHtml(os.setor||'')+' • '+escaparHtml(os.turno||'')+' • '+escaparHtml(dataTexto)+'</p><p style="font-size:.82rem;margin:6px 0"><b>Problema:</b> '+escaparHtml(os.descricao||'Não informado')+'</p><p style="font-size:.78rem;color:#64748b"><b>Responsável:</b> '+escaparHtml(os.tecnico||'Não informado')+' • <b>Prioridade:</b> '+escaparHtml(os.prioridade||'Não informada')+'</p>'+(PERFIL&&PERFIL.perfil==='gestor'?'<button type="button" class="btn-action btn-transferir" onclick="abrirEdicaoCompletaOS('+id+')">✏️ Editar O.S.</button>':'')+'<button type="button" class="btn-action btn-historico" onclick="abrirDetalheHistoricoPaginado('+id+')">Ver histórico e detalhes</button></article>';
+      const status=String(os.status||'');
+      const statusNormalizado=status.trim().normalize('NFC').toLocaleLowerCase('pt-BR');
+      const gestor=PERFIL&&String(PERFIL.perfil||'').trim().toLocaleLowerCase('pt-BR')==='gestor';
+      const tecnicoAtual=!!(PERFIL&&ehTecnicoAtual()&&os.tecnico===PERFIL.nome);
+      const tecnicoPreventivaPodeFinalizar=os.tipo==='Preventiva'&&tecnicoResponsavelPreventiva(os);
+      const podeRegistrarPreventiva=os.tipo==='Preventiva'&&!!PERFIL&&ehTecnicoAtual();
+      const podeConcluir=os.tipo==='Preventiva'?tecnicoPreventivaPodeFinalizar:(gestor||tecnicoAtual);
+      const menu=[];
+      let botoes='';
+      if(statusNormalizado==='aberta'&&PERFIL&&['tecnico','gestor'].includes(String(PERFIL.perfil||'').trim().toLocaleLowerCase('pt-BR'))){
+        botoes+='<button type="button" class="btn-action btn-assumir os-action-primary" onclick="assumirOS('+id+')">Assumir</button>';
+        if(ehTecnicoAtual())menu.push('<button type="button" class="btn-action btn-transferir" role="menuitem" onclick="silenciarAlarmeNativo();mostrarToastOS(\\'🔕 Alerta sonoro e vibração silenciados.\\')">Silenciar alerta</button>');
+      }else if(statusNormalizado==='concluída'&&gestor){
+        botoes+='<button type="button" class="btn-action btn-transferir os-action-primary" onclick="abrirModalReabrirOS('+id+')">Reabrir O.S.</button>';
+      }
+      if(status==='Em Atendimento'){
+        if(gestor)botoes+='<button type="button" class="btn-action btn-transferir os-action-primary" onclick="abrirModalReabrirOS('+id+')">Reabrir O.S.</button>';
+        if(podeConcluir||podeRegistrarPreventiva)botoes+='<button type="button" class="btn-action btn-concluir os-action-primary" onclick="concluirOS('+id+')">'+(os.tipo==='Preventiva'&&!podeConcluir?'Registrar máquinas':'Concluir')+'</button>';
+        if(gestor||tecnicoAtual)menu.push('<button type="button" class="btn-action btn-transferir" role="menuitem" onclick="pausarOS('+id+')">⏸️ Pausar</button>');
+        if(gestor||tecnicoAtual)menu.push('<button type="button" class="btn-action btn-transferir" role="menuitem" onclick="transferirOS('+id+')">🔄 Transferir</button>');
+        if(PERFIL&&ehTecnicoAtual()&&os.transferencia_para===PERFIL.nome){
+          menu.push('<button type="button" class="btn-action btn-assumir" role="menuitem" onclick="aceitarTransferenciaOS('+id+')">🤝 Aceitar transferência</button>');
+          menu.push('<button type="button" class="btn-action btn-transferir" role="menuitem" onclick="recusarTransferenciaOS('+id+')">✖️ Recusar transferência</button>');
+        }
+      }else if(status==='Pausada'){
+        const pausasDaOS=HISTORICO_PAUSAS.filter(p=>Number(p.os_id)===id&&!p.retomada_em).sort((a,b)=>Number(b.id)-Number(a.id));
+        const pausaAtiva=pausasDaOS[0]||null;
+        const tecnicoQuePausou=!!(PERFIL&&ehTecnicoAtual()&&pausaAtiva&&pausaAtiva.tecnico===PERFIL.nome);
+        if(gestor||tecnicoAtual||tecnicoQuePausou)menu.push('<button type="button" class="btn-action btn-assumir" role="menuitem" onclick="event.preventDefault();event.stopPropagation();retomarOS('+id+',event)">▶️ Retomar</button>');
+      }
+      if(gestor&&['Aberta','Em Atendimento','Pausada'].includes(status))menu.push('<button type="button" class="btn-action btn-transferir" role="menuitem" onclick="cancelarOS('+id+')">🚫 Cancelar</button>');
+      if(gestor&&['Aberta','Em Atendimento','Pausada','Concluída'].includes(status))menu.push('<button type="button" class="btn-action btn-transferir" role="menuitem" onclick="abrirEdicaoCompletaOS('+id+')">✏️ Editar O.S.</button>');
+      if(gestor)menu.push('<button type="button" class="btn-action btn-excluir" role="menuitem" onclick="excluirOS('+id+')">🗑️ Excluir definitivamente</button>');
+      botoes+='<button type="button" class="btn-action btn-historico os-action-history" onclick="abrirDetalheHistoricoPaginado('+id+')">Histórico</button>';
+      botoes+='<details class="os-actions-menu"><summary class="os-actions-more" aria-label="Mais opções da ordem de serviço" title="Mais opções" aria-haspopup="menu"><span aria-hidden="true">⋮</span></summary><div class="os-actions-menu-panel" role="menu">'+(menu.length?menu.join(''):'<span class="os-actions-empty">Nenhuma outra ação disponível</span>')+'</div></details>';
+      return '<article class="os-card" style="margin:8px 0"><div class="os-header"><span class="os-id">'+escaparHtml(nOS(os))+' — '+escaparHtml(os.maquina||'Máquina não informada')+'</span><span class="os-badge status-'+escaparHtml(statusClasse)+'">'+escaparHtml(os.status||'')+'</span></div><p style="font-size:.78rem;color:#64748b">'+escaparHtml(os.setor||'')+' • '+escaparHtml(os.turno||'')+' • '+escaparHtml(dataTexto)+'</p><p style="font-size:.82rem;margin:6px 0"><b>Problema:</b> '+escaparHtml(os.descricao||'Não informado')+'</p><p style="font-size:.78rem;color:#64748b"><b>Responsável:</b> '+escaparHtml(os.tecnico||'Não informado')+' • <b>Prioridade:</b> '+escaparHtml(os.prioridade||'Não informada')+'</p><div class="os-actions">'+botoes+'</div></article>';
     }).join('');
   }catch(e){
     if(seq!==estado.seq)return;
