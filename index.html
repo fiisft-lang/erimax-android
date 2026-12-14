@@ -10238,7 +10238,9 @@ function filtrarOSAbertasIndicador(tipo){
   document.getElementById('tab-ordens-abertas')?.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
-function __renderizarChamadosOriginal(destino='listaOS',apenasAbertas=false,apenasPausadas=false){renderTecnicos();renderStatusTurno();if(destino==='listaOS')atualizarResumoDashboardOS();
+async function __renderizarChamadosOriginal(destino='listaOS',apenasAbertas=false,apenasPausadas=false){
+  const __renderSeq=(window.__erimaxRenderSeqOS||(window.__erimaxRenderSeqOS={}));
+  const __renderId=__renderSeq[destino]=(Number(__renderSeq[destino])||0)+1;renderTecnicos();renderStatusTurno();if(destino==='listaOS')atualizarResumoDashboardOS();
   const box=document.getElementById(destino),filtro=apenasAbertas?'Abertas':document.getElementById('filtroStatus').value;
   if(destino==='listaOSAbertas'){
     const ativasAbertas=chamados.filter(os=>['Aberta','Em Atendimento'].includes(String(os.status||'')));
@@ -10300,7 +10302,7 @@ function __renderizarChamadosOriginal(destino='listaOS',apenasAbertas=false,apen
   }
   if(!lista.length){box.innerHTML='<div class="card" style="text-align:center;color:#64748b">'+(destino==='listaOSAbertas'?'Nenhuma ordem corresponde a este indicador.':'Nenhum chamado encontrado.')+'</div>';return}
   // Monta os 1.000 cards fora da árvore ativa e insere todos de uma vez.
-  const fragmentoCards=document.createDocumentFragment();
+  let fragmentoCards=document.createDocumentFragment();
   // Indexa pausas ativas uma única vez. Antes, cada O.S. pausada filtrava e
   // ordenava todo o histórico novamente, multiplicando o trabalho conforme a lista crescia.
   const idsOSPausadas=new Set(lista.filter(os=>os.status==='Pausada').map(os=>Number(os.id)));
@@ -10313,9 +10315,16 @@ function __renderizarChamadosOriginal(destino='listaOS',apenasAbertas=false,apen
       if(!atual||Number(p.id)>Number(atual.id))pausasAtivasPorOS.set(idPausa,p);
     });
   }
-  lista.forEach(os=>{
+  for(let __indiceOS=0;__indiceOS<lista.length;__indiceOS++){
+    if(__indiceOS>0&&__indiceOS%25===0){
+      box.appendChild(fragmentoCards);
+      fragmentoCards=document.createDocumentFragment();
+      await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
+      if(__renderSeq[destino]!==__renderId)return;
+    }
+    const os=lista[__indiceOS];
     const id=Number(os.id);
-    if(!Number.isSafeInteger(id)||id<=0)return;
+    if(!Number.isSafeInteger(id)||id<=0)continue;
     const prioridade=['Alta','Média','Baixa'].includes(os.prioridade)?os.prioridade:'Baixa';
     const status=String(os.status||'');
     const statusNormalizado=status.trim().normalize('NFC').toLocaleLowerCase('pt-BR');
@@ -10401,14 +10410,15 @@ function __renderizarChamadosOriginal(destino='listaOS',apenasAbertas=false,apen
     html+='<div class="os-actions">'+b+'</div>';
     card.innerHTML=html;
     fragmentoCards.appendChild(card);
-  });
+  }
+  if(__renderSeq[destino]!==__renderId)return;
   box.appendChild(fragmentoCards);
   atualizarTemposParadaPainel();
 }
 
-function renderizarChamados(destino='listaOS',apenasAbertas=false,apenasPausadas=false){
+async function renderizarChamados(destino='listaOS',apenasAbertas=false,apenasPausadas=false){
   const __t=performance.now();
-  try{return __renderizarChamadosOriginal(destino,apenasAbertas,apenasPausadas)}
+  try{return await __renderizarChamadosOriginal(destino,apenasAbertas,apenasPausadas)}
   finally{window.__erimaxPerfRegistrar('renderizarChamados:'+destino,performance.now()-__t,{os:Array.isArray(chamados)?chamados.length:0});window.__erimaxPerfMostrarBotao();}
 }
 
