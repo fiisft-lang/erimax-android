@@ -8075,6 +8075,8 @@ if(ERIMAX_PREVIEW_READ_ONLY){
 }
 
 let PERFIL=null,MAQUINAS=[],osConcluir=null,FILTRADAS=[],FILTRADAS_TODAS=[],FILTRADAS_MTTR=[],PREV=[],MEU_ID=null,TECNICOS=[],USUARIOS_STATUS=[],STATUS_TECNICOS=[],TODOS_USUARIOS=[],PRESENCAS=[];
+// Evita consultar novamente todas as O.S. e históricos a cada troca de aba.
+let dadosSupabaseCarregados=false, carregamentoDadosSupabaseEmCurso=null;
 function ehTecnicoAtual(){
   return !!PERFIL&&(PERFIL.perfil==='tecnico'||MEU_ID==='e978d5b1-9382-41de-be43-549a4e1e081e'||MEU_ID==='c1b96ae1-aa45-4563-83f6-a9cb33aa0a1c');
 }
@@ -8461,7 +8463,9 @@ function mudarAba(id,evt,opcoes={}){
   if(typeof atualizarNavegacaoMobileEriMax==='function')atualizarNavegacaoMobileEriMax(id);
 
   const precisaAtualizar=['painel','ordens-servico','ordens-abertas','metricas','ranking-os'].includes(id);
-  const carregamento=id==='almoxarifado'?carregarAlmoxarifado():(precisaAtualizar?carregarDadosSupabase():Promise.resolve());
+  // Os dados operacionais já carregados permanecem em memória; Realtime e ações
+  // explícitas cuidam das alterações. A troca de tela só renderiza o estado atual.
+  const carregamento=id==='almoxarifado'?carregarAlmoxarifado():(precisaAtualizar&&!dadosSupabaseCarregados?carregarDadosSupabase():Promise.resolve());
   if(id==='painel')renderPainelMaquinasSupervisor();
   if(id==='ordens-servico'&&!precisaAtualizar)renderizarChamados();
   if(id==='presenca'&&MEU_ID==='e978d5b1-9382-41de-be43-549a4e1e081e')carregarPresencas();
@@ -8470,6 +8474,9 @@ function mudarAba(id,evt,opcoes={}){
 }
 
 async function carregarDadosSupabase(){
+  // Compartilha uma única carga simultânea e evita consultas duplicadas.
+  if(carregamentoDadosSupabaseEmCurso)return carregamentoDadosSupabaseEmCurso;
+  carregamentoDadosSupabaseEmCurso=(async()=>{
   // Consultas independentes em paralelo para reduzir o tempo de abertura das O.S.
   const consultaAuditoria=PERFIL&&PERFIL.perfil==='gestor'
     ?_supabase.from('historico_edicoes_os').select('*').order('alterado_em',{ascending:false}).limit(500)
@@ -8513,6 +8520,10 @@ async function carregarDadosSupabase(){
   // A aba Métricas atualiza seus gráficos ao ser aberta ou quando os filtros mudam.
   const badgePendentes=document.getElementById('badgePendentes');
   if(badgePendentes)badgePendentes.innerText=chamados.filter(c=>c.status==='Aberta').length;
+  dadosSupabaseCarregados=true;
+  })();
+  try{return await carregamentoDadosSupabaseEmCurso}
+  finally{carregamentoDadosSupabaseEmCurso=null}
 }
 
 function mostrarToastOS(mensagem){
