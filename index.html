@@ -9678,14 +9678,17 @@ async function carregarHistoricoOSSupervisor(){
     return window.__erimaxSupervisorHistoricoCache;
   const promessa=(async()=>{
     const limite=new Date(Date.now()-30*24*60*60*1000).toISOString();
-    const [contagem,{data,error}]=await Promise.all([
-      _supabase.from('os').select('id',{count:'exact',head:true}).eq('status','Concluída'),
-      _supabase.from('os').select('*').eq('status','Concluída')
-        .gte('created_at',limite).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(1000)
-    ]);
+    const contagem=await _supabase.from('os').select('id',{count:'exact',head:true}).eq('status','Concluída');
     if(contagem.error)throw contagem.error;
-    if(error)throw error;
-    const recentes=(data||[]).map(os=>({...os,setor:normSetor(os.setor)}));
+    const recentes=[];
+    for(let inicio=0;;inicio+=500){
+      const {data,error}=await _supabase.from('os').select('*').eq('status','Concluída')
+        .gte('created_at',limite).order('created_at',{ascending:false}).order('id',{ascending:false}).range(inicio,inicio+499);
+      if(error)throw error;
+      const lote=data||[];
+      recentes.push(...lote.map(os=>({...os,setor:normSetor(os.setor)})));
+      if(lote.length<500)break;
+    }
     window.__erimaxSupervisorHistoricoCache=recentes;
     window.__erimaxSupervisorOSConcluidasTotal=Number(contagem.count)||0;
     window.__erimaxSupervisorHistoricoAtualizadoEm=Date.now();
