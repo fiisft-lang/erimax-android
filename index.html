@@ -9546,8 +9546,9 @@ function mudarAba(id,evt,opcoes={}){
   };
   window.__erimaxPerfMostrarBotao=function(){
     const aba=document.getElementById('tab-ordens-servico');
-    if(!aba||!aba.classList.contains('active'))return;
-    let b=document.getElementById('erimaxPerfDiagBtn');if(b)return;
+    let b=document.getElementById('erimaxPerfDiagBtn');
+    if(!aba||!aba.classList.contains('active')){if(b)b.style.display='none';return;}
+    if(b){b.style.display='block';return;}
     b=document.createElement('button');b.id='erimaxPerfDiagBtn';b.type='button';b.textContent='Copiar diagnóstico';
     b.style.cssText='position:fixed;right:12px;bottom:82px;z-index:99999;border:1px solid #b8c5d6;border-radius:18px;background:#17365d;color:#fff;padding:9px 13px;font:600 12px Arial;box-shadow:0 2px 8px #0003';
     b.addEventListener('click',async()=>{
