@@ -9883,7 +9883,7 @@ function aplicarFiltrosHistoricoOS(){
 function concluirRolagemBuscaHistoricoOS(){
   if(!window.__erimaxHistoricoScrollAposBusca)return;
   window.__erimaxHistoricoScrollAposBusca=false;
-  const alvo=document.getElementById('osHistoricoContagem')||document.getElementById('osHistoricoResultado');
+  const alvo=document.getElementById('osHistoricoPaginado');
   if(alvo)alvo.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
 }
 function abrirConsultaHistoricoOS(){
