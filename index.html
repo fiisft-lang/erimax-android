@@ -10190,6 +10190,11 @@ async function carregarDadosSupabaseInterno(){
   popularTecnicosPreventiva();
   if(stError)console.error('Erro ao carregar status dos técnicos:',stError.message);
   STATUS_TECNICOS=st||[];
+  if(MEU_ID){
+    window.__erimaxStatusTurnoInicialCarregado=true;
+    window.__erimaxStatusTurnoInicialErro='';
+    renderStatusTurno();
+  }
   if(MEU_ID==='e978d5b1-9382-41de-be43-549a4e1e081e')carregarPresencas();
 
   // Primeiro pinta a lista operacional. Os históricos são auxiliares e não devem
@@ -10759,10 +10764,38 @@ function renderTecnicos(){
   const principal=document.getElementById('boxTec'),secundario=document.getElementById('boxTec2');
   if(principal)principal.innerHTML=html;if(secundario)secundario.innerHTML=html;
 }
+async function carregarStatusTurnoInicial(userId){
+  if(!userId)return;
+  window.__erimaxStatusTurnoInicialCarregado=false;
+  window.__erimaxStatusTurnoInicialErro='';
+  renderStatusTurno();
+  try{
+    const {data,error}=await _supabase.from('status_tecnicos')
+      .select('user_id,status,turno_ativo,turno_inicio,turno_fim,os_atual_id,atualizado_em')
+      .eq('user_id',userId).maybeSingle();
+    if(error)throw error;
+    if(MEU_ID!==userId)return;
+    const outros=(STATUS_TECNICOS||[]).filter(x=>x.user_id!==userId);
+    STATUS_TECNICOS=[...outros,...(data?[data]:[])];
+    window.__erimaxStatusTurnoInicialCarregado=true;
+    window.__erimaxStatusTurnoInicialErro='';
+    renderStatusTurno();
+  }catch(erro){
+    if(MEU_ID!==userId)return;
+    console.error('Erro ao verificar o expediente inicial:',erro?.message||erro);
+    window.__erimaxStatusTurnoInicialErro=erro?.message||'Falha na consulta';
+    renderStatusTurno();
+  }
+}
 function renderStatusTurno(){
   const box=document.getElementById('boxStatusTurno');
   if(!box)return;
   if(!PERFIL||!['tecnico','operador','gestor'].includes(PERFIL.perfil)){box.innerHTML='';return}
+  if(!window.__erimaxStatusTurnoInicialCarregado){
+    const erro=window.__erimaxStatusTurnoInicialErro;
+    box.innerHTML='<section class="erimax-home-shift" aria-label="Situação do expediente"><div class="erimax-home-shift-top"><div class="erimax-home-shift-identity"><span class="erimax-home-shift-icon" aria-hidden="true">◷</span><div><span class="erimax-home-eyebrow">MEU EXPEDIENTE</span><strong class="erimax-home-shift-state">'+(erro?'VERIFICAÇÃO PENDENTE':'VERIFICANDO...')+'</strong></div></div>'+(erro?'<button class="erimax-home-shift-action" type="button" onclick="carregarStatusTurnoInicial(MEU_ID)">Tentar novamente →</button>':'<button class="erimax-home-shift-action" type="button" disabled>Carregando...</button>')+'</div><p class="erimax-home-shift-help">'+(erro?'Não foi possível consultar seu expediente. Toque para tentar novamente.':'Buscando seu status de expediente...')+'</p></section>';
+    return;
+  }
   const st=STATUS_TECNICOS.find(x=>x.user_id===MEU_ID);
   const ativa=!!(st&&st.turno_ativo);
   const emServico=ehTecnicoAtual()&&chamados.some(c=>c.status==='Em Atendimento'&&c.tecnico===PERFIL.nome);
@@ -13458,6 +13491,12 @@ function renderPresencas(){
 async function iniciarApp(user){
   const {data}=await _supabase.from('perfis').select('*').eq('id',user.id).maybeSingle();
   PERFIL=data||{nome:user.email,perfil:'operador'};MEU_ID=user.id;
+  // Prioriza o cabeçalho do expediente: mostra um estado neutro imediatamente e
+  // consulta somente o registro deste usuário, sem esperar presença ou cadastros.
+  window.__erimaxStatusTurnoInicialCarregado=false;
+  window.__erimaxStatusTurnoInicialErro='';
+  renderStatusTurno();
+  carregarStatusTurnoInicial(MEU_ID);
   const podeVerPresenca=ehGestorPrincipal();
   document.getElementById('tbPresenca').style.display=podeVerPresenca?'':'none';
   await iniciarPresenca();
