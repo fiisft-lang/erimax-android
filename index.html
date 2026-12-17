@@ -8416,6 +8416,11 @@ html body #login .box {
 }
 </style>
 
+<style id="erimax-tempo-parada-os-lista-2026">
+.os-tempo-parada{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0;padding:8px 10px;border:1px solid #f0d6d6;border-radius:9px;background:#fff8f7;color:#9b3e3e;font-size:.75rem}
+.os-tempo-parada small{font-size:.58rem;font-weight:850;letter-spacing:.035em;color:#a65a5a}
+.os-tempo-parada b{font-size:.82rem;font-weight:850;color:#9b3434}
+</style>
 </head>
 <body>
 <header><button id="btnVoltarSistema" type="button" onclick="voltarSistema()" aria-label="Voltar para a tela anterior" style="display:none;align-items:center;gap:7px;min-height:40px;padding:8px 12px;border:1px solid #d6e0e8;border-radius:9px;background:#fff;color:#244e68;font-size:.82rem;font-weight:750;white-space:nowrap">← <span>Voltar</span></button><div class="menu-control"><button id="btnMenuLateral" class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" onclick="alternarMenuLateral()"><span></span><span></span><span></span></button><span class="menu-caption" aria-hidden="true">Menu</span></div><img class="logo" alt="ERIMAX"></header><div id="menuBackdrop" onclick="fecharMenuLateral()" aria-hidden="true"></div>
@@ -9635,6 +9640,7 @@ function iniciarCarregamentoMetricasProgressivo(){
       await aguardarPintura();
       if(!aba.classList.contains('active'))return;
       await carregarHistoricoOSMetricas();
+      await carregarHistoricoReaberturasMetricas();
       if(!aba.classList.contains('active'))return;
       aviso.textContent='Dados históricos carregados. Calculando indicadores e gráficos…';
       await aguardarPintura();
@@ -9739,6 +9745,8 @@ window.__erimaxOSHistoricoCarregado=!!window.__erimaxOSHistoricoCarregado;
 window.__erimaxOSHistoricoPromessa=window.__erimaxOSHistoricoPromessa||null;
 window.__erimaxMetricasOSCache=window.__erimaxMetricasOSCache||null;
 window.__erimaxMetricasOSPromessa=window.__erimaxMetricasOSPromessa||null;
+window.__erimaxReaberturasMetricasCache=window.__erimaxReaberturasMetricasCache||null;
+window.__erimaxReaberturasMetricasPromessa=window.__erimaxReaberturasMetricasPromessa||null;
 async function carregarHistoricoOSMetricas(){
   if(Array.isArray(window.__erimaxMetricasOSCache))return window.__erimaxMetricasOSCache;
   if(window.__erimaxMetricasOSPromessa)return window.__erimaxMetricasOSPromessa;
@@ -9789,6 +9797,12 @@ async function carregarHistoricoOSMetricas(){
   })().finally(()=>{if(window.__erimaxMetricasOSPromessa===promessa)window.__erimaxMetricasOSPromessa=null});
   window.__erimaxMetricasOSPromessa=promessa;
   return promessa;
+}
+async function carregarHistoricoReaberturasMetricas(){
+  if(Array.isArray(window.__erimaxReaberturasMetricasCache))return window.__erimaxReaberturasMetricasCache;
+  if(window.__erimaxReaberturasMetricasPromessa)return window.__erimaxReaberturasMetricasPromessa;
+  const promessa=(async()=>{const pagina=500,registros=[];for(let inicio=0;;inicio+=pagina){const {data,error}=await _supabase.from('historico_reaberturas_os').select('*').order('reaberta_em',{ascending:true}).range(inicio,inicio+pagina-1);if(error)throw error;const lote=Array.isArray(data)?data:[];registros.push(...lote);if(lote.length<pagina)break}window.__erimaxReaberturasMetricasCache=registros;return registros})().finally(()=>{if(window.__erimaxReaberturasMetricasPromessa===promessa)window.__erimaxReaberturasMetricasPromessa=null});
+  window.__erimaxReaberturasMetricasPromessa=promessa;return promessa;
 }
 async function carregarHistoricoOSCompleto(){
   if(window.__erimaxOSHistoricoCarregado)return window.__erimaxOSHistoricoCache;
@@ -10062,6 +10076,8 @@ async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
     box.innerHTML=itens.map(os=>{
       const id=Number(os.id),data=modoAtual==='concluidas'?os.data_conclusao:os.created_at;
       const dataTexto=data?new Date(data).toLocaleString('pt-BR'):'Data não informada';
+      const minutosParadaHistorico=paradaProd(os,null,null,null);
+      const tempoParadaHistorico=Number.isFinite(minutosParadaHistorico)?fmt(Math.max(0,Math.floor(minutosParadaHistorico))):'—';
       const statusClasse=String(os.status||'').replace(/\s+/g,'');
       const status=String(os.status||'');
       const statusNormalizado=status.trim().normalize('NFC').toLocaleLowerCase('pt-BR');
@@ -10098,7 +10114,7 @@ async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
       if(gestor)menu.push('<button type="button" class="btn-action btn-excluir" role="menuitem" onclick="excluirOS('+id+')">🗑️ Excluir definitivamente</button>');
       botoes+='<button type="button" class="btn-action btn-historico os-action-history" onclick="abrirDetalheHistoricoPaginado('+id+')">Histórico</button>';
       botoes+='<details class="os-actions-menu"><summary class="os-actions-more" aria-label="Mais opções da ordem de serviço" title="Mais opções" aria-haspopup="menu"><span aria-hidden="true">⋮</span></summary><div class="os-actions-menu-panel" role="menu">'+(menu.length?menu.join(''):'<span class="os-actions-empty">Nenhuma outra ação disponível</span>')+'</div></details>';
-      return '<article class="os-card" style="margin:8px 0"><div class="os-header"><span class="os-id">'+escaparHtml(nOS(os))+' — '+escaparHtml(os.maquina||'Máquina não informada')+'</span><span class="os-badge status-'+escaparHtml(statusClasse)+'">'+escaparHtml(os.status||'')+'</span></div><p style="font-size:.78rem;color:#64748b">'+escaparHtml(os.setor||'')+' • '+escaparHtml(os.turno||'')+' • '+escaparHtml(dataTexto)+'</p><p style="font-size:.82rem;margin:6px 0"><b>Problema:</b> '+escaparHtml(os.descricao||'Não informado')+'</p><p style="font-size:.78rem;color:#64748b"><b>Responsável:</b> '+escaparHtml(os.tecnico||'Não informado')+' • <b>Prioridade:</b> '+escaparHtml(os.prioridade||'Não informada')+'</p><div class="os-actions">'+botoes+'</div></article>';
+      return '<article class="os-card" style="margin:8px 0"><div class="os-header"><span class="os-id">'+escaparHtml(nOS(os))+' — '+escaparHtml(os.maquina||'Máquina não informada')+'</span><span class="os-badge status-'+escaparHtml(statusClasse)+'">'+escaparHtml(os.status||'')+'</span></div><p style="font-size:.78rem;color:#64748b">'+escaparHtml(os.setor||'')+' • '+escaparHtml(os.turno||'')+' • '+escaparHtml(dataTexto)+'</p><p style="font-size:.82rem;margin:6px 0"><b>Problema:</b> '+escaparHtml(os.descricao||'Não informado')+'</p><p style="font-size:.78rem;color:#64748b"><b>Responsável:</b> '+escaparHtml(os.tecnico||'Não informado')+' • <b>Prioridade:</b> '+escaparHtml(os.prioridade||'Não informada')+'</p><p class="os-tempo-parada"><b>Tempo de máquina parada:</b> '+escaparHtml(tempoParadaHistorico)+'</p><div class="os-actions">'+botoes+'</div></article>';
     }).join('');
     concluirRolagemBuscaHistoricoOS();
     // Em "Todas as O.S.", ao avançar, posiciona a nova página no início da lista.
@@ -11069,6 +11085,7 @@ function filtrarOSAbertasIndicador(tipo){
 }
 
 async function __renderizarChamadosOriginal(destino='listaOS',apenasAbertas=false,apenasPausadas=false){
+  try{await carregarHistoricoReaberturasMetricas()}catch(e){console.warn('Histórico de reaberturas indisponível para o tempo de parada:',e)}
   const __renderSeq=(window.__erimaxRenderSeqOS||(window.__erimaxRenderSeqOS={}));
   const __renderId=__renderSeq[destino]=(Number(__renderSeq[destino])||0)+1;renderTecnicos();renderStatusTurno();if(destino==='listaOS')atualizarResumoDashboardOS();
   const box=document.getElementById(destino),filtro=apenasAbertas?'Abertas':document.getElementById('filtroStatus').value;
@@ -11238,6 +11255,9 @@ async function __renderizarChamadosOriginal(destino='listaOS',apenasAbertas=fals
     if(os.transferencia_para)html+='<p style="margin:6px 0;padding:7px;background:#fff7df;border:1px solid #f2d48a;border-radius:5px;font-size:.78rem;color:#805b00">🔄 Transferência aguardando aceite de <b>'+escaparHtml(os.transferencia_para)+'</b>. A responsabilidade continua com '+escaparHtml(os.tecnico||'o técnico atual')+' até o aceite.</p>';
     if(os.servico_executado)html+='<p style="margin-top:6px;background:#e6f4ea;padding:6px;border-radius:4px;font-size:.8rem;color:#137333"><b>Técnico ('+escaparHtml(os.tecnico||'')+'):</b> "'+escaparHtml(os.servico_executado)+'"</p>';
     if(listaAbertasCompacta)html+='</div></details>';
+    const minutosParadaLista=paradaProd(os,null,null,null);
+    const tempoParadaLista=Number.isFinite(minutosParadaLista)?fmt(Math.max(0,Math.floor(minutosParadaLista))):'—';
+    html+='<div class="os-tempo-parada"><small>TEMPO DE MÁQUINA PARADA</small><b>'+escaparHtml(tempoParadaLista)+'</b></div>';
     html+='<div class="os-actions">'+b+'</div>';
     card.innerHTML=html;
     fragmentoCards.appendChild(card);
@@ -12159,19 +12179,35 @@ function intervalosProdutivosAtribuidosOS(c,periodoInicio,periodoFim,turnoFiltro
   }
   return resultado;
 }
-function paradaProd(c,tn,periodoInicio,periodoFim){
-  const situacao=String(c.situacao_equipamento||'').trim().toLocaleLowerCase('pt-BR');
-  const retomada=c.rodando_em?new Date(c.rodando_em).getTime():NaN;
-  if(situacao!=='parado'&&!Number.isFinite(retomada))return 0;
-  const inicioOriginal=new Date(c.created_at).getTime(),fimOriginal=Number.isFinite(retomada)?retomada:new Date(c.data_conclusao||Date.now()).getTime();
-  const limiteIni=periodoInicio?new Date(periodoInicio).getTime():inicioOriginal;
-  const limiteFim=periodoFim?new Date(periodoFim).getTime():fimOriginal;
-  const ini=Math.max(inicioOriginal,limiteIni),fim=Math.min(fimOriginal,limiteFim);
+function reaberturasDaOS(c){
+  return (window.__erimaxReaberturasMetricasCache||[]).filter(r=>Number(r.os_id)===Number(c.id)&&r.dados_conclusao?.status==='Concluída'&&r.dados_conclusao?.data_conclusao).sort((x,y)=>new Date(x.reaberta_em)-new Date(y.reaberta_em));
+}
+function ciclosAtendimentoOS(c){
+  const eventos=reaberturasDaOS(c),ciclos=[];let inicio=c.data_atendimento||null;
+  eventos.forEach(evento=>{const fim=evento.dados_conclusao?.data_conclusao;if(inicio&&fim&&new Date(fim)>new Date(inicio))ciclos.push({inicio,fim});inicio=evento.reaberta_em||null});
+  const fimAtual=c.data_conclusao||(['Em Atendimento','Pausada'].includes(c.status)?new Date().toISOString():null);
+  if(inicio&&fimAtual&&new Date(fimAtual)>new Date(inicio))ciclos.push({inicio,fim:fimAtual});
+  return ciclos;
+}
+function tempoAtendimentoOS(c){
+  const ciclos=ciclosAtendimentoOS(c);
+  return ciclos.length?ciclos.reduce((t,x)=>t+Math.max(0,(new Date(x.fim)-new Date(x.inicio))/60000),0):(c.data_atendimento&&c.data_conclusao?Math.max(0,(new Date(c.data_conclusao)-new Date(c.data_atendimento))/60000):0);
+}
+function intervalosParadaOS(c){
+  const eventos=reaberturasDaOS(c),intervalos=[];let inicio=c.created_at;
+  eventos.forEach((evento,indice)=>{const d=evento.dados_conclusao||{},situacao=String(d.situacao_equipamento||'parado').trim().toLocaleLowerCase('pt-BR'),liberacao=d.rodando_em||(indice===0&&eventos.length===1?c.rodando_em:null),fim=liberacao||d.data_conclusao;if(inicio&&fim&&(situacao==='parado'||liberacao)&&new Date(fim)>new Date(inicio))intervalos.push({inicio,fim});inicio=evento.reaberta_em||null});
+  const situacaoAtual=String(c.situacao_equipamento||'').trim().toLocaleLowerCase('pt-BR'),fimAtual=c.rodando_em||c.data_conclusao||(['Aberta','Em Atendimento','Pausada'].includes(c.status)?new Date().toISOString():null);
+  if(inicio&&fimAtual&&(situacaoAtual==='parado'||c.rodando_em)&&new Date(fimAtual)>new Date(inicio))intervalos.push({inicio,fim:fimAtual});
+  return intervalos;
+}
+function paradaProdIntervalo(c,tn,periodoInicio,periodoFim){
+  const ini0=new Date(c.created_at).getTime(),fim0=new Date(c.data_conclusao||Date.now()).getTime(),ini=Math.max(ini0,periodoInicio?new Date(periodoInicio).getTime():ini0),fim=Math.min(fim0,periodoFim?new Date(periodoFim).getTime():fim0);
   if(!(fim>ini))return 0;
-  const intervalos=tn
-    ?intervalosProdutivosAtribuidosOS(c,ini,fim,tn)
-    :intervalosProdutivosPeriodo(c.setor,ini,fim,null);
-  return intervalos.reduce((total,p)=>total+(p[1]-p[0])/60000,0);
+  const faixas=tn?intervalosProdutivosAtribuidosOS(c,ini,fim,tn):intervalosProdutivosPeriodo(c.setor,ini,fim,null);
+  return faixas.reduce((t,p)=>t+(p[1]-p[0])/60000,0);
+}
+function paradaProd(c,tn,periodoInicio,periodoFim){
+  return intervalosParadaOS(c).reduce((t,x)=>t+paradaProdIntervalo({...c,created_at:x.inicio,data_conclusao:x.fim,rodando_em:null,situacao_equipamento:'Parado'},tn,periodoInicio,periodoFim),0);
 }
 const charts={};
 const DETALHES_GRAFICOS={};
@@ -12402,8 +12438,8 @@ function abrirDetalheMetrica(tipo){
   box.innerHTML=lista.length?lista.map(itemOS).join(''):'<p>Nenhuma O.S. com parada neste filtro.</p>';
  }else if(tipo==='resposta'||tipo==='mttr'){
   const resp=tipo==='resposta';titulo.textContent=resp?'Tempo de resposta':'MTTR — tempo de reparo';
-  lista=(resp?dados:dadosMTTR).filter(c=>c.data_atendimento&&(!resp?c.data_conclusao:true)&&min(resp?c.created_at:c.data_atendimento,resp?c.data_atendimento:c.data_conclusao)>=0);const g={};
-  lista.forEach(c=>{const n=c.tecnico||'Sem técnico',v=min(resp?c.created_at:c.data_atendimento,resp?c.data_atendimento:c.data_conclusao);if(v>=0){if(!g[n])g[n]={s:0,n:0};g[n].s+=v;g[n].n++}});
+  lista=(resp?dados:dadosMTTR).filter(c=>c.data_atendimento&&(!resp?c.data_conclusao:true)&&(resp?min(c.created_at,c.data_atendimento)>=0:tempoAtendimentoOS(c)>0));const g={};
+  lista.forEach(c=>{const n=c.tecnico||'Sem técnico',v=resp?min(c.created_at,c.data_atendimento):tempoAtendimentoOS(c);if(v>=0){if(!g[n])g[n]={s:0,n:0};g[n].s+=v;g[n].n++}});
   const a=Object.entries(g).map(([n,v])=>[n,v.n?v.s/v.n:0]).sort((x,y)=>y[1]-x[1]);
   cfg={type:'bar',data:{labels:a.map(x=>x[0]),datasets:[{label:'Média em minutos',data:a.map(x=>Math.round(x[1])),backgroundColor:resp?'#2563eb':'#16a34a'}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,title:{display:true,text:'minutos'}}}}};
   explicacao='Média por técnico, calculada a partir dos horários registrados nas O.S.';box.innerHTML=lista.length?ordenarOSRecentes(lista).map(itemOS).join(''):'<p>Nenhuma O.S. com os horários necessários.</p>';
@@ -12589,7 +12625,7 @@ function atualizarMetricasReais(){
     }
     if(c.status==='Concluída'&&c.data_conclusao){const dd=diaLocal(c.data_conclusao);conclDia[dd]=(conclDia[dd]||0)+1;}
   });
-  fConclusao.forEach(c=>{const r=min(c.data_atendimento,c.data_conclusao);if(!(r>=0))return;sRep+=r;nRep++;const chave=chaveMetricaMaq(c.setor,c.maquina,resolverMaquinaIdOS(c)),m=maq[chave]||(maq[chave]={nome:c.maquina,falhas:0,parada:0,sRep:0,nRep:0,reinc:0,setor:c.setor});m.sRep=(m.sRep||0)+r;m.nRep=(m.nRep||0)+1;if(c.tecnico){const t=tec[c.tecnico]||(tec[c.tecnico]={sR:0,nR:0,sP:0,nP:0});t.sP+=r;t.nP++}});
+  fConclusao.forEach(c=>{const r=tempoAtendimentoOS(c);if(!(r>=0))return;sRep+=r;nRep++;const chave=chaveMetricaMaq(c.setor,c.maquina,resolverMaquinaIdOS(c)),m=maq[chave]||(maq[chave]={nome:c.maquina,falhas:0,parada:0,sRep:0,nRep:0,reinc:0,setor:c.setor});m.sRep=(m.sRep||0)+r;m.nRep=(m.nRep||0)+1;if(c.tecnico){const t=tec[c.tecnico]||(tec[c.tecnico]={sR:0,nR:0,sP:0,nP:0});t.sP+=r;t.nP++}});
 
   // Período dos indicadores: a parada é atribuída ao turno/dia em que ocorreu,
   // mesmo quando a O.S. foi aberta no turno ou dia anterior.
@@ -12617,22 +12653,19 @@ function atualizarMetricasReais(){
     if(c.tipo==='Preventiva'||c.status==='Cancelada')return false;
     if(!setoresComHorarioSet.has(c.setor))return false;
     if((st!=='Todos'&&c.setor!==st)||(mq!=='Todas'&&String(resolverMaquinaIdOS(c)||'')!==String(mq))||(tp!=='Todos'&&c.tipo!==tp))return false;
-    const ini=new Date(c.created_at),fim=new Date(c.data_conclusao||Date.now());
-    return fim>pLimiteIni&&ini<pLimiteFim;
+    return intervalosParadaOS(c).some(x=>new Date(x.fim)>pLimiteIni&&new Date(x.inicio)<pLimiteFim);
   });
   // Evita contar duas vezes o mesmo minuto quando há O.S. sobrepostas na mesma máquina.
   // Atribui cada trecho de tempo à O.S. cronologicamente mais antiga.
   const osParada=[];
   const intervalosCobertosPorMaquina=new Map();
-  const fpOrdenadas=fp
-    .filter(c=>String(c.situacao_equipamento||'').trim().toLocaleLowerCase('pt-BR')==='parado'||!!c.rodando_em)
-    .filter(c=>Number.isFinite(new Date(c.created_at).getTime()))
-    .sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
-  fpOrdenadas.forEach(c=>{
+  const fpOrdenadas=fp.flatMap(os=>intervalosParadaOS(os).map(ciclo=>({os,inicio:new Date(ciclo.inicio).getTime(),fim:new Date(ciclo.fim).getTime()})))
+    .filter(x=>Number.isFinite(x.inicio)&&x.fim>x.inicio).sort((a,b)=>a.inicio-b.inicio);
+  fpOrdenadas.forEach(intervalo=>{
+    const c=intervalo.os;
     const chave=chaveMetricaMaq(c.setor,String(c.maquina||'').trim()||'__maquina_nao_informada__',resolverMaquinaIdOS(c));
-    const inicio=new Date(c.created_at).getTime();
-    const retomada=c.rodando_em?new Date(c.rodando_em).getTime():NaN;
-    const fim=Number.isFinite(retomada)?retomada:new Date(c.data_conclusao||Date.now()).getTime();
+    const inicio=Math.max(intervalo.inicio,pLimiteIni.getTime());
+    const fim=Math.min(intervalo.fim,pLimiteFim.getTime());
     if(!(fim>inicio))return;
 
     const cobertos=intervalosCobertosPorMaquina.get(chave)||[];
@@ -12651,7 +12684,7 @@ function atualizarMetricasReais(){
     trechos.forEach(t=>{
       if(t.fim<=t.ini)return;
       const trechoOS={...c,created_at:new Date(t.ini).toISOString(),data_conclusao:new Date(t.fim).toISOString(),rodando_em:null};
-      p+=paradaProd(trechoOS,tnum,pLimiteIni,pLimiteFim);
+      p+=paradaProdIntervalo({...trechoOS,situacao_equipamento:'Parado'},tnum,pLimiteIni,pLimiteFim);
     });
     if(p>0)osParada.push({os:c,parada:p});
 
@@ -12724,7 +12757,7 @@ function atualizarMetricasReais(){
     if(reincidenciasHistorico.has(String(os.id)))info.reinc++;
     metricasPorMaquinaTurno.set(chave,info);
   });
-  fConclusao.forEach(os=>{const idMaquina=resolverMaquinaIdOS(os);if(!idMaquina)return;const chave=chaveMetricaMaq(os.setor,os.maquina,idMaquina),info=metricasPorMaquinaTurno.get(chave)||{falhas:0,sRep:0,nRep:0,reinc:0};const tempo=min(os.data_atendimento,os.data_conclusao);if(tempo>=0){info.sRep+=tempo;info.nRep++}metricasPorMaquinaTurno.set(chave,info)});
+  fConclusao.forEach(os=>{const idMaquina=resolverMaquinaIdOS(os);if(!idMaquina)return;const chave=chaveMetricaMaq(os.setor,os.maquina,idMaquina),info=metricasPorMaquinaTurno.get(chave)||{falhas:0,sRep:0,nRep:0,reinc:0};const tempo=tempoAtendimentoOS(os);if(tempo>=0){info.sRep+=tempo;info.nRep++}metricasPorMaquinaTurno.set(chave,info)});
   const falhasComHorario=OS_MTBF_ATUAL.length;
   const disp=base>0?Math.max(0,Math.min(100,Math.round((1-parada/base)*100))):null;
   const mtbf=falhasComHorario>0&&base>0?Math.max(0,(base-parada)/falhasComHorario):null;
@@ -18004,18 +18037,16 @@ function renderizarComparacaoMaquinas(){
     let somaResp=0,nResp=0,somaMTTR=0,nMTTR=0;
     abertasPeriodo.forEach(os=>{
       if(os.data_atendimento){const v=min(os.created_at,os.data_atendimento);if(v>=0){somaResp+=v;nResp++}}
-      if(os.data_atendimento&&os.data_conclusao){const v=min(os.data_atendimento,os.data_conclusao);if(v>=0){somaMTTR+=v;nMTTR++}}
+      if(os.data_atendimento&&os.data_conclusao){const v=tempoAtendimentoOS(os);if(v>=0){somaMTTR+=v;nMTTR++}}
     });
-    const listaMTTR=abertasPeriodo.filter(os=>os.data_atendimento&&os.data_conclusao&&min(os.data_atendimento,os.data_conclusao)>=0);
+    const listaMTTR=abertasPeriodo.filter(os=>os.data_atendimento&&os.data_conclusao&&tempoAtendimentoOS(os)>0);
     const limiteIni=ini?ini.getTime():-Infinity,limiteFim=fim?Math.min(fim.getTime(),Date.now()):Date.now();
-    const intervalos=todos.filter(os=>{const situacao=String(os.situacao_equipamento||'').trim().toLocaleLowerCase('pt-BR');const retomada=Number.isFinite(new Date(os.rodando_em).getTime());return (situacao==='parado'||retomada)&&Number.isFinite(new Date(os.created_at).getTime())})
-      .map(os=>({os,ini:Math.max(new Date(os.created_at).getTime(),limiteIni),fim:Math.min(new Date(os.rodando_em||os.data_conclusao||Date.now()).getTime(),limiteFim)}))
-      .filter(x=>x.fim>x.ini).sort((a,b)=>a.ini-b.ini);
+    const intervalos=todos.flatMap(os=>intervalosParadaOS(os).map(ciclo=>({os,ini:Math.max(new Date(ciclo.inicio).getTime(),limiteIni),fim:Math.min(new Date(ciclo.fim).getTime(),limiteFim)}))).filter(x=>x.fim>x.ini).sort((a,b)=>a.ini-b.ini);
     let parado=0,unidos=[],listaParadas=[];
     intervalos.forEach(x=>{
       let partes=[{ini:x.ini,fim:x.fim}];
       unidos.forEach(u=>{partes=partes.flatMap(p=>u.fim<=p.ini||u.ini>=p.fim?[p]:[{ini:p.ini,fim:Math.min(p.fim,u.ini)},{ini:Math.max(p.ini,u.fim),fim:p.fim}].filter(z=>z.fim>z.ini))});
-      partes.forEach(p=>{const trecho={...x.os,created_at:new Date(p.ini).toISOString(),data_conclusao:new Date(p.fim).toISOString(),rodando_em:null};const minutosTrecho=paradaProd(trecho,tnum,ini||null,fim?new Date(Math.min(fim.getTime(),Date.now())):null);parado+=minutosTrecho;if(minutosTrecho>0&&!listaParadas.some(os=>String(os.id)===String(x.os.id)))listaParadas.push(x.os)});
+      partes.forEach(p=>{const trecho={...x.os,created_at:new Date(p.ini).toISOString(),data_conclusao:new Date(p.fim).toISOString(),rodando_em:null,situacao_equipamento:'Parado'};const minutosTrecho=paradaProdIntervalo(trecho,tnum,ini||null,fim?new Date(Math.min(fim.getTime(),Date.now())):null);parado+=minutosTrecho;if(minutosTrecho>0&&!listaParadas.some(os=>String(os.id)===String(x.os.id)))listaParadas.push(x.os)});
       unidos=[...unidos,{ini:x.ini,fim:x.fim}].sort((a,b)=>a.ini-b.ini).reduce((acc,v)=>{const last=acc[acc.length-1];if(last&&v.ini<=last.fim)last.fim=Math.max(last.fim,v.fim);else acc.push({...v});return acc},[]);
     });
     const causas={};abertasPeriodo.forEach(os=>{const c=os.causa||'Não informada';causas[c]=(causas[c]||0)+1});
