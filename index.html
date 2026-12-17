@@ -12642,22 +12642,19 @@ function atualizarMetricasReais(){
     if(c.tipo==='Preventiva'||c.status==='Cancelada')return false;
     if(!setoresComHorarioSet.has(c.setor))return false;
     if((st!=='Todos'&&c.setor!==st)||(mq!=='Todas'&&String(resolverMaquinaIdOS(c)||'')!==String(mq))||(tp!=='Todos'&&c.tipo!==tp))return false;
-    const ini=new Date(c.created_at),fim=new Date(c.data_conclusao||Date.now());
-    return fim>pLimiteIni&&ini<pLimiteFim;
+    return intervalosParadaOS(c).some(x=>new Date(x.fim)>pLimiteIni&&new Date(x.inicio)<pLimiteFim);
   });
   // Evita contar duas vezes o mesmo minuto quando há O.S. sobrepostas na mesma máquina.
   // Atribui cada trecho de tempo à O.S. cronologicamente mais antiga.
   const osParada=[];
   const intervalosCobertosPorMaquina=new Map();
-  const fpOrdenadas=fp
-    .filter(c=>String(c.situacao_equipamento||'').trim().toLocaleLowerCase('pt-BR')==='parado'||!!c.rodando_em)
-    .filter(c=>Number.isFinite(new Date(c.created_at).getTime()))
-    .sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
-  fpOrdenadas.forEach(c=>{
+  const fpOrdenadas=fp.flatMap(os=>intervalosParadaOS(os).map(ciclo=>({os,inicio:new Date(ciclo.inicio).getTime(),fim:new Date(ciclo.fim).getTime()})))
+    .filter(x=>Number.isFinite(x.inicio)&&x.fim>x.inicio).sort((a,b)=>a.inicio-b.inicio);
+  fpOrdenadas.forEach(intervalo=>{
+    const c=intervalo.os;
     const chave=chaveMetricaMaq(c.setor,String(c.maquina||'').trim()||'__maquina_nao_informada__',resolverMaquinaIdOS(c));
-    const inicio=new Date(c.created_at).getTime();
-    const retomada=c.rodando_em?new Date(c.rodando_em).getTime():NaN;
-    const fim=Number.isFinite(retomada)?retomada:new Date(c.data_conclusao||Date.now()).getTime();
+    const inicio=Math.max(intervalo.inicio,pLimiteIni.getTime());
+    const fim=Math.min(intervalo.fim,pLimiteFim.getTime());
     if(!(fim>inicio))return;
 
     const cobertos=intervalosCobertosPorMaquina.get(chave)||[];
@@ -12676,7 +12673,7 @@ function atualizarMetricasReais(){
     trechos.forEach(t=>{
       if(t.fim<=t.ini)return;
       const trechoOS={...c,created_at:new Date(t.ini).toISOString(),data_conclusao:new Date(t.fim).toISOString(),rodando_em:null};
-      p+=paradaProd(trechoOS,tnum,pLimiteIni,pLimiteFim);
+      p+=paradaProdIntervalo({...trechoOS,situacao_equipamento:'Parado'},tnum,pLimiteIni,pLimiteFim);
     });
     if(p>0)osParada.push({os:c,parada:p});
 
