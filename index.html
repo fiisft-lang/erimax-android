@@ -9784,17 +9784,22 @@ async function carregarHistoricoOSMetricas(){
         if(lote.length<pagina)break;
       }
     }
-    const reaberturas=[];
+    const reaberturas=[],situacoes=[];
     for(let inicio=0;inicio<registros.length;inicio+=100){
       const ids=registros.slice(inicio,inicio+100).map(os=>Number(os.id));
       if(!ids.length)continue;
-      const resposta=await _supabase.from('historico_reaberturas_os').select('*').in('os_id',ids).order('reaberta_em',{ascending:true});
-      if(resposta.error)throw resposta.error;
-      reaberturas.push(...(resposta.data||[]));
+      const [respReab,respSit]=await Promise.all([
+        _supabase.from('historico_reaberturas_os').select('*').in('os_id',ids).order('reaberta_em',{ascending:true}),
+        _supabase.from('historico_situacao_os').select('*').in('os_id',ids).order('registrado_em',{ascending:true})
+      ]);
+      if(respReab.error)throw respReab.error;
+      if(respSit.error)throw respSit.error;
+      reaberturas.push(...(respReab.data||[]));situacoes.push(...(respSit.data||[]));
     }
-    const porOS=new Map();
+    const porOS=new Map(),situacoesPorOS=new Map();
     reaberturas.forEach(r=>{const k=Number(r.os_id);if(!porOS.has(k))porOS.set(k,[]);porOS.get(k).push(r)});
-    registros.forEach(os=>{os.historico_reaberturas=porOS.get(Number(os.id))||[]});
+    situacoes.forEach(r=>{const k=Number(r.os_id);if(!situacoesPorOS.has(k))situacoesPorOS.set(k,[]);situacoesPorOS.get(k).push(r)});
+    registros.forEach(os=>{os.historico_reaberturas=porOS.get(Number(os.id))||[];os.historico_situacao=situacoesPorOS.get(Number(os.id))||[]});
     window.__erimaxMetricasOSCache=registros;
     return registros;
   })().finally(()=>{if(window.__erimaxMetricasOSPromessa===promessa)window.__erimaxMetricasOSPromessa=null});
@@ -12177,11 +12182,12 @@ function intervalosProdutivosAtribuidosOS(c,periodoInicio,periodoFim,turnoFiltro
 }
 function intervalosParadaOS(c){
   const id=Number(c?.id);
-  const reaberturas=[...(HISTORICO_REABERTURAS_OS||[]),...(Array.isArray(c?.historico_reaberturas)?c.historico_reaberturas:[])]
-    .filter(r=>Number(r.os_id)===id)
-    .sort((a,b)=>new Date(a.reaberta_em||0)-new Date(b.reaberta_em||0));
-  const situacoes=[...(HISTORICO_SITUACAO_OS||[])]
-    .filter(r=>Number(r.os_id)===id&&String(r.situacao||'').trim().toLocaleLowerCase('pt-BR')==='rodando')
+  const mapaReaberturas=new Map();
+  [...(HISTORICO_REABERTURAS_OS||[]),...(Array.isArray(c?.historico_reaberturas)?c.historico_reaberturas:[])].forEach(r=>{if(Number(r.os_id)===id)mapaReaberturas.set(String(r.id??JSON.stringify(r)),r)});
+  const reaberturas=[...mapaReaberturas.values()].sort((a,b)=>new Date(a.reaberta_em||0)-new Date(b.reaberta_em||0));
+  const mapaSituacoes=new Map();
+  [...(HISTORICO_SITUACAO_OS||[]),...(Array.isArray(c?.historico_situacao)?c.historico_situacao:[])].forEach(r=>{if(Number(r.os_id)===id&&String(r.situacao||'').trim().toLocaleLowerCase('pt-BR')==='rodando')mapaSituacoes.set(String(r.id??JSON.stringify(r)),r)});
+  const situacoes=[...mapaSituacoes.values()]
     .map(r=>new Date(r.registrado_em).getTime()).filter(Number.isFinite).sort((a,b)=>a-b);
   const inicioOriginal=new Date(c?.created_at).getTime();
   if(!Number.isFinite(inicioOriginal))return [];
@@ -12685,8 +12691,10 @@ function atualizarMetricasReais(){
     let p=0;
     trechos.forEach(t=>{
       if(t.fim<=t.ini)return;
-      const trechoOS={...c,created_at:new Date(t.ini).toISOString(),data_conclusao:new Date(t.fim).toISOString(),rodando_em:null};
-      p+=paradaProd(trechoOS,tnum,pLimiteIni,pLimiteFim);
+      const ini=Math.max(t.ini,pLimiteIni.getTime()),fim=Math.min(t.fim,pLimiteFim.getTime());
+      if(!(fim>ini))return;
+      const produtivos=tnum?intervalosProdutivosAtribuidosOS(c,ini,fim,tnum):intervalosProdutivosPeriodo(c.setor,ini,fim,null);
+      p+=produtivos.reduce((s,faixa)=>s+(faixa[1]-faixa[0])/60000,0);
     });
     if(p>0)osParada.push({os:c,parada:p});
 
