@@ -16304,14 +16304,32 @@ async function gerarOSPrev(id){
   if(!await erimaxConfirm('Gerar uma nova ordem de serviço para esta preventiva?'))return;
   window.__erimaxPrevGerando.add(String(id));
   try{
+    // Impede uma segunda O.S. enquanto a preventiva já possui serviço pendente.
+    const {data:osAtiva,error:osAtivaError}=await _supabase.from('os').select('id,numero_mes,status')
+      .eq('preventiva_id',p.id).in('status',['Aberta','Em Atendimento','Pausada'])
+      .order('id',{ascending:true}).limit(1).maybeSingle();
+    if(osAtivaError){alert('Não foi possível verificar se já existe O.S. ativa: '+osAtivaError.message);return}
+    if(osAtiva){
+      alert('Esta preventiva já possui a O.S. '+(osAtiva.numero_mes||osAtiva.id)+' ('+osAtiva.status+'). Continue o serviço nessa ordem; não é necessário gerar outra.');
+      return;
+    }
     const h=new Date().getHours(),registros=registrosMaquinasPreventiva(p),maquinas=registros.map(m=>m.nome);
     if(!registros.length||registros.some(m=>!m.id))return alert('Esta preventiva possui máquina sem identificação única. Refaça o vínculo no cadastro antes de gerar a O.S.');
     const maquinaLabel=maquinas.length>1?maquinas.length+' máquinas do setor':(maquinas[0]||p.maquina);
     const maquinasExecucao=maquinas.length>1?registros.map(m=>({maquina_id:Number(m.id),nome:m.nome,prefixo:m.prefixo||null,concluida:false,concluida_em:null})):[];
-    const descricaoOS='Preventiva: '+p.descricao+(maquinas.length>1?'\nMáquinas: '+maquinas.join(', '):'');
+    const descricaoOS='Preventiva: '+p.descricao+(maquinas.length>1?'\\nMáquinas: '+maquinas.join(', '):'');
     const equipeOS=[...new Set((Array.isArray(p.tecnicos_participantes)?p.tecnicos_participantes:[]).filter(x=>typeof x==='string'&&x.trim()).concat(p.tecnico_responsavel||[]))];
     const {error}=await _supabase.from('os').insert([{preventiva_id:p.id,maquina_id:registros.length===1?Number(registros[0].id):null,turno:h<14?'Turno 1':h<22?'Turno 2':'Turno 3',setor:p.setor,maquina:maquinaLabel,maquinas_execucao:maquinasExecucao,tecnicos_participantes:equipeOS,tipo:'Preventiva',prioridade:'Média',descricao:descricaoOS,status:'Aberta',tecnico:p.tecnico_responsavel||null}]);
-    if(error){alert('Não foi possível gerar a O.S.: '+error.message);return}
+    if(error){
+      // O índice único também bloqueia dois aparelhos que tentem gerar ao mesmo tempo.
+      if(error.code==='23505'){
+        const {data:duplicada}=await _supabase.from('os').select('id,numero_mes,status')
+          .eq('preventiva_id',p.id).in('status',['Aberta','Em Atendimento','Pausada'])
+          .order('id',{ascending:true}).limit(1).maybeSingle();
+        if(duplicada){alert('Esta preventiva já possui a O.S. '+(duplicada.numero_mes||duplicada.id)+' ('+duplicada.status+'). Continue o serviço nessa ordem; não foi criada outra.');return}
+      }
+      alert('Não foi possível gerar a O.S.: '+error.message);return;
+    }
     await Promise.all([carregarPreventivas(),carregarDadosSupabase()]);
     alert('O.S. preventiva criada para '+maquinas.length+' máquina(s) em uma única ordem e atribuída a '+(p.tecnico_responsavel||'nenhum técnico')+'. A próxima data será atualizada somente quando a O.S. for concluída.');
   }finally{
