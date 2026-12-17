@@ -9943,6 +9943,7 @@ function atalhoPeriodoHistoricoOS(tipo){
 }
 async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
   const estado=window.__erimaxHistoricoOSConsulta;
+  const avancandoPagina=Number(paginaOuDelta)>0;
   if(modo)estado.modo=modo;
   // Ao escolher Todas, remover filtros anteriores para consultar o histórico inteiro.
   if(modo==='todas'){
@@ -10100,6 +10101,11 @@ async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
       return '<article class="os-card" style="margin:8px 0"><div class="os-header"><span class="os-id">'+escaparHtml(nOS(os))+' — '+escaparHtml(os.maquina||'Máquina não informada')+'</span><span class="os-badge status-'+escaparHtml(statusClasse)+'">'+escaparHtml(os.status||'')+'</span></div><p style="font-size:.78rem;color:#64748b">'+escaparHtml(os.setor||'')+' • '+escaparHtml(os.turno||'')+' • '+escaparHtml(dataTexto)+'</p><p style="font-size:.82rem;margin:6px 0"><b>Problema:</b> '+escaparHtml(os.descricao||'Não informado')+'</p><p style="font-size:.78rem;color:#64748b"><b>Responsável:</b> '+escaparHtml(os.tecnico||'Não informado')+' • <b>Prioridade:</b> '+escaparHtml(os.prioridade||'Não informada')+'</p><div class="os-actions">'+botoes+'</div></article>';
     }).join('');
     concluirRolagemBuscaHistoricoOS();
+    // Em "Todas as O.S.", ao avançar, posiciona a nova página no início da lista.
+    // A navegação para páginas anteriores e os filtros permanecem sem alteração.
+    if(modoAtual==='todas'&&avancandoPagina){
+      requestAnimationFrame(()=>box.scrollIntoView({behavior:'smooth',block:'start'}));
+    }
   }catch(e){
     if(seq!==estado.seq)return;
     console.error('Falha ao consultar histórico paginado de O.S.:',e);
