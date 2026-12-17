@@ -10265,45 +10265,53 @@ function atualizarSituacaoEquipamento(){
 }
 
 async function salvarOS(e){
-  e.preventDefault();
-  const abertoPor=document.getElementById('abertoPor').value.trim();
-  const situacaoSelecionada=document.getElementById('situacaoEquipamento').value;
-  const manutencaoPredial=(document.getElementById('setor')?.value||'').trim()==='Manutenção Predial';
-  const situacaoEquipamento=manutencaoPredial?null:situacaoSelecionada;
-  if(!abertoPor)return alert('Informe o nome de quem está abrindo a O.S.');
-  if(!manutencaoPredial&&!['Parado','Rodando'].includes(situacaoEquipamento))return alert('Selecione se o equipamento está parado ou rodando.');
-  const outroEquipamento=document.getElementById('outroEquipamento').value.trim();
-  if(maquina.value==='__outros__'&&outroEquipamento.length<2)return alert('Descreva qual é o equipamento ou local.');
-  if(!maquina.value)return alert('Selecione uma máquina/equipamento ou a opção Outros.');
-  const maquinaSelecionada=maquina.value==='__outros__'?null:MAQUINAS.find(m=>String(m.id)===String(maquina.value)&&normSetor(m.setor)===normSetor(setor.value));
-  if(maquina.value!=='__outros__'&&!maquinaSelecionada)return alert('A máquina selecionada não é válida. Atualize a lista e escolha novamente pelo código.');
-  const maquinaOS=maquina.value==='__outros__'?'Outros — '+outroEquipamento:maquinaSelecionada.nome;
-  const nova={aberto_por:abertoPor,situacao_equipamento:situacaoEquipamento,turno:turno.value,setor:setor.value,maquina:maquinaOS,maquina_id:maquinaSelecionada?Number(maquinaSelecionada.id):null,tipo:tipo.value,prioridade:prioridade.value,descricao:descricao.value,status:'Aberta',tecnico:null};
-  const fi=foto.files[0];
-  if(fi){const b=await redimensionar(fi),pt=Date.now()+'_'+Math.random().toString(36).slice(2)+'.jpg';
-    const up=await _supabase.storage.from('fotos-os').upload(pt,b,{contentType:'image/jpeg'});
-    if(up.error)return alert('Erro ao enviar a foto: '+up.error.message);
-    nova.foto_url=_supabase.storage.from('fotos-os').getPublicUrl(pt).data.publicUrl}
-  const {data:criada,error}=await _supabase.from('os').insert([nova]).select();
-  if(error){alert('Erro ao abrir OS no Supabase: '+error.message);return}
-  if(criada&&criada[0])mostrarToastOS('✅ O.S. aberta com sucesso!');
-  if(criada&&criada[0]){
-    const idOS=criada[0].id;
-    Promise.allSettled([avisarNovaOS(idOS),avisarNovaOSWeb(idOS)]).then(resultados=>{
-      const nativo=resultados[0].status==='fulfilled'?resultados[0].value:null;
-      const web=resultados[1].status==='fulfilled'?resultados[1].value:null;
-      const nativoOk=!!nativo?.ok&&(!!nativo?.ja_enviado||Number(nativo?.enviados||0)>0);
-      const webOk=!!web?.ok&&(!!web?.ja_enviado||Number(web?.enviados||0)>0);
-      if(!nativoOk&&!webOk)console.warn('A O.S. foi aberta, mas nenhum aviso foi confirmado.',resultados);
-    });
-  }
-  document.getElementById('formOS').reset();
-  alternarOutroEquipamento();
-  atualizarSituacaoEquipamento();
-  if(PERFIL.perfil==='operador'){
-    carregarDadosSupabase();
-  }else{
-    mudarAba('ordens-servico',{currentTarget:tbOrdensServico});
+  // O submit pode disparar mais de uma vez por toque duplo ou eventos repetidos.
+  // O bloqueio é ativado antes da primeira operação assíncrona.
+  if(window.__erimaxSalvandoOS)return;
+  window.__erimaxSalvandoOS=true;
+  try{
+    e.preventDefault();
+    const abertoPor=document.getElementById('abertoPor').value.trim();
+    const situacaoSelecionada=document.getElementById('situacaoEquipamento').value;
+    const manutencaoPredial=(document.getElementById('setor')?.value||'').trim()==='Manutenção Predial';
+    const situacaoEquipamento=manutencaoPredial?null:situacaoSelecionada;
+    if(!abertoPor)return alert('Informe o nome de quem está abrindo a O.S.');
+    if(!manutencaoPredial&&!['Parado','Rodando'].includes(situacaoEquipamento))return alert('Selecione se o equipamento está parado ou rodando.');
+    const outroEquipamento=document.getElementById('outroEquipamento').value.trim();
+    if(maquina.value==='__outros__'&&outroEquipamento.length<2)return alert('Descreva qual é o equipamento ou local.');
+    if(!maquina.value)return alert('Selecione uma máquina/equipamento ou a opção Outros.');
+    const maquinaSelecionada=maquina.value==='__outros__'?null:MAQUINAS.find(m=>String(m.id)===String(maquina.value)&&normSetor(m.setor)===normSetor(setor.value));
+    if(maquina.value!=='__outros__'&&!maquinaSelecionada)return alert('A máquina selecionada não é válida. Atualize a lista e escolha novamente pelo código.');
+    const maquinaOS=maquina.value==='__outros__'?'Outros — '+outroEquipamento:maquinaSelecionada.nome;
+    const nova={aberto_por:abertoPor,situacao_equipamento:situacaoEquipamento,turno:turno.value,setor:setor.value,maquina:maquinaOS,maquina_id:maquinaSelecionada?Number(maquinaSelecionada.id):null,tipo:tipo.value,prioridade:prioridade.value,descricao:descricao.value,status:'Aberta',tecnico:null};
+    const fi=foto.files[0];
+    if(fi){const b=await redimensionar(fi),pt=Date.now()+'_'+Math.random().toString(36).slice(2)+'.jpg';
+      const up=await _supabase.storage.from('fotos-os').upload(pt,b,{contentType:'image/jpeg'});
+      if(up.error)return alert('Erro ao enviar a foto: '+up.error.message);
+      nova.foto_url=_supabase.storage.from('fotos-os').getPublicUrl(pt).data.publicUrl}
+    const {data:criada,error}=await _supabase.from('os').insert([nova]).select();
+    if(error){alert('Erro ao abrir OS no Supabase: '+error.message);return}
+    if(criada&&criada[0])mostrarToastOS('✅ O.S. aberta com sucesso!');
+    if(criada&&criada[0]){
+      const idOS=criada[0].id;
+      Promise.allSettled([avisarNovaOS(idOS),avisarNovaOSWeb(idOS)]).then(resultados=>{
+        const nativo=resultados[0].status==='fulfilled'?resultados[0].value:null;
+        const web=resultados[1].status==='fulfilled'?resultados[1].value:null;
+        const nativoOk=!!nativo?.ok&&(!!nativo?.ja_enviado||Number(nativo?.enviados||0)>0);
+        const webOk=!!web?.ok&&(!!web?.ja_enviado||Number(web?.enviados||0)>0);
+        if(!nativoOk&&!webOk)console.warn('A O.S. foi aberta, mas nenhum aviso foi confirmado.',resultados);
+      });
+    }
+    document.getElementById('formOS').reset();
+    alternarOutroEquipamento();
+    atualizarSituacaoEquipamento();
+    if(PERFIL.perfil==='operador'){
+      carregarDadosSupabase();
+    }else{
+      mudarAba('ordens-servico',{currentTarget:tbOrdensServico});
+    }
+  }finally{
+    window.__erimaxSalvandoOS=false;
   }
 }
 
