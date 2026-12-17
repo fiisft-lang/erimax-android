@@ -12184,7 +12184,7 @@ function tempoAtendimentoOS(c){
 }
 function intervalosParadaOS(c){
   const eventos=reaberturasDaOS(c),intervalos=[];let inicio=c.created_at;
-  eventos.forEach(evento=>{const d=evento.dados_conclusao||{},situacao=String(d.situacao_equipamento||'parado').trim().toLocaleLowerCase('pt-BR'),fim=d.rodando_em||d.data_conclusao;if(inicio&&fim&&(situacao==='parado'||d.rodando_em)&&new Date(fim)>new Date(inicio))intervalos.push({inicio,fim});inicio=evento.reaberta_em||null});
+  eventos.forEach((evento,indice)=>{const d=evento.dados_conclusao||{},situacao=String(d.situacao_equipamento||'parado').trim().toLocaleLowerCase('pt-BR'),liberacao=d.rodando_em||(indice===0&&eventos.length===1?c.rodando_em:null),fim=liberacao||d.data_conclusao;if(inicio&&fim&&(situacao==='parado'||liberacao)&&new Date(fim)>new Date(inicio))intervalos.push({inicio,fim});inicio=evento.reaberta_em||null});
   const situacaoAtual=String(c.situacao_equipamento||'').trim().toLocaleLowerCase('pt-BR'),fimAtual=c.rodando_em||c.data_conclusao||(['Aberta','Em Atendimento','Pausada'].includes(c.status)?new Date().toISOString():null);
   if(inicio&&fimAtual&&(situacaoAtual==='parado'||c.rodando_em)&&new Date(fimAtual)>new Date(inicio))intervalos.push({inicio,fim:fimAtual});
   return intervalos;
@@ -12427,8 +12427,8 @@ function abrirDetalheMetrica(tipo){
   box.innerHTML=lista.length?lista.map(itemOS).join(''):'<p>Nenhuma O.S. com parada neste filtro.</p>';
  }else if(tipo==='resposta'||tipo==='mttr'){
   const resp=tipo==='resposta';titulo.textContent=resp?'Tempo de resposta':'MTTR — tempo de reparo';
-  lista=(resp?dados:dadosMTTR).filter(c=>c.data_atendimento&&(!resp?c.data_conclusao:true)&&min(resp?c.created_at:c.data_atendimento,resp?c.data_atendimento:c.data_conclusao)>=0);const g={};
-  lista.forEach(c=>{const n=c.tecnico||'Sem técnico',v=min(resp?c.created_at:c.data_atendimento,resp?c.data_atendimento:c.data_conclusao);if(v>=0){if(!g[n])g[n]={s:0,n:0};g[n].s+=v;g[n].n++}});
+  lista=(resp?dados:dadosMTTR).filter(c=>c.data_atendimento&&(!resp?c.data_conclusao:true)&&(resp?min(c.created_at,c.data_atendimento)>=0:tempoAtendimentoOS(c)>0));const g={};
+  lista.forEach(c=>{const n=c.tecnico||'Sem técnico',v=resp?min(c.created_at,c.data_atendimento):tempoAtendimentoOS(c);if(v>=0){if(!g[n])g[n]={s:0,n:0};g[n].s+=v;g[n].n++}});
   const a=Object.entries(g).map(([n,v])=>[n,v.n?v.s/v.n:0]).sort((x,y)=>y[1]-x[1]);
   cfg={type:'bar',data:{labels:a.map(x=>x[0]),datasets:[{label:'Média em minutos',data:a.map(x=>Math.round(x[1])),backgroundColor:resp?'#2563eb':'#16a34a'}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,title:{display:true,text:'minutos'}}}}};
   explicacao='Média por técnico, calculada a partir dos horários registrados nas O.S.';box.innerHTML=lista.length?ordenarOSRecentes(lista).map(itemOS).join(''):'<p>Nenhuma O.S. com os horários necessários.</p>';
