@@ -9744,8 +9744,25 @@ async function carregarHistoricoOSMetricas(){
   if(window.__erimaxMetricasOSPromessa)return window.__erimaxMetricasOSPromessa;
   const promessa=(async()=>{
     if(window.__erimaxOSHistoricoCarregado){
-      window.__erimaxMetricasOSCache=window.__erimaxOSHistoricoCache.filter(os=>['Concluída','Cancelada'].includes(String(os.status||'')));
-      return window.__erimaxMetricasOSCache;
+      const registros=window.__erimaxOSHistoricoCache.filter(os=>['Concluída','Cancelada'].includes(String(os.status||'')));
+      const reaberturas=[],situacoes=[];
+      for(let inicio=0;inicio<registros.length;inicio+=100){
+        const ids=registros.slice(inicio,inicio+100).map(os=>Number(os.id));
+        if(!ids.length)continue;
+        const [respReab,respSit]=await Promise.all([
+          _supabase.from('historico_reaberturas_os').select('*').in('os_id',ids).order('reaberta_em',{ascending:true}),
+          _supabase.from('historico_situacao_os').select('*').in('os_id',ids).order('registrado_em',{ascending:true})
+        ]);
+        if(respReab.error)throw respReab.error;
+        if(respSit.error)throw respSit.error;
+        reaberturas.push(...(respReab.data||[]));situacoes.push(...(respSit.data||[]));
+      }
+      const porOS=new Map(),situacoesPorOS=new Map();
+      reaberturas.forEach(r=>{const k=Number(r.os_id);if(!porOS.has(k))porOS.set(k,[]);porOS.get(k).push(r)});
+      situacoes.forEach(r=>{const k=Number(r.os_id);if(!situacoesPorOS.has(k))situacoesPorOS.set(k,[]);situacoesPorOS.get(k).push(r)});
+      registros.forEach(os=>{os.historico_reaberturas=porOS.get(Number(os.id))||[];os.historico_situacao=situacoesPorOS.get(Number(os.id))||[]});
+      window.__erimaxMetricasOSCache=registros;
+      return registros;
     }
     const pagina=500,registros=[];
     // Busca a primeira página junto da contagem exata para evitar uma sequência
