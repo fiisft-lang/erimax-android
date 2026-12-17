@@ -12212,7 +12212,10 @@ function intervalosParadaOS(c){
   const fechamentos=reaberturas.map(r=>r.dados_conclusao?.data_conclusao?new Date(r.dados_conclusao.data_conclusao).getTime():NaN);
   const adicionarCiclo=(inicio,limite)=>{
     if(!Number.isFinite(inicio))return;
-    const liberacao=situacoes.find(ts=>ts>=inicio&&(!Number.isFinite(limite)||ts<=limite));
+    const limiteValido=Number.isFinite(limite)?limite:Infinity;
+    const liberacaoHistorica=situacoes.find(ts=>ts>=inicio&&ts<=limiteValido);
+    const retomadaLegada=c.rodando_em?new Date(c.rodando_em).getTime():NaN;
+    const liberacao=Number.isFinite(liberacaoHistorica)?liberacaoHistorica:(Number.isFinite(retomadaLegada)&&retomadaLegada>=inicio&&retomadaLegada<=limiteValido?retomadaLegada:NaN);
     const fim=Number.isFinite(liberacao)?liberacao:(Number.isFinite(limite)?limite:(['Concluída','Cancelada'].includes(String(c.status||''))&&c.data_conclusao?new Date(c.data_conclusao).getTime():agora));
     if(Number.isFinite(fim)&&fim>inicio)ciclos.push([inicio,fim]);
   };
