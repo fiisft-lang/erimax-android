@@ -8416,6 +8416,11 @@ html body #login .box {
 }
 </style>
 
+<style id="erimax-tempo-parada-os-lista-2026">
+.os-tempo-parada{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0;padding:8px 10px;border:1px solid #f0d6d6;border-radius:9px;background:#fff8f7;color:#9b3e3e;font-size:.75rem}
+.os-tempo-parada small{font-size:.58rem;font-weight:850;letter-spacing:.035em;color:#a65a5a}
+.os-tempo-parada b{font-size:.82rem;font-weight:850;color:#9b3434}
+</style>
 </head>
 <body>
 <header><button id="btnVoltarSistema" type="button" onclick="voltarSistema()" aria-label="Voltar para a tela anterior" style="display:none;align-items:center;gap:7px;min-height:40px;padding:8px 12px;border:1px solid #d6e0e8;border-radius:9px;background:#fff;color:#244e68;font-size:.82rem;font-weight:750;white-space:nowrap">← <span>Voltar</span></button><div class="menu-control"><button id="btnMenuLateral" class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" onclick="alternarMenuLateral()"><span></span><span></span><span></span></button><span class="menu-caption" aria-hidden="true">Menu</span></div><img class="logo" alt="ERIMAX"></header><div id="menuBackdrop" onclick="fecharMenuLateral()" aria-hidden="true"></div>
@@ -10071,6 +10076,8 @@ async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
     box.innerHTML=itens.map(os=>{
       const id=Number(os.id),data=modoAtual==='concluidas'?os.data_conclusao:os.created_at;
       const dataTexto=data?new Date(data).toLocaleString('pt-BR'):'Data não informada';
+      const minutosParadaHistorico=paradaProd(os,null,null,null);
+      const tempoParadaHistorico=Number.isFinite(minutosParadaHistorico)?fmt(Math.max(0,Math.floor(minutosParadaHistorico))):'—';
       const statusClasse=String(os.status||'').replace(/\s+/g,'');
       const status=String(os.status||'');
       const statusNormalizado=status.trim().normalize('NFC').toLocaleLowerCase('pt-BR');
@@ -10107,7 +10114,7 @@ async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
       if(gestor)menu.push('<button type="button" class="btn-action btn-excluir" role="menuitem" onclick="excluirOS('+id+')">🗑️ Excluir definitivamente</button>');
       botoes+='<button type="button" class="btn-action btn-historico os-action-history" onclick="abrirDetalheHistoricoPaginado('+id+')">Histórico</button>';
       botoes+='<details class="os-actions-menu"><summary class="os-actions-more" aria-label="Mais opções da ordem de serviço" title="Mais opções" aria-haspopup="menu"><span aria-hidden="true">⋮</span></summary><div class="os-actions-menu-panel" role="menu">'+(menu.length?menu.join(''):'<span class="os-actions-empty">Nenhuma outra ação disponível</span>')+'</div></details>';
-      return '<article class="os-card" style="margin:8px 0"><div class="os-header"><span class="os-id">'+escaparHtml(nOS(os))+' — '+escaparHtml(os.maquina||'Máquina não informada')+'</span><span class="os-badge status-'+escaparHtml(statusClasse)+'">'+escaparHtml(os.status||'')+'</span></div><p style="font-size:.78rem;color:#64748b">'+escaparHtml(os.setor||'')+' • '+escaparHtml(os.turno||'')+' • '+escaparHtml(dataTexto)+'</p><p style="font-size:.82rem;margin:6px 0"><b>Problema:</b> '+escaparHtml(os.descricao||'Não informado')+'</p><p style="font-size:.78rem;color:#64748b"><b>Responsável:</b> '+escaparHtml(os.tecnico||'Não informado')+' • <b>Prioridade:</b> '+escaparHtml(os.prioridade||'Não informada')+'</p><div class="os-actions">'+botoes+'</div></article>';
+      return '<article class="os-card" style="margin:8px 0"><div class="os-header"><span class="os-id">'+escaparHtml(nOS(os))+' — '+escaparHtml(os.maquina||'Máquina não informada')+'</span><span class="os-badge status-'+escaparHtml(statusClasse)+'">'+escaparHtml(os.status||'')+'</span></div><p style="font-size:.78rem;color:#64748b">'+escaparHtml(os.setor||'')+' • '+escaparHtml(os.turno||'')+' • '+escaparHtml(dataTexto)+'</p><p style="font-size:.82rem;margin:6px 0"><b>Problema:</b> '+escaparHtml(os.descricao||'Não informado')+'</p><p style="font-size:.78rem;color:#64748b"><b>Responsável:</b> '+escaparHtml(os.tecnico||'Não informado')+' • <b>Prioridade:</b> '+escaparHtml(os.prioridade||'Não informada')+'</p><p class="os-tempo-parada"><b>Tempo de máquina parada:</b> '+escaparHtml(tempoParadaHistorico)+'</p><div class="os-actions">'+botoes+'</div></article>';
     }).join('');
     concluirRolagemBuscaHistoricoOS();
     // Em "Todas as O.S.", ao avançar, posiciona a nova página no início da lista.
@@ -11078,6 +11085,7 @@ function filtrarOSAbertasIndicador(tipo){
 }
 
 async function __renderizarChamadosOriginal(destino='listaOS',apenasAbertas=false,apenasPausadas=false){
+  try{await carregarHistoricoReaberturasMetricas()}catch(e){console.warn('Histórico de reaberturas indisponível para o tempo de parada:',e)}
   const __renderSeq=(window.__erimaxRenderSeqOS||(window.__erimaxRenderSeqOS={}));
   const __renderId=__renderSeq[destino]=(Number(__renderSeq[destino])||0)+1;renderTecnicos();renderStatusTurno();if(destino==='listaOS')atualizarResumoDashboardOS();
   const box=document.getElementById(destino),filtro=apenasAbertas?'Abertas':document.getElementById('filtroStatus').value;
@@ -11247,6 +11255,9 @@ async function __renderizarChamadosOriginal(destino='listaOS',apenasAbertas=fals
     if(os.transferencia_para)html+='<p style="margin:6px 0;padding:7px;background:#fff7df;border:1px solid #f2d48a;border-radius:5px;font-size:.78rem;color:#805b00">🔄 Transferência aguardando aceite de <b>'+escaparHtml(os.transferencia_para)+'</b>. A responsabilidade continua com '+escaparHtml(os.tecnico||'o técnico atual')+' até o aceite.</p>';
     if(os.servico_executado)html+='<p style="margin-top:6px;background:#e6f4ea;padding:6px;border-radius:4px;font-size:.8rem;color:#137333"><b>Técnico ('+escaparHtml(os.tecnico||'')+'):</b> "'+escaparHtml(os.servico_executado)+'"</p>';
     if(listaAbertasCompacta)html+='</div></details>';
+    const minutosParadaLista=paradaProd(os,null,null,null);
+    const tempoParadaLista=Number.isFinite(minutosParadaLista)?fmt(Math.max(0,Math.floor(minutosParadaLista))):'—';
+    html+='<div class="os-tempo-parada"><small>TEMPO DE MÁQUINA PARADA</small><b>'+escaparHtml(tempoParadaLista)+'</b></div>';
     html+='<div class="os-actions">'+b+'</div>';
     card.innerHTML=html;
     fragmentoCards.appendChild(card);
