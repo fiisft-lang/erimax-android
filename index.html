@@ -8948,8 +8948,16 @@ function atualizarNavegacaoMobileEriMax(id){
 
 <div id="modal"><div class="box"><h2>Concluir OS</h2>
 <div id="mdCamposConclusao"><div class="form-group"><label for="mdCausa">Causa da falha *</label><select id="mdCausa"></select></div>
-<div class="form-group"><label for="mdPeca">Peça utilizada (opcional)</label><div class="md-peca-autocomplete"><input id="mdPeca" autocomplete="off" aria-autocomplete="list" aria-controls="mdPecaSugestoesVertical" placeholder="Ex.: Correia A35 ou Rolamento 6204"><div id="mdPecaSugestoesVertical" class="md-peca-sugestoes" role="listbox" style="display:none"></div></div><datalist id="almoxSugestoesPecas"></datalist><small style="display:block;color:#64748b;margin-top:4px">Use o nome ou código cadastrado no Almoxarifado. Ao concluir a O.S., a baixa será automática se houver saldo; se não estiver cadastrado ou faltar estoque, o gestor receberá uma pendência.</small></div>
-<div class="form-group"><label for="mdPecaQtd">Quantidade utilizada</label><input id="mdPecaQtd" type="number" min="0.001" step="0.001" value="1"></div>
+<div class="form-group"><label>Peças utilizadas (opcional)</label>
+<div id="mdPecasLista">
+<div class="md-peca-row" style="display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:8px;align-items:end;margin-bottom:9px">
+<div><label for="mdPeca" style="font-size:.75rem">Peça</label><div class="md-peca-autocomplete"><input id="mdPeca" class="md-peca-item" list="almoxSugestoesPecas" autocomplete="off" aria-autocomplete="list" aria-controls="mdPecaSugestoesVertical" placeholder="Ex.: Correia A35 ou Rolamento 6204"><div id="mdPecaSugestoesVertical" class="md-peca-sugestoes" role="listbox" style="display:none"></div></div></div>
+<div><label for="mdPecaQtd" style="font-size:.75rem">Quantidade</label><input id="mdPecaQtd" class="md-peca-qtd" type="number" min="0.001" step="0.001" value="1"></div>
+</div>
+</div>
+<datalist id="almoxSugestoesPecas"></datalist>
+<button type="button" class="btn-submit" style="background:#0f766e;margin:2px 0 8px" onclick="adicionarCampoPecaOS()">＋ Adicionar outra peça</button>
+<small style="display:block;color:#64748b;margin-top:4px">Adicione uma linha para cada peça e informe a quantidade. A baixa de estoque ou a pendência será processada separadamente para cada item ao concluir a O.S.</small></div>
 <div class="form-group"><label for="mdServico">Serviço executado *</label><textarea id="mdServico" rows="3" placeholder="O que foi feito para corrigir?"></textarea></div>
 <div class="form-group"><label>Mecânicos auxiliares (opcional)</label><div id="mdMecanicosAuxiliares" class="md-auxiliares-list"><small style="color:#64748b">Carregando técnicos...</small></div><small style="display:block;color:#64748b;margin-top:5px">Você pode selecionar quantos mecânicos participaram desta manutenção. O técnico responsável continua identificado separadamente.</small></div>
 <details id="mdRodandoDetails" class="os-rodando-details"><summary>▶ Máquina voltou a rodar? Registrar em observação</summary><div class="os-rodando-fields"><input id="mdObsRodando" aria-label="Observação de máquina rodando" type="text" maxlength="500" placeholder="Observação curta (opcional)"><button type="button" class="os-rodando-save" onclick="registrarMaquinaRodandoObservacao()">Registrar e manter O.S. aberta</button></div></details></div>
@@ -11493,10 +11501,37 @@ function tecnicoResponsavelPreventiva(os){
   const equipe=Array.isArray(os.tecnicos_participantes)?os.tecnicos_participantes:[];
   return String(os.tecnico||'')===String(PERFIL.nome||'')||equipe.includes(PERFIL.nome);
 }
+function adicionarCampoPecaOS(){
+  const lista=document.getElementById('mdPecasLista');
+  if(!lista)return;
+  const linha=document.createElement('div');
+  linha.className='md-peca-row';
+  linha.style.cssText='display:grid;grid-template-columns:minmax(0,1fr) 104px auto;gap:8px;align-items:end;margin-bottom:9px';
+  linha.innerHTML='<div><label style="font-size:.75rem">Peça</label><input class="md-peca-item" list="almoxSugestoesPecas" autocomplete="off" placeholder="Nome ou código da peça"></div><div><label style="font-size:.75rem">Quantidade</label><input class="md-peca-qtd" type="number" min="0.001" step="0.001" value="1"></div><button type="button" aria-label="Remover peça" title="Remover peça" style="min-height:42px;padding:0 12px;border:1px solid #efb7b7;border-radius:9px;background:#fff1f1;color:#b42318;font-weight:800" onclick="this.closest(\'.md-peca-row\').remove()">×</button>';
+  lista.appendChild(linha);
+  linha.querySelector('.md-peca-item')?.focus();
+}
+function obterPecasOSModal(){
+  const linhas=[...(document.querySelectorAll('#mdPecasLista .md-peca-row'))];
+  const itens=[];
+  for(const linha of linhas){
+    const nome=String(linha.querySelector('.md-peca-item')?.value||'').trim();
+    const campoQtd=linha.querySelector('.md-peca-qtd');
+    if(!nome)continue;
+    const quantidade=Number(campoQtd?.value||1);
+    if(!Number.isFinite(quantidade)||quantidade<=0){
+      campoQtd?.focus();
+      alert('Informe uma quantidade válida para a peça "'+nome+'".');
+      return null;
+    }
+    itens.push({nome,quantidade});
+  }
+  return itens;
+}
 function concluirOS(id){
   const osResponsavel=chamados.find(c=>Number(c.id)===Number(id));
   if(osResponsavel&&osResponsavel.tipo==='Preventiva'&&(!PERFIL||!ehTecnicoAtual()))return alert('Somente técnicos podem registrar o andamento das máquinas de uma preventiva.');
-  osConcluir=id;mdCausa.value='';mdPeca.value='';mdServico.value='';if(document.getElementById('mdPecaQtd'))document.getElementById('mdPecaQtd').value='1';
+  osConcluir=id;mdCausa.value='';mdPeca.value='';mdServico.value='';if(document.getElementById('mdPecaQtd'))document.getElementById('mdPecaQtd').value='1';document.querySelectorAll('#mdPecasLista .md-peca-row:not(:first-child)').forEach(el=>el.remove());
   mdHora.value=loc(new Date());mdHoraInicial=mdHora.value;mdHora.max=loc(new Date());
   const osAtual=chamados.find(c=>Number(c.id)===Number(id));
   const somenteBaixaPreventiva=!!(osAtual&&osAtual.tipo==='Preventiva'&&PERFIL&&ehTecnicoAtual()&&!tecnicoResponsavelPreventiva(osAtual));
@@ -11760,10 +11795,10 @@ async function confirmarConclusao(){
   const diferenca=Math.abs(agora-fim);
   if(PERFIL&&PERFIL.perfil==='tecnico'&&diferenca>180000)return alert('O técnico pode concluir a O.S. com horário próximo do momento atual. Para corrigir um horário anterior, solicite o ajuste ao gestor.');
   const aj=PERFIL&&PERFIL.perfil==='gestor'&&diferenca>120000?{ajustado_por:PERFIL.nome,ajustado_em:agora.toISOString(),ajuste_obs:'Fechamento informado após o término'}:{};
-  const pecaInformada=mdPeca.value.trim();const pecaQtd=Number(document.getElementById('mdPecaQtd')?.value||1);if(pecaInformada&&(!Number.isFinite(pecaQtd)||pecaQtd<=0))return alert('Informe uma quantidade válida para a peça utilizada.');
+  const materiaisUtilizados=obterPecasOSModal();if(materiaisUtilizados===null)return;const pecaInformada=materiaisUtilizados[0]?.nome||'';const pecaQtd=materiaisUtilizados[0]?.quantidade||1;
   const mecanicosAuxiliares=[...new Set([...document.querySelectorAll('#mdMecanicosAuxiliares .md-auxiliar-check:checked')].map(el=>String(el.value||'').trim()).filter(Boolean))];
   const equipeAutorizadaPreventiva=os0.tipo==='Preventiva'?[...new Set([...(Array.isArray(os0.tecnicos_participantes)?os0.tecnicos_participantes:[]),os0.tecnico].filter(Boolean))]:mecanicosAuxiliares;
-  const atualizacao={status:'Concluída',causa:mdCausa.value,peca:pecaInformada||null,peca_quantidade:pecaInformada?pecaQtd:1,servico_executado:mdServico.value.trim(),mecanico_auxiliar:mecanicosAuxiliares[0]||null,tecnicos_participantes:equipeAutorizadaPreventiva,data_conclusao:fim.toISOString(),...aj};
+  const atualizacao={status:'Concluída',causa:mdCausa.value,peca:pecaInformada||null,peca_quantidade:pecaInformada?pecaQtd:1,materiais_utilizados:materiaisUtilizados,servico_executado:mdServico.value.trim(),mecanico_auxiliar:mecanicosAuxiliares[0]||null,tecnicos_participantes:equipeAutorizadaPreventiva,data_conclusao:fim.toISOString(),...aj};
   if(maquinasExecucao.length)atualizacao.maquinas_execucao=maquinasExecucao;
   // O status no banco é verificado novamente para impedir conclusão duplicada ou fora de sequência.
   const {data:concluida,error}=await _supabase.from('os').update(atualizacao).eq('id',osConcluir).eq('status','Em Atendimento').select('id').maybeSingle();
@@ -11908,7 +11943,7 @@ async function verHistorico(id){
     '<div class="erimax-os-history-status"><span class="os-badge status-'+safe(String(os.status||'').replace(/\s+/g,''))+'">'+safe(os.status||'Sem status')+'</span><span class="erimax-os-pause-total">Tempo acumulado em pausa: <b>'+minutosFmt(totalPausa)+'</b></span></div>'+
     '<h3>Resumo da O.S.</h3><div class="erimax-os-detail-grid">'+detalheHtml+'</div>'+
     '<section class="erimax-os-history-section"><h3>Problema relatado</h3><p>'+safe(os.problema||os.descricao||os.defeito||'Não informado')+'</p></section>'+
-    '<section class="erimax-os-history-section"><h3>Diagnóstico e execução</h3><div class="erimax-os-detail-grid">'+[['Causa',os.causa],['Peça utilizada',os.peca],['Serviço executado',os.servico_executado],['Mecânico auxiliar',os.mecanico_auxiliar]].map(([k,v])=>'<div class="erimax-os-detail-cell"><small>'+safe(k)+'</small><b>'+safe(v)+'</b></div>').join('')+'</div></section>'+
+    '<section class="erimax-os-history-section"><h3>Diagnóstico e execução</h3><div class="erimax-os-detail-grid">'+[['Causa',os.causa],['Peças utilizadas',(Array.isArray(os.materiais_utilizados)&&os.materiais_utilizados.length?os.materiais_utilizados.map(item=>(item.nome||item.material||'Peça')+' × '+(item.quantidade||item.qtd||1)).join(' • '):os.peca)],['Serviço executado',os.servico_executado],['Mecânico auxiliar',os.mecanico_auxiliar]].map(([k,v])=>'<div class="erimax-os-detail-cell"><small>'+safe(k)+'</small><b>'+safe(v)+'</b></div>').join('')+'</div></section>'+
     (os.ajustado_em?'<p class="erimax-os-history-warning">Horário corrigido por '+safe(os.ajustado_por||'Gestor')+' em '+fmtData(os.ajustado_em)+'. Motivo: '+safe(os.ajuste_obs||'Não informado')+'</p>':'')+
     '<section class="erimax-os-history-section"><h3>Histórico de movimentações</h3><div class="erimax-os-timeline">'+eventoHtml+'</div></section>';
   modal.style.display='flex';
