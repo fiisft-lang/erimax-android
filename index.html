@@ -8420,6 +8420,9 @@ html body #login .box {
 .os-tempo-parada{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0;padding:8px 10px;border:1px solid #f0d6d6;border-radius:9px;background:#fff8f7;color:#9b3e3e;font-size:.75rem}
 .os-tempo-parada small{font-size:.58rem;font-weight:850;letter-spacing:.035em;color:#a65a5a}
 .os-tempo-parada b{font-size:.82rem;font-weight:850;color:#9b3434}
+.os-maquina-rodando{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0;padding:8px 10px;border:1px solid #b8dfc5;border-radius:9px;background:#f0faf3;color:#176b3a;font-size:.75rem}
+.os-maquina-rodando small{font-size:.58rem;font-weight:850;letter-spacing:.035em;color:#397c52}
+.os-maquina-rodando b{font-size:.78rem;font-weight:850;color:#176b3a}
 </style>
 </head>
 <body>
@@ -11255,9 +11258,7 @@ async function __renderizarChamadosOriginal(destino='listaOS',apenasAbertas=fals
     if(os.transferencia_para)html+='<p style="margin:6px 0;padding:7px;background:#fff7df;border:1px solid #f2d48a;border-radius:5px;font-size:.78rem;color:#805b00">🔄 Transferência aguardando aceite de <b>'+escaparHtml(os.transferencia_para)+'</b>. A responsabilidade continua com '+escaparHtml(os.tecnico||'o técnico atual')+' até o aceite.</p>';
     if(os.servico_executado)html+='<p style="margin-top:6px;background:#e6f4ea;padding:6px;border-radius:4px;font-size:.8rem;color:#137333"><b>Técnico ('+escaparHtml(os.tecnico||'')+'):</b> "'+escaparHtml(os.servico_executado)+'"</p>';
     if(listaAbertasCompacta)html+='</div></details>';
-    const minutosParadaLista=paradaProd(os,null,null,null);
-    const tempoParadaLista=Number.isFinite(minutosParadaLista)?fmt(Math.max(0,Math.floor(minutosParadaLista))):'—';
-    html+='<div class="os-tempo-parada"><small>TEMPO DE MÁQUINA PARADA</small><b>'+escaparHtml(tempoParadaLista)+'</b></div>';
+    html+=indicadorSituacaoAberturaOS(os);
     html+='<div class="os-actions">'+b+'</div>';
     card.innerHTML=html;
     fragmentoCards.appendChild(card);
@@ -12205,6 +12206,13 @@ function paradaProdIntervalo(c,tn,periodoInicio,periodoFim){
   if(!(fim>ini))return 0;
   const faixas=tn?intervalosProdutivosAtribuidosOS(c,ini,fim,tn):intervalosProdutivosPeriodo(c.setor,ini,fim,null);
   return faixas.reduce((t,p)=>t+(p[1]-p[0])/60000,0);
+}
+function indicadorSituacaoAberturaOS(os){
+  const situacaoInicial=String(os?.situacao_equipamento||'').trim().toLocaleLowerCase('pt-BR');
+  if(situacaoInicial==='rodando')return '<div class="os-maquina-rodando"><small>CONDIÇÃO NA ABERTURA</small><b>▶ MÁQUINA RODANDO NA ABERTURA</b></div>';
+  const minutos=paradaProd(os,null,null,null);
+  const tempo=Number.isFinite(minutos)?fmt(Math.max(0,Math.floor(minutos))):'—';
+  return '<div class="os-tempo-parada"><small>TEMPO DE MÁQUINA PARADA</small><b>'+escaparHtml(tempo)+'</b></div>';
 }
 function paradaProd(c,tn,periodoInicio,periodoFim){
   return intervalosParadaOS(c).reduce((t,x)=>t+paradaProdIntervalo({...c,created_at:x.inicio,data_conclusao:x.fim,rodando_em:null,situacao_equipamento:'Parado'},tn,periodoInicio,periodoFim),0);
