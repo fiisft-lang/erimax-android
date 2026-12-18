@@ -10079,8 +10079,7 @@ async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
     box.innerHTML=itens.map(os=>{
       const id=Number(os.id),data=modoAtual==='concluidas'?os.data_conclusao:os.created_at;
       const dataTexto=data?new Date(data).toLocaleString('pt-BR'):'Data não informada';
-      const minutosParadaHistorico=paradaProd(os,null,null,null);
-      const tempoParadaHistorico=Number.isFinite(minutosParadaHistorico)?fmt(Math.max(0,Math.floor(minutosParadaHistorico))):'—';
+
       const statusClasse=String(os.status||'').replace(/\s+/g,'');
       const status=String(os.status||'');
       const statusNormalizado=status.trim().normalize('NFC').toLocaleLowerCase('pt-BR');
@@ -10117,7 +10116,7 @@ async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
       if(gestor)menu.push('<button type="button" class="btn-action btn-excluir" role="menuitem" onclick="excluirOS('+id+')">🗑️ Excluir definitivamente</button>');
       botoes+='<button type="button" class="btn-action btn-historico os-action-history" onclick="abrirDetalheHistoricoPaginado('+id+')">Histórico</button>';
       botoes+='<details class="os-actions-menu"><summary class="os-actions-more" aria-label="Mais opções da ordem de serviço" title="Mais opções" aria-haspopup="menu"><span aria-hidden="true">⋮</span></summary><div class="os-actions-menu-panel" role="menu">'+(menu.length?menu.join(''):'<span class="os-actions-empty">Nenhuma outra ação disponível</span>')+'</div></details>';
-      return '<article class="os-card" style="margin:8px 0"><div class="os-header"><span class="os-id">'+escaparHtml(nOS(os))+' — '+escaparHtml(os.maquina||'Máquina não informada')+'</span><span class="os-badge status-'+escaparHtml(statusClasse)+'">'+escaparHtml(os.status||'')+'</span></div><p style="font-size:.78rem;color:#64748b">'+escaparHtml(os.setor||'')+' • '+escaparHtml(os.turno||'')+' • '+escaparHtml(dataTexto)+'</p><p style="font-size:.82rem;margin:6px 0"><b>Problema:</b> '+escaparHtml(os.descricao||'Não informado')+'</p><p style="font-size:.78rem;color:#64748b"><b>Responsável:</b> '+escaparHtml(os.tecnico||'Não informado')+' • <b>Prioridade:</b> '+escaparHtml(os.prioridade||'Não informada')+'</p><p class="os-tempo-parada"><b>Tempo de máquina parada:</b> '+escaparHtml(tempoParadaHistorico)+'</p><div class="os-actions">'+botoes+'</div></article>';
+      return '<article class="os-card" style="margin:8px 0"><div class="os-header"><span class="os-id">'+escaparHtml(nOS(os))+' — '+escaparHtml(os.maquina||'Máquina não informada')+'</span><span class="os-badge status-'+escaparHtml(statusClasse)+'">'+escaparHtml(os.status||'')+'</span></div><p style="font-size:.78rem;color:#64748b">'+escaparHtml(os.setor||'')+' • '+escaparHtml(os.turno||'')+' • '+escaparHtml(dataTexto)+'</p><p style="font-size:.82rem;margin:6px 0"><b>Problema:</b> '+escaparHtml(os.descricao||'Não informado')+'</p><p style="font-size:.78rem;color:#64748b"><b>Responsável:</b> '+escaparHtml(os.tecnico||'Não informado')+' • <b>Prioridade:</b> '+escaparHtml(os.prioridade||'Não informada')+'</p>'+indicadorSituacaoAberturaOS(os)+'<div class="os-actions">'+botoes+'</div></article>';
     }).join('');
     concluirRolagemBuscaHistoricoOS();
     // Em "Todas as O.S.", ao avançar, posiciona a nova página no início da lista.
