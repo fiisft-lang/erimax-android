@@ -61,16 +61,21 @@ Deno.serve(async (req: Request) => {
     if (!url || !key || !raw) throw new Error('Configuração do Supabase ou Firebase ausente.')
     const admin = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } })
 
-    // O pg_cron envia o segredo compartilhado armazenado no Vault.
-    // A comparação acontece no banco; o segredo nunca fica no código nem nos logs.
+    // O pg_cron usa o segredo compartilhado armazenado no Vault.
+    // O agendador de contingência do GitHub Actions autentica com a chave
+    // service_role já protegida nos secrets do repositório.
     const schedulerSecret = req.headers.get('x-scheduler-secret') || ''
-    if (!schedulerSecret) return json({ erro: 'Acesso restrito ao agendador.' }, 403)
-    const { data: autorizado, error: authError } = await admin.rpc(
-      'validar_segredo_agendador_preventivas',
-      { p_segredo: schedulerSecret },
-    )
-    if (authError) throw new Error('Falha ao validar autenticação do agendador: ' + authError.message)
-    if (autorizado !== true) return json({ erro: 'Acesso restrito ao agendador.' }, 403)
+    if (schedulerSecret) {
+      const { data: autorizado, error: authError } = await admin.rpc(
+        'validar_segredo_agendador_preventivas',
+        { p_segredo: schedulerSecret },
+      )
+      if (authError) throw new Error('Falha ao validar autenticação do agendador: ' + authError.message)
+      if (autorizado !== true) return json({ erro: 'Acesso restrito ao agendador.' }, 403)
+    } else {
+      const authorization = req.headers.get('authorization') || ''
+      if (authorization !== `Bearer ${key}`) return json({ erro: 'Acesso restrito ao agendador.' }, 403)
+    }
 
     const sa = JSON.parse(raw)
     if (!sa.project_id || !sa.client_email || !sa.private_key) throw new Error('FCM_SERVICE_ACCOUNT inválido.')
