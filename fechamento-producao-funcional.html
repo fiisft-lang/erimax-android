@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EriMax • Fechamento funcional</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><style>
-:root{font-family:Arial,sans-serif;color:#173449;background:#f2f6f9;--navy:#15384f;--teal:#147b83;--line:#dce6ec;--muted:#687d8b}*{box-sizing:border-box}body{margin:0}.wrap{max-width:1250px;margin:auto;padding:18px}.hero{background:linear-gradient(120deg,#12364e,#176d76);color:white;border-radius:18px;padding:24px}.hero h1{margin:8px 0}.hero p{color:#d8e8eb}.panel,.kpi{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;margin:13px 0}.filters,.grid,.two{display:grid;gap:10px}.filters{grid-template-columns:repeat(4,minmax(0,1fr))}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.two{grid-template-columns:1fr 1fr}.field label{display:block;font-size:10px;font-weight:bold;color:var(--muted);margin-bottom:5px}.field input{width:100%;padding:10px;border:1px solid #cbd9e1;border-radius:8px}.btn{border:0;border-radius:8px;background:var(--teal);color:white;padding:10px 13px;font-weight:bold;cursor:pointer;margin:3px}.alt{background:#e8eff3;color:#24475b}.kpi small{font-size:10px;color:var(--muted);font-weight:bold}.kpi strong{display:block;font-size:24px;color:var(--navy);margin:8px 0}.kpi span,.small{font-size:11px;color:var(--muted)}h2{font-size:18px;color:var(--navy);margin:4px 0}h3{font-size:14px;color:var(--navy)}.table{overflow:auto;border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;width:100%;min-width:650px;font-size:12px}th{background:#edf4f6;text-align:left;color:#506978;font-size:10px;padding:10px;white-space:nowrap}td{padding:9px;border-top:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}tr:nth-child(even){background:#fafcfd}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}.tab{border:0;border-radius:20px;padding:9px 12px;background:#e5edf1;color:#476171;font-weight:bold;cursor:pointer}.tab.active{background:#d9eff0;color:#11666d}.pane{display:none}.pane.active{display:block}.empty{padding:18px;border:1px dashed #b8cbd5;border-radius:10px;color:var(--muted);font-size:12px}.barrow{display:grid;grid-template-columns:130px 1fr 38px;gap:8px;align-items:center;margin:9px 0;font-size:11px}.barbg{height:9px;background:#e9eff2;border-radius:10px}.bar{height:9px;background:#16828a;border-radius:10px}.login{max-width:420px;margin:50px auto}.login input{width:100%;padding:11px;border:1px solid #cbd9e1;border-radius:8px;margin:5px 0 12px}.note{background:#fff8e8;border:1px solid #f0dfb3;border-radius:10px;padding:12px;color:#735b23;font-size:12px;line-height:1.5}.hidden{display:none!important}.pareto-row{margin:12px 0;padding-bottom:10px;border-bottom:1px solid var(--line)}.pareto-head{display:flex;justify-content:space-between;gap:12px;font-size:12px;margin-bottom:6px}.pareto-head span{color:var(--muted);font-size:11px;text-align:right}.detail-machine{border:1px solid var(--line);border-radius:9px;padding:10px;margin:8px 0}.detail-machine summary{cursor:pointer;color:var(--navy);font-size:12px}.detail-machine .table{margin-top:10px}@media(max-width:760px){.wrap{padding:10px}.filters,.grid{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.barrow{grid-template-columns:95px 1fr 30px}}@media print{.noprint,.tabs,#login{display:none!important}.pane{display:block!important;break-before:page}.wrap{max-width:none;padding:0}.hero{border-radius:0}}
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#173449;background:#f2f6f9;--navy:#15384f;--teal:#147b83;--line:#dce6ec;--muted:#687d8b}*{box-sizing:border-box}body{margin:0}.wrap{max-width:1250px;margin:auto;padding:18px}.hero{background:linear-gradient(120deg,#12364e,#176d76);color:white;border-radius:18px;padding:24px}.hero h1{margin:8px 0}.hero p{color:#d8e8eb}.panel,.kpi{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;margin:13px 0}.filters,.grid,.two{display:grid;gap:10px}.filters{grid-template-columns:repeat(4,minmax(0,1fr))}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.two{grid-template-columns:1fr 1fr}.field label{display:block;font-size:10px;font-weight:bold;color:var(--muted);margin-bottom:5px}.field input{width:100%;padding:10px;border:1px solid #cbd9e1;border-radius:8px}.btn{border:0;border-radius:8px;background:var(--teal);color:white;padding:10px 13px;font-weight:bold;cursor:pointer;margin:3px}.alt{background:#e8eff3;color:#24475b}.kpi small{font-size:10px;color:var(--muted);font-weight:bold}.kpi strong{display:block;font-size:24px;color:var(--navy);margin:8px 0}.kpi span,.small{font-size:11px;color:var(--muted)}h2{font-size:18px;color:var(--navy);margin:4px 0}h3{font-size:14px;color:var(--navy)}.table{overflow:auto;border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;width:100%;min-width:0;font-size:12px}th{background:#edf4f6;text-align:left;color:#506978;font-size:10px;padding:10px;white-space:nowrap}td{padding:9px;border-top:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}tr:nth-child(even){background:#fafcfd}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}.tab{border:0;border-radius:20px;padding:9px 12px;background:#e5edf1;color:#476171;font-weight:bold;cursor:pointer}.tab.active{background:#d9eff0;color:#11666d}.pane{display:none}.pane.active{display:block}.empty{padding:18px;border:1px dashed #b8cbd5;border-radius:10px;color:var(--muted);font-size:12px}.barrow{display:grid;grid-template-columns:130px 1fr 38px;gap:8px;align-items:center;margin:9px 0;font-size:11px}.barbg{height:9px;background:#e9eff2;border-radius:10px}.bar{height:9px;background:#16828a;border-radius:10px}.login{max-width:420px;margin:50px auto}.login input{width:100%;padding:11px;border:1px solid #cbd9e1;border-radius:8px;margin:5px 0 12px}.note{background:#fff8e8;border:1px solid #f0dfb3;border-radius:10px;padding:12px;color:#735b23;font-size:12px;line-height:1.5}.hidden{display:none!important}.pareto-row{margin:12px 0;padding-bottom:10px;border-bottom:1px solid var(--line)}.pareto-head{display:flex;justify-content:space-between;gap:12px;font-size:12px;margin-bottom:6px}.pareto-head span{color:var(--muted);font-size:11px;text-align:right}.detail-machine{border:1px solid var(--line);border-radius:9px;padding:10px;margin:8px 0}.detail-machine summary{cursor:pointer;color:var(--navy);font-size:12px}.detail-machine .table{margin-top:10px}@media(max-width:760px){.wrap{padding:10px}.filters,.grid{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.barrow{grid-template-columns:95px 1fr 30px}}@media print{.noprint,.tabs,#login{display:none!important}.pane{display:block!important;break-before:page}.wrap{max-width:none;padding:0}.hero{border-radius:0}}
 
 /* Auditoria visual: hierarquia e legibilidade do fechamento */
 .hero{position:relative;overflow:hidden;box-shadow:0 12px 30px rgba(14,52,75,.16);border:1px solid rgba(255,255,255,.12)}
@@ -21,8 +21,7 @@
 @media(max-width:650px){.sector-audit-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.sector-audit-total{text-align:left}.filters{grid-template-columns:1fr 1fr}.tabs{top:0}}
 .sector-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 0}.sector-overview>div{padding:12px;border:1px solid #dce7eb;border-radius:11px;background:#f7fafb;min-width:0}.sector-overview small,.sector-kpis small,.sector-summary-main small,.sector-summary-time small,.machine-row-head small{display:block;color:#6b818d;font-size:9px;font-weight:900;letter-spacing:.06em}.sector-overview b{display:block;margin-top:5px;color:#173f5b;font-size:1.15rem;overflow-wrap:anywhere}.sector-group{margin:12px 0;border:1px solid #d7e3e8;border-radius:13px;background:#fff;overflow:hidden;box-shadow:0 3px 10px rgba(18,55,78,.045)}.sector-group>summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto 18px;align-items:center;gap:12px;padding:14px;cursor:pointer;background:#f5f9fa}.sector-group>summary::-webkit-details-marker{display:none}.sector-summary-main b{display:block;color:#173f5b;font-size:16px;margin:3px 0}.sector-summary-main span,.sector-summary-time span{display:block;color:#718692;font-size:10px}.sector-summary-time{text-align:right}.sector-summary-time strong{display:block;color:#176d76;font-size:1.3rem;margin:3px 0}.sector-chevron{font-size:20px;color:#52717e;transition:transform .15s}.sector-group[open] .sector-chevron{transform:rotate(180deg)}.sector-content{padding:12px}.sector-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.sector-kpis>div{padding:9px;border-radius:9px;background:#f5f8f9;border:1px solid #e3ebee;min-width:0}.sector-kpis b{display:block;color:#173f5b;font-size:1.1rem;margin-top:4px}.sector-subline{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0 6px;color:#607784;font-size:10px}.sector-meter{height:6px;background:#e8eff1;border-radius:20px;overflow:hidden}.sector-meter i{display:block;height:100%;background:#25877e;border-radius:20px}.machine-list-title{display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px;padding-bottom:7px;border-bottom:1px solid #e3ebee;color:#45616e;font-size:10px;font-weight:900;letter-spacing:.07em}.machine-list-title span{padding:3px 8px;border-radius:20px;background:#e8f1f3;color:#315d6a}.machine-row{padding:11px 0;border-bottom:1px solid #edf1f3}.machine-row:last-child{border-bottom:0}.machine-row-head{display:flex;justify-content:space-between;gap:10px;align-items:center}.machine-row-head b{display:block;color:#21485d;font-size:13px;margin-top:3px}.machine-row-time{text-align:right;flex-shrink:0}.machine-row-time strong{display:block;color:#176d76;font-size:1.05rem}.machine-facts{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.machine-facts span{padding:4px 7px;background:#f1f5f6;border-radius:6px;color:#526c78;font-size:9px}.machine-extra{display:flex;gap:12px;flex-wrap:wrap;color:#71828b;font-size:9px}.machine-extra b{color:#405d69}@media(max-width:650px){.sector-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.sector-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.sector-group>summary{grid-template-columns:minmax(0,1fr) auto 14px;padding:11px;gap:7px}.sector-summary-time strong{font-size:1.05rem}.sector-summary-main b{font-size:14px}.sector-content{padding:10px}}
 /* Padrão visual unificado para todas as áreas do fechamento */
-.pane{min-width:0;animation:reportIn .18s ease-out}
-@keyframes reportIn{from{opacity:.72;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.pane{min-width:0}
 .pane>h2{display:flex;align-items:center;gap:10px;margin:8px 0 15px;padding:12px 14px;border:1px solid #d9e6eb;border-left:5px solid #177b80;border-radius:12px;background:linear-gradient(110deg,#fff,#f5f9fa);box-shadow:0 3px 10px rgba(18,55,78,.035);line-height:1.3}
 .pane>p.small{margin:0 0 12px;padding:11px 13px;border:1px solid #dfe9ed;border-radius:10px;background:#f8fbfc;line-height:1.55}
 .pane>.panel,.pane>.two>.panel{margin:12px 0;padding:clamp(13px,2vw,19px);border:1px solid #d9e5ea;border-radius:15px;box-shadow:0 4px 14px rgba(18,55,78,.045)}
@@ -71,19 +70,239 @@
  .pane details:not([open])>:not(summary){display:block!important}
  .pane details:not([open])>summary:after{display:none}
 }
+
+/* ===== Rodada 6 · Fechamento clean, suave e compacto (padrão banco) =====
+   Mesma fonte, paleta, cards e hierarquia do restante do sistema.
+   Sem animação de entrada/cascata/contagem. */
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#132f3d;background:#f2f5f6;--line:#e1eaee;--muted:#5a7180;--faint:#8aa3ae;--petrol:#0e4a5f;--deep:#0b2e3a;--teal:#22666a;--card:#fff;--inner:#f6f9fa;--shadow:0 1px 2px rgba(11,46,58,.04),0 8px 24px rgba(11,46,58,.05)}
+*{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:hidden}
+body{margin:0;background:#f2f5f6;color:#132f3d;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:rgba(14,74,95,.18)}
+.wrap{max-width:1120px;margin:auto;padding:14px 14px 96px}
+button{font-family:inherit;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(14,74,95,.16)}
+.pane{animation:none!important;min-width:0}
+/* Cabeçalho: degradê identidade azul petróleo → verde, igual ao principal */
+.hero{position:relative;overflow:hidden;background:linear-gradient(112deg,#102f45 0%,#17485e 58%,#22666a 100%);border:1px solid rgba(255,255,255,.14);border-radius:18px;box-shadow:0 10px 26px rgba(12,39,56,.16);color:#fff;padding:16px 18px}
+.hero:after{content:"";position:absolute;right:-70px;top:-90px;width:210px;height:210px;border:26px solid rgba(255,255,255,.06);border-radius:50%;pointer-events:none}
+.hero small{color:#b7d6de;font-size:9.5px;font-weight:800;letter-spacing:.13em}
+.hero h1{margin:5px 0 4px;font-size:20px;font-weight:740;letter-spacing:-.02em;color:#fff;line-height:1.2}
+.hero p{margin:0;max-width:720px;color:rgba(255,255,255,.84);font-size:12.5px;line-height:1.5}
+/* Cards e painéis */
+.panel,.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.panel{padding:14px;margin:10px 0}
+.pane>.panel,.pane>.two>.panel{padding:14px;margin:10px 0;border-radius:16px}
+.pane>h2{display:block;margin:14px 2px 10px;padding:0;border:0;background:none;box-shadow:none;font-size:15px;font-weight:730;letter-spacing:-.015em;color:var(--deep)}
+.pane>p.small{margin:0 2px 10px;padding:0;border:0;background:none;font-size:11.5px;line-height:1.55;color:var(--muted)}
+h2{font-size:15px;color:var(--deep)}h3{font-size:13px;color:var(--deep)}
+.pane .panel>h3,.pane .two>.panel>h3{display:block;margin:0 0 10px;padding:0 0 8px;border-bottom:1px solid #edf2f4;font-size:13px;font-weight:700;line-height:1.4}
+.pane .panel>h3:before,.pane .two>.panel>h3:before{display:none}
+.small{font-size:11.5px;color:var(--muted);line-height:1.55}
+#msg{margin:10px 2px 0;font-size:11.5px;color:var(--muted)}
+/* Filtros e botões (sistema de botões atual, sem laranja em massa) */
+.filters{display:grid;grid-template-columns:170px 170px minmax(190px,1fr) auto;gap:10px;align-items:end}
+.field label{display:block;font-size:9.5px;font-weight:800;letter-spacing:.07em;color:var(--muted);margin-bottom:5px}
+.field input,.field select,input:not([type=checkbox]),select,textarea{width:100%;min-height:42px;padding:10px 12px;border:1px solid #d7e2e7;border-radius:12px;background:#fff;color:#132f3d;font-size:13.5px;font-family:inherit}
+input:focus,select:focus,textarea:focus{border-color:var(--petrol);box-shadow:0 0 0 3px rgba(14,74,95,.14);outline:none}
+::placeholder{color:#9db4be;opacity:1}
+.filter-actions{display:flex;flex-wrap:nowrap;gap:8px}
+.btn{min-height:42px;padding:10px 15px;border:1px solid var(--petrol);border-radius:12px;background:var(--petrol);color:#fff;font-size:13px;font-weight:700;letter-spacing:-.01em;box-shadow:0 4px 12px rgba(14,74,95,.18);cursor:pointer;margin:0}
+.btn.alt{background:#fff;border-color:var(--line);color:var(--petrol);box-shadow:0 1px 3px rgba(11,46,58,.05)}
+@media(hover:hover){.btn:hover{background:#14586e}.btn.alt:hover{background:#f2f7f8;border-color:#cfdde3}}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+/* Abas roláveis estilo banco, uma linha, ativa bem clara */
+.tabs{display:flex;flex-wrap:nowrap;gap:7px;overflow-x:auto;overflow-y:hidden;max-width:100%;margin:12px -14px 2px;padding:8px 14px;position:sticky;top:0;z-index:20;background:rgba(242,245,246,.94);backdrop-filter:blur(10px);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;min-height:36px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:#3d5766;font-size:12.5px;font-weight:650;box-shadow:0 1px 3px rgba(11,46,58,.04);cursor:pointer;white-space:nowrap}
+.tab.active{background:linear-gradient(118deg,#102f45 0%,#17485e 58%,#22666a 100%);border-color:#f97316;color:#fff;box-shadow:inset 0 0 0 1px rgba(249,115,22,.55),0 4px 12px rgba(16,47,69,.22)}
+@media(hover:hover){.tab:not(.active):hover{background:#f2f7f8;border-color:#cfdde3}}
+/* KPIs cartão de banco compactos */
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:10px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pane .grid{gap:9px;margin:10px 0}
+.kpi,.pane .kpi{min-width:0;padding:12px;border:1px solid var(--line);border-top:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:var(--shadow)}
+.kpi small{display:block;font-size:9px;font-weight:800;letter-spacing:.06em;line-height:1.35;color:var(--muted)}
+.kpi strong{display:block;margin:5px 0 3px;font-size:19px;font-weight:740;letter-spacing:-.02em;color:var(--deep);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.15}
+.kpi span{display:block;font-size:11px;line-height:1.45;color:var(--muted)}
+#k8{font-size:14.5px;line-height:1.3}
+/* Notas suaves, sem faixa laranja */
+.note{margin:10px 0;padding:11px 13px;border:1px solid var(--line);border-left:1px solid var(--line);border-radius:13px;background:#f7fafb;color:#435c69;font-size:11.5px;line-height:1.6}
+.note b{color:var(--deep)}
+.empty{margin:8px 0;padding:18px 14px;border:1px dashed #cfdde3;border-radius:14px;background:#fbfcfc;color:var(--muted);font-size:12.5px;line-height:1.55;text-align:center}
+/* Barras de proporção finas */
+.barrow{padding:8px 0;border-bottom:1px solid #edf2f4;font-size:12px}
+.barrow:last-child{border-bottom:0}
+.bar-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px}
+.bar-head span{min-width:0;overflow-wrap:anywhere;color:#2c4756}
+.bar-head b{flex:0 0 auto;font-variant-numeric:tabular-nums;color:var(--deep)}
+.barbg{height:5px;background:#e8eff2;border-radius:99px;overflow:hidden}
+.bar{height:5px;background:var(--teal);border-radius:99px}
+.pareto-row{margin:0;padding:9px 0;border-bottom:1px solid #edf2f4}
+.pareto-row:last-child{border-bottom:0}
+.pareto-head{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;margin-bottom:6px}
+.pareto-head b{min-width:0;overflow-wrap:anywhere;color:#2c4756}
+.pareto-head span{flex:0 0 auto;color:var(--muted);font-size:11px;text-align:right;font-variant-numeric:tabular-nums}
+.pareto-row .small{display:block;margin-top:5px;font-size:11px}
+.fx-prop{display:block;width:72px;max-width:100%;height:4px;margin-top:5px;background:#e8eff2;border-radius:99px;overflow:hidden}
+.fx-prop i{display:block;height:100%;background:var(--teal);border-radius:99px}
+/* Tabelas extrato (desktop) */
+.table{margin:6px 0 2px;overflow:visible;border:0;border-radius:0;box-shadow:none}
+table{border-collapse:collapse;width:100%;min-width:0;font-size:12.5px;font-variant-numeric:tabular-nums}
+.pane table{font-size:12.5px}
+th{position:static;background:transparent;text-align:left;color:var(--faint);font-size:9.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);white-space:normal}
+.pane th{background:transparent;padding:8px 10px 8px 0}
+td{padding:9px 10px 9px 0;border:0;border-bottom:1px solid #edf2f4;vertical-align:top;overflow-wrap:anywhere;line-height:1.45;color:#2c4756}
+.pane td{padding:9px 10px 9px 0}
+tr:nth-child(even){background:transparent}
+@media(hover:hover){.pane tbody tr:hover td{background:#f7fafb}}
+td small{color:var(--muted)}
+#p-ordens .table{max-height:none;overflow:visible}
+/* Detalhes / setores / máquinas compactos */
+.pane details:not(.sector-group){margin:8px 0;padding:0;border:1px solid var(--line);border-radius:13px;background:#fff;overflow:hidden}
+.pane details:not(.sector-group)>summary{position:relative;display:flex;align-items:center;gap:8px;min-height:42px;padding:10px 34px 10px 12px;background:#f7fafb;color:#21485d;font-size:12.5px;font-weight:650;line-height:1.4;cursor:pointer;list-style:none}
+.pane details:not(.sector-group)>summary::-webkit-details-marker{display:none}
+.pane details:not(.sector-group)>summary:after{content:"⌄";position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:16px;color:var(--faint)}
+.pane details:not(.sector-group)[open]>summary:after{transform:translateY(-50%) rotate(180deg)}
+.pane details:not(.sector-group)>:not(summary){margin-left:12px;margin-right:12px}
+.detail-machine{border:1px solid var(--line);border-radius:13px;padding:0;margin:8px 0}
+.sector-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:10px 0}
+.sector-overview>div{padding:11px 12px;border:1px solid var(--line);border-radius:13px;background:#f7fafb;min-width:0}
+.sector-overview small,.sector-kpis small,.sector-summary-main small,.sector-summary-time small,.machine-row-head small{display:block;color:var(--muted);font-size:8.5px;font-weight:800;letter-spacing:.06em}
+.sector-overview b{display:block;margin-top:4px;color:var(--deep);font-size:16px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sector-group{margin:9px 0;border:1px solid var(--line);border-radius:15px;background:#fff;overflow:hidden;box-shadow:var(--shadow)}
+.sector-group>summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto 16px;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;background:#fff}
+.sector-group>summary::-webkit-details-marker{display:none}
+.sector-summary-main b{display:block;color:var(--deep);font-size:14px;margin:2px 0}
+.sector-summary-main span,.sector-summary-time span{display:block;color:var(--muted);font-size:10.5px}
+.sector-summary-time{text-align:right}
+.sector-summary-time strong{display:block;color:var(--petrol);font-size:16px;margin:2px 0;font-variant-numeric:tabular-nums}
+.sector-chevron{font-size:16px;color:var(--faint)}
+.sector-group[open] .sector-chevron{transform:rotate(180deg)}
+.sector-content{padding:0 14px 12px;border-top:1px solid #edf2f4}
+.sector-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:11px}
+.sector-kpis>div{padding:9px 10px;border-radius:11px;background:#f7fafb;border:1px solid #e6eef1;min-width:0}
+.sector-kpis b{display:block;color:var(--deep);font-size:15px;margin-top:3px;font-variant-numeric:tabular-nums}
+.sector-subline{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0 6px;color:var(--muted);font-size:10.5px}
+.sector-meter{height:5px;background:#e8eff2;border-radius:99px;overflow:hidden}
+.sector-meter i{display:block;height:100%;background:var(--teal);border-radius:99px}
+.machine-list-title{display:flex;justify-content:space-between;align-items:center;margin:13px 0 4px;padding-bottom:6px;border-bottom:1px solid #edf2f4;color:var(--muted);font-size:9.5px;font-weight:800;letter-spacing:.07em}
+.machine-list-title span{padding:2px 8px;border-radius:99px;background:#eef4f6;color:var(--petrol)}
+.machine-row{padding:10px 0;border-bottom:1px solid #edf2f4}
+.machine-row:last-child{border-bottom:0}
+.machine-row-head{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.machine-row-head b{display:block;color:#21485d;font-size:13px;margin-top:2px;overflow-wrap:anywhere}
+.machine-row-time{text-align:right;flex-shrink:0}
+.machine-row-time strong{display:block;color:var(--petrol);font-size:14.5px;font-variant-numeric:tabular-nums}
+.machine-facts{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0}
+.machine-facts span{padding:3px 8px;background:#f1f5f6;border-radius:99px;color:#526c78;font-size:10px}
+.machine-extra{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:10.5px}
+.machine-extra b{color:#405d69}
+/* Comparar meses: variação discreta pastel */
+.var{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;font-size:10px;font-weight:700;font-variant-numeric:tabular-nums;vertical-align:1px}
+.var-up{background:#e7f4ec;color:#1d7a4a}
+.var-down{background:#fdeeee;color:#b3403a}
+.var-flat{background:#eef2f4;color:#6b818d}
+#p-comparar .filters{grid-template-columns:repeat(3,minmax(0,1fr));margin:10px 0}
+#p-comparar .field{padding:0;border:0;background:none}
+#p-comparar .btn{margin-top:2px}
+/* Histórico e reunião */
+.fx-search{max-width:420px;margin-top:6px}
+#p-reuniao #conclusoes{font-size:13px;line-height:1.6;color:#2c4756}
+#p-reuniao #conclusoes ul{list-style:none;margin:0;padding:0}
+#p-reuniao #conclusoes li{margin:0;padding:10px 2px;border-bottom:1px solid #edf2f4}
+#p-reuniao #conclusoes li:last-child{border-bottom:0}
+#p-reuniao textarea{min-height:110px;resize:vertical;line-height:1.55}
+footer.small{text-align:center;padding:16px;font-size:11px;color:var(--faint)}
+.login{max-width:400px;margin:36px auto;padding:14px}
+.login .panel{padding:18px}
+.login h2{margin:0 0 6px}
+.login input{margin:5px 0 12px}
+.login .btn{width:100%}
+.hidden{display:none!important}
+/* Celular: tabela vira lista extrato, sem rolar pro lado */
+@media(max-width:760px){
+ .wrap{padding:10px 10px 96px}
+ .hero{padding:14px 15px;border-radius:16px}
+ .hero h1{font-size:18px}
+ .hero p{font-size:12px}
+ .panel,.pane>.panel,.pane>.two>.panel{padding:12px;margin:9px 0;border-radius:15px}
+ .filters{grid-template-columns:1fr 1fr;gap:9px}
+ .filters .field-wide{grid-column:1/-1}
+ .filter-actions{grid-column:1/-1}
+ .filter-actions{flex-wrap:wrap}
+ .filter-actions .btn{flex:1 1 44%;padding:10px 8px;font-size:12.5px}
+ .tabs{margin-left:-10px;margin-right:-10px;padding-left:10px;padding-right:10px}
+ .grid,.pane .grid{grid-template-columns:1fr 1fr;gap:8px}
+ .two{grid-template-columns:1fr;gap:0}
+ .kpi,.pane .kpi{padding:11px}
+ .kpi strong{font-size:17px}
+ #k8{font-size:13.5px}
+ .sector-overview,.sector-kpis{grid-template-columns:1fr 1fr}
+ .sector-group>summary{padding:11px 12px;gap:8px}
+ .sector-content{padding:0 12px 10px}
+ .sector-summary-time strong{font-size:14.5px}
+ #p-comparar .filters{grid-template-columns:1fr 1fr}
+ .fx-search{max-width:none}
+ .table{overflow:visible}
+ table,.pane table{display:block;width:100%;min-width:0;font-size:12.5px}
+ thead{display:none}
+ tbody{display:block}
+ tr{display:block;padding:6px 0;border-bottom:1px solid #e6eef1}
+ tr:last-child{border-bottom:0}
+ td,.pane td{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:5px 0;border-bottom:0;text-align:right}
+ td:before{content:attr(data-label);flex:0 1 40%;text-align:left;color:var(--faint);font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;line-height:1.4;padding-top:2px}
+ .fx-val{min-width:0;overflow-wrap:anywhere;text-align:right}
+ .fx-prop{margin-left:auto;width:64px}
+ .pareto-head{flex-wrap:wrap}
+ .pareto-head span{text-align:left}
+}
+@media(prefers-reduced-motion:reduce){.btn:active{transform:none}}
+/* Impressão/PDF: todas as abas expandidas, tabela completa, A4 legível */
+@media print{
+ @page{size:A4;margin:12mm}
+ html,body{background:#fff!important;color:#132f3d!important;overflow:visible}
+ .wrap{max-width:none;padding:0}
+ .noprint,.tabs,#login,.filter-actions,.fx-search{display:none!important}
+ .hero{border-radius:12px;box-shadow:none;padding:14px 16px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .panel,.kpi,.pane .kpi,.sector-group{background:#fff!important;border-color:#cfdde3!important;box-shadow:none;break-inside:avoid}
+ .pane{display:block!important;break-before:page;animation:none!important}
+ #p-resumo{break-before:auto}
+ .pane>h2{color:#0b2e3a!important;margin:10px 0 8px}
+ .grid,.pane .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .two{grid-template-columns:1fr 1fr;gap:10px}
+ .note{background:#f7fafb!important;border-color:#cfdde3!important;color:#435c69!important}
+ .table{overflow:visible}
+ table,.pane table{display:table;width:100%;min-width:0;font-size:9.5px}
+ thead{display:table-header-group}
+ tbody{display:table-row-group}
+ tr{display:table-row;padding:0;border-bottom:0;break-inside:avoid}
+ th{display:table-cell;background:#f2f6f8!important;color:#5a7180!important;padding:6px 7px;border-bottom:1px solid #cfdde3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ td,.pane td{display:table-cell;padding:6px 7px;border-bottom:1px solid #e1eaee;text-align:left;color:#2c4756!important}
+ td:before{content:none}
+ .fx-val{text-align:left}
+ .fx-prop{margin-left:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .bar,.sector-meter i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .pane details:not([open])>:not(summary),details:not([open])>:not(summary){display:block!important}
+ .pane details>summary:after,.sector-chevron{display:none!important}
+ .sector-content{border-top:1px solid #e1eaee}
+ #p-reuniao textarea{border:1px solid #cfdde3!important;background:#fff!important;color:#132f3d!important}
+ footer.small{color:#8aa3ae!important}
+}
 </style></head><body>
 <div id="login" class="wrap login hidden"><section class="panel"><h2>Entrar no EriMax</h2><p class="small">Use o mesmo e-mail e senha do EriMax. A sessão desta prévia é independente e os dados são consultados somente para leitura.</p><label class="small">E-MAIL</label><input id="email" type="email" autocomplete="username"><label class="small">SENHA</label><input id="password" type="password" autocomplete="current-password"><button class="btn" style="width:100%" onclick="login()">Entrar e carregar dados</button><p id="loginError" class="small"></p></section></div>
 <main id="app" class="wrap hidden"><header class="hero"><small>ERIMAX • GESTÃO INDUSTRIAL</small><h1>Fechamento completo da produção</h1><p>Fechamento para reunião com O.S. do período, ranking por técnico, setores, máquinas, falhas, reincidências, paradas e histórico detalhado.</p></header>
-<section class="panel"><div class="filters"><div class="field"><label>DATA INICIAL</label><input id="ini" type="date" value="2026-10-26"></div><div class="field"><label>DATA FINAL</label><input id="fim" type="date" value="2026-11-25"></div><div class="field"><label>LISTA PRINCIPAL</label><select id="base"><option value="abertura">O.S. abertas no período</option><option value="conclusao">O.S. concluídas no período</option></select></div><div><button class="btn" onclick="aplicar()">Aplicar período</button><button class="btn alt" onclick="excel()">Excel</button><button class="btn alt" onclick="exportarPDF()">PDF / Imprimir</button><button class="btn alt" onclick="logout()">Sair</button></div></div><p id="msg" class="small">Conectando…</p></section>
+<section class="panel"><div class="filters"><div class="field"><label>DATA INICIAL</label><input id="ini" type="date" value="2026-10-26"></div><div class="field"><label>DATA FINAL</label><input id="fim" type="date" value="2026-11-25"></div><div class="field field-wide"><label>LISTA PRINCIPAL</label><select id="base"><option value="abertura">O.S. abertas no período</option><option value="conclusao">O.S. concluídas no período</option></select></div><div class="filter-actions"><button class="btn" onclick="aplicar()">Aplicar período</button><button class="btn alt" onclick="excel()">Exportar Excel</button><button class="btn alt" onclick="exportarPDF()">Gerar PDF</button><button class="btn alt" onclick="logout()">Sair</button></div></div><p id="msg" class="small">Conectando…</p></section>
 <nav class="tabs noprint"><button class="tab active" data-id="resumo">Resumo</button><button class="tab" data-id="tecnicos">Técnicos</button><button class="tab" data-id="setores">Setores e máquinas</button><button class="tab" data-id="falhas">Falhas</button><button class="tab" data-id="paradas">Paradas e pausas</button><button class="tab" data-id="ordens">Histórico O.S.</button><button class="tab" data-id="comparar">Comparar meses</button><button class="tab" data-id="reuniao">Reunião</button></nav>
 <section id="p-resumo" class="pane active"><h2>01 • Resumo executivo</h2><div class="note"><b>Confiabilidade dos indicadores:</b> os tempos são calculados em todos os turnos ativos do setor, desde a abertura até o retorno registrado ou a conclusão quando a situação permanece Parado. O relatório separa a soma das O.S. do tempo único por máquina, descontando minutos simultâneos entre ordens. Também inclui O.S. abertas antes do período quando a parada atravessa o recorte. Não captura eventual parada anterior à abertura; feriados confirmados sem produção são excluídos do cálculo; outros feriados sem exceção cadastrada geram alerta para conferência.</div><div class="grid"><article class="kpi"><small>O.S. ABERTAS NO PERÍODO</small><strong id="k1">—</strong><span>Data de abertura</span></article><article class="kpi"><small>O.S. FECHADAS NO PERÍODO</small><strong id="k2">—</strong><span>Data de conclusão</span></article><article class="kpi"><small>PENDENTES ENTRE AS ABERTAS</small><strong id="k3">—</strong><span>Não concluídas / canceladas</span></article><article class="kpi"><small>PARADA NA PRODUÇÃO (HORÁRIO PRODUTIVO)</small><strong id="k4">—</strong><span id="k4s">Tempo calculado desde a abertura, dentro do horário de produção</span></article><article class="kpi"><small>RESPOSTA MÉDIA</small><strong id="k5">—</strong><span>Abertura até atendimento</span></article><article class="kpi"><small>REPARO MÉDIO</small><strong id="k6">—</strong><span>Atendimento até conclusão</span></article><article class="kpi"><small>MAIOR REPARO</small><strong id="k7">—</strong><span>O.S. fechada no período</span></article><article class="kpi"><small>CAUSA MAIS FREQUENTE</small><strong id="k8">—</strong><span id="k8s"></span></article></div><section class="panel"><h3>Qualidade dos registros do período</h3><p class="small">Mostra campos importantes que estão ausentes nas O.S. abertas no período. Esses registros reduzem a precisão de alguns indicadores e devem ser conferidos.</p><div class="grid"><article class="kpi"><small>SEM TÉCNICO</small><strong id="qSemTec">—</strong><span>Responsável não informado</span></article><article class="kpi"><small>SEM CAUSA</small><strong id="qSemCausa">—</strong><span>Falha sem classificação</span></article><article class="kpi"><small>SEM SITUAÇÃO DO EQUIPAMENTO</small><strong id="qSemSit">—</strong><span>Não permite calcular parada</span></article><article class="kpi"><small>SEM ID DA MÁQUINA</small><strong id="qSemId">—</strong><span id="qIdRecoverable">Conferir vínculo único, nome duplicado ou máquina sem cadastro</span></article></div></section><div class="two"><section class="panel"><h3>O.S. por situação</h3><div id="statusBars"></div></section><section class="panel"><h3>Dias com mais aberturas</h3><div id="dayBars"></div></section></div></section>
 <section id="p-tecnicos" class="pane"><h2>02 • Ranking de O.S. fechadas por técnico</h2><section class="panel"><h3>Responsável principal — sem duplicar O.S.</h3><div id="rank"></div></section><section class="panel"><h3>Participação dos auxiliares / equipe</h3><p class="small">Uma O.S. conta uma vez por técnico participante; este quadro não é somado ao ranking de responsáveis.</p><div id="rankEquipe"></div></section><section class="panel"><h3>O.S. fechadas por técnico</h3><div id="tecDetalhe"></div></section></section>
 <section id="p-setores" class="pane"><h2>03 • Comparativo por setor e máquina</h2><section class="panel"><h3>Setores e máquinas — visão organizada</h3><p class="small">Resumo por setor com as respectivas máquinas agrupadas logo abaixo. Toque no setor para abrir ou recolher os detalhes.</p><div id="setores"></div><div id="maquinas" class="hidden"></div></section></section>
 <section id="p-falhas" class="pane"><h2>04 • Análise de falhas, máquinas e reincidências</h2><p class="small">Análise baseada nas O.S. da lista principal e no período selecionado. Causas genéricas ou não informadas não são consideradas reincidências específicas.</p><div class="grid"><article class="kpi"><small>MÁQUINAS COM O.S.</small><strong id="fMaq">—</strong><span>Equipamentos distintos no recorte</span></article><article class="kpi"><small>CAUSAS ESPECÍFICAS</small><strong id="fCausas">—</strong><span>Causas distintas registradas</span></article><article class="kpi"><small>GRUPOS REINCIDENTES</small><strong id="fReinc">—</strong><span>Mesma máquina + mesma causa</span></article><article class="kpi"><small>PARADA NA PRODUÇÃO</small><strong id="fTempo">—</strong><span>O.S. com situação Parado ou retorno registrado</span></article></div><div class="two"><section class="panel"><h3>Ranking de causas (Pareto)</h3><div id="causas"></div></section><section class="panel"><h3>Máquinas com mais O.S.</h3><div id="maqFalhas"></div></section></div><section class="panel"><h3>Máquinas com maior parada na produção</h3><div id="maqTempo"></div></section><section class="panel"><h3>Reincidências — mesma máquina e mesma causa</h3><p class="small">Uma reincidência específica é contabilizada quando a mesma máquina apresenta a mesma causa em mais de uma O.S. Categorias genéricas como “Ajuste / regulagem”, “Outra” e “Não informada” continuam no Pareto, mas não entram como defeitos reincidentes.</p><div id="reinc"></div></section><section class="panel"><h3>Detalhamento por máquina e causa</h3><div id="detFalhas"></div></section></section>
 <section id="p-paradas" class="pane"><h2>05 • Parada na produção e pausas do atendimento</h2><div class="note"><b>Critério de cálculo:</b> o relatório replica o cálculo de parada do EriMax: considera a situação do equipamento, o horário de retorno quando registrado, a conclusão quando a situação permanece Parado e a grade de produção do setor. Conta somente minutos dentro de todos os turnos produtivos cadastrados, respeitando dias, feriados/exceções e intervalos. Turnos sobrepostos são unidos para não duplicar minutos. A soma das O.S. é apresentada separada do tempo único por máquina. O tempo começa na abertura da O.S.; eventual parada anterior ao registro não é capturada. Pausas do atendimento técnico continuam separadas.</div><section class="panel"><h3>Ranking de máquinas por parada na produção</h3><div id="paradas"></div></section><section class="panel"><h3>Histórico de pausas da O.S.</h3><div id="pausas"></div></section><section class="panel"><div id="movimentos"></div></section></section>
-<section id="p-ordens" class="pane"><h2>06 • Histórico detalhado das O.S.</h2><section class="panel"><label class="small">BUSCAR POR NÚMERO, TÉCNICO, SETOR, MÁQUINA OU CAUSA</label><input id="busca" oninput="renderOrdens()" style="padding:10px;width:100%;max-width:400px;border:1px solid #cbd9e1;border-radius:8px"><div id="ordens" style="margin-top:12px"></div></section></section>
-<section id="p-comparar" class="pane"><h2>07 • Comparação de meses</h2><section class="panel"><p class="small">Selecione de 2 a 6 meses para comparar. Esta análise é separada do fechamento principal.</p><div class="filters" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="field">MÊS 1<input type="month" id="m1"></div><div class="field">MÊS 2<input type="month" id="m2"></div><div class="field">MÊS 3<input type="month" id="m3"></div><div class="field">MÊS 4<input type="month" id="m4"></div><div class="field">MÊS 5<input type="month" id="m5"></div><div class="field">MÊS 6<input type="month" id="m6"></div></div><button class="btn" onclick="comparar()">Comparar</button><div id="comparativo" style="margin-top:12px"></div></section></section>
-<section id="p-reuniao" class="pane"><h2>08 • Conclusões para a reunião</h2><section class="panel"><div id="conclusoes"></div></section><section class="panel"><h3>Anotações da reunião</h3><textarea style="width:100%;min-height:130px;padding:10px;border:1px solid #cbd9e1;border-radius:8px" placeholder="Decisões, responsáveis e prazos…"></textarea><p class="small">Anotações locais desta sessão; não são gravadas no sistema.</p></section></section>
+<section id="p-ordens" class="pane"><h2>06 • Histórico detalhado das O.S.</h2><section class="panel"><label class="small">BUSCAR POR NÚMERO, TÉCNICO, SETOR, MÁQUINA OU CAUSA</label><input id="busca" class="fx-search" oninput="renderOrdens()" placeholder="Ex.: 710, Flowpack 7, Felipe…"><div id="ordens" style="margin-top:12px"></div></section></section>
+<section id="p-comparar" class="pane"><h2>07 • Comparação de meses</h2><section class="panel"><p class="small">Selecione de 2 a 6 meses para comparar. Esta análise é separada do fechamento principal.</p><div class="filters"><div class="field"><label>MÊS 1</label><input type="month" id="m1"></div><div class="field"><label>MÊS 2</label><input type="month" id="m2"></div><div class="field"><label>MÊS 3</label><input type="month" id="m3"></div><div class="field"><label>MÊS 4</label><input type="month" id="m4"></div><div class="field"><label>MÊS 5</label><input type="month" id="m5"></div><div class="field"><label>MÊS 6</label><input type="month" id="m6"></div></div><button class="btn" onclick="comparar()">Comparar</button><div id="comparativo" style="margin-top:12px"></div></section></section>
+<section id="p-reuniao" class="pane"><h2>08 • Conclusões para a reunião</h2><section class="panel"><div id="conclusoes"></div></section><section class="panel"><h3>Anotações da reunião</h3><textarea placeholder="Decisões, responsáveis e prazos…"></textarea><p class="small">Anotações locais desta sessão; não são gravadas no sistema.</p></section></section>
 <footer class="small" style="text-align:center;padding:20px">EriMax • Fechamento da produção • Consulta somente leitura</footer></main>
 <script>
 const sb=window.supabase.createClient('https://qzjbpvgedfpmfnxsvqhu.supabase.co','sb_publishable_XS5p0uKR2FjCSWGQ-NBcTQ_EPTWqvZz');let OS=[],P=[],S=[],T=[],MAQUINAS=[],TURNOS_CFG={},HORARIOS_SEMANAIS={},EXCECOES_HORARIO={},V={open:[],closed:[],base:[]},LIMITS_REACHED=[];
@@ -92,7 +311,7 @@ async function login(){let{error}=await sb.auth.signInWithPassword({email:$('ema
 async function logout(){await sb.auth.signOut();$('app').classList.add('hidden');$('login').classList.remove('hidden')}
 async function allRows(t,order='id'){let out=[],from=0;for(;;){let query=sb.from(t).select('*');if(order)query=query.order(order,{ascending:true});let{data,error}=await query.range(from,from+999);if(error)throw Error(t+': '+error.message);out.push(...data);if(data.length<1000)break;from+=1000;if(from>50000){LIMITS_REACHED.push(t);break}}return out}
 async function init(){LIMITS_REACHED=[];let{data:{user}}=await sb.auth.getUser();if(!user){$('login').classList.remove('hidden');$('app').classList.add('hidden');return}$('login').classList.add('hidden');$('app').classList.remove('hidden');$('msg').textContent='Carregando registros em modo somente leitura…';try{let [o,p,s,t,turnos,semanais,excecoes,maquinas]=await Promise.all([allRows('os'),allRows('historico_pausas_os'),allRows('historico_situacao_os'),allRows('historico_transferencias_os'),allRows('setores_turnos',null),allRows('setores_horarios_semanais',null),allRows('setores_horarios_excecoes',null),allRows('maquinas')]);OS=o.filter(x=>!isPrev(x));P=p;S=s;T=t;MAQUINAS=maquinas;TURNOS_CFG={};turnos.forEach(r=>(TURNOS_CFG[normSetor(r.setor)]||(TURNOS_CFG[normSetor(r.setor)]=[])).push({...r,setor:normSetor(r.setor)}));HORARIOS_SEMANAIS={};semanais.forEach(r=>(HORARIOS_SEMANAIS[normSetor(r.setor)]||(HORARIOS_SEMANAIS[normSetor(r.setor)]=[])).push({...r,setor:normSetor(r.setor)}));EXCECOES_HORARIO={};excecoes.forEach(r=>EXCECOES_HORARIO[normSetor(r.setor)+'|'+r.data_excecao]={...r,setor:normSetor(r.setor)});$('msg').textContent='Carregado: '+OS.length+' O.S., '+P.length+' pausas, '+S.length+' mudanças de situação, '+T.length+' transferências e horários de produção por setor. '+new Date().toLocaleString('pt-BR');aplicar()}catch(e){$('msg').textContent='Erro ao carregar dados: '+e.message}}
-function tbl(h,rows){return rows.length?'<div class="table"><table><thead><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<div class="empty">Nenhum registro encontrado.</div>'}
+function tbl(h,rows){return rows.length?'<div class="table"><table><thead><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((x,i)=>'<td data-label="'+String(h[i]||'').replace(/"/g,'&quot;')+'"><span class="fx-val">'+x+'</span></td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<div class="empty">Nenhum registro encontrado.</div>'}
 function group(a,f){let m=new Map();a.forEach(x=>m.set(f(x),(m.get(f(x))||[]).concat(x)));return m}
 function avg(a){a=a.filter(x=>x!=null);return a.length?a.reduce((s,x)=>s+x,0)/a.length:null}
 function retornoRegistrado(o){const eventos=S.filter(x=>String(x.os_id)===String(o.id)).sort((a,b)=>new Date(a.registrado_em)-new Date(b.registrado_em));if(eventos.length){const ultimo=eventos[eventos.length-1];return String(ultimo.situacao||'').trim().toLowerCase()==='rodando'?ultimo.registrado_em:null}return String(o.situacao_equipamento||'').trim().toLowerCase()==='rodando'&&o.rodando_em?o.rodando_em:null}
@@ -154,11 +373,11 @@ function alertasFeriados(){
  }
  return avisos;
 }
-function bar(id,items){if(!items.length){$(id).innerHTML='<div class="empty">Sem registros no período.</div>';return}let max=Math.max(...items.map(x=>x[1]),1);$(id).innerHTML=items.slice(0,10).map(x=>'<div class="barrow"><span>'+esc(x[0])+'</span><div class="barbg"><div class="bar" style="width:'+Math.max(2,x[1]/max*100)+'%"></div></div><b>'+x[1]+'</b></div>').join('')}
+function bar(id,items){if(!items.length){$(id).innerHTML='<div class="empty">Sem registros no período.</div>';return}let max=Math.max(...items.map(x=>x[1]),1);$(id).innerHTML=items.slice(0,10).map(x=>'<div class="barrow"><div class="bar-head"><span>'+esc(x[0])+'</span><b>'+x[1]+'</b></div><div class="barbg"><div class="bar" style="width:'+Math.max(2,x[1]/max*100)+'%"></div></div></div>').join('')}
 function aplicar(){let a=$('ini').value,b=$('fim').value;if(!a||!b||a>b){$('msg').textContent='Período inválido. Confira as datas.';return}let open=OS.filter(o=>inRange(o.created_at,a,b)),closed=OS.filter(o=>o.status==='Concluída'&&inRange(o.data_conclusao,a,b));V={open,closed,base:$('base').value==='conclusao'?closed:open};$('msg').textContent='Período '+a.split('-').reverse().join('/')+' até '+b.split('-').reverse().join('/')+' • '+open.length+' abertas no período • '+closed.length+' concluídas no período.'+(LIMITS_REACHED.length?' ⚠️ Limite preventivo de leitura atingido em '+[...new Set(LIMITS_REACHED)].join(', ')+'. A completude desses dados não está garantida.':'');render()}
 function render(){let{open,closed}=V,pending=open.filter(o=>!['Concluída','Cancelada'].includes(o.status)),paradas=paradasNoPeriodo(),geralParada=resumoParada(OS),resp=open.map(o=>diff(o.created_at,o.data_atendimento)),repair=closed.map(o=>diff(o.data_atendimento,o.data_conclusao)),causes=[...group(open,o=>o.causa||'Não informada')].map(([k,v])=>[k,v.length]).sort((a,b)=>b[1]-a[1]);$('k1').textContent=open.length;$('k2').textContent=closed.length;$('k3').textContent=pending.length;$('k4').textContent=dur(geralParada.total);$('k4s').textContent=paradas.length+' O.S. com parada positiva no período • soma por O.S.';$('k5').textContent=dur(avg(resp));$('k6').textContent=dur(avg(repair));$('k7').textContent=dur(repair.length?Math.max(...repair.filter(x=>x!=null)):null);$('k8').textContent=causes[0]?.[0]||'—';$('k8s').textContent=causes[0]?.[1]+' O.S.'||'';$('qSemTec').textContent=open.filter(o=>!String(o.tecnico||'').trim()).length;$('qSemCausa').textContent=open.filter(o=>!String(o.causa||'').trim()).length;$('qSemSit').textContent=open.filter(o=>!String(o.situacao_equipamento||'').trim()).length;$('qSemId').textContent=open.filter(o=>!o.maquina_id).length;const semId=open.filter(o=>!o.maquina_id),vinculoUnico=semId.filter(o=>machineMatches(o).length===1).length,nomeDuplicado=semId.filter(o=>machineMatches(o).length>1).length,semCadastro=semId.length-vinculoUnico-nomeDuplicado;$('qIdRecoverable').textContent=vinculoUnico+' vínculos únicos • '+nomeDuplicado+' nomes duplicados • '+semCadastro+' sem cadastro';bar('statusBars',[...group(open,o=>o.status||'Sem status')].map(([k,v])=>[k,v.length]).sort((a,b)=>b[1]-a[1]));bar('dayBars',[...group(open,o=>day(o.created_at))].map(([k,v])=>[k.split('-').reverse().join('/'),v.length]).sort((a,b)=>b[1]-a[1]));renderTech(closed);renderSectors(open,closed,paradas);renderFailures(V.base);renderPauses(open,paradas);renderMovements();renderOrdens();let top=causes[0],machine=[...group(open,machineGroupKey)].map(([k,v])=>[machineLabel(v[0]),v.length]).sort((a,b)=>b[1]-a[1])[0];$('conclusoes').innerHTML='<ul><li>'+open.length+' O.S. abertas e '+closed.length+' concluídas no período.</li><li>'+pending.length+' O.S. abertas no intervalo seguem sem conclusão.</li><li>Causa mais frequente: '+esc(top?.[0]||'Sem registro')+' ('+(top?.[1]||0)+').</li><li>Máquina/setor com mais ocorrências: '+esc(machine?.[0]||'Sem registro')+' ('+(machine?.[1]||0)+').</li><li>Revisar O.S. sem situação do equipamento e as que não tiveram parada positiva, para confirmar se estavam rodando ou paradas.</li></ul>'}
 function techNames(o){return [...new Set([o.tecnico,o.mecanico_auxiliar,...(Array.isArray(o.tecnicos_participantes)?o.tecnicos_participantes:[])].filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim()))]}
-function renderTech(c){let a=[...group(c,o=>o.tecnico||'Não informado')].map(([n,os])=>({n,os})).sort((x,y)=>y.os.length-x.os.length),team=new Map();c.forEach(o=>techNames(o).forEach(n=>team.set(n,(team.get(n)||[]).concat(o))));let b=[...team].map(([n,os])=>({n,os})).sort((x,y)=>y.os.length-x.os.length);$('rank').innerHTML=tbl(['POS.','TÉCNICO RESPONSÁVEL','FECHADAS','% TOTAL','REPARO MÉDIO'],a.map((x,i)=>[i+1,esc(x.n),x.os.length,(c.length?Math.round(x.os.length/c.length*100):0)+'%',dur(avg(x.os.map(o=>diff(o.data_atendimento,o.data_conclusao))))]));$('rankEquipe').innerHTML=tbl(['POS.','TÉCNICO PARTICIPANTE','O.S. COM PARTICIPAÇÃO'],b.map((x,i)=>[i+1,esc(x.n),x.os.length]));$('tecDetalhe').innerHTML=a.map(x=>'<details><summary>'+esc(x.n)+' • '+x.os.length+' O.S. fechadas</summary>'+tbl(['O.S.','CONCLUSÃO','SETOR','MÁQUINA','CAUSA','SERVIÇO'],x.os.map(o=>[esc(nos(o)),date(o.data_conclusao),esc(o.setor),esc(o.maquina),esc(o.causa),esc(o.servico_executado)]))+'</details>').join('')||'<div class="empty">Sem fechamentos.</div>'}
+function renderTech(c){let a=[...group(c,o=>o.tecnico||'Não informado')].map(([n,os])=>({n,os})).sort((x,y)=>y.os.length-x.os.length),team=new Map();c.forEach(o=>techNames(o).forEach(n=>team.set(n,(team.get(n)||[]).concat(o))));let b=[...team].map(([n,os])=>({n,os})).sort((x,y)=>y.os.length-x.os.length);let maxA=Math.max(...a.map(x=>x.os.length),1),maxB=Math.max(...b.map(x=>x.os.length),1),prop=(v,m)=>v+'<span class="fx-prop"><i style="width:'+Math.max(2,v/m*100)+'%"></i></span>';$('rank').innerHTML=tbl(['POS.','TÉCNICO RESPONSÁVEL','FECHADAS','% TOTAL','REPARO MÉDIO'],a.map((x,i)=>[i+1,esc(x.n),prop(x.os.length,maxA),(c.length?Math.round(x.os.length/c.length*100):0)+'%',dur(avg(x.os.map(o=>diff(o.data_atendimento,o.data_conclusao))))]));$('rankEquipe').innerHTML=tbl(['POS.','TÉCNICO PARTICIPANTE','O.S. COM PARTICIPAÇÃO'],b.map((x,i)=>[i+1,esc(x.n),prop(x.os.length,maxB)]));$('tecDetalhe').innerHTML=a.map(x=>'<details><summary>'+esc(x.n)+' • '+x.os.length+' O.S. fechadas</summary>'+tbl(['O.S.','CONCLUSÃO','SETOR','MÁQUINA','CAUSA','SERVIÇO'],x.os.map(o=>[esc(nos(o)),date(o.data_conclusao),esc(o.setor),esc(o.maquina),esc(o.causa),esc(o.servico_executado)]))+'</details>').join('')||'<div class="empty">Sem fechamentos.</div>'}
 function renderSectors(open,closed,paradas){
  const periodRows=[...new Map([...open,...closed,...paradas].map(o=>[String(o.id),o])).values()];
  const maquinas=[...group(periodRows,machineGroupKey)].map(([key,os])=>{
@@ -188,18 +407,18 @@ function renderFailures(rows){
  const total=rows.length||1;let cumulative=0;
  $('causas').innerHTML=byCause.length?byCause.slice(0,12).map(x=>{cumulative+=x.count;let pct=x.count/total*100,pareto=cumulative/total*100;return '<div class="pareto-row"><div class="pareto-head"><b>'+esc(x.label)+'</b><span>'+x.count+' O.S. • '+pct.toFixed(1)+'% • acumulado '+pareto.toFixed(1)+'%</span></div><div class="barbg"><div class="bar" style="width:'+Math.max(2,pct)+'%"></div></div><small class="small">Parada calculada: '+dur(x.minutes)+' ('+x.known+' com parada calculada)</small></div>'}).join(''):'<div class="empty">Sem causas no período.</div>';
  bar('maqFalhas',byMachine.map(x=>[x.key,x.count]));
- $('maqTempo').innerHTML=tbl(['POS.','SETOR • MÁQUINA','O.S.','COM PARADA CALCULADA','SOMA DAS O.S.','TEMPO ÚNICO','SOBREPOSIÇÃO','CAUSA MAIS FREQUENTE'],byMachine.slice().sort((a,b)=>b.minutes-a.minutes).map((x,i)=>[i+1,esc(x.key),x.count,x.known,dur(x.minutes),dur(x.unique),dur(x.overlap),esc(x.causes[0]?.[0]==='não informada'?'Não informada':x.causes[0]?.[0]||'—')]));
+ let maqTempoRows=byMachine.slice().sort((a,b)=>b.minutes-a.minutes),maxUnico=Math.max(...maqTempoRows.map(x=>x.unique),1);$('maqTempo').innerHTML=tbl(['POS.','SETOR • MÁQUINA','O.S.','COM PARADA CALCULADA','SOMA DAS O.S.','TEMPO ÚNICO','SOBREPOSIÇÃO','CAUSA MAIS FREQUENTE'],maqTempoRows.map((x,i)=>[i+1,esc(x.key),x.count,x.known,dur(x.minutes),dur(x.unique)+'<span class="fx-prop"><i style="width:'+Math.max(2,x.unique/maxUnico*100)+'%"></i></span>',dur(x.overlap),esc(x.causes[0]?.[0]==='não informada'?'Não informada':x.causes[0]?.[0]||'—')]));
  $('reinc').innerHTML=recurrent.length?tbl(['SETOR • MÁQUINA','CAUSA','OCORRÊNCIAS','PARADA NA PRODUÇÃO','DATAS DAS O.S.','NÚMEROS DAS O.S.'],recurrent.map(x=>{let z=x.items.slice().sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));return[esc(machineLabelFor(z[0])),esc(causeLabel(z[0])),x.count,dur(x.minutes)+' • '+x.known+' O.S. com parada calculada',z.map(o=>day(o.created_at).split('-').reverse().join('/')).join(' → '),z.map(nos).map(esc).join(' → ')]})):'<div class="empty">Nenhuma reincidência identificada para a mesma máquina e causa neste recorte.</div>';
  $('detFalhas').innerHTML=byMachine.length?byMachine.map(m=>'<details class="detail-machine"><summary><b>'+esc(m.key)+'</b> • '+m.count+' O.S. • '+dur(m.minutes)+' registrados</summary>'+tbl(['DATA / O.S.','CAUSA','DESCRIÇÃO DO PROBLEMA','STATUS','TÉCNICO','PARADA NA PRODUÇÃO'],m.items.slice().sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).map(o=>[day(o.created_at).split('-').reverse().join('/')+'<br>'+esc(nos(o)),esc(causeLabel(o)),esc(o.descricao||'Sem descrição'),esc(o.status),esc(o.tecnico||'Não informado'),stop(o)==null?'Sem parada positiva':dur(stop(o))]))+'</details>').join(''):'<div class="empty">Sem máquinas no recorte.</div>';
 }
 function renderPauses(open,paradas){
  let p=P.filter(x=>inRange(x.pausada_em,$('ini').value,$('fim').value)).sort((a,b)=>new Date(b.pausada_em)-new Date(a.pausada_em));
  let m=[...group(paradas,machineGroupKey)].map(([k,v])=>{const r=resumoParada(v);return{label:machineLabel(v[0]),items:v,total:r.total,unique:r.unico,overlap:r.sobreposto}});
- $('paradas').innerHTML='<div class="note">Este ranking usa todos os turnos produtivos do setor. A soma por O.S. é apresentada junto do tempo único por máquina, que desconta minutos simultâneos entre ordens. O histórico de pausas do atendimento técnico fica separado.</div>'+tbl(['POS.','SETOR • MÁQUINA','O.S. COM PARADA CALCULADA','SOMA DAS O.S.','TEMPO ÚNICO','SOBREPOSIÇÃO'],m.sort((a,b)=>b.total-a.total).map((x,i)=>[i+1,esc(x.label),x.items.length,dur(x.total),dur(x.unique),dur(x.overlap)]));
+ $('paradas').innerHTML='<div class="note">Este ranking usa todos os turnos produtivos do setor. A soma por O.S. é apresentada junto do tempo único por máquina, que desconta minutos simultâneos entre ordens. O histórico de pausas do atendimento técnico fica separado.</div>'+tbl(['POS.','SETOR • MÁQUINA','O.S. COM PARADA CALCULADA','SOMA DAS O.S.','TEMPO ÚNICO','SOBREPOSIÇÃO'],m.sort((a,b)=>b.total-a.total).map((x,i,arr)=>[i+1,esc(x.label),x.items.length,dur(x.total),dur(x.unique)+'<span class="fx-prop"><i style="width:'+Math.max(2,x.unique/Math.max(...arr.map(y=>y.unique),1)*100)+'%"></i></span>',dur(x.overlap)]));
  $('pausas').innerHTML=tbl(['O.S.','TÉCNICO','MOTIVO DA PAUSA DO ATENDIMENTO','PAUSADA','RETOMADA','DURAÇÃO'],p.map(x=>{let o=OS.find(y=>String(y.id)===String(x.os_id)),d=x.retomada_em?diff(x.pausada_em,x.retomada_em):null;return[esc(o?nos(o):'OS #'+x.os_id),esc(x.tecnico),esc(x.motivo),date(x.pausada_em),date(x.retomada_em),x.retomada_em?dur(d):'Em aberto']}));
 }function renderOrdens(){let q=($('busca').value||'').toLowerCase(),list=V.base.slice().sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).filter(o=>[nos(o),o.tecnico,o.setor,o.maquina,o.causa,o.descricao].join(' ').toLowerCase().includes(q));$('ordens').innerHTML=tbl(['O.S. / SEQ. MÊS','ABERTURA','CONCLUSÃO','STATUS','SETOR / MÁQUINA','TÉCNICO / EQUIPE','PROBLEMA / CAUSA','SERVIÇO','PEÇAS / MATERIAIS','TEMPOS'],list.map(o=>[esc(nos(o))+'<br><small>Seq. mês '+esc(o.numero_mes??'—')+'</small>',date(o.created_at),date(o.data_conclusao),esc(o.status),esc(o.setor)+'<br>'+esc(o.maquina),esc(techNames(o).join(', ')||'Não informado'),esc(o.descricao)+'<br><small>'+esc(o.causa)+'</small>',esc(o.servico_executado),esc([o.peca,o.peca_quantidade,JSON.stringify(o.materiais_utilizados||[])].filter(Boolean).join(' • ')), 'Resposta '+dur(diff(o.created_at,o.data_atendimento))+'<br>Reparo '+dur(diff(o.data_atendimento,o.data_conclusao))+'<br>Parada na produção '+(stop(o)==null?'sem parada positiva':dur(stop(o)))]))}
 function renderMovements(){const changes=S.filter(x=>inRange(x.registrado_em,$('ini').value,$('fim').value)).sort((a,b)=>new Date(b.registrado_em)-new Date(a.registrado_em));const transfers=T.filter(x=>inRange(x.solicitada_em,$('ini').value,$('fim').value)||inRange(x.aceita_em,$('ini').value,$('fim').value)).sort((a,b)=>new Date(b.solicitada_em)-new Date(a.solicitada_em));$('movimentos').innerHTML='<h3>Histórico de situação do equipamento</h3>'+tbl(['O.S.','DATA','SITUAÇÃO','OBSERVAÇÃO','REGISTRADO POR'],changes.map(x=>[esc(nos(OS.find(o=>String(o.id)===String(x.os_id))||{id:x.os_id})),date(x.registrado_em),esc(x.situacao),esc(x.observacao),esc(x.registrado_por)]))+'<h3>Transferências de responsabilidade</h3>'+tbl(['O.S.','SOLICITADA','TÉCNICO ANTERIOR','NOVO TÉCNICO','ACEITA','MOTIVO'],transfers.map(x=>[esc(nos(OS.find(o=>String(o.id)===String(x.os_id))||{id:x.os_id})),date(x.solicitada_em),esc(x.tecnico_anterior),esc(x.tecnico_novo),date(x.aceita_em),esc(x.motivo)]))}
-function comparar(){let ms=[1,2,3,4,5,6].map(i=>$('m'+i).value).filter(Boolean);ms=[...new Set(ms)].sort();if(ms.length<2){$('comparativo').innerHTML='Escolha pelo menos dois meses diferentes.';return}let rows=ms.map(m=>{let a=OS.filter(o=>day(o.created_at).startsWith(m)),c=OS.filter(o=>o.status==='Concluída'&&day(o.data_conclusao).startsWith(m)),[ano,mes]=m.split('-').map(Number),ini=new Date(ano,mes-1,1,0,0,0,0).getTime(),fim=new Date(ano,mes,0,23,59,59,999).getTime(),r=resumoParada(OS,ini,fim);return[m,a.length,c.length,a.filter(o=>!['Concluída','Cancelada'].includes(o.status)).length,dur(r.total),dur(r.unico)]});$('comparativo').innerHTML=tbl(['MÊS','ABERTAS','CONCLUÍDAS','PENDENTES','SOMA DAS O.S.','TEMPO ÚNICO'],rows)}
+function comparar(){let ms=[1,2,3,4,5,6].map(i=>$('m'+i).value).filter(Boolean);ms=[...new Set(ms)].sort();if(ms.length<2){$('comparativo').innerHTML='<div class="empty">Escolha pelo menos dois meses diferentes.</div>';return}let rows=ms.map(m=>{let a=OS.filter(o=>day(o.created_at).startsWith(m)),c=OS.filter(o=>o.status==='Concluída'&&day(o.data_conclusao).startsWith(m)),[ano,mes]=m.split('-').map(Number),ini=new Date(ano,mes-1,1,0,0,0,0).getTime(),fim=new Date(ano,mes,0,23,59,59,999).getTime(),r=resumoParada(OS,ini,fim);return[m,a.length,c.length,a.filter(o=>!['Concluída','Cancelada'].includes(o.status)).length,dur(r.total),dur(r.unico)]});let meses=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],varChip=(v,ant,subirBom)=>{if(ant==null)return'';let d=v-ant;if(!d)return '<span class="var var-flat">= 0</span>';let bom=subirBom?d>0:d<0;return '<span class="var '+(bom?'var-up':'var-down')+'">'+(d>0?'▲ +':'▼ −')+Math.abs(d)+'</span>'};$('comparativo').innerHTML=tbl(['MÊS','ABERTAS','CONCLUÍDAS','PENDENTES','SOMA DAS O.S.','TEMPO ÚNICO'],rows.map((r,i)=>{let ant=i?rows[i-1]:null,[ano,mes]=r[0].split('-').map(Number);return[meses[mes-1]+'/'+ano,r[1]+varChip(r[1],ant&&ant[1],false),r[2]+varChip(r[2],ant&&ant[2],true),r[3]+varChip(r[3],ant&&ant[3],false),r[4],r[5]]}))}
 async function excel(){
  if(!window.XLSX){alert('Excel não carregou.');return}
  let wb=XLSX.utils.book_new(),add=(n,h,r)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([h,...r]),n),{open,closed,base}=V;
