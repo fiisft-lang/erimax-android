@@ -28480,9 +28480,32 @@ body.pv-dark #tab-cadastro .cadastro-hub-tile.active .cadastro-hub-icon{
     background-repeat:no-repeat!important;
     background-size:cover!important;
   }
-  .pv-photo-avatar.pv-has-photo{
+  /* Com foto, a inicial some em todos os lugares (cabeçalho, menu,
+     cards de técnicos, Conectados, Ranking e prévia). A regra precisa
+     vencer estilos posteriores mais específicos, como o da barra do
+     usuário branca, que força a inicial branca por cima da foto.
+     Sem foto, a inicial continua aparecendo normalmente. */
+  .pv-photo-avatar.pv-has-photo,
+  body.pv-logado .user-bar .pv-user-avatar.pv-has-photo,
+  body.pv-dark.pv-logado .user-bar .pv-user-avatar.pv-has-photo,
+  #pvAvatar.pv-has-photo,
+  .erimax-tec-avatar.pv-has-photo,
+  .r7-presenca-avatar.pv-has-photo,
+  #tab-ranking-os .rk-avatar.pv-has-photo,
+  #pvFotoModal .pv-foto-preview.pv-has-photo{
     color:transparent!important;
+    -webkit-text-fill-color:transparent!important;
     text-shadow:none!important;
+  }
+  /* Foto clicável (abre o visualizador maior): cursor e foco em
+     petróleo, sem anel laranja. Sem foto, card de outro técnico
+     não vira botão e o clique segue para o card. */
+  .pv-photo-avatar.pv-has-photo{cursor:pointer}
+  .erimax-tec-avatar.pv-has-photo:focus-visible,
+  .r7-presenca-avatar.pv-has-photo:focus-visible,
+  #tab-ranking-os .rk-avatar.pv-has-photo:focus-visible{
+    outline:none!important;
+    box-shadow:0 0 0 2px #22666a,0 0 0 4px rgba(34,102,106,.28)!important;
   }
 
   /* Perfil do menu lateral: foto maior + selo discreto de câmera. */
@@ -28864,8 +28887,213 @@ body.pv-dark #tab-cadastro .cadastro-hub-tile.active .cadastro-hub-icon{
     border-color:rgba(255,255,255,.22)!important;
   }
 
+  /* ---------- Visualizador: foto maior ao clicar ---------- */
+  body.pv-foto-aberta{overflow:hidden}
+  #pvFotoViewer{
+    position:fixed;
+    inset:0;
+    z-index:100002;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px 16px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    box-sizing:border-box;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  }
+  #pvFotoViewer[hidden]{display:none!important}
+  #pvFotoViewer .pv-viewer-backdrop{
+    position:absolute;
+    inset:0;
+    background:rgba(7,28,38,.72);
+  }
+  #pvFotoViewer .pv-viewer-card{
+    position:relative;
+    width:min(380px,100%);
+    max-height:calc(100dvh - 40px);
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    background:#fff;
+    color:#14313f;
+    border-radius:24px;
+    box-shadow:0 18px 48px rgba(7,28,38,.38);
+    padding:26px 22px 22px;
+    box-sizing:border-box;
+    text-align:center;
+  }
+  #pvFotoViewer .pv-viewer-close{
+    position:absolute;
+    top:12px;
+    right:12px;
+    width:36px;
+    height:36px;
+    display:grid;
+    place-items:center;
+    border:1px solid #e2eaee;
+    border-radius:50%;
+    background:#fff;
+    color:#47647e;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #pvFotoViewer .pv-viewer-close svg{
+    width:17px;height:17px;fill:none;stroke:currentColor;
+    stroke-width:2.1;stroke-linecap:round;
+  }
+  #pvFotoViewer .pv-viewer-close:active{background:#f0f5f6}
+  #pvFotoViewer .pv-viewer-close:focus-visible{
+    outline:none;
+    box-shadow:0 0 0 2px #22666a,0 0 0 4px rgba(34,102,106,.28);
+  }
+  #pvFotoViewer .pv-viewer-photo{
+    display:block;
+    width:min(272px,68vw,52dvh);
+    height:min(272px,68vw,52dvh);
+    margin:6px auto 0;
+    border-radius:50%;
+    border:3px solid rgba(34,102,106,.22);
+    object-fit:cover;
+    background:#e7f1f2;
+    box-sizing:border-box;
+  }
+  #pvFotoViewer .pv-viewer-name{
+    margin:16px 0 0;
+    font-size:19px;
+    line-height:1.3;
+    font-weight:780;
+    letter-spacing:-.02em;
+    color:#0b2e3a;
+    overflow-wrap:anywhere;
+  }
+  /* Cargo como selo, no mesmo desenho do selo da barra do usuário. */
+  #pvFotoViewer .pv-viewer-role{
+    display:inline-flex;
+    align-items:center;
+    margin:9px 0 0;
+    padding:4px 12px;
+    border-radius:999px;
+    background:#e6f2ef;
+    box-shadow:inset 0 0 0 1px rgba(34,102,106,.28);
+    color:#175c54;
+    font-size:12px;
+    line-height:1.35;
+    font-weight:700;
+  }
+  /* Status que o sistema já tem: ponto colorido + rótulo, e detalhe
+     (visto há X min, O.S. atual, posição no ranking) quando existe. */
+  #pvFotoViewer .pv-viewer-status{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    margin:14px 0 0;
+    font-size:13.5px;
+    line-height:1.4;
+    font-weight:700;
+    color:#294b64;
+  }
+  #pvFotoViewer .pv-viewer-status[hidden]{display:none!important}
+  #pvFotoViewer .pv-viewer-status i{
+    flex:0 0 auto;
+    width:9px;
+    height:9px;
+    border-radius:50%;
+    background:#9db4c1;
+  }
+  #pvFotoViewer .pv-viewer-status.pv-st-online i{
+    background:#1fa37a;
+    box-shadow:0 0 0 3px rgba(52,211,153,.18);
+  }
+  #pvFotoViewer .pv-viewer-status.pv-st-servico i{
+    background:#3b82c4;
+    box-shadow:0 0 0 3px rgba(59,130,196,.16);
+  }
+  #pvFotoViewer .pv-viewer-status.pv-st-offline{color:#7b93a1}
+  #pvFotoViewer .pv-viewer-detail{
+    margin:5px 0 0;
+    font-size:13px;
+    line-height:1.55;
+    color:#5d7482;
+    white-space:pre-line;
+    overflow-wrap:anywhere;
+  }
+  #pvFotoViewer .pv-viewer-detail[hidden]{display:none!important}
+  #pvFotoViewer .pv-viewer-actions{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-top:20px;
+  }
+  #pvFotoViewer .pv-viewer-actions[hidden]{display:none!important}
+  #pvFotoViewer .pv-viewer-btn{
+    min-height:46px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    border-radius:14px;
+    border:1px solid #dbe7ec;
+    background:#fff;
+    color:#0e4a5f;
+    font:inherit;
+    font-size:14px;
+    font-weight:720;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #pvFotoViewer .pv-viewer-btn svg{
+    width:18px;height:18px;fill:none;stroke:currentColor;
+    stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;
+  }
+  #pvFotoViewer .pv-viewer-btn-primary{
+    border:0;
+    background:linear-gradient(112deg,#102f45 0%,#17485e 58%,#22666a 100%);
+    color:#fff;
+    box-shadow:0 7px 18px rgba(12,39,56,.2);
+  }
+  #pvFotoViewer .pv-viewer-btn-danger{
+    border-color:#f3d2cc;
+    background:#fff7f5;
+    color:#b3402f;
+  }
+  #pvFotoViewer .pv-viewer-btn:focus-visible{
+    outline:none;
+    box-shadow:0 0 0 2px #22666a,0 0 0 4px rgba(34,102,106,.28);
+  }
+  body.pv-dark #pvFotoViewer .pv-viewer-card{
+    background:#102830;
+    color:#f0f6f8;
+    box-shadow:0 18px 48px rgba(0,0,0,.55);
+  }
+  body.pv-dark #pvFotoViewer .pv-viewer-close{
+    background:#17333f;border-color:#274453;color:#cfe3ea;
+  }
+  body.pv-dark #pvFotoViewer .pv-viewer-close:active{background:#1c3f4e}
+  body.pv-dark #pvFotoViewer .pv-viewer-photo{
+    border-color:rgba(100,222,198,.3);
+    background:#0d212c;
+  }
+  body.pv-dark #pvFotoViewer .pv-viewer-name{color:#f0f6f8}
+  body.pv-dark #pvFotoViewer .pv-viewer-role{
+    background:rgba(63,191,169,.16);
+    box-shadow:inset 0 0 0 1px rgba(100,222,198,.35);
+    color:#a9e8d8;
+  }
+  body.pv-dark #pvFotoViewer .pv-viewer-status{color:#cfe3ea}
+  body.pv-dark #pvFotoViewer .pv-viewer-status.pv-st-offline{color:#8fa9b6}
+  body.pv-dark #pvFotoViewer .pv-viewer-detail{color:#b9cdd6}
+  body.pv-dark #pvFotoViewer .pv-viewer-btn{
+    background:#17333f;border-color:#274453;color:#cfe3ea;
+  }
+  body.pv-dark #pvFotoViewer .pv-viewer-btn-primary{
+    background:linear-gradient(112deg,#123a4e 0%,#17545a 100%);
+    color:#fff;
+  }
+  body.pv-dark #pvFotoViewer .pv-viewer-btn-danger{
+    background:#3a1f1c;border-color:#5c3530;color:#f2a3a3;
+  }
+
   @media print{
-    #pvFotoModal{display:none!important}
+    #pvFotoModal,#pvFotoViewer{display:none!important}
     #pvAvatar::after{display:none!important}
   }
 </style>
@@ -28882,6 +29110,7 @@ body.pv-dark #tab-cadastro .cadastro-hub-tile.active .cadastro-hub-icon{
   var MARCA_REMOVIDA = '__foto_removida__';
 
   var modal = null;
+  var visualizador = null;
   var vistaOpcoes = null;
   var vistaRecorte = null;
   var entradaArquivo = null;
@@ -28945,6 +29174,15 @@ body.pv-dark #tab-cadastro .cadastro-hub-tile.active .cadastro-hub-icon{
       if (nome) return nome;
     }
     return '';
+  }
+
+  function rotuloPapel(papel) {
+    var texto = String(papel || '').trim();
+    var rotulos = {
+      gestor: 'Gestor', tecnico: 'Técnico', 'técnico': 'Técnico',
+      operador: 'Operador'
+    };
+    return rotulos[texto.toLowerCase()] || texto;
   }
 
   function papelAtual() {
@@ -29145,36 +29383,88 @@ body.pv-dark #tab-cadastro .cadastro-hub-tile.active .cadastro-hub-icon{
     return false;
   }
 
-  function aplicarFoto(elemento, foto) {
+  /* info: { nome, papel, propria, semClique }. Com foto, o clique no
+     avatar abre o visualizador maior (própria foto ou de outro
+     técnico) sem disparar a ação do card; sem foto, só o avatar do
+     usuário logado é clicável, para escolher a foto. */
+  function aplicarFoto(elemento, foto, info) {
     if (!elemento) return;
     elemento.classList.add('pv-photo-avatar');
     var usar = foto && fotoProntaParaUsar(foto) ? foto : '';
-    if (elemento.dataset.pvFotoAplicada === usar) return;
-    elemento.dataset.pvFotoAplicada = usar;
-    if (usar) {
-      var segura = usar.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
-      elemento.style.backgroundImage = 'url("' + segura + '")';
-      elemento.classList.add('pv-has-photo');
+    if (elemento.dataset.pvFotoAplicada !== usar) {
+      elemento.dataset.pvFotoAplicada = usar;
+      if (usar) {
+        var segura = usar.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+        elemento.style.backgroundImage = 'url("' + segura + '")';
+        elemento.classList.add('pv-has-photo');
+      } else {
+        elemento.style.backgroundImage = '';
+        elemento.classList.remove('pv-has-photo');
+      }
+    }
+    if (info && !info.semClique) {
+      elemento.dataset.pvFotoNome = info.nome || '';
+      elemento.dataset.pvFotoPapel = info.papel || '';
+      elemento.dataset.pvFotoPropria = info.propria ? '1' : '';
+      elemento.dataset.pvFotoStatus = info.status || '';
+      elemento.dataset.pvFotoStatusClasse = info.statusClasse || '';
+      elemento.dataset.pvFotoDetalhe = info.detalhe || '';
+      prepararAvatarClicavel(elemento);
+      atualizarCliqueAvatar(elemento);
+    }
+  }
+
+  function avatarProprio(elemento) {
+    return elemento.dataset.pvFotoPropria === '1';
+  }
+
+  function avatarClicavelAgora(elemento) {
+    return !!elemento.dataset.pvFotoAplicada || avatarProprio(elemento);
+  }
+
+  function atualizarCliqueAvatar(elemento) {
+    if (avatarClicavelAgora(elemento)) {
+      elemento.removeAttribute('aria-hidden');
+      elemento.setAttribute('role', 'button');
+      elemento.setAttribute('tabindex', '0');
+      var rotulo;
+      if (elemento.dataset.pvFotoAplicada) {
+        rotulo = avatarProprio(elemento)
+          ? 'Ver meu perfil'
+          : 'Ver perfil de ' + (elemento.dataset.pvFotoNome || 'técnico');
+      } else {
+        rotulo = 'Adicionar foto do perfil';
+      }
+      elemento.setAttribute('aria-label', rotulo);
+      elemento.setAttribute('title', rotulo);
     } else {
-      elemento.style.backgroundImage = '';
-      elemento.classList.remove('pv-has-photo');
+      elemento.removeAttribute('role');
+      elemento.removeAttribute('tabindex');
+      elemento.removeAttribute('aria-label');
+      elemento.removeAttribute('title');
+      elemento.setAttribute('aria-hidden', 'true');
     }
   }
 
   function prepararAvatarClicavel(elemento) {
     if (!elemento || elemento.dataset.pvFotoClicavel === '1') return;
     elemento.dataset.pvFotoClicavel = '1';
-    elemento.removeAttribute('aria-hidden');
-    elemento.setAttribute('role', 'button');
-    elemento.setAttribute('tabindex', '0');
-    elemento.setAttribute('aria-label', 'Trocar foto do perfil');
-    elemento.setAttribute('title', 'Trocar foto do perfil');
-    elemento.addEventListener('click', function () { abrirJanelaFoto(elemento); });
+    elemento.addEventListener('click', function (evento) {
+      if (!avatarClicavelAgora(elemento)) return;
+      /* Só o clique na foto abre o visualizador; o restante do card
+         (pódio, lista, técnicos) mantém a ação que já tinha. */
+      evento.preventDefault();
+      evento.stopPropagation();
+      if (elemento.dataset.pvFotoAplicada) abrirVisualizador(elemento);
+      else abrirJanelaFoto(elemento);
+    });
     elemento.addEventListener('keydown', function (evento) {
-      if (evento.key === 'Enter' || evento.key === ' ') {
-        evento.preventDefault();
-        abrirJanelaFoto(elemento);
-      }
+      if (evento.key !== 'Enter' && evento.key !== ' ') return;
+      if (!avatarClicavelAgora(elemento)) return;
+      evento.preventDefault();
+      evento.stopPropagation();
+      if (elemento.dataset.pvFotoAplicada) abrirVisualizador(elemento);
+      else abrirJanelaFoto(elemento);
     });
   }
 
@@ -29205,13 +29495,167 @@ body.pv-dark #tab-cadastro .cadastro-hub-tile.active .cadastro-hub-icon{
     return clone.textContent.trim();
   }
 
+  function statusInfoDeTexto(texto) {
+    var t = normalizarNome(texto).toUpperCase();
+    if (t.indexOf('SERV') !== -1 || t.indexOf('ATENDIMENTO') !== -1) {
+      return { rotulo: 'Em atendimento', classe: 'servico' };
+    }
+    if (t.indexOf('ONLINE') !== -1 || t.indexOf('CONECTADO') !== -1) {
+      return { rotulo: t.indexOf('CONECTADO') !== -1 ? 'Conectado' : 'Online', classe: 'online' };
+    }
+    if (t.indexOf('OFFLINE') !== -1) {
+      return { rotulo: 'Offline', classe: 'offline' };
+    }
+    return { rotulo: '', classe: '' };
+  }
+
+  function detalheDaOS(os) {
+    if (!os) return '';
+    var numero = os.numero ||
+      (os.id ? 'OS #' + String(os.id).padStart(4, '0') : '');
+    if (!numero) return '';
+    return 'O.S. atual: ' + numero + (os.maquina ? ' · ' + os.maquina : '');
+  }
+
+  /* Status e detalhe só com dados que o sistema já tem em memória
+     (usuários, status de turno, presenças e O.S. em atendimento),
+     nos mesmos critérios dos cards de técnicos e de Conectados.
+     Sem registro da pessoa, devolve null e o cartão não inventa nada. */
+  function statusDaMemoria(nome, propria) {
+    var usuarios = [];
+    var statusTurno = [];
+    var presencas = [];
+    var listaChamados = [];
+    try { if (typeof TODOS_USUARIOS !== 'undefined' && Array.isArray(TODOS_USUARIOS)) usuarios = usuarios.concat(TODOS_USUARIOS); } catch (e) {}
+    try { if (typeof USUARIOS_STATUS !== 'undefined' && Array.isArray(USUARIOS_STATUS)) usuarios = usuarios.concat(USUARIOS_STATUS); } catch (e) {}
+    try { if (typeof TECNICOS !== 'undefined' && Array.isArray(TECNICOS)) usuarios = usuarios.concat(TECNICOS); } catch (e) {}
+    try { if (typeof STATUS_TECNICOS !== 'undefined' && Array.isArray(STATUS_TECNICOS)) statusTurno = STATUS_TECNICOS; } catch (e) {}
+    try { if (typeof PRESENCAS !== 'undefined' && Array.isArray(PRESENCAS)) presencas = PRESENCAS; } catch (e) {}
+    try { if (typeof chamados !== 'undefined' && Array.isArray(chamados)) listaChamados = chamados; } catch (e) {}
+
+    var alvo = normalizarNome(nome);
+    var idProprio = propria ? meuId() : '';
+    var usuario = null;
+    for (var i = 0; i < usuarios.length; i++) {
+      var u = usuarios[i];
+      if (!u) continue;
+      if ((idProprio && String(u.id) === idProprio) ||
+          (alvo && normalizarNome(u.nome || u.email || '') === alvo)) {
+        usuario = u;
+        break;
+      }
+    }
+
+    var osAtivas = listaChamados.filter(function (c) {
+      return c && c.status === 'Em Atendimento' &&
+        alvo && normalizarNome(c.tecnico || '') === alvo;
+    });
+    if (osAtivas.length) {
+      var detalhe = detalheDaOS(osAtivas[0]);
+      if (osAtivas.length > 1 && detalhe) {
+        detalhe += ' e mais ' + (osAtivas.length - 1) + ' O.S.';
+      }
+      return { status: 'Em atendimento', statusClasse: 'servico', detalhe: detalhe };
+    }
+
+    if (!usuario && !propria) return null;
+    var st = usuario ? statusTurno.find(function (x) {
+      return x && String(x.user_id) === String(usuario.id);
+    }) : null;
+    var presenca = usuario ? presencas.find(function (x) {
+      return x && String(x.user_id) === String(usuario.id);
+    }) : null;
+    var ts = presenca ? new Date(presenca.last_seen_at).getTime() : NaN;
+    var conectado = Number.isFinite(ts) && Date.now() - ts <= 300000;
+    var expediente = st
+      ? (st.status || (st.turno_ativo ? 'ONLINE' : 'OFFLINE'))
+      : '';
+    var infoExpediente = statusInfoDeTexto(expediente);
+
+    if (infoExpediente.classe === 'servico') {
+      return { status: infoExpediente.rotulo, statusClasse: 'servico', detalhe: '' };
+    }
+    if (propria) {
+      return {
+        status: infoExpediente.classe === 'online' ? 'Online' : 'Conectado',
+        statusClasse: 'online',
+        detalhe: ''
+      };
+    }
+    if (infoExpediente.classe === 'online' || conectado) {
+      return { status: 'Online', statusClasse: 'online', detalhe: '' };
+    }
+    var visto = '';
+    if (Number.isFinite(ts)) {
+      var minutos = Math.max(0, Math.floor((Date.now() - ts) / 60000));
+      visto = minutos < 60
+        ? 'Visto há ' + minutos + ' min'
+        : 'Visto em ' + new Date(ts).toLocaleString('pt-BR', {
+            day: '2-digit', month: '2-digit',
+            hour: '2-digit', minute: '2-digit'
+          });
+    }
+    return { status: 'Offline', statusClasse: 'offline', detalhe: visto };
+  }
+
+  /* extra: status/detalhe lidos da própria tela (card, Conectados,
+     Ranking). O que a tela não mostra vem da memória, sem duplicar. */
+  function infoDePessoa(nome, papel, extra) {
+    extra = extra || {};
+    var propria = !!extra.propria || (!!nome &&
+      normalizarNome(nome) === normalizarNome(nomeAtual()));
+    var memoria = statusDaMemoria(nome, propria);
+    var linhas = [];
+    if (extra.detalhe) linhas.push(extra.detalhe);
+    if (memoria && memoria.detalhe &&
+        (!extra.detalhe || extra.juntarDetalheMemoria) &&
+        linhas.indexOf(memoria.detalhe) === -1) {
+      linhas.push(memoria.detalhe);
+    }
+    return {
+      nome: nome || '',
+      papel: propria ? papelAtual() : (rotuloPapel(papel) || 'Técnico de manutenção'),
+      propria: propria,
+      status: extra.status || (memoria ? memoria.status : ''),
+      statusClasse: extra.statusClasse || (memoria ? memoria.statusClasse : ''),
+      detalhe: linhas.slice(0, 2).join('\n')
+    };
+  }
+
   function decorarCards() {
     Array.prototype.forEach.call(
       document.querySelectorAll('.erimax-tec-card'),
       function (card) {
         var avatar = card.querySelector('.erimax-tec-avatar');
         var nomeEl = card.querySelector('.erimax-tec-ident b');
-        if (avatar && nomeEl) aplicarFoto(avatar, fotoDePessoa(nomeEl.textContent));
+        var papelEl = card.querySelector('.erimax-tec-ident small');
+        if (avatar && nomeEl) {
+          var nome = nomeEl.textContent.trim();
+          var statusEl = card.querySelector('.erimax-tec-status');
+          var infoStatus = statusInfoDeTexto(statusEl ? statusEl.textContent : '');
+          var osEls = card.querySelectorAll('.erimax-tec-os');
+          var detalhe = '';
+          if (osEls.length) {
+            var numeroEl = osEls[0].querySelector('.erimax-tec-os-top b');
+            var maquinaEl = osEls[0].querySelector('.erimax-tec-local b');
+            if (numeroEl) {
+              detalhe = 'O.S. atual: ' + numeroEl.textContent.trim() +
+                (maquinaEl ? ' · ' + maquinaEl.textContent.trim() : '');
+              if (osEls.length > 1) {
+                detalhe += ' e mais ' + (osEls.length - 1) + ' O.S.';
+              }
+            }
+          }
+          aplicarFoto(
+            avatar,
+            fotoDePessoa(nome),
+            infoDePessoa(nome, papelEl ? papelEl.textContent : '', {
+              status: infoStatus.rotulo,
+              statusClasse: infoStatus.classe,
+              detalhe: detalhe
+            })
+          );
+        }
       }
     );
 
@@ -29220,7 +29664,34 @@ body.pv-dark #tab-cadastro .cadastro-hub-tile.active .cadastro-hub-icon{
       function (item) {
         var avatar = item.querySelector('.r7-presenca-avatar');
         var nomeEl = item.querySelector('.r7-presenca-main b');
-        if (avatar && nomeEl) aplicarFoto(avatar, fotoDePessoa(nomeEl.textContent));
+        var papelEl = item.querySelector('.r7-presenca-main small');
+        if (avatar && nomeEl) {
+          var nome = nomeEl.textContent.trim();
+          var textoPapel = papelEl ? papelEl.textContent : '';
+          var papel = textoPapel.split(/[·•]/)[0].trim();
+          var expediente = textoPapel.split(/Expediente:/i)[1] || '';
+          var infoStatus = statusInfoDeTexto(expediente);
+          if (infoStatus.classe !== 'servico' &&
+              (infoStatus.classe === 'online' ||
+               item.classList.contains('r7-conectado'))) {
+            infoStatus = { rotulo: 'Online', classe: 'online' };
+          }
+          var vistoEl = item.querySelector('.r7-presenca-visto');
+          var visto = vistoEl ? vistoEl.textContent.trim() : '';
+          var detalhe = /^visto/i.test(visto)
+            ? visto.charAt(0).toUpperCase() + visto.slice(1)
+            : '';
+          aplicarFoto(
+            avatar,
+            fotoDePessoa(nome),
+            infoDePessoa(nome, papel, {
+              status: infoStatus.rotulo,
+              statusClasse: infoStatus.classe,
+              detalhe: detalhe,
+              juntarDetalheMemoria: true
+            })
+          );
+        }
       }
     );
 
@@ -29232,7 +29703,36 @@ body.pv-dark #tab-cadastro .cadastro-hub-tile.active .cadastro-hub-icon{
         var nomeEl = podio
           ? podio.querySelector('.rk-podium-name')
           : (linha ? linha.querySelector('.rk-person > b') : null);
-        if (nomeEl) aplicarFoto(avatar, fotoDePessoa(textoDoNome(nomeEl)));
+        if (nomeEl) {
+          var nome = textoDoNome(nomeEl);
+          var posicao = '';
+          var total = '';
+          if (podio) {
+            var classePosicao = podio.className.match(/rk-pos-(\d+)/);
+            if (classePosicao) posicao = classePosicao[1] + 'º';
+            var totalEl = podio.querySelector('.rk-podium-total b');
+            if (totalEl) total = totalEl.textContent.trim();
+          } else if (linha) {
+            var posEl = linha.querySelector('.rk-pos');
+            if (posEl) posicao = posEl.textContent.trim();
+            var contaEl = linha.querySelector('.rk-count b');
+            if (contaEl) total = contaEl.textContent.trim();
+          }
+          var detalhe = '';
+          if (posicao) detalhe = posicao + ' no ranking do mês';
+          if (total) {
+            detalhe += (detalhe ? ' · ' : '') + total +
+              (total === '1' ? ' O.S. concluída' : ' O.S. concluídas');
+          }
+          aplicarFoto(
+            avatar,
+            fotoDePessoa(nome),
+            infoDePessoa(nome, 'Técnico de manutenção', {
+              detalhe: detalhe,
+              juntarDetalheMemoria: true
+            })
+          );
+        }
       }
     );
   }
@@ -29250,13 +29750,14 @@ body.pv-dark #tab-cadastro .cadastro-hub-tile.active .cadastro-hub-icon{
     }
     fotoAtual = fotoDoUsuarioLogado();
 
+    var infoPropria = infoDePessoa(nomeAtual(), papelAtual(), { propria: true });
     var avatarMenu = document.getElementById('pvAvatar');
     if (avatarMenu) {
       prepararAvatarClicavel(avatarMenu);
-      aplicarFoto(avatarMenu, fotoAtual);
+      aplicarFoto(avatarMenu, fotoAtual, infoPropria);
     }
     var avatarCabecalho = garantirAvatarCabecalho();
-    if (avatarCabecalho) aplicarFoto(avatarCabecalho, fotoAtual);
+    if (avatarCabecalho) aplicarFoto(avatarCabecalho, fotoAtual, infoPropria);
 
     decorarCards();
     if (modal && !modal.hidden && vistaOpcoes && !vistaOpcoes.hidden) {
@@ -29282,7 +29783,7 @@ body.pv-dark #tab-cadastro .cadastro-hub-tile.active .cadastro-hub-icon{
   function atualizarPrevia() {
     if (!previa) return;
     previa.textContent = iniciaisDe(nomeAtual());
-    aplicarFoto(previa, fotoAtual);
+    aplicarFoto(previa, fotoAtual, { semClique: true });
     var nomeEl = document.getElementById('pvFotoPreviewNome');
     if (nomeEl) nomeEl.textContent = nomeAtual() || 'Usuário';
     var papelEl = document.getElementById('pvFotoPreviewPapel');
@@ -29317,10 +29818,100 @@ body.pv-dark #tab-cadastro .cadastro-hub-tile.active .cadastro-hub-icon{
   function fecharJanelaFoto() {
     if (!modal) return;
     modal.hidden = true;
-    document.body.classList.remove('pv-foto-aberta');
+    if (!visualizador || visualizador.hidden) {
+      document.body.classList.remove('pv-foto-aberta');
+    }
     liberarRecorte();
     mostrarVistaOpcoes();
     if (ultimoFoco && ultimoFoco.focus) ultimoFoco.focus();
+  }
+
+  /* Cartão de perfil ao clicar na foto: foto grande redonda, nome em
+     destaque, cargo como selo, status com ponto colorido e detalhe
+     (visto há X min, O.S. atual, ranking) só quando o sistema já tem
+     esse dado. Fechar no X ou tocando fora. No próprio perfil entram
+     "Trocar foto" e "Remover foto"; no de outro técnico, só visualiza. */
+  function construirVisualizador() {
+    if (visualizador) return;
+    visualizador = document.createElement('div');
+    visualizador.id = 'pvFotoViewer';
+    visualizador.hidden = true;
+    visualizador.innerHTML =
+      '<div class="pv-viewer-backdrop" data-pv-viewer-fechar></div>' +
+      '<section class="pv-viewer-card" role="dialog" aria-modal="true" aria-labelledby="pvViewerNome">' +
+        '<button class="pv-viewer-close" type="button" data-pv-viewer-fechar aria-label="Fechar">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>' +
+        '</button>' +
+        '<img class="pv-viewer-photo" id="pvViewerFoto" alt="">' +
+        '<h2 class="pv-viewer-name" id="pvViewerNome">Usuário</h2>' +
+        '<div><span class="pv-viewer-role" id="pvViewerPapel">Manutenção</span></div>' +
+        '<p class="pv-viewer-status" id="pvViewerStatus" hidden><i aria-hidden="true"></i><span></span></p>' +
+        '<p class="pv-viewer-detail" id="pvViewerDetalhe" hidden></p>' +
+        '<div class="pv-viewer-actions" id="pvViewerAcoes" hidden>' +
+          '<button class="pv-viewer-btn pv-viewer-btn-primary" type="button" id="pvViewerTrocar">' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>' +
+            '<span>Trocar foto</span>' +
+          '</button>' +
+          '<button class="pv-viewer-btn pv-viewer-btn-danger" type="button" id="pvViewerRemover">Remover foto</button>' +
+        '</div>' +
+      '</section>';
+    document.body.appendChild(visualizador);
+
+    Array.prototype.forEach.call(
+      visualizador.querySelectorAll('[data-pv-viewer-fechar]'),
+      function (elemento) {
+        elemento.addEventListener('click', fecharVisualizador);
+      }
+    );
+    document.getElementById('pvViewerTrocar').addEventListener('click', function () {
+      var origem = ultimoFoco;
+      fecharVisualizador(true);
+      abrirJanelaFoto(origem);
+      if (entradaArquivo) entradaArquivo.click();
+    });
+    document.getElementById('pvViewerRemover').addEventListener('click', removerFoto);
+  }
+
+  function abrirVisualizador(origem) {
+    var foto = origem && origem.dataset.pvFotoAplicada;
+    if (!foto) return;
+    construirVisualizador();
+    ultimoFoco = origem || document.activeElement;
+    var nome = origem.dataset.pvFotoNome || nomeAtual() || 'Usuário';
+    var papel = origem.dataset.pvFotoPapel || 'Manutenção';
+    var imagem = document.getElementById('pvViewerFoto');
+    imagem.src = foto;
+    imagem.alt = 'Foto de ' + nome;
+    document.getElementById('pvViewerNome').textContent = nome;
+    document.getElementById('pvViewerPapel').textContent = papel;
+    var statusEl = document.getElementById('pvViewerStatus');
+    var status = origem.dataset.pvFotoStatus || '';
+    statusEl.hidden = !status;
+    statusEl.className = 'pv-viewer-status' +
+      (origem.dataset.pvFotoStatusClasse
+        ? ' pv-st-' + origem.dataset.pvFotoStatusClasse
+        : '');
+    statusEl.querySelector('span').textContent = status;
+    var detalheEl = document.getElementById('pvViewerDetalhe');
+    var detalhe = origem.dataset.pvFotoDetalhe || '';
+    detalheEl.hidden = !detalhe;
+    detalheEl.textContent = detalhe;
+    document.getElementById('pvViewerAcoes').hidden = !avatarProprio(origem);
+    visualizador.hidden = false;
+    document.body.classList.add('pv-foto-aberta');
+    var fechar = visualizador.querySelector('.pv-viewer-close');
+    if (fechar) fechar.focus();
+  }
+
+  function fecharVisualizador(manterFoco) {
+    if (!visualizador || visualizador.hidden) return;
+    visualizador.hidden = true;
+    var imagem = document.getElementById('pvViewerFoto');
+    if (imagem) imagem.removeAttribute('src');
+    if (!modal || modal.hidden) {
+      document.body.classList.remove('pv-foto-aberta');
+    }
+    if (!manterFoco && ultimoFoco && ultimoFoco.focus) ultimoFoco.focus();
   }
 
   function liberarRecorte() {
@@ -29607,10 +30198,16 @@ body.pv-dark #tab-cadastro .cadastro-hub-tile.active .cadastro-hub-icon{
     try {
       window.localStorage.setItem(CHAVE_LOCAL + quem, MARCA_REMOVIDA);
     } catch (e) {
+      if (visualizador && !visualizador.hidden) {
+        var origem = ultimoFoco;
+        fecharVisualizador(true);
+        abrirJanelaFoto(origem);
+      }
       mostrarErro('Não consegui remover a foto neste aparelho.');
       return;
     }
     fotoAtual = '';
+    fecharVisualizador();
     fecharJanelaFoto();
     sincronizarAvatares();
     removerFotoDoPerfil()
@@ -29817,9 +30414,9 @@ body.pv-dark #tab-cadastro .cadastro-hub-tile.active .cadastro-hub-icon{
   }
 
   document.addEventListener('keydown', function (evento) {
-    if (evento.key === 'Escape' && modal && !modal.hidden) {
-      fecharJanelaFoto();
-    }
+    if (evento.key !== 'Escape') return;
+    if (visualizador && !visualizador.hidden) fecharVisualizador();
+    else if (modal && !modal.hidden) fecharJanelaFoto();
   });
   window.addEventListener('resize', ajustarRecorteAoPalco);
   window.addEventListener('orientationchange', function () {
