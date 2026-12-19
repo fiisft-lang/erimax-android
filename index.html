@@ -8520,6 +8520,23 @@ body{min-height:100dvh;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scroll
 @media(prefers-reduced-motion:reduce){.erimax-quick-access-icon{transition:none}}
 </style>
 
+
+<style id="erimax-quick-access-refined-20261219">
+.erimax-quick-access{margin:10px 0 17px;min-width:0}
+.erimax-quick-access-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px}
+.erimax-quick-access-head strong{font-size:.8rem;font-weight:750;color:#294653;letter-spacing:.01em}
+.erimax-quick-access-head span{font-size:.62rem;color:#8a9aa2}
+.erimax-quick-access-track{display:flex;gap:9px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 8px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x pan-y}
+.erimax-quick-access-track::-webkit-scrollbar{display:none}
+.erimax-quick-access-item{flex:0 0 68px;min-width:68px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:3px 2px 5px;border:0;background:transparent;color:#425965;font:inherit;cursor:pointer;scroll-snap-align:start}
+.erimax-quick-access-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:#edf4f5;color:#28616a;border:1px solid #e3ecee;transition:transform .15s ease,background .15s ease}
+.erimax-quick-access-item:nth-child(3n+2) .erimax-quick-access-icon{background:#f1f3f8;color:#536b91}
+.erimax-quick-access-item:nth-child(3n) .erimax-quick-access-icon{background:#f4f2ed;color:#8a7049}
+.erimax-quick-access-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.erimax-quick-access-item>span:last-child{font-size:.61rem;font-weight:650;line-height:1.15;text-align:center;white-space:normal;max-width:68px}
+.erimax-quick-access-item:active .erimax-quick-access-icon{transform:scale(.93)}
+@media(prefers-reduced-motion:reduce){.erimax-quick-access-icon{transition:none}}
+</style>
 </head>
 <body>
 <header><button id="btnVoltarSistema" type="button" onclick="voltarSistema()" aria-label="Voltar para a tela anterior" style="display:none;align-items:center;gap:7px;min-height:40px;padding:8px 12px;border:1px solid #d6e0e8;border-radius:9px;background:#fff;color:#244e68;font-size:.82rem;font-weight:750;white-space:nowrap">← <span>Voltar</span></button><div class="menu-control"><button id="btnMenuLateral" class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" onclick="alternarMenuLateral()"><span></span><span></span><span></span></button><span class="menu-caption" aria-hidden="true">Menu</span></div><img class="logo" alt="ERIMAX"></header><div id="menuBackdrop" onclick="fecharMenuLateral()" aria-hidden="true"></div>
@@ -8688,17 +8705,6 @@ function atualizarNavegacaoMobileEriMax(id){
 
 <!-- PAINEL -->
 <div id="tab-painel" class="tab-content">
-<section class="erimax-quick-access" aria-label="Acesso rápido">
- <div class="erimax-quick-access-head"><strong>Acesso rápido</strong><span>Deslize para o lado →</span></div>
- <div class="erimax-quick-access-track">
-  <button type="button" class="erimax-quick-access-item" onclick="mudarAba('abrir')"><span class="erimax-quick-access-icon"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-7h6v7"/></svg></span><span>Abrir O.S.</span></button>
-  <button type="button" class="erimax-quick-access-item" onclick="mudarAba('ordens-servico')"><span class="erimax-quick-access-icon"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4l-3 3-3-3 3-3Z"/><path d="M14 4h6v6"/></svg></span><span>Ordens</span></button>
-  <button type="button" class="erimax-quick-access-item" onclick="mudarAba('almoxarifado')"><span class="erimax-quick-access-icon"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="M3 8v10l9 5 9-5V8M12 13v10"/></svg></span><span>Almoxarifado</span></button>
-  <button type="button" class="erimax-quick-access-item" onclick="mudarAba('metricas')"><span class="erimax-quick-access-icon"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h17"/><path d="m7 15 4-4 3 2 5-6"/></svg></span><span>Métricas</span></button>
-  <button type="button" class="erimax-quick-access-item" onclick="mudarAba('ia')"><span class="erimax-quick-access-icon"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></span><span>Consultas</span></button>
-  <button type="button" class="erimax-quick-access-item" onclick="mudarAba('painel')"><span class="erimax-quick-access-icon"><svg viewBox="0 0 24 24"><path d="M4 19v-5a8 8 0 0 1 16 0v5"/><path d="M4 19h3v-5H4zm13 0h3v-5h-3z"/></svg></span><span>Supervisão</span></button>
- </div>
-</section>
 <div id="painelMaquinasSupervisor"></div>
 </div>
 
@@ -15925,6 +15931,51 @@ header img.logo{
 }
 </style>
 
+
+<script id="erimax-quick-access-all-pages-20261219">
+(function(){
+ const pages=[
+  ['tbAbrirOS','abrir'],['tbOrdensServico','ordens-servico'],
+  ['tbAuditoriaOrdens','auditoria-ordens'],['tbPainel','painel'],
+  ['tbRankingOS','ranking-os'],['tbMetricas','metricas'],
+  ['tbFechamentoProducao','fechamento-producao'],['tbAlmoxarifado','almoxarifado'],
+  ['tbCad','cadastro'],['tbPresenca','presenca'],['tbIA','ia']
+ ];
+ const icons={
+  tbAbrirOS:'<path d="M5 4h14v17H5z"/><path d="M9 2v4m6-4v4M8 11h8m-8 4h5"/>',
+  tbOrdensServico:'<path d="m14 6 4-3 3 3-3 4-4-1-7 9-3-3 9-7z"/><path d="m5 17 2 2"/>',
+  tbAuditoriaOrdens:'<path d="M6 3h12v18H6z"/><path d="M9 8h6m-6 4h6m-6 4h4"/>',
+  tbPainel:'<path d="M3 20V9l6 3V8l6 4V4h4v16z"/>',
+  tbRankingOS:'<path d="m12 3 2.5 5 5.5.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9L9.5 8z"/>',
+  tbMetricas:'<path d="M4 19V5m0 14h16"/><path d="m7 15 3-4 3 2 5-6"/>',
+  tbFechamentoProducao:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8m-8 4h8m-8 4h5"/>',
+  tbAlmoxarifado:'<path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="M3 8v9l9 5 9-5V8m-9 5v9"/>',
+  tbCad:'<circle cx="12" cy="12" r="3"/><path d="M19 13.5a7 7 0 0 0 0-3l2-1.5-2-3.5-2.3.8a7 7 0 0 0-2.6-1.5L13.7 2h-3.4l-.4 2.8a7 7 0 0 0-2.6 1.5L5 5.5 3 9l2 1.5a7 7 0 0 0 0 3L3 15l2 3.5 2.3-.8a7 7 0 0 0 2.6 1.5l.4 2.8h3.4l.4-2.8a7 7 0 0 0 2.6-1.5l2.3.8 2-3.5z"/>',
+  tbPresenca:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1m2-9a3 3 0 1 0-1-5.8M17 14a5 5 0 0 1 4 5v1"/>',
+  tbIA:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>'
+ };
+ function montar(){
+  document.querySelectorAll('.tab-content').forEach(tab=>{
+   if(tab.dataset.quickAccessReady==='1')return;
+   const bar=document.createElement('section');bar.className='erimax-quick-access';bar.setAttribute('aria-label','Acesso rápido');
+   bar.innerHTML='<div class="erimax-quick-access-head"><strong>Acesso rápido</strong><span>Deslize para o lado</span></div><div class="erimax-quick-access-track"></div>';
+   const track=bar.querySelector('.erimax-quick-access-track');
+   pages.forEach(([buttonId,key])=>{
+    const source=document.getElementById(buttonId);
+    if(!source||getComputedStyle(source).display==='none')return;
+    const label=source.querySelector('span:not(.tab-icon):not(.badge-count)')?.textContent?.trim()||source.textContent.trim();
+    const item=document.createElement('button');item.type='button';item.className='erimax-quick-access-item';item.setAttribute('aria-label',label);
+    item.innerHTML='<span class="erimax-quick-access-icon"><svg viewBox="0 0 24 24" aria-hidden="true">'+(icons[buttonId]||'<circle cx="12" cy="12" r="8"/>')+'</svg></span><span></span>';
+    item.lastElementChild.textContent=label;
+    item.addEventListener('click',()=>{if(typeof window.mudarAba==='function')window.mudarAba(key);});
+    track.appendChild(item);
+   });
+   tab.insertBefore(bar,tab.firstChild);tab.dataset.quickAccessReady='1';
+  });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',montar,{once:true});else montar();
+})();
+</script>
 </body></html>`;
       await window.erimaxNativeExports.printHtml({html,name:'EriMax Relatorio de Manutencao'});
     }catch(error){console.error('Erro ao abrir impressão:',error);alert('Não foi possível abrir a impressão do Android: '+(error?.message||error));}
