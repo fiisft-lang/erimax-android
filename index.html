@@ -8483,6 +8483,43 @@ body{min-height:100dvh;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scroll
 }
 </style>
 
+
+<style id="erimax-dashboard-quick-carousel-20261219">
+.erimax-quick-access{margin:18px 0 22px;min-width:0}
+.erimax-quick-access-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 12px}
+.erimax-quick-access-head strong{font-size:.91rem;font-weight:800;color:#173b4c}
+.erimax-quick-access-head span{font-size:.68rem;color:#82939d}
+.erimax-quick-access-track{
+ display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;
+ padding:3px 2px 13px;scroll-snap-type:x mandatory;
+ scroll-padding-inline:2px;-webkit-overflow-scrolling:touch;
+ overscroll-behavior-x:contain;touch-action:pan-x pan-y;
+ scrollbar-width:thin;scrollbar-color:#c8d9df transparent;
+}
+.erimax-quick-access-track::-webkit-scrollbar{height:4px}
+.erimax-quick-access-track::-webkit-scrollbar-thumb{background:#c8d9df;border-radius:10px}
+.erimax-quick-access-item{
+ flex:0 0 84px;min-width:84px;display:flex;flex-direction:column;align-items:center;gap:8px;
+ padding:7px 4px 8px;border:0;background:transparent;color:#203744;
+ font:inherit;cursor:pointer;scroll-snap-align:start;
+}
+.erimax-quick-access-icon{
+ width:68px;height:68px;display:grid;place-items:center;border-radius:23px;
+ background:#e7f3f3;color:#176b70;box-shadow:0 5px 15px rgba(24,70,85,.07);
+ transition:transform .16s ease,box-shadow .16s ease;
+}
+.erimax-quick-access-item:nth-child(2) .erimax-quick-access-icon{background:#fff0df;color:#a65a17}
+.erimax-quick-access-item:nth-child(3) .erimax-quick-access-icon{background:#e4f3f1;color:#197b78}
+.erimax-quick-access-item:nth-child(4) .erimax-quick-access-icon{background:#e8f0fa;color:#316b9c}
+.erimax-quick-access-item:nth-child(5) .erimax-quick-access-icon{background:#e8f5ed;color:#25815b}
+.erimax-quick-access-item:nth-child(6) .erimax-quick-access-icon{background:#f0eafa;color:#7851a6}
+.erimax-quick-access-icon svg{width:29px;height:29px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.erimax-quick-access-item>span:last-child{font-size:.72rem;font-weight:700;line-height:1.25;text-align:center;white-space:nowrap}
+.erimax-quick-access-item:active .erimax-quick-access-icon{transform:scale(.94);box-shadow:0 2px 7px rgba(24,70,85,.1)}
+@media(min-width:768px){.erimax-quick-access-track{gap:20px}.erimax-quick-access-item{flex-basis:92px}.erimax-quick-access-icon{width:72px;height:72px}}
+@media(prefers-reduced-motion:reduce){.erimax-quick-access-icon{transition:none}}
+</style>
+
 </head>
 <body>
 <header><button id="btnVoltarSistema" type="button" onclick="voltarSistema()" aria-label="Voltar para a tela anterior" style="display:none;align-items:center;gap:7px;min-height:40px;padding:8px 12px;border:1px solid #d6e0e8;border-radius:9px;background:#fff;color:#244e68;font-size:.82rem;font-weight:750;white-space:nowrap">← <span>Voltar</span></button><div class="menu-control"><button id="btnMenuLateral" class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" onclick="alternarMenuLateral()"><span></span><span></span><span></span></button><span class="menu-caption" aria-hidden="true">Menu</span></div><img class="logo" alt="ERIMAX"></header><div id="menuBackdrop" onclick="fecharMenuLateral()" aria-hidden="true"></div>
@@ -8651,6 +8688,17 @@ function atualizarNavegacaoMobileEriMax(id){
 
 <!-- PAINEL -->
 <div id="tab-painel" class="tab-content">
+<section class="erimax-quick-access" aria-label="Acesso rápido">
+ <div class="erimax-quick-access-head"><strong>Acesso rápido</strong><span>Deslize para o lado →</span></div>
+ <div class="erimax-quick-access-track">
+  <button type="button" class="erimax-quick-access-item" onclick="mudarAba('abrir')"><span class="erimax-quick-access-icon"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-7h6v7"/></svg></span><span>Abrir O.S.</span></button>
+  <button type="button" class="erimax-quick-access-item" onclick="mudarAba('ordens-servico')"><span class="erimax-quick-access-icon"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4l-3 3-3-3 3-3Z"/><path d="M14 4h6v6"/></svg></span><span>Ordens</span></button>
+  <button type="button" class="erimax-quick-access-item" onclick="mudarAba('almoxarifado')"><span class="erimax-quick-access-icon"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="M3 8v10l9 5 9-5V8M12 13v10"/></svg></span><span>Almoxarifado</span></button>
+  <button type="button" class="erimax-quick-access-item" onclick="mudarAba('metricas')"><span class="erimax-quick-access-icon"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h17"/><path d="m7 15 4-4 3 2 5-6"/></svg></span><span>Métricas</span></button>
+  <button type="button" class="erimax-quick-access-item" onclick="mudarAba('ia')"><span class="erimax-quick-access-icon"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></span><span>Consultas</span></button>
+  <button type="button" class="erimax-quick-access-item" onclick="mudarAba('painel')"><span class="erimax-quick-access-icon"><svg viewBox="0 0 24 24"><path d="M4 19v-5a8 8 0 0 1 16 0v5"/><path d="M4 19h3v-5H4zm13 0h3v-5h-3z"/></svg></span><span>Supervisão</span></button>
+ </div>
+</section>
 <div id="painelMaquinasSupervisor"></div>
 </div>
 
