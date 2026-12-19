@@ -8537,6 +8537,24 @@ body{min-height:100dvh;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scroll
 .erimax-quick-access-item:active .erimax-quick-access-icon{transform:scale(.93)}
 @media(prefers-reduced-motion:reduce){.erimax-quick-access-icon{transition:none}}
 </style>
+
+<style id="erimax-quick-access-final-polish-20261219">
+.erimax-quick-access{margin:8px 0 14px;padding:0;min-width:0}
+.erimax-quick-access-head{margin:0 2px 6px;align-items:center}
+.erimax-quick-access-head strong{font-size:.76rem;font-weight:750;color:#405967;letter-spacing:.015em}
+.erimax-quick-access-head span{font-size:.59rem;color:#91a0a8}
+.erimax-quick-access-track{gap:7px;padding:2px 1px 7px;scrollbar-width:none}
+.erimax-quick-access-track::-webkit-scrollbar{display:none}
+.erimax-quick-access-item{flex:0 0 62px;min-width:62px;gap:4px;padding:2px 1px 4px;color:#526873}
+.erimax-quick-access-icon{width:42px;height:42px;border-radius:50%;border:1px solid #e5ecef;background:#f1f6f7;color:#356673;box-shadow:none}
+.erimax-quick-access-item:nth-child(3n+2) .erimax-quick-access-icon{background:#f2f5f9;color:#526b8c}
+.erimax-quick-access-item:nth-child(3n) .erimax-quick-access-icon{background:#f7f5f0;color:#88734f}
+.erimax-quick-access-icon svg{width:19px;height:19px;stroke-width:1.65}
+.erimax-quick-access-item>span:last-child{font-size:.58rem;font-weight:650;line-height:1.12;max-width:62px;white-space:normal}
+.erimax-quick-access-item:active .erimax-quick-access-icon{transform:scale(.94)}
+@media(min-width:768px){.erimax-quick-access-track{gap:11px}.erimax-quick-access-item{flex-basis:70px;min-width:70px}.erimax-quick-access-icon{width:44px;height:44px}}
+</style>
+
 </head>
 <body>
 <header><button id="btnVoltarSistema" type="button" onclick="voltarSistema()" aria-label="Voltar para a tela anterior" style="display:none;align-items:center;gap:7px;min-height:40px;padding:8px 12px;border:1px solid #d6e0e8;border-radius:9px;background:#fff;color:#244e68;font-size:.82rem;font-weight:750;white-space:nowrap">← <span>Voltar</span></button><div class="menu-control"><button id="btnMenuLateral" class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" onclick="alternarMenuLateral()"><span></span><span></span><span></span></button><span class="menu-caption" aria-hidden="true">Menu</span></div><img class="logo" alt="ERIMAX"></header><div id="menuBackdrop" onclick="fecharMenuLateral()" aria-hidden="true"></div>
@@ -15962,8 +15980,8 @@ header img.logo{
    const track=bar.querySelector('.erimax-quick-access-track');
    pages.forEach(([buttonId,key])=>{
     const source=document.getElementById(buttonId);
-    if(!source||getComputedStyle(source).display==='none')return;
-    const label=source.querySelector('span:not(.tab-icon):not(.badge-count)')?.textContent?.trim()||source.textContent.trim();
+    if(!source)return;
+    const label=(source.querySelector('span:not(.tab-icon):not(.badge-count)')?.textContent||source.getAttribute('aria-label')||source.textContent).replace(/\\s+/g,' ').trim();
     const item=document.createElement('button');item.type='button';item.className='erimax-quick-access-item';item.setAttribute('aria-label',label);
     item.innerHTML='<span class="erimax-quick-access-icon"><svg viewBox="0 0 24 24" aria-hidden="true">'+(icons[buttonId]||'<circle cx="12" cy="12" r="8"/>')+'</svg></span><span></span>';
     item.lastElementChild.textContent=label;
