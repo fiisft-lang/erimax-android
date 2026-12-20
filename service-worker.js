@@ -17,7 +17,7 @@ self.addEventListener('push', event => {
       { action: 'silenciar', title: 'Silenciar' },
       { action: 'assumir', title: 'Assumir O.S.' }
     ],
-    data: { url: payload.url || '/index.html', os_id: payload.os_id || null }
+    data: { url: payload.url || (payload.os_id ? '/?os=' + payload.os_id : '/index.html'), os_id: payload.os_id || null }
   };
   event.waitUntil(self.registration.showNotification(title, options));
 });
@@ -25,7 +25,7 @@ self.addEventListener('notificationclick', event => {
   event.notification.close();
   const data = event.notification.data || {};
   const action = event.action || 'abrir';
-  const target = new URL(data.url || '/index.html', self.location.origin).href;
+  const target = new URL(data.url || (data.os_id ? '/?os=' + data.os_id : '/index.html'), self.location.origin).href;
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const client of windows) {
