@@ -31848,5 +31848,206 @@ body>header>img.logo{margin-right:auto!important}
   body:not(.pv-logado) .login-card,body:not(.pv-logado) #loginCard{max-width:460px!important}
 }
 </style>
+<!-- ===== Sem faixa vazia à esquerda no computador =====
+     Sobrou o respiro do menu lateral antigo removido: regras antigas
+     de body.erimax-sidebar-collapsed (padding-left:88px) venciam o
+     body{padding-left:0} por especificidade, e cabeçalho/barra do
+     usuário ficavam colados na borda enquanto o conteúdo, centrado
+     em 1450px, começava bem mais pra dentro — faixa vazia larga à
+     esquerda e conteúdo deslocado (foto das Métricas no computador).
+     Agora, só no desktop: respiro lateral zerado em qualquer estado,
+     conteúdo centrado e simétrico na largura útil de 1450px e
+     cabeçalho/barra do usuário com o respiro interno calculado pra
+     alinhar logo, Voltar e avatar exatamente na borda do conteúdo,
+     em todas as telas. Celular intacto. -->
+<style id="pv-desktop-sem-faixa-esquerda">
+@media(min-width:1024px){
+  /* Respiro do menu antigo zerado, recolhido ou não, logado ou não */
+  html body,html body.pv-logado,html body.menu-lateral-aberto,
+  html body.erimax-sidebar-collapsed,
+  html body.pv-logado.erimax-sidebar-collapsed,
+  html body.pv-logado.menu-lateral-aberto{
+    padding-left:0!important;margin-left:0!important}
+  :root{--erimax-sidebar-width:0px!important;--erimax-v2-side:0px!important}
+
+  /* Cabeçalho e barra do usuário: fundo de ponta a ponta, conteúdo
+     alinhado à borda útil (1450px) do container, dos dois lados */
+  body.pv-logado>header,body.pv-logado .user-bar{
+    width:100%!important;margin-left:0!important;margin-right:0!important;
+    padding-left:max(20px,calc((100vw - 1450px)/2))!important;
+    padding-right:max(20px,calc((100vw - 1450px)/2))!important}
+  #barraAtivacaoAudio{
+    padding-left:max(20px,calc((100vw - 1450px)/2))!important;
+    padding-right:max(20px,calc((100vw - 1450px)/2))!important}
+
+  /* Conteúdo centrado e simétrico, mesma largura útil em toda tela */
+  body.pv-logado .container{
+    width:min(100%,1490px)!important;max-width:1490px!important;
+    margin-left:auto!important;margin-right:auto!important;
+    padding-left:20px!important;padding-right:20px!important}
+  body.pv-logado .tab-content{
+    max-width:1450px!important;
+    margin-left:auto!important;margin-right:auto!important}
+  /* Métricas sem o recuo interno extra que deslocava os cartões */
+  #tab-metricas{padding-left:0!important;padding-right:0!important}
+
+  /* Aviso de preventiva e atalhos na mesma borda do conteúdo */
+  #alertaPreventivaApp{margin-left:auto!important;margin-right:auto!important}
+
+  /* Modais e aviso sem o desconto da antiga barra lateral */
+  #modal .box,#modalReabrirOS .box,#modalHor .box{
+    width:min(560px,calc(100vw - 48px))!important}
+  #toastOS{left:50%!important}
+}
+</style>
+<!-- ===== Logo legível + navegação principal no topo (computador) =====
+     Igual à logo original: "PRODUTOS PARA SAÚDE" coladinho embaixo das
+     letras ERIMA, alinhado à esquerda, ocupando o vão livre ao lado da
+     cauda do X — sem o espaço todo de quando o subtítulo ficava abaixo
+     da imagem inteira. A imagem é só a assinatura ERIMAX laranja/azul e
+     o subtítulo é texto de verdade, nítido, sem sobrepor as letras e
+     sem aumentar a logo (42px no computador, menor no celular), na
+     mesma posição no cabeçalho e no menu novo. No computador,
+     Início/Ordens/Menu saem do rodapé
+     branquinho e vão para o cabeçalho, no degradê petróleo/verde,
+     com selo de pendências e estado selecionado; a barra inferior
+     some no desktop (sem duplicar) e continua igual no celular. -->
+<style id="pv-logo-legivel-nav-topo">
+/* Assinatura alinhada pela geometria da própria imagem (1200×411):
+   o E começa em 1,42% da largura da logo e a cauda azul do X chega a
+   71,75% na altura do subtítulo. O texto é SVG com textLength fixo,
+   então ocupa sempre o mesmo vão em qualquer aparelho/fonte: começa
+   exatamente embaixo do E (1,05% + respiro interno da letra P) e
+   termina perto da cauda do X, sem tocar nela. A base das letras
+   ERIMA fica a 76,4% da altura da imagem (a cauda do X desce o
+   resto); o subtítulo entra a 78,4% da altura, coladinho logo
+   abaixo do ERIMA, como na logo original. */
+.pv-brand{position:relative;display:inline-flex;flex-direction:column;align-items:flex-start;gap:0;flex:0 0 auto;line-height:1}
+.pv-brand img{display:block!important;width:auto!important;object-fit:contain!important;object-position:left center}
+/* Posição absoluta sobre a área livre da imagem: a largura em % é
+   sempre fração exata da logo, no cabeçalho, menu e login. */
+.pv-brand-sub{position:absolute;left:1.05%;top:78.4%;display:block;width:69.1%;height:auto;color:#fff;overflow:visible;pointer-events:none}
+.pv-brand-sub text{fill:currentColor;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:74px;font-weight:500;letter-spacing:0}
+body>header .pv-brand img{height:36px!important;max-width:min(52vw,150px)!important}
+.pv-drawer-head .pv-drawer-brand .pv-brand img{height:38px!important;max-width:min(160px,58vw)!important}
+/* A regra antiga ".pv-drawer-head span" (display:block, margin-top:2px,
+   cor cinza) vencia a assinatura e deixava o subtítulo afastado embaixo
+   da logo no menu. Aqui a assinatura do menu volta a ser igual à do
+   cabeçalho: coladinha logo abaixo do ERIMA, à esquerda e legível,
+   no computador e no celular. */
+.pv-drawer-head .pv-drawer-brand .pv-brand{display:inline-flex!important;flex-direction:column;align-items:flex-start;margin:0!important;overflow:visible!important;white-space:normal!important}
+.pv-drawer-head .pv-drawer-brand .pv-brand-sub{display:block;color:#fff!important;overflow:visible!important}
+#login .pv-brand{display:flex;width:fit-content;margin:0 auto 12px;gap:0}
+#login .pv-brand img{height:auto!important;width:min(250px,72vw)!important;max-width:none!important;margin:0!important}
+#login .pv-brand-sub{color:#0e4a5f}
+/* Navegação do topo: só computador e logado */
+.pv-topnav{display:none}
+@media(min-width:1024px){
+  body>header,body.pv-logado>header{height:auto!important;min-height:76px!important;padding-top:10px!important;padding-bottom:10px!important;gap:20px!important}
+  body>header .pv-brand img{height:42px!important;max-width:160px!important}
+  .pv-drawer-head .pv-drawer-brand .pv-brand img{height:42px!important;max-width:160px!important}
+  /* Barra inferior fora no computador; respiro do rodapé normalizado */
+  #pvWrap{display:none!important}
+  body.pv-logado{padding-bottom:0!important}
+  body.pv-logado .container{padding-bottom:44px!important}
+  body.pv-logado .pv-topnav{display:flex;align-items:center;gap:9px;margin-left:auto}
+  .pv-topnav button{display:inline-flex;align-items:center;gap:9px;min-height:50px;padding:11px 22px;border:1.5px solid rgba(255,255,255,.42);border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-size:15.5px;font-weight:750;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.14)}
+  .pv-topnav button:hover{background:rgba(255,255,255,.22)}
+  .pv-topnav button:focus-visible{outline:3px solid rgba(255,255,255,.75);outline-offset:2px}
+  .pv-topnav button svg{width:21px;height:21px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .pv-topnav button.pv-active{background:#fff;border-color:#fff;color:#0e4a5f;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+  .pv-topnav button.pv-active svg{color:#ea580c}
+  .pv-top-count{display:inline-grid;place-items:center;min-width:23px;height:23px;padding:0 6px;border-radius:999px;background:#f97316;color:#fff;font-size:12.5px;font-weight:850;line-height:1}
+  .pv-top-count[hidden]{display:none!important}
+}
+@media print{.pv-topnav{display:none!important}}
+</style>
+<script>
+(function () {
+  /* --- Logo: embrulha a imagem e põe o subtítulo como texto --- */
+  function assinatura(img) {
+    if (!img || img.parentNode.classList.contains('pv-brand')) return;
+    var wrap = document.createElement('span');
+    wrap.className = 'pv-brand';
+    img.parentNode.insertBefore(wrap, img);
+    wrap.appendChild(img);
+    img.alt = 'ERIMAX — Produtos para Saúde';
+    /* Subtítulo em SVG com textLength fixo: a largura final é sempre
+       a mesma fração da logo (do E até perto da cauda do X), sem
+       depender da fonte de cada aparelho. */
+    var NS = 'http://www.w3.org/2000/svg';
+    var sub = document.createElementNS(NS, 'svg');
+    sub.setAttribute('class', 'pv-brand-sub');
+    sub.setAttribute('viewBox', '0 0 688 88');
+    sub.setAttribute('aria-hidden', 'true');
+    sub.setAttribute('focusable', 'false');
+    var txt = document.createElementNS(NS, 'text');
+    txt.setAttribute('x', '0');
+    txt.setAttribute('y', '68');
+    txt.setAttribute('textLength', '688');
+    txt.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+    txt.textContent = 'PRODUTOS PARA SAÚDE';
+    sub.appendChild(txt);
+    wrap.appendChild(sub);
+  }
+  assinatura(document.querySelector('body>header img.logo'));
+  assinatura(document.querySelector('#pvDrawer .pv-drawer-logo'));
+  var loginLogo=document.querySelector('#login img.logo');
+  var topoLogo=document.querySelector('body>header img.logo');
+  if(loginLogo&&topoLogo&&topoLogo.getAttribute('src'))loginLogo.src=topoLogo.getAttribute('src');
+  assinatura(loginLogo);
+
+  /* --- Computador: Início/Ordens/Menu no cabeçalho --- */
+  var header = document.querySelector('body>header');
+  var inicio = document.getElementById('pvInicio');
+  var ordens = document.getElementById('pvOrdens');
+  var menu = document.getElementById('pvMenu');
+  if (!header || !inicio || !ordens || !menu || header.querySelector('.pv-topnav')) return;
+
+  var nav = document.createElement('nav');
+  nav.className = 'pv-topnav';
+  nav.setAttribute('aria-label', 'Navegação principal');
+
+  function botao(original, rotulo) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    var svg = original.querySelector('svg');
+    if (svg) b.appendChild(svg.cloneNode(true));
+    var t = document.createElement('span');
+    t.textContent = rotulo;
+    b.appendChild(t);
+    b.addEventListener('click', function () { original.click(); });
+    nav.appendChild(b);
+    return b;
+  }
+  var bInicio = botao(inicio, 'Início');
+  var bOrdens = botao(ordens, 'Ordens');
+  var selo = document.createElement('span');
+  selo.className = 'pv-top-count';
+  selo.hidden = true;
+  bOrdens.appendChild(selo);
+  var bMenu = botao(menu, 'Menu');
+  header.appendChild(nav);
+
+  function sincronizar() {
+    bInicio.classList.toggle('pv-active', inicio.classList.contains('pv-active'));
+    bOrdens.classList.toggle('pv-active', ordens.classList.contains('pv-active'));
+    bMenu.classList.toggle('pv-active', document.body.classList.contains('pv-drawer-aberto'));
+    var count = document.getElementById('pvCount');
+    var texto = count ? count.textContent.trim() : '';
+    selo.textContent = texto;
+    selo.hidden = !count || count.hidden || !texto || texto === '0';
+    bOrdens.setAttribute('aria-label', ordens.getAttribute('aria-label') || 'Ordens');
+    bInicio.setAttribute('aria-label', inicio.getAttribute('aria-label') || 'Início');
+  }
+  sincronizar();
+  var obs = new MutationObserver(sincronizar);
+  [inicio, ordens, document.body].forEach(function (el) {
+    obs.observe(el, { attributes: true, attributeFilter: ['class', 'aria-label'] });
+  });
+  var count = document.getElementById('pvCount');
+  if (count) obs.observe(count, { attributes: true, childList: true, characterData: true, subtree: true });
+})();
+</script>
 </body>
 </html>
