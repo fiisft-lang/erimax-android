@@ -30756,7 +30756,42 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
 .pv-drawer-brand{flex:0 0 auto;min-height:36px}
 </style>
 <!-- ===== Tela de alerta de O.S. nova (site e iPhone/PWA, igual à do app Android) =====
-     Quando chega O.S. nova (realtime/polling existentes), técnico/gestor vê
+     Correção "site aberto não abria a tela": a abertura dependia só do
+     caminho antigo (alertarNovaOSRealtime -> exibirBannerAlerta substituído
+     por este módulo no fim da página). Se o módulo roda antes do script
+     principal, a substituição nunca acontece; além disso o caminho antigo
+     marca a O.S. como alertada antes de conferir o perfil (perde o alerta
+     se o INSERT chega durante o login), o polling de contingência é de 60s
+     e pula aba oculta, e nada abria O.S. recente ao logar/recarregar.
+     Agora este módulo detecta por conta própria, sem clique: canal
+     Realtime próprio de INSERT + polling curto (7s, e na hora ao voltar
+     para a aba/foco/online) como contingência, com deduplicação entre os
+     caminhos. Ao logar/recarregar, abre a fila das O.S. elegíveis criadas
+     nos últimos 30 minutos (limite de recência: O.S. antigas do backlog
+     não estouram na tela a cada login; ficam no selo/lista). Turno e
+     permissão de áudio NÃO seguram a tela: logado como técnico/gestor com
+     o site/PWA aberto, O.S. nova elegível abre de uma vez, com toque e
+     vibração (se o navegador bloquear o áudio até o primeiro toque, a
+     tela abre mesmo assim e o toque entra no primeiro contato).
+     No app Android nativo o módulo é inerte (a tela nativa já abre,
+     inclusive bloqueado); a trava é getPlatform()==='android', que no
+     site/PWA retorna 'web' (sem falso positivo).
+     Tela bloqueada/barra de status: quem avisa é a notificação do
+     sistema (som e vibração do sistema, sem toque personalizado — no
+     iPhone bloqueado a Apple não libera som próprio nem tela cheia por
+     cima do bloqueio). O cliente prepara: botão de notificações sempre
+     visível para técnico/gestor com o estado da permissão (ativar,
+     bloqueada, iPhone sem instalar), ativação pela assinatura web push
+     já existente (ativarWebPush, chave pública atual da Edge Function
+     webpush; nenhuma chave nova) e clique na notificação caindo nesta
+     tela (?os= ou ERIMAX_OPEN_OS, inclusive se chegar antes do login).
+     Se a página estiver em segundo plano, sem assinatura push ativa e
+     com permissão concedida, uma notificação local do sistema cobre o
+     aviso; com assinatura ativa, quem envia é o servidor (Edge Function
+     webpush/OneSignal no sistema real) e o cliente não duplica. No
+     iPhone, só funciona com o EriMax instalado na tela de início e
+     notificações permitidas dentro do app instalado.
+     Quando chega O.S. nova, técnico/gestor vê
      tela cheia com número, máquina, setor, problema, prioridade, situação do
      equipamento, quem abriu, horário e foto — com "Aceitar O.S." e
      "Silenciar". Ao abrir, toca o alarme atual em loop e vibra em padrão
@@ -30768,15 +30803,13 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
      por urgência (emergência/máquina parada primeiro) com contador.
      Não abre para operador, para quem abriu a própria O.S. nem para O.S. já
      silenciada/aceita nesta sessão. O banner vermelho antigo
-     antigo foi removido: quem não é elegível
+     ("Desligar Alarme & Vibração") foi removido: quem não é elegível
      (responsável já definido etc.) recebe só aviso discreto + selo de
      pendências, com o alarme devido e pílula discreta para silenciar. Toque na notificação (web push/PWA via
      ERIMAX_OPEN_OS, push nativo, link ?os=1234 ou #os-1234) cai nesta tela
      após o login quando a O.S. ainda está aberta; senão abre no painel.
-     No app Android nativo este módulo é inerte (trava de plataforma):
-     quem avisa lá é a tela nativa, que abre mesmo bloqueado com o turno
-     online. No iPhone bloqueado quem avisa é a notificação (limite da
-     Apple); a tela aparece ao abrir pelo toque nela. -->
+     No iPhone bloqueado quem avisa é a
+     notificação (limite da Apple); a tela aparece ao abrir pelo toque. -->
 <style id="pv-alerta-os">
 /* Tela de alerta espelhando o app Android: fundo petróleo fechado, cartão
    escuro com os dados da O.S. e dois controles de puxar para cima.
@@ -30836,7 +30869,7 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
 #pvAlertaDiscreto span{flex:1 1 auto;min-width:0}
 #pvAlertaDiscreto button{flex:0 0 auto;min-height:38px;padding:8px 14px;border:0;border-radius:999px;background:#fff;color:#8a2b2b;font-size:13px;font-weight:750;cursor:pointer;white-space:nowrap}
 @media(min-width:1024px){#pvAlertaDiscreto{bottom:24px}}
-/* Telas médias/altas (390x844): volta o respiro do Android, sem estourar. */
+body.pv-dark /* Telas médias/altas (390x844): volta o respiro do Android, sem estourar. */
 @media(min-height:701px){
 .pv-alerta-card{padding-left:20px;padding-right:20px}
 .pv-alerta-topo{min-height:46px}
@@ -30903,17 +30936,27 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
 .pv-acao-trilho{height:78px;margin:6px auto 5px}
 .pv-acao-circulo{width:46px;height:46px;margin-left:-23px}
 }
-@media print{#pvAlertaOS,#pvAlertaDiscreto{display:none!important}}
-</style>
+@media print{#pvAlertaOS,</style>
 <script>
 (function () {
-  /* TRAVA DE PLATAFORMA: no app Android nativo (Capacitor) a tela web
-     NÃO abre nem toca sirene duplicada — a tela nativa já avisa mesmo
-     com o celular bloqueado e o turno online. Este módulo é só para
-     site e iPhone/PWA instalado. */
-  if (typeof estaNoAppAndroid === 'function' && estaNoAppAndroid()) return;
   'use strict';
   if (window.__erimaxAlertaOSInstalado) return;
+
+  /* App Android nativo: inerte, para não duplicar a tela nativa que já
+     abre mesmo com o celular bloqueado/com turno online. No site/PWA
+     getPlatform() é 'web', então a trava não dá falso positivo. A mesma
+     checagem é refeita nos gatilhos (ehAndroidNativo), caso o Capacitor
+     só apareça depois que este módulo rodou. */
+  function ehAndroidNativo() {
+    try {
+      if (typeof estaNoAppAndroid === 'function' && estaNoAppAndroid()) return true;
+    } catch (e) {}
+    try {
+      var cap = window.Capacitor;
+      return !!(cap && typeof cap.getPlatform === 'function' && cap.getPlatform() === 'android');
+    } catch (e) { return false; }
+  }
+  if (ehAndroidNativo()) return;
   window.__erimaxAlertaOSInstalado = true;
 
   var fila = [];            // itens aguardando: {os, origem}
@@ -30923,11 +30966,27 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
   var suprimirResolucao = false; // desligar alarme sem fechar a tela (aceite/outro assumiu)
   var focoAnterior = null;
 
+  /* Detecção própria de O.S. nova (não depende do caminho antigo). */
+  var vistos = new Set();       // ids já tratados nesta sessão (dedupe entre caminhos)
+  var baselineId = null;        // maior id conhecido ao logar; polling busca id > baseline
+  var baselineEmCurso = false;
+  var baselineUltimaTentativa = 0;
+  var pollingEmCurso = false;
+  var canalProprio = null;
+  var canalProprioTentativa = 0;
+  var perfilChaveAnterior = null; // detecta login/troca de usuário
+  var pendenteNotificacao = null; // ERIMAX_OPEN_OS recebido antes do login
+  var urlOSTratada = false;
+  var integracoes = { banner: false, desligar: false, aplicar: false, link: false, ativar: false };
+  var JANELA_RECENTES_MS = 30 * 60 * 1000; // recência ao logar/recarregar
+  var POLLING_MS = 7000;                   // contingência se o Realtime falhar
+
   function normalizarTexto(v) {
     return String(v || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
   }
   function seguro(fn, fallback) { try { return fn(); } catch (e) { return fallback; } }
   function perfilAtual() { return seguro(function () { return PERFIL || null; }, null); }
+  function clienteSupabase() { return seguro(function () { return _supabase || null; }, null); }
   function listaChamados() { return seguro(function () { return chamados || []; }, []); }
   function ehTecnicoOuGestor() {
     var p = perfilAtual();
@@ -30941,14 +31000,22 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
     if (!p || !os || !os.aberto_por) return false;
     return normalizarTexto(os.aberto_por) === normalizarTexto(p.nome);
   }
+  /* tecnico vazio ou texto-placeholder ("Sem técnico", "Aguardando"...) é
+     O.S. sem responsável; só nome de outra pessoa bloqueia a tela. */
+  function responsavelDe(os) {
+    var nome = normalizarTexto(os && os.tecnico);
+    if (!nome || ['null', '-', 'sem tecnico', 'nao atribuido', 'aguardando',
+        'aguardando tecnico', 'nenhum', 'nenhum tecnico'].indexOf(nome) >= 0) return '';
+    return nome;
+  }
   function elegivel(os) {
-    if (!os || os.id == null || !ehTecnicoOuGestor()) return false;
-    if (String(os.status || 'Aberta') !== 'Aberta') return false;
+    if (!os || os.id == null || ehAndroidNativo() || !ehTecnicoOuGestor()) return false;
+    if (normalizarTexto(os.status || 'Aberta') !== 'aberta') return false;
     if (ehPropriaOS(os)) return false;
     var p = perfilAtual();
-    // Já tem responsável definido (ex.: preventiva atribuída a outro técnico):
-    // não oferece aceite por cima; o banner/alarme atuais continuam valendo.
-    if (os.tecnico && normalizarTexto(os.tecnico) !== normalizarTexto(p.nome)) return false;
+    // Já tem responsável definido (inclusive eu): não abre a tela cheia;
+    // fica o aviso discreto/lista. Só O.S. sem responsável abre de uma vez.
+    if (responsavelDe(os)) return false;
     if (resolvidas.has(String(os.id))) return false;
     return true;
   }
@@ -30973,7 +31040,7 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
   overlay.setAttribute('role', 'alertdialog');
   overlay.setAttribute('aria-modal', 'true');
   overlay.setAttribute('aria-labelledby', 'pvAlertaOSNum');
-  document.body.appendChild(overlay);
+  (document.body || document.documentElement).appendChild(overlay);
 
   function esc(v) { return seguro(function () { return escaparHtml(v); }, String(v == null ? '' : v)); }
 
@@ -31106,7 +31173,7 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
     if (!atual) {
       overlay.hidden = true;
       overlay.innerHTML = '';
-      document.body.style.overflow = '';
+      if (document.body) document.body.style.overflow = '';
       if (focoAnterior && document.contains(focoAnterior)) { try { focoAnterior.focus(); } catch (e) {} }
       focoAnterior = null;
       return;
@@ -31115,13 +31182,13 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
     if (overlay.hidden) {
       focoAnterior = document.activeElement;
       overlay.hidden = false;
-      document.body.style.overflow = 'hidden';
+      if (document.body) document.body.style.overflow = 'hidden';
     }
     renderizar();
     var btn = document.getElementById('pvAlertaAceitar');
     if (btn) btn.focus({ preventScroll: true });
     // Toque em loop + vibração repetida ao abrir (onde o navegador libera
-    // vibrar; no iPhone a vibração vem da notificação do sistema). Vale
+    // vibrar; no iPhone a vibração vem da notificação do sistema).
     // Silenciar ou assumir para na hora, e a próxima da fila realarma aqui.
     if (typeof dispararSireneEVibracao === 'function') dispararSireneEVibracao();
   }
@@ -31137,7 +31204,7 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
 
   function enfileirar(os, opcoes) {
     opcoes = opcoes || {};
-    if (!os || os.id == null) return false;
+    if (!os || os.id == null || ehAndroidNativo()) return false;
     var id = String(os.id);
     if (atual && String(atual.os.id) === id) { renderizar(); return true; }
     if (fila.some(function (item) { return String(item.os.id) === id; })) return true;
@@ -31167,6 +31234,7 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
     suprimirResolucao = true;
     if (typeof silenciarAlarmeNativo === 'function') silenciarAlarmeNativo();
     suprimirResolucao = false;
+
 
     try { await assumirOS(id); } catch (e) { console.error('Aceite pela tela de alerta falhou:', e); }
     if (!atual || String(atual.os.id) !== String(id)) return; // já resolvida por outro caminho
@@ -31222,7 +31290,7 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
   discreto.id = 'pvAlertaDiscreto';
   discreto.hidden = true;
   discreto.setAttribute('role', 'status');
-  document.body.appendChild(discreto);
+  (document.body || document.documentElement).appendChild(discreto);
   var discretoId = null;
 
   function esconderDiscreto() {
@@ -31250,24 +31318,247 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
     });
   }
 
-  /* --- Integração com o alerta atual: tela cheia no lugar do banner --- */
-  if (typeof exibirBannerAlerta === 'function') {
-    window.exibirBannerAlerta = function (os) {
-      if (elegivel(os)) { enfileirar(os, { origem: 'realtime' }); return; }
-      if (ehPropriaOS(os)) return; // quem abriu não recebe o próprio alerta
-      if (os && resolvidas.has(String(os.id))) return; // já silenciada/aceita: não realarma
-      // Demais casos (responsável já definido etc.): sem banner vermelho.
-      // Se a tela cheia já está aberta, o alarme dela já está tocando e o
-      // selo de pendências registra a nova O.S.; senão, aviso discreto com
-      // o alarme devido pelas regras atuais.
-      if (atual) return;
+  /* --- Gatilho central: toda O.S. nova passa por aqui, venha do canal
+     próprio, do polling curto ou do caminho antigo. Deduplica por id e
+     NÃO marca como vista antes de saber o perfil: INSERT que chega
+     durante o login é retomado pela varredura de recentes/polling. --- */
+  function tratarNovaOS(os, origem) {
+    if (!os || os.id == null || ehAndroidNativo()) return false;
+    if (!ehTecnicoOuGestor()) return false; // sem perfil/operador: não consome
+    var id = String(os.id);
+    // Baseline só avança no polling, depois de processar tudo que voltou:
+    // avançar aqui pularia O.S. anterior ainda não consumida (ex.: chegou
+    // durante o login/sem perfil).
+    if (vistos.has(id) || resolvidas.has(id)) return false;
+    if (atual && String(atual.os.id) === id) { vistos.add(id); return true; }
+    if (fila.some(function (item) { return String(item.os.id) === id; })) {
+      vistos.add(id); return true;
+    }
+    // Já assumida/cancelada antes de detectarmos: nada de tela nem aviso.
+    if (normalizarTexto(os.status || 'Aberta') !== 'aberta') { vistos.add(id); return false; }
+    if (ehPropriaOS(os)) { vistos.add(id); return false; } // quem abriu não se alerta
+    vistos.add(id);
+    if (vistos.size > 300) vistos.delete(vistos.values().next().value);
+    if (elegivel(os)) {
+      enfileirar(os, { origem: origem || 'realtime' });
+      // Página em segundo plano/tela bloqueada: a tela abre ao voltar, e
+      // a notificação do sistema avisa na barra de status com som e
+      // vibração do sistema (sem toque personalizado).
+      if (document.visibilityState === 'hidden') mostrarNotificacaoSistema(os);
+      return true;
+    }
+    // Responsável já definido: sem tela cheia nem banner
+    // vermelho; aviso discreto com o alarme devido, se a tela não estiver
+    // aberta (com ela aberta, o alarme já está tocando e o selo registra).
+    if (origem !== 'login' && !atual) {
       mostrarDiscreto(os);
       if (typeof dispararSireneEVibracao === 'function') dispararSireneEVibracao();
+    }
+    return false;
+  }
+
+  /* Notificação do sistema como contingência local. Só quando NÃO há
+     assinatura web push ativa neste aparelho: com assinatura, o envio é
+     do servidor (Edge Function webpush/OneSignal) e duplicar aqui
+     geraria dois avisos. O clique é tratado pelo service worker do
+     sistema real, que abre/foca o EriMax em ?os=<id> ou posta
+     ERIMAX_OPEN_OS — os dois caminhos caem nesta tela. */
+  async function mostrarNotificacaoSistema(os) {
+    try {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      if (!navigator.serviceWorker || !navigator.serviceWorker.getRegistration) return;
+      var registro = await navigator.serviceWorker.getRegistration();
+      if (!registro || !registro.showNotification) return;
+      if (registro.pushManager && registro.pushManager.getSubscription) {
+        var assinatura = await registro.pushManager.getSubscription();
+        if (assinatura) return; // servidor já avisa via web push
+      }
+      var numero = seguro(function () { return nOS(os); }, 'O.S. ' + os.id);
+      var problema = String(os.problema || os.descricao || os.defeito || '').slice(0, 120);
+      await registro.showNotification('🚨 Nova ' + numero + ' — EriMax', {
+        body: [os.maquina, seguro(function () { return normSetor(os.setor); }, os.setor), problema]
+          .filter(Boolean).join(' · '),
+        tag: 'erimax-os-' + os.id,
+        renotify: true,
+        requireInteraction: true,
+        vibrate: [500, 250, 500, 250, 500],
+        data: { os_id: String(os.id), url: '/?os=' + os.id }
+      });
+    } catch (e) {
+      console.warn('EriMax: notificação do sistema não exibida.', e);
+    }
+  }
+
+  /* Canal Realtime próprio: INSERT abre a tela na hora, sem depender de
+     alertarNovaOSRealtime/exibirBannerAlerta do script principal. */
+  function iniciarCanalProprio() {
+    if (canalProprio || ehAndroidNativo() || !ehTecnicoOuGestor()) return;
+    var cliente = clienteSupabase();
+    if (!cliente || typeof cliente.channel !== 'function') return;
+    if (Date.now() - canalProprioTentativa < 10000) return;
+    canalProprioTentativa = Date.now();
+    try {
+      var canal = cliente.channel('pv-alerta-os-' + canalProprioTentativa)
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'os' },
+          function (payload) { tratarNovaOS(payload && payload.new, 'realtime'); });
+      canalProprio = canal;
+      canal.subscribe(function (status) {
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+          if (canalProprio === canal) canalProprio = null;
+          try { cliente.removeChannel(canal).catch(function () {}); } catch (e) {}
+          // Sem Realtime, o polling curto de 7s segura a abertura.
+        }
+      });
+    } catch (e) {
+      canalProprio = null;
+      console.warn('EriMax: canal de alerta de O.S. não conectou; polling curto ativo.', e);
+    }
+  }
+
+  /* Polling curto de contingência (o antigo é de 60s e pula aba oculta):
+     busca só id > baseline, então a consulta volta vazia no uso normal. */
+  async function verificarNovasOS() {
+    if (pollingEmCurso || ehAndroidNativo() || !ehTecnicoOuGestor()) return;
+    if (baselineId === null) { estabelecerBaseline(); return; }
+    if (document.visibilityState === 'hidden') return; // volta no visibilitychange
+    var cliente = clienteSupabase();
+    if (!cliente) return;
+    pollingEmCurso = true;
+    try {
+      var resposta = await cliente.from('os').select('*')
+        .gt('id', baselineId).order('id', { ascending: true }).limit(20);
+      if (resposta && resposta.error) throw resposta.error;
+      var novas = (resposta && resposta.data) || [];
+      novas.forEach(function (os) { tratarNovaOS(os, 'polling'); });
+      novas.forEach(function (os) {
+        var numeroId = Number(os.id);
+        if (Number.isFinite(numeroId) && baselineId !== null && numeroId > baselineId)
+          baselineId = numeroId;
+      });
+    } catch (e) {
+      console.warn('EriMax: verificação curta de novas O.S. falhou:', e && e.message || e);
+    } finally { pollingEmCurso = false; }
+  }
+  window.__erimaxAlertaOSVerificarAgora = verificarNovasOS;
+
+  /* Ao logar/recarregar: baseline no maior id atual + fila das elegíveis
+     recentes (30 min). O.S. antiga sem responsável não estoura na tela a
+     cada login; deep link/notificação continuam abrindo qualquer uma. */
+  async function estabelecerBaseline(forcar) {
+    if (baselineEmCurso || baselineId !== null || ehAndroidNativo()) return;
+    if (!ehTecnicoOuGestor()) return;
+    if (!forcar && Date.now() - baselineUltimaTentativa < 4000) return;
+    baselineUltimaTentativa = Date.now();
+    var cliente = clienteSupabase();
+    if (!cliente) return;
+    baselineEmCurso = true;
+    try {
+      var resposta = await cliente.from('os').select('id')
+        .order('id', { ascending: false }).limit(1);
+      if (resposta && resposta.error) throw resposta.error;
+      var maior = resposta && resposta.data && resposta.data[0]
+        ? Number(resposta.data[0].id) : 0;
+      baselineId = Number.isFinite(maior) ? maior : 0;
+      iniciarCanalProprio();
+      await abrirRecentesAoLogar(cliente);
+    } catch (e) {
+      console.warn('EriMax: baseline do alerta de O.S. falhou; tentando de novo.', e && e.message || e);
+    } finally { baselineEmCurso = false; }
+  }
+
+  async function abrirRecentesAoLogar(cliente) {
+    var candidatas = [];
+    try {
+      var resposta = await cliente.from('os').select('*')
+        .eq('status', 'Aberta').order('id', { ascending: false }).limit(30);
+      if (resposta && !resposta.error && resposta.data) candidatas = resposta.data;
+    } catch (e) {}
+    if (!candidatas.length) candidatas = listaChamados();
+    var limite = Date.now() - JANELA_RECENTES_MS;
+    candidatas
+      .filter(function (os) {
+        if (!elegivel(os)) return false;
+        var criada = os.created_at ? new Date(os.created_at).getTime() : NaN;
+        return Number.isFinite(criada) && criada >= limite;
+      })
+      .sort(function (a, b) {
+        return urgencia(a) - urgencia(b) || (Number(b.id) || 0) - (Number(a.id) || 0);
+      })
+      .slice(0, 5)
+      .forEach(function (os) { tratarNovaOS(os, 'login'); });
+  }
+
+  /* --- Integração com o alerta atual: tela cheia no lugar do banner.
+     Instalação repetível: se este módulo rodar antes do script principal,
+     as funções ainda não existem e o vigia tenta de novo até instalar. --- */
+  function ehIOSNaoInstalado() {
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+    var instalado = seguro(function () {
+      return window.matchMedia('(display-mode: standalone)').matches ||
+        navigator.standalone === true;
+    }, false);
+    return ios && !instalado;
+  }
+
+  /* Botão de notificações (barra do usuário/menu) sempre visível para
+     técnico/gestor, com o estado da permissão: é ele que liga o aviso
+     de O.S. nova na tela bloqueada/barra de status. */
+  function atualizarBotaoNotificacoes() {
+    if (ehAndroidNativo() || !ehTecnicoOuGestor()) return;
+    var btn = document.getElementById('btnWebPush');
+    if (!btn) return;
+    var tituloAtivo = 'Aviso de O.S. nova na tela bloqueada/barra de status ' +
+      'neste aparelho: som e vibração do sistema; toque na notificação ' +
+      'abre a tela de aceitar/silenciar.';
+    if (ehIOSNaoInstalado()) {
+      btn.style.display = '';
+      btn.textContent = '🔔 Instalar p/ alertas';
+      btn.title = 'No iPhone, instale o EriMax na tela de início e ative as ' +
+        'notificações dentro do app instalado para receber O.S. nova na tela bloqueada.';
+      return;
+    }
+    if (!('Notification' in window)) return;
+    btn.style.display = '';
+    if (Notification.permission === 'denied') {
+      btn.textContent = '🔕 Notificações bloqueadas';
+      btn.title = 'Permissão negada neste navegador/app. Libere as ' +
+        'notificações nas configurações para receber O.S. nova na tela bloqueada.';
+    } else if (Notification.permission === 'default') {
+      btn.textContent = '🔔 Ativar notificações';
+      btn.title = tituloAtivo + ' Toque para ativar.';
+    } else {
+      btn.title = tituloAtivo; // rótulo Ativar/Atualizar fica com configurarWebPush
+    }
+  }
+
+  function instalarIntegracoes() {
+  if (!integracoes.ativar && typeof ativarWebPush === 'function') {
+    integracoes.ativar = true;
+    var ativarOriginal = ativarWebPush;
+    window.ativarWebPush = function () {
+      if (ehIOSNaoInstalado()) {
+        if (typeof mostrarToastOS === 'function')
+          mostrarToastOS('iPhone: Compartilhar → “Adicionar à Tela de Início”, abra pelo ícone instalado e ative as notificações lá dentro.');
+        return;
+      }
+      if ('Notification' in window && Notification.permission === 'denied') {
+        if (typeof mostrarToastOS === 'function')
+          mostrarToastOS('Notificações bloqueadas: libere nas configurações do site/app e toque em “Ativar notificações” de novo.');
+        return;
+      }
+      // Fluxo existente: permissão + assinatura web push com a chave
+      // pública atual da Edge Function webpush (nenhuma chave nova).
+      return ativarOriginal();
     };
+  }
+  if (!integracoes.banner && typeof exibirBannerAlerta === 'function') {
+    integracoes.banner = true;
+    window.exibirBannerAlerta = function (os) { tratarNovaOS(os, 'realtime'); };
   }
 
   /* Silenciar por fora (banner, notificação, menu) também fecha a tela. */
-  if (typeof desligarAlarme === 'function') {
+  if (!integracoes.desligar && typeof desligarAlarme === 'function') {
+    integracoes.desligar = true;
     var desligarOriginal = desligarAlarme;
     window.desligarAlarme = function () {
       desligarOriginal();
@@ -31281,7 +31572,8 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
   }
 
   /* Se outra pessoa assumir/cancelar a O.S. em tela, fecha e avança a fila. */
-  if (typeof aplicarMudancaOSRealtime === 'function') {
+  if (!integracoes.aplicar && typeof aplicarMudancaOSRealtime === 'function') {
+    integracoes.aplicar = true;
     var aplicarOriginal = aplicarMudancaOSRealtime;
     window.aplicarMudancaOSRealtime = function (payload) {
       aplicarOriginal(payload);
@@ -31310,7 +31602,8 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
   }
 
   /* --- Toque na notificação / deep link (?os=, #os-, push, link nativo) --- */
-  if (typeof executarLinkOS === 'function') {
+  if (!integracoes.link && typeof executarLinkOS === 'function') {
+    integracoes.link = true;
     var executarOriginal = executarLinkOS;
     window.executarLinkOS = async function (id, action) {
       var acao = String(action || '');
@@ -31338,6 +31631,8 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
       return executarOriginal(id, action);
     };
   }
+  }
+  instalarIntegracoes();
 
   function idDoHash() {
     var m = String(location.hash || '').match(/^#os-(\d+)$/);
@@ -31353,8 +31648,65 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
   }
   window.addEventListener('hashchange', tratarHash);
 
+  /* Toque na notificação com o site já aberto: se a mensagem do service
+     worker chegar antes do login terminar, guarda e abre após o login
+     (o handler antigo descartava a mensagem sem PERFIL). */
+  if (navigator.serviceWorker && navigator.serviceWorker.addEventListener) {
+    navigator.serviceWorker.addEventListener('message', function (event) {
+      if (event.origin && event.origin !== location.origin) return;
+      var dados = event.data || {};
+      if (dados.type === 'ERIMAX_OPEN_OS' && dados.os_id && !perfilAtual())
+        pendenteNotificacao = String(dados.os_id);
+    });
+  }
+
+  function vigia() {
+    instalarIntegracoes();
+    atualizarBotaoNotificacoes();
+    tratarHash();
+    if (ehAndroidNativo()) return;
+    var p = perfilAtual();
+    var chave = p ? normalizarTexto(p.nome) + '|' + normalizarTexto(p.perfil) : null;
+    if (chave !== perfilChaveAnterior) {
+      perfilChaveAnterior = chave;
+      if (chave && ehTecnicoOuGestor()) {
+        // Login (ou troca de usuário sem recarregar): recomeça a detecção.
+        baselineId = null;
+        vistos.clear();
+        estabelecerBaseline(true);
+      }
+    }
+    if (ehTecnicoOuGestor()) {
+      if (baselineId === null) estabelecerBaseline();
+      iniciarCanalProprio();
+      if (pendenteNotificacao && typeof executarLinkOS === 'function') {
+        var idPendente = pendenteNotificacao;
+        pendenteNotificacao = null;
+        executarLinkOS(idPendente, '');
+      }
+      if (!urlOSTratada) {
+        var osDaUrl = seguro(function () {
+          return new URLSearchParams(location.search).get('os');
+        }, null);
+        if (!osDaUrl) urlOSTratada = true;
+        else if (typeof executarLinkOS === 'function') {
+          urlOSTratada = true;
+          executarLinkOS(osDaUrl, '');
+        }
+      }
+    }
+  }
+
   tratarHash();
-  window.setInterval(tratarHash, 1200);
+  vigia();
+  window.setInterval(vigia, 1200);
+  window.setInterval(verificarNovasOS, POLLING_MS);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') verificarNovasOS();
+  });
+  window.addEventListener('focus', verificarNovasOS);
+  window.addEventListener('pageshow', verificarNovasOS);
+  window.addEventListener('online', verificarNovasOS);
 })();
 </script>
 </body>
