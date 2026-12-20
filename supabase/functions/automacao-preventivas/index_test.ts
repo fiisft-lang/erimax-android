@@ -1,4 +1,4 @@
-import { configuredReminderTimes, dueReminderSlots, cycleEndExclusive, deadlineFor, localParts, machineRecords, notificationStart, reminderRecipients, shouldAdvancePreventiveDate, uniqueTeam } from './logic.ts'
+import { configuredReminderTimes, dueReminderSlots, cycleEndExclusive, deadlineFor, localParts, machineRecords, notificationStart, reminderRecipients, shouldAdvancePreventiveDate, uniqueTeam, isAuthorizedGithubOidcClaims } from './logic.ts'
 
 function assertEquals(actual: unknown, expected: unknown, message: string) {
   if (JSON.stringify(actual) !== JSON.stringify(expected)) {
@@ -104,4 +104,18 @@ Deno.test('lembretes incluem técnicos e dupla função, mas não outros gestore
     { id: '4', nome: 'Operador', perfil: 'operador' },
   ])
   assertEquals(result.map((p: any) => p.nome), ['Ana', 'Fii', 'Guilherme'], 'técnicos e gestores com dupla função')
+})
+
+Deno.test('OIDC do GitHub Actions só autoriza este repositório e workflow', () => {
+  const base = {
+    repository: 'fiisft-lang/erimax-android',
+    event_name: 'schedule',
+    workflow_ref: 'fiisft-lang/erimax-android/.github/workflows/agendar-automacao-preventivas.yml@refs/heads/main',
+  }
+  assertEquals(isAuthorizedGithubOidcClaims(base), true, 'agendamento na main')
+  assertEquals(isAuthorizedGithubOidcClaims({ ...base, event_name: 'workflow_dispatch', workflow_ref: base.workflow_ref.replace('/main', '/versaooficialerimax') }), true, 'disparo manual na branch oficial')
+  assertEquals(isAuthorizedGithubOidcClaims({ ...base, repository: 'outro/repo' }), false, 'outro repositório')
+  assertEquals(isAuthorizedGithubOidcClaims({ ...base, workflow_ref: base.workflow_ref.replace('agendar-automacao-preventivas', 'outro') }), false, 'outro workflow')
+  assertEquals(isAuthorizedGithubOidcClaims({ ...base, event_name: 'push' }), false, 'outro evento')
+  assertEquals(isAuthorizedGithubOidcClaims({ ...base, workflow_ref: base.workflow_ref.replace('/main', '/feature') }), false, 'outra branch')
 })
