@@ -115,3 +115,18 @@ export function uniqueTeam(p: any) {
   if (typeof p.tecnico_responsavel === 'string' && p.tecnico_responsavel.trim()) list.push(p.tecnico_responsavel)
   return [...new Set(list)]
 }
+
+// A contingência do GitHub Actions autentica com o token OIDC de curta
+// duração emitido pelo próprio GitHub para este repositório e workflow.
+// Não depende de segredo compartilhado guardado no repositório.
+export const GITHUB_OIDC_AUDIENCE = 'erimax-automacao-preventivas'
+
+export function isAuthorizedGithubOidcClaims(claims: Record<string, unknown>): boolean {
+  if (claims.repository !== 'fiisft-lang/erimax-android') return false
+  if (claims.event_name !== 'schedule' && claims.event_name !== 'workflow_dispatch') return false
+  const workflowRef = typeof claims.workflow_ref === 'string' ? claims.workflow_ref : ''
+  const prefix = 'fiisft-lang/erimax-android/.github/workflows/agendar-automacao-preventivas.yml@refs/heads/'
+  if (!workflowRef.startsWith(prefix)) return false
+  const branch = workflowRef.slice(prefix.length)
+  return branch === 'main' || branch === 'versaooficialerimax'
+}

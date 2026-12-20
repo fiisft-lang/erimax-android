@@ -1,6 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { SignJWT, importPKCS8 } from 'https://esm.sh/jose@5'
-import { addDays, TZ, localParts, notificationStart, deadlineFor, cycleEndExclusive, machineRecords, uniqueTeam, reminderRecipients, configuredReminderTimes, dueReminderSlots, shouldAdvancePreventiveDate } from './logic.ts'
+import { SignJWT, importPKCS8, createRemoteJWKSet, jwtVerify } from 'https://esm.sh/jose@5'
+import { addDays, TZ, localParts, notificationStart, deadlineFor, cycleEndExclusive, machineRecords, uniqueTeam, reminderRecipients, configuredReminderTimes, dueReminderSlots, shouldAdvancePreventiveDate, GITHUB_OIDC_AUDIENCE, isAuthorizedGithubOidcClaims } from './logic.ts'
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -9,6 +9,22 @@ const cors = {
 }
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
+
+const githubOidcJwks = createRemoteJWKSet(new URL('https://token.actions.githubusercontent.com/.well-known/jwks'))
+
+async function isGithubActionsContingency(authorization: string): Promise<boolean> {
+  const token = authorization.replace(/^Bearer\s+/i, '').trim()
+  if (!token || token.split('.').length !== 3) return false
+  try {
+    const { payload } = await jwtVerify(token, githubOidcJwks, {
+      issuer: 'https://token.actions.githubusercontent.com',
+      audience: GITHUB_OIDC_AUDIENCE,
+    })
+    return isAuthorizedGithubOidcClaims(payload as Record<string, unknown>)
+  } catch {
+    return false
+  }
+}
 
 async function googleAccessToken(sa: { private_key: string; client_email: string }) {
   const key = await importPKCS8(sa.private_key, 'RS256')
@@ -62,8 +78,9 @@ Deno.serve(async (req: Request) => {
     const admin = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } })
 
     // O pg_cron usa o segredo compartilhado armazenado no Vault.
-    // O agendador de contingência do GitHub Actions autentica com a chave
-    // service_role já protegida nos secrets do repositório.
+    // A contingência do GitHub Actions autentica com o token OIDC do
+    // próprio GitHub (repositório + workflow validados) ou, como antes,
+    // com a chave service_role/secret do projeto.
     const schedulerSecret = req.headers.get('x-scheduler-secret') || ''
     if (schedulerSecret) {
       const { data: autorizado, error: authError } = await admin.rpc(
@@ -74,7 +91,9 @@ Deno.serve(async (req: Request) => {
       if (autorizado !== true) return json({ erro: 'Acesso restrito ao agendador.' }, 403)
     } else {
       const authorization = req.headers.get('authorization') || ''
-      if (authorization !== `Bearer ${key}`) return json({ erro: 'Acesso restrito ao agendador.' }, 403)
+      if (authorization !== `Bearer ${key}` && !(await isGithubActionsContingency(authorization))) {
+        return json({ erro: 'Acesso restrito ao agendador.' }, 403)
+      }
     }
 
     const sa = JSON.parse(raw)
