@@ -34572,5 +34572,432 @@ button,a,summary,[role="button"],input[type="checkbox"],input[type="radio"]{touc
   }, 3000);
 })();
 </script>
+<!-- ===== ERIMAX: nitidez/renderizacao do desktop inteiro (2026-12-21) =====
+     Pedido do Fii: qualidade no computador igual a sensacao do celular,
+     em cada detalhe de todas as paginas/subpaginas, botoes/subbotoes,
+     chips, filtros, campos, tabelas, cards, modais, detalhes, graficos,
+     logo/icones/imagens e textos. Tambem o branco no maximo do tema
+     claro no monitor.
+     Auditoria: secundarios em .62-.78rem (9,9-12,5px) e regras antigas
+     com ID vencendo a paleta aprovada, o antialiased em cinza afinando
+     o texto no Windows, muitos secundarios
+     duros em cinza claro escapavam da paleta aprovada, icones com traco
+     1,7-1,9, bordas/sombras lavadas, hover/active com transform e
+     superficies #fff chapadas em area grande. Logo ja e 1200x411
+     exibida a 42px e os graficos das Metricas ja usam DPR ate 2x; o
+     grafico de detalhe e as fontes dos eixos/legenda ganham o mesmo
+     teto/firmeza aqui. Fechamento nao usa canvas: e HTML no iframe,
+     com textos de 9-11px, firmado pelo injetor abaixo.
+     So computador com mouse/trackpad. Celular, layout desktop aprovado,
+     dados, funcoes e superficies do tema escuro intactos. -->
+<style id="pv-nitidez-desktop">
+@media screen and (min-width:1024px) and (hover:hover) and (pointer:fine){
+  /* Raiz garantida em 16px: rem nao encolhe no monitor */
+  html{font-size:16px!important}
+  body{
+    -webkit-font-smoothing:subpixel-antialiased!important;
+    -moz-osx-font-smoothing:auto!important;
+    text-rendering:optimizeLegibility;
+    font-kerning:normal;
+    letter-spacing:0!important}
+  body.pv-logado .tab-content{font-size:14.5px!important;line-height:1.52}
+  body.pv-logado .tab-content :is(h1,h2,h3,h4),
+  body.pv-logado .box :is(h2,h3,h4){letter-spacing:-.015em!important}
+  body.pv-logado .tab-content h3{font-size:16.5px!important}
+  body.pv-logado .tab-content h4{font-size:14.5px!important;font-weight:780!important}
+  body.pv-logado .tab-content :is(b,strong){font-weight:760}
+  body.pv-logado .tab-content :is(p,li,dd){line-height:1.55}
+
+  /* ---------- Branco no maximo fora do desktop claro ----------
+     Mesma direcao aprovada no celular, um passo a menos de brilho na
+     area grande do monitor: fundo petroleo acinzentado suave, card
+     quase branco, interno um tom abaixo, campo claro para digitar.
+     Nao escurece o tema: e tirar o #fff chapado que lava e doi. */
+  html body.pv-logado:not(.pv-dark){
+    --cl-bg:#e9f0f3;--cl-card:#f7fafb;--cl-inner:#eef4f6;
+    --cl-soft:#e7eff2;--cl-ink:#102b39;--cl-muted:#33566a;
+    --cl-faint:#3f5f71;--cl-line:#aec3ce;--cl-line2:#93aeba;
+    --pv-bg:var(--cl-bg);--pv-ink:var(--cl-ink);
+    --pv-muted:var(--cl-muted);--pv-faint:var(--cl-faint);
+    --pv-line:var(--cl-line);
+    background:#e9f0f3!important;color:#102b39!important}
+  body.pv-logado:not(.pv-dark) .container,
+  body.pv-logado:not(.pv-dark) .tab-content{background:transparent!important}
+  html body.pv-logado:not(.pv-dark) :is(#tab-abrir,#tab-ordens-servico,#tab-ordens-abertas,#tab-painel,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-ia,#tab-auditoria-ordens,#tab-presenca,#tab-fechamento-producao) :is(
+    .card,.os-card,.metric-card,.almox-panel,.report-item,
+    .pv-carousel-card,.erimax-os-history-panel,.cadastro-hub-tile,
+    .cadastro-area-card,.metrics-ranking-card,.tbl-wrap,
+    .table-responsive,.table-wrapper,details,.box,
+    .erimax-metric-history-dialog,.almox-trace-dialog,
+    .pv-foto-card,.pv-viewer-card,.os-modern-list,.oa-list-panel,
+    .sv-sector,.ranking-os-card){
+    background:#f7fafb!important;background-image:none!important;
+    border-color:#aec3ce!important;color:#102b39!important;
+    box-shadow:0 1px 2px rgba(11,46,58,.07),0 8px 22px rgba(11,46,58,.08)!important}
+  html body.pv-logado:not(.pv-dark) :is(#tab-abrir,#tab-ordens-servico,#tab-ordens-abertas,#tab-painel,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-ia,#tab-auditoria-ordens,#tab-presenca,#tab-fechamento-producao) :is(
+    .metrics-custom-period,.downtime-machine-card,.almox-request,
+    .almox-material,.almox-history-row,.almox-global-trace-row,
+    .almox-avulsa-item,.almox-replenish-row,.sv-machine,.sv-os-card,
+    .sv-attention-item,.sv-history-item,.sv-metric,.supervisor-kpi,
+    .metrics-recurrence-machine,.metrics-recurrence-detail-machine,
+    .ranking-os-person,.rk-row,.audit-ordens-row,.cadastro-record-item,
+    .cadastro-setor-item,.cadastro-machine-item,.maq-row,
+    .erimax-tec-card,.os-info-painel,.oa-card-facts>span,
+    .os-resumo-info>span,.os-problema,.oa-card-problem,
+    .metrics-action-card,.metrics-schedule-list>*,
+    #tab-abrir #formOS .form-group){
+    background:#eef4f6!important;background-image:none!important;
+    border-color:#aec3ce!important;color:#102b39!important}
+  body.pv-logado:not(.pv-dark) :is(
+    input:not([type=checkbox]):not([type=radio]):not([type=file]),
+    select,textarea){
+    background:#fbfcfd!important;border-color:#93aeba!important;
+    color:#102b39!important;font-size:14.5px!important;font-weight:560!important}
+  body.pv-logado:not(.pv-dark) ::placeholder{color:#49687a!important;opacity:1!important}
+  html body.pv-logado:not(.pv-dark) :is(
+    .box,.pv-carousel-card,.erimax-metric-history-dialog,
+    .almox-trace-dialog,.pv-foto-card,.pv-viewer-card){
+    background:#f7fafb!important;background-image:none!important;
+    border-color:#aec3ce!important;color:#102b39!important;
+    box-shadow:0 1px 2px rgba(11,46,58,.07),0 12px 30px rgba(11,46,58,.12)!important}
+  body.pv-logado:not(.pv-dark) .user-bar{
+    background:#f7fafb!important;border-bottom-color:#aec3ce!important;
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+    box-shadow:0 1px 0 rgba(11,46,58,.05)!important}
+  body:not(.pv-dark) #pvDrawer{
+    background:#f4f8f9!important;border-color:#aec3ce!important;
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  body.pv-logado:not(.pv-dark) th{
+    background:#e7eff2!important;color:#274b5e!important;
+    border-bottom-color:#aec3ce!important}
+  body.pv-logado:not(.pv-dark) td{
+    border-bottom-color:#c3d3db!important;color:#1d3d4e!important}
+  body.pv-logado:not(.pv-dark) tbody tr:nth-child(even){background:#f0f5f7!important}
+  body.pv-logado:not(.pv-dark) tbody tr:hover td{background:#e7eff2!important}
+  body.pv-logado:not(.pv-dark) :is(
+    .pv-quick .pv-circle,.pv-drawer-item .pv-d-circle,
+    .cadastro-hub-icon,.almox-panel-icon,.rk-head-icon){
+    background:#e7eff2!important;color:#0d465c!important}
+  body.pv-logado:not(.pv-dark) #alertaPreventivaApp{
+    background:#fdf6e3!important;border-color:#d9b96a!important;color:#5f4307!important}
+
+  /* ---------- Texto secundario firme em todas as paginas ----------
+     Abrir, Ordens, Abertas, Supervisao, Metricas, Ranking, Almox e
+     subpaginas, Cadastro/Preventivas, Consultas, Auditoria,
+     Conectados, detalhes expandidos e modais. */
+  html body.pv-logado :is(#tab-abrir,#tab-ordens-servico,#tab-ordens-abertas,#tab-painel,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-ia,#tab-auditoria-ordens,#tab-presenca,#tab-fechamento-producao) :is(p,li,dd),
+  body.pv-logado .box :is(p,li,dd){
+    font-size:14.5px!important;font-weight:560!important;opacity:1!important}
+  html body.pv-logado:not(.pv-dark) :is(#tab-abrir,#tab-ordens-servico,#tab-ordens-abertas,#tab-painel,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-ia,#tab-auditoria-ordens,#tab-presenca,#tab-fechamento-producao) :is(p,li,dd),
+  body.pv-logado:not(.pv-dark) .box :is(p,li,dd){color:#33566a!important}
+  html body.pv-logado.pv-dark :is(#tab-abrir,#tab-ordens-servico,#tab-ordens-abertas,#tab-painel,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-ia,#tab-auditoria-ordens,#tab-presenca,#tab-fechamento-producao) :is(p,li,dd),
+  body.pv-logado.pv-dark .box :is(p,li,dd){color:#c7dbe2!important}
+  html body.pv-logado :is(#tab-abrir,#tab-ordens-servico,#tab-ordens-abertas,#tab-painel,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-ia,#tab-auditoria-ordens,#tab-presenca,#tab-fechamento-producao) :is(small,.small),
+  body.pv-logado .box :is(small,.small){
+    font-size:13.5px!important;line-height:1.45!important;
+    font-weight:620!important;opacity:1!important}
+  html body.pv-logado:not(.pv-dark) :is(#tab-abrir,#tab-ordens-servico,#tab-ordens-abertas,#tab-painel,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-ia,#tab-auditoria-ordens,#tab-presenca,#tab-fechamento-producao) :is(small,.small),
+  body.pv-logado:not(.pv-dark) .box :is(small,.small){color:#3f5f71!important}
+  html body.pv-logado.pv-dark :is(#tab-abrir,#tab-ordens-servico,#tab-ordens-abertas,#tab-painel,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-ia,#tab-auditoria-ordens,#tab-presenca,#tab-fechamento-producao) :is(small,.small),
+  body.pv-logado.pv-dark .box :is(small,.small){color:#b9d2da!important}
+  html body.pv-logado :is(#tab-abrir,#tab-ordens-servico,#tab-ordens-abertas,#tab-painel,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-ia,#tab-auditoria-ordens,#tab-presenca,#tab-fechamento-producao) :is(
+    [class*="-meta"],[class*="-note"],[class*="-hint"],[class*="-sub"],
+    [class*="-desc"],[class*="-help"],[class*="-empty"],[class*="-kicker"],
+    [class*="-eyebrow"],.metrics-chart-note,.oa-list-note,.sv-note,
+    .almox-readonly-note,.cadastro-area-intro,.erimax-tec-section-label){
+    font-size:13.5px!important;line-height:1.45!important;
+    font-weight:650!important;opacity:1!important}
+  html body.pv-logado:not(.pv-dark) :is(#tab-abrir,#tab-ordens-servico,#tab-ordens-abertas,#tab-painel,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-ia,#tab-auditoria-ordens,#tab-presenca,#tab-fechamento-producao) :is(
+    [class*="-meta"],[class*="-note"],[class*="-hint"],[class*="-sub"],
+    [class*="-desc"],[class*="-help"],[class*="-empty"],
+    .metrics-chart-note,.oa-list-note,.sv-note,.almox-readonly-note,
+    .cadastro-area-intro,.erimax-tec-section-label){color:#3f5f71!important}
+  html body.pv-logado.pv-dark :is(#tab-abrir,#tab-ordens-servico,#tab-ordens-abertas,#tab-painel,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-ia,#tab-auditoria-ordens,#tab-presenca,#tab-fechamento-producao) :is(
+    [class*="-meta"],[class*="-note"],[class*="-hint"],[class*="-sub"],
+    [class*="-desc"],[class*="-help"],[class*="-empty"],
+    .metrics-chart-note,.oa-list-note,.sv-note,.almox-readonly-note,
+    .cadastro-area-intro,.erimax-tec-section-label){color:#b9d2da!important}
+  /* Herois: texto continua branco sobre o degrade aprovado */
+  html body.pv-logado :is(#tab-abrir,#tab-ordens-servico,#tab-ordens-abertas,#tab-painel,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-ia,#tab-auditoria-ordens,#tab-presenca,#tab-fechamento-producao) :is(
+    .sv-hero,.almox-hero,.os-modern-hero,.oa-hero,.metrics-hero,
+    .ranking-os-hero,.cadastro-hub-hero,.pv-consultas-hero,
+    .erimax-open-os-hero) :is(p,small,.small,[class*="-kicker"]){
+    color:rgba(255,255,255,.92)!important;font-weight:650!important}
+  html body.pv-logado :is(#tab-abrir,#tab-ordens-servico,#tab-ordens-abertas,#tab-painel,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-ia,#tab-auditoria-ordens,#tab-presenca,#tab-fechamento-producao) label,
+  body.pv-logado .box label{
+    font-size:13px!important;font-weight:720!important;opacity:1!important}
+  html body.pv-logado:not(.pv-dark) :is(#tab-abrir,#tab-ordens-servico,#tab-ordens-abertas,#tab-painel,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-ia,#tab-auditoria-ordens,#tab-presenca,#tab-fechamento-producao) label,
+  body.pv-logado:not(.pv-dark) .box label{color:#274b5e!important}
+  html body.pv-logado.pv-dark :is(#tab-abrir,#tab-ordens-servico,#tab-ordens-abertas,#tab-painel,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-ia,#tab-auditoria-ordens,#tab-presenca,#tab-fechamento-producao) label,
+  body.pv-logado.pv-dark .box label{color:#d3e5ea!important}
+
+  /* ---------- Botoes, subbotoes, chips, filtros, abas ---------- */
+  body.pv-logado :is(button,.btn,.btn-action,.btn-submit,summary,
+    [role="button"],.os-quick,.sv-filter,.pv-seg-btn,.audit-ordens-pagination button){
+    font-weight:720!important;opacity:1}
+  html body.pv-logado :is(#tab-abrir,#tab-ordens-servico,#tab-ordens-abertas,#tab-painel,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-ia,#tab-auditoria-ordens,#tab-presenca,#tab-fechamento-producao) :is(button,.btn,.btn-action,.btn-submit,summary),
+  body.pv-logado .box :is(button,.btn,.btn-action,.btn-submit,summary){
+    font-size:13.5px!important;line-height:1.3!important}
+  html body.pv-logado :is(#tab-abrir,#tab-ordens-servico,#tab-ordens-abertas,#tab-painel,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-ia,#tab-auditoria-ordens,#tab-presenca,#tab-fechamento-producao) :is(
+    .os-quick,.sv-filter,.pv-seg-btn,.oa-clear-filter,.os-historico-buscar-btn,
+    .metrics-compare-toggle,.almox-refresh,.almox-register,.almox-approve,
+    .almox-avulsa-add,.cadastro-hub-tile,.audit-ordens-pagination button,
+    .btn-historico,.btn-action){
+    font-size:13.5px!important;font-weight:750!important}
+  body.pv-logado :is(button:disabled,.btn:disabled,[aria-disabled="true"]){
+    opacity:.72!important}
+  html body.pv-logado :is(#tab-abrir,#tab-ordens-servico,#tab-ordens-abertas,#tab-painel,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-ia,#tab-auditoria-ordens,#tab-presenca,#tab-fechamento-producao) :is(
+    [class*="badge"],[class*="tag"],[class*="status"],[class*="prioridade"],
+    [class*="priority"],.os-badge,.pv-top-count,.pv-quick-badge){
+    font-size:11.5px!important;font-weight:820!important;
+    letter-spacing:.01em!important;opacity:1!important}
+  /* Selecionado continua no degrade petroleo/verde, sem borda laranja */
+  body.pv-logado :is(.os-quick.active,.sv-filter.active,
+    .pv-seg-btn[aria-pressed="true"]:not([data-tom="alta"]),
+    .pv-quick.pv-active .pv-circle,#pvDrawer .pv-drawer-item.pv-active){
+    background:linear-gradient(118deg,#0e3a4a 0%,#14586e 54%,#277a72 100%)!important;
+    color:#fff!important}
+
+  /* ---------- Tabelas, listas e detalhes ---------- */
+  html body.pv-logado :is(#tab-abrir,#tab-ordens-servico,#tab-ordens-abertas,#tab-painel,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-ia,#tab-auditoria-ordens,#tab-presenca,#tab-fechamento-producao) table{font-size:14px!important}
+  html body.pv-logado :is(#tab-abrir,#tab-ordens-servico,#tab-ordens-abertas,#tab-painel,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-ia,#tab-auditoria-ordens,#tab-presenca,#tab-fechamento-producao) th{
+    font-size:12.5px!important;font-weight:820!important;letter-spacing:.01em!important}
+  html body.pv-logado :is(#tab-abrir,#tab-ordens-servico,#tab-ordens-abertas,#tab-painel,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-ia,#tab-auditoria-ordens,#tab-presenca,#tab-fechamento-producao) td{
+    font-size:14px!important;font-weight:540!important}
+  html body.pv-logado :is(#tab-abrir,#tab-ordens-servico,#tab-ordens-abertas,#tab-painel,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-ia,#tab-auditoria-ordens,#tab-presenca,#tab-fechamento-producao) td :is(b,strong){font-weight:760!important}
+  html body.pv-logado :is(#tab-abrir,#tab-ordens-servico,#tab-ordens-abertas,#tab-painel,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-ia,#tab-auditoria-ordens,#tab-presenca,#tab-fechamento-producao) :is(details>summary,.sv-audit-row>summary,
+    .cadastro-record-head,.cadastro-setor-item-head,.cadastro-machine-head,
+    .oa-more>summary,.erimax-card-toggle-label){
+    font-size:13.5px!important;font-weight:750!important;opacity:1!important}
+
+  /* ---------- Cabecalho, menu, acesso rapido, logo, icones ---------- */
+  body.pv-logado>header{
+    background:linear-gradient(112deg,#102f45 0%,#17485e 58%,#22666a 100%)!important;
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+    box-shadow:0 2px 10px rgba(11,46,58,.22)!important}
+  body.pv-dark.pv-logado>header{
+    background:linear-gradient(112deg,#0b2e3a 0%,#0e4a5f 54%,#22666a 100%)!important}
+  html body.pv-logado :is(#tab-abrir,#tab-ordens-servico,#tab-ordens-abertas,#tab-painel,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-ia,#tab-auditoria-ordens,#tab-presenca,#tab-fechamento-producao) :is(
+    .sv-hero,.almox-hero,.os-modern-hero,.oa-hero,.metrics-hero,
+    .ranking-os-hero,.cadastro-hub-hero,.pv-consultas-hero,
+    .erimax-open-os-hero){
+    background:linear-gradient(112deg,#102f45 0%,#17485e 58%,#22666a 100%)!important;
+    border-color:rgba(255,255,255,.18)!important;color:#fff!important;
+    box-shadow:0 2px 10px rgba(11,46,58,.18)!important}
+  html body.pv-dark.pv-logado :is(#tab-abrir,#tab-ordens-servico,#tab-ordens-abertas,#tab-painel,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-ia,#tab-auditoria-ordens,#tab-presenca,#tab-fechamento-producao) :is(
+    .sv-hero,.almox-hero,.os-modern-hero,.oa-hero,.metrics-hero,
+    .ranking-os-hero,.cadastro-hub-hero,.pv-consultas-hero,
+    .erimax-open-os-hero){
+    background:linear-gradient(112deg,#0b2e3a 0%,#0e4a5f 54%,#22666a 100%)!important}
+  /* Logo: mesma altura aprovada; a imagem ja e 1200x411, sem esticar.
+     Subtitulo clean coladinho, so um passo mais firme. */
+  body>header .pv-brand img{height:42px!important;image-rendering:auto!important}
+  .pv-brand-sub text{font-weight:650!important}
+  body.pv-logado .pv-topnav button{
+    font-size:15.5px!important;font-weight:780!important;
+    border-color:rgba(255,255,255,.55)!important;
+    background:rgba(255,255,255,.16)!important;
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  body.pv-logado .pv-topnav button.pv-active{
+    background:#f7fafb!important;color:#0d3d52!important}
+  body.pv-dark.pv-logado .pv-topnav button.pv-active{
+    background:linear-gradient(118deg,#0e3a4a 0%,#14586e 54%,#277a72 100%)!important;
+    color:#fff!important}
+  body.pv-logado .pv-carousel-title{font-size:16.5px!important;font-weight:800!important}
+  body.pv-logado .pv-quick .pv-label{
+    font-size:12.5px!important;font-weight:720!important;opacity:1!important}
+  body.pv-logado:not(.pv-dark) .pv-quick .pv-label{color:#274b5e!important}
+  body.pv-logado.pv-dark .pv-quick .pv-label{color:#c7dbe2!important}
+  body.pv-logado .pv-quick.pv-active .pv-label{font-weight:820!important}
+  body.pv-logado:not(.pv-dark) .pv-quick.pv-active .pv-label{color:#0d3d52!important}
+  body.pv-logado.pv-dark .pv-quick.pv-active .pv-label{color:#fff!important}
+  #pvDrawer .pv-d-label{font-size:14px!important;font-weight:720!important;opacity:1!important}
+  #pvDrawer .pv-drawer-group{
+    font-size:11.5px!important;font-weight:820!important;letter-spacing:.08em!important;opacity:1!important}
+  body:not(.pv-dark) #pvDrawer .pv-d-label{color:#1d3d4e!important}
+  body:not(.pv-dark) #pvDrawer .pv-drawer-group{color:#49687a!important}
+  body.pv-dark #pvDrawer .pv-d-label{color:#eef7f4!important}
+  body.pv-dark #pvDrawer .pv-drawer-group{color:#a9c6ce!important}
+  body.pv-logado .user-bar #ubNome{font-size:14.5px!important;font-weight:780!important}
+  body.pv-logado .user-bar button:not(.pv-user-avatar){
+    font-size:13.5px!important;font-weight:750!important}
+  /* Traco dos icones vetoriais: firme em monitor comum */
+  body.pv-logado :is(
+    .pv-quick .pv-circle svg,.pv-topnav button svg,
+    #pvDrawer .pv-d-circle svg,.pv-head-btn svg,#pvTemaBtn svg,
+    .tab-content svg,.box svg,.user-bar svg){
+    stroke-width:2.1!important}
+  body.pv-logado .tab-content :is(.cadastro-hub-icon,.almox-panel-icon,
+    .rk-head-icon,.metrics-hero-icon,.cadastro-area-heading-icon){
+    font-weight:800!important;opacity:1!important}
+
+  /* ---------- Bordas, sombras, imagens, canvas ---------- */
+  body.pv-logado .tab-content :is(.card,.os-card,.metric-card,.almox-panel,
+    .sv-sector,.ranking-os-card,.cadastro-area-card){
+    box-shadow:0 1px 2px rgba(11,46,58,.07),0 8px 22px rgba(11,46,58,.08)!important}
+  body.pv-dark.pv-logado .tab-content :is(.card,.os-card,.metric-card,
+    .almox-panel,.sv-sector,.ranking-os-card,.cadastro-area-card){
+    border-color:#356174!important;
+    box-shadow:0 1px 2px rgba(0,0,0,.42),0 10px 26px rgba(0,0,0,.32)!important}
+  body.pv-logado :is(img,canvas){image-rendering:auto!important}
+  body.pv-logado .chart-wrapper canvas{max-width:100%!important}
+  body.pv-logado ::-webkit-scrollbar-thumb{background:#8fa9b6!important}
+  body.pv-dark.pv-logado ::-webkit-scrollbar-thumb{background:#356174!important}
+
+  /* ---------- Sem borrao de transform/blur no texto ---------- */
+  body.pv-logado :is(.card,.os-card,.metric-card,.pv-quick,.pv-topnav button,
+    .cadastro-hub-tile,.almox-material,.rk-row):hover,
+  body.pv-logado :is(button,.btn,.btn-action,.btn-submit,.pv-quick,
+    .pv-topnav button,.os-quick,.sv-filter):active{
+    transform:none!important;filter:none!important}
+  body.pv-logado :is(.user-bar,#pvDrawer,.pv-carousel-card,.box,
+    .erimax-metric-history-dialog,.almox-trace-dialog){
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  body.pv-logado :is(.tab-content,.box) :is(h2,h3,h4,p,small,span,td,th,label,button){
+    text-shadow:none!important}
+  /* Herois e cabecalho mantem texto branco firme, sem sombra borrada */
+  body.pv-logado>header :is(span,button){text-shadow:none!important}
+
+  /* ---------- Login no computador: mesmo escuro aprovado ---------- */
+  body:not(.pv-logado) #login label{font-size:13px!important;font-weight:720!important}
+  body:not(.pv-logado) #login input{font-size:14.5px!important;font-weight:560!important}
+  body:not(.pv-logado) #login .btn-submit{font-size:14.5px!important;font-weight:800!important}
+}
+@media print{
+  body.pv-logado .tab-content :is(p,small){color:#000!important}
+}
+</style>
+<script id="pv-nitidez-desktop-js">
+/* Graficos + Fechamento no desktop: mesma firmeza, mesmos dados.
+   Metricas ja desenhavam com DPR ate 2x; aqui o teto vale tambem pro
+   grafico de detalhe (que nascia fora do mk) e eixos/legenda/tooltip
+   ganham fonte firme so no computador. Fechamento (iframe, sem canvas)
+   recebe a mesma escala de texto/borda e o claro sem branco chapado,
+   so em largura de desktop; celular e impressao intactos. */
+(function () {
+  'use strict';
+  if (window.__pvNitidezDesktop) return;
+  window.__pvNitidezDesktop = true;
+  var mq = window.matchMedia
+    ? window.matchMedia('(min-width:1024px) and (hover:hover) and (pointer:fine)')
+    : null;
+  function ehDesktop() { return !!(mq && mq.matches); }
+
+  /* --- Chart.js: DPR com teto 2 e fontes firmes no desktop --- */
+  function firmarConfig(cfg) {
+    if (!cfg || typeof cfg !== 'object') return cfg;
+    cfg.options = cfg.options || {};
+    var op = cfg.options;
+    op.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    if (!ehDesktop()) return cfg;
+    var fonte = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif";
+    var escuro = document.body && document.body.classList.contains('pv-dark');
+    op.plugins = op.plugins || {};
+    var legenda = op.plugins.legend = op.plugins.legend || {};
+    legenda.labels = legenda.labels || {};
+    legenda.labels.color = escuro ? '#d3e5ea' : '#33566a';
+    legenda.labels.font = Object.assign({}, legenda.labels.font || {},
+      { family: fonte, size: 12, weight: '650' });
+    var tip = op.plugins.tooltip = op.plugins.tooltip || {};
+    tip.titleFont = Object.assign({}, tip.titleFont || {},
+      { family: fonte, size: 13, weight: '750' });
+    tip.bodyFont = Object.assign({}, tip.bodyFont || {},
+      { family: fonte, size: 12.5, weight: '600' });
+    if (op.scales) Object.keys(op.scales).forEach(function (k) {
+      var sc = op.scales[k];
+      if (!sc || typeof sc !== 'object') return;
+      sc.ticks = sc.ticks || {};
+      sc.ticks.color = escuro ? '#c7dbe2' : '#49687a';
+      sc.ticks.font = Object.assign({}, sc.ticks.font || {},
+        { family: fonte, size: 11.5, weight: '650' });
+      if (sc.title) {
+        sc.title.color = escuro ? '#c7dbe2' : '#49687a';
+        sc.title.font = Object.assign({}, sc.title.font || {},
+          { family: fonte, size: 11.5, weight: '700' });
+      }
+      sc.grid = sc.grid || {};
+      if (sc.grid.display !== false)
+        sc.grid.color = escuro ? 'rgba(185,205,214,.18)' : 'rgba(14,74,95,.10)';
+    });
+    return cfg;
+  }
+  try {
+    if (typeof window.Chart === 'function' && !window.Chart.__pvNitidez) {
+      var ChartOriginal = window.Chart;
+      var ChartFirme = function (ctx, cfg) {
+        return new ChartOriginal(ctx, firmarConfig(cfg));
+      };
+      ChartFirme.prototype = ChartOriginal.prototype;
+      Object.keys(ChartOriginal).forEach(function (k) {
+        try { ChartFirme[k] = ChartOriginal[k]; } catch (e) {}
+      });
+      ChartFirme.__pvNitidez = true;
+      ChartFirme.__pvOriginal = ChartOriginal;
+      window.Chart = ChartFirme;
+    }
+  } catch (e) { /* sem Chart: segue o sistema como estava */ }
+  window.__pvNitidezFirmarConfig = firmarConfig;
+
+  /* --- Fechamento (iframe): texto firme e claro sem branco chapado --- */
+  var CSS_FECHAMENTO =
+    '@media screen and (min-width:1024px){' +
+    'body{-webkit-font-smoothing:subpixel-antialiased!important;font-size:14px!important}' +
+    '.panel,.kpi,.pane .kpi,.sector-group,.pane details:not(.sector-group){box-shadow:0 1px 2px rgba(11,46,58,.07),0 8px 22px rgba(11,46,58,.08)!important}' +
+    'p,li,dd{font-size:13.5px!important;font-weight:540!important;line-height:1.55!important}' +
+    'small,.small{font-size:12px!important;font-weight:620!important;line-height:1.45!important;opacity:1!important}' +
+    'label,.field label{font-size:12.5px!important;font-weight:720!important}' +
+    'button,summary,[role="button"]{font-size:13px!important;font-weight:740!important}' +
+    'th{font-size:12px!important;font-weight:820!important}' +
+    'td,.pane td{font-size:13.5px!important;font-weight:540!important}' +
+    'input,select,textarea{font-size:14px!important;font-weight:560!important}' +
+    '[class*="badge"],[class*="tag"],[class*="status"]{font-size:11.5px!important;font-weight:820!important;opacity:1!important}' +
+    'svg{stroke-width:2.1!important}' +
+    '}' +
+    '@media screen and (min-width:1024px){' +
+    'body.pv-nitidez-claro{background:#e9f0f3!important;color:#102b39!important}' +
+    'body.pv-nitidez-claro .panel,body.pv-nitidez-claro .kpi,' +
+    'body.pv-nitidez-claro .pane .kpi,body.pv-nitidez-claro .sector-group,' +
+    'body.pv-nitidez-claro .pane details:not(.sector-group){' +
+    'background:#f7fafb!important;background-image:none!important;border-color:#aec3ce!important;color:#102b39!important}' +
+    'body.pv-nitidez-claro .sector-overview>div,' +
+    'body.pv-nitidez-claro .sector-kpis>div,' +
+    'body.pv-nitidez-claro .pane details:not(.sector-group)>summary{' +
+    'background:#eef4f6!important;border-color:#aec3ce!important;color:#1d3d4e!important}' +
+    'body.pv-nitidez-claro :is(p,li,dd,small,.small){color:#33566a!important}' +
+    'body.pv-nitidez-claro label,body.pv-nitidez-claro .field label{color:#274b5e!important}' +
+    'body.pv-nitidez-claro th{background:#e7eff2!important;color:#274b5e!important;border-bottom-color:#aec3ce!important}' +
+    'body.pv-nitidez-claro td,body.pv-nitidez-claro .pane td{border-bottom-color:#c3d3db!important;color:#1d3d4e!important}' +
+    'body.pv-nitidez-claro input,body.pv-nitidez-claro select,' +
+    'body.pv-nitidez-claro textarea{background:#fbfcfd!important;border-color:#93aeba!important;color:#102b39!important}' +
+    '}';
+  function aplicarFechamento() {
+    try {
+      var iframe = document.querySelector('#tab-fechamento-producao iframe');
+      if (!iframe || !iframe.contentDocument || !iframe.contentDocument.head) return;
+      var doc = iframe.contentDocument;
+      var estilo = doc.getElementById('pv-nitidez-fechamento');
+      if (!estilo) {
+        estilo = doc.createElement('style');
+        estilo.id = 'pv-nitidez-fechamento';
+        doc.head.appendChild(estilo);
+      }
+      if (estilo.textContent !== CSS_FECHAMENTO) estilo.textContent = CSS_FECHAMENTO;
+      if (doc.body) {
+        var claro = ehDesktop() &&
+          !(document.body && document.body.classList.contains('pv-dark'));
+        doc.body.classList.toggle('pv-nitidez-claro', !!claro);
+      }
+    } catch (e) { /* iframe de outra origem: sem travar */ }
+  }
+  aplicarFechamento();
+  var iframeFechamento = document.querySelector('#tab-fechamento-producao iframe');
+  if (iframeFechamento) iframeFechamento.addEventListener('load', aplicarFechamento);
+  try {
+    new MutationObserver(aplicarFechamento).observe(document.body,
+      { attributes: true, attributeFilter: ['class'] });
+  } catch (e) {}
+  if (mq && mq.addEventListener) mq.addEventListener('change', aplicarFechamento);
+})();
+</script>
 </body>
 </html>
