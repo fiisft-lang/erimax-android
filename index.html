@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>EriMax - Sistema Supervisório</title>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="erimax-pwa.svg">
+<script>/* Piscada branca (1/3): se o tema salvo é o escuro, o fundo já nasce
+   petróleo antes da primeira pintura, em vez de pintar claro e escurecer
+   quando o script do tema roda no fim da página. */
+try{if(window.localStorage.getItem('erimax_tema')==='escuro')document.documentElement.classList.add('pv-dark-boot');}catch(e){}</script>
+<style id="pv-dark-boot">html.pv-dark-boot{background:#06202b!important;color-scheme:dark}html.pv-dark-boot body{background:#06202b!important}@media print{html.pv-dark-boot,html.pv-dark-boot body{background:#fff!important}}</style>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#102f45">
@@ -9054,12 +9059,13 @@ function agendarCarregamentoDadosRealtime(){
 const idsOSAlertadas=new Set();
 const nOS=o=>o.numero||('OS #'+String(o.id).padStart(4,'0'));
 // Ordenação padrão das relações de O.S.: data/hora de abertura mais recente primeiro.
-const ordenarOSRecentes=lista=>(lista||[]).filter(Boolean).slice().sort((a,b)=>{
-  const ta=a?.created_at?new Date(a.created_at).getTime():NaN,tb=b?.created_at?new Date(b.created_at).getTime():NaN;
-  const va=Number.isFinite(ta)?ta:-Infinity,vb=Number.isFinite(tb)?tb:-Infinity;
-  return vb-va||(Number(b?.id)||0)-(Number(a?.id)||0);
-});
-const hm=x=>x?new Date(x).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
+const ordenarOSRecentes=lista=>{
+  // Data convertida uma vez por O.S. (antes: a cada comparação da ordenação).
+  const tempos=new Map();
+  const tempoDe=os=>{let t=tempos.get(os);if(t===undefined){const bruto=os?.created_at?new Date(os.created_at).getTime():NaN;t=Number.isFinite(bruto)?bruto:-Infinity;tempos.set(os,t)}return t};
+  return (lista||[]).filter(Boolean).slice().sort((a,b)=>tempoDe(b)-tempoDe(a)||(Number(b?.id)||0)-(Number(a?.id)||0));
+};
+const hm=(()=>{const cache=new Map();return x=>{if(!x)return '—';const chave=String(x);let r=cache.get(chave);if(r===undefined){r=new Date(x).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});if(cache.size>4000)cache.clear();cache.set(chave,r)}return r}})();
 const CAUSAS=['Desgaste','Falta de lubrificação','Quebra','Ajuste / regulagem','Sensor / falha elétrica','Vazamento pneumático','Erro de operação','Sujeira / limpeza','Falta de preventiva','Outra'];
 let CFG={};let TURNOS_CFG={};let HORARIOS_SEMANAIS={};let EXCECOES_HORARIO={};let SETOR_EM_EDICAO=null;let EXCECOES_PAINEL_ABERTO=false;const CFG_PADRAO={horas:9,turnos:1,dias:'12345',inicio:'06:00'}; // horário de produção por setor (editável em Cadastro)
 const SETORES_PADRAO=['Costura','Corte de atadura','Corte de compressas','Flowpack','Gaze algodonada','Empacotamento','Enfardamento','Tecelagem','Selovac','Queijo','Seladora','Manutenção Predial'];
@@ -9080,7 +9086,7 @@ function popularSetores(){
 popularSetores();
 
 // OS antigas gravadas como "Gaze" passam a aparecer como "Gaze algodonada"
-const normSetor=s=>{const v=String(s||'').trim().replace(/\s+/g,' '),k=v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();if(['corte de ataduras','corte de atadura','corte ataduras'].includes(k))return 'Corte de atadura';return v==='Gaze'?'Gaze algodonada':v};
+const normSetor=(()=>{const cache=new Map();return s=>{const chave=String(s||'');let r=cache.get(chave);if(r!==undefined)return r;const v=chave.trim().replace(/\s+/g,' '),k=v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();r=['corte de ataduras','corte de atadura','corte ataduras'].includes(k)?'Corte de atadura':(v==='Gaze'?'Gaze algodonada':v);if(cache.size>1000)cache.clear();cache.set(chave,r);return r}})();
 
 function ativarAudioManual(){
   const a=document.getElementById('audioSirene'),b=document.getElementById('barraAtivacaoAudio');
@@ -9589,10 +9595,31 @@ function limparFiltrosAuditoriaOrdens(){['auditOrdensTipo','auditOrdensNumero','
 // Prepara Métricas sem bloquear a primeira pintura da página.
 // O histórico encerrado fica em cache separado, sem inflar a lista operacional.
 window.__erimaxMetricasCargaPromessa=window.__erimaxMetricasCargaPromessa||null;
+// Metricas abrem no dia atual (America/Sao_Paulo) para nao calcular o
+// historico inteiro de uma vez. So na primeira abertura da sessao: depois
+// vale a escolha do usuario nos filtros (outro dia, mes, periodo ou, ao
+// limpar o dia, todo o historico), preservada ao sair e voltar.
+window.__erimaxMetricasDiaPadraoAplicado=window.__erimaxMetricasDiaPadraoAplicado||false;
+function aplicarDiaAtualPadraoMetricas(){
+  if(window.__erimaxMetricasDiaPadraoAplicado)return;
+  window.__erimaxMetricasDiaPadraoAplicado=true;
+  const dia=document.getElementById('filtroDia');
+  if(!dia)return;
+  try{
+    dia.value=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  }catch(e){
+    const agora=new Date();
+    dia.value=agora.getFullYear()+'-'+String(agora.getMonth()+1).padStart(2,'0')+'-'+String(agora.getDate()).padStart(2,'0');
+  }
+  const mes=document.getElementById('filtroMes');if(mes)mes.value='';
+  const ini=document.getElementById('filtroDataInicio'),fim=document.getElementById('filtroDataFim');
+  if(ini)ini.value='';if(fim)fim.value='';
+}
 function iniciarCarregamentoMetricasProgressivo(){
   const aba=document.getElementById('tab-metricas');
   if(!aba||!aba.classList.contains('active'))return;
-  if(window.__erimaxMetricasCargaPromessa)return;
+  aplicarDiaAtualPadraoMetricas();
+  if(window.__erimaxMetricasCargaPromessa)return window.__erimaxMetricasCargaPromessa;
   let aviso=document.getElementById('metricsLoadingState');
   if(!aviso){
     aviso=document.createElement('div');
@@ -9605,24 +9632,25 @@ function iniciarCarregamentoMetricasProgressivo(){
   aviso.style.display='block';
   const filtros=['filtroDia','filtroMes','filtroDataInicio','filtroDataFim','filtroTurnoMetrica','filtroTipoMetrica','filtroSetorMetrica','filtroMaquinaMetrica'];
   filtros.forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=true});
-  const aguardarPintura=()=>new Promise(resolve=>{
-    requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(resolve,80)));
-  });
   const promessa=(async()=>{
     try{
-      await aguardarPintura();
-      if(!aba.classList.contains('active'))return;
-      await carregarHistoricoOSMetricas();
-      await carregarHistoricoReaberturasMetricas();
+      // Metricas rodada 2: dados operacionais, historico encerrado e
+      // reaberturas descem AO MESMO TEMPO (antes: operacionais primeiro,
+      // depois historico, depois reaberturas, com duas esperas de 80ms
+      // no caminho ate o primeiro grafico). Se ja houver uma carga
+      // operacional em curso, reaproveita a mesma promessa em vez de
+      // disparar outra.
+      const inicio=performance.now();
+      const dadosOperacionais=window.__erimaxDadosSupabaseEmCurso||carregarDadosSupabase();
+      await Promise.all([dadosOperacionais,carregarHistoricoOSMetricas(),carregarHistoricoReaberturasMetricas()]);
       if(!aba.classList.contains('active'))return;
       aviso.textContent='Dados históricos carregados. Calculando indicadores e gráficos…';
-      await aguardarPintura();
-      if(!aba.classList.contains('active'))return;
-      const inicio=performance.now();
       atualizarMaquinasMetrica();
+      // Nao aguarda a renderizacao inteira: KPIs e primeiro grafico pintam
+      // primeiro e o restante entra fatiado entre quadros (o aviso some
+      // quando os KPIs estao prontos, dentro de atualizarMetricasReais).
       atualizarMetricasReais();
-      window.__erimaxPerfRegistrar?.('metricas-calculo-total',performance.now()-inicio,{os:Array.isArray(chamados)?chamados.length:0});
-      aviso.style.display='none';
+      window.__erimaxPerfRegistrar?.('metricas-dados-prontos',performance.now()-inicio,{os:Array.isArray(chamados)?chamados.length:0});
     }catch(erro){
       console.error('EriMax: não foi possível preparar as métricas:',erro);
       aviso.textContent='Não foi possível carregar o histórico das métricas. Verifique a conexão e abra a página novamente.';
@@ -9633,6 +9661,7 @@ function iniciarCarregamentoMetricasProgressivo(){
     }
   })();
   window.__erimaxMetricasCargaPromessa=promessa;
+  return promessa;
 }
 function mudarAba(id,evt,opcoes={}){
   if(id==='cadastro'&&!erimaxExigirGestorCadastro())return Promise.resolve(false);
@@ -9678,7 +9707,9 @@ function mudarAba(id,evt,opcoes={}){
       window.__erimaxHistoricoOSConsulta.seq++;
     }
   }
-  const precisaAtualizar=['painel','ordens-servico','ordens-abertas','metricas','ranking-os'].includes(id);
+  // Metricas tem carga propria em paralelo (iniciarCarregamentoMetricasProgressivo);
+  // nao espera a carga operacional antes de comecar a baixar o historico.
+  const precisaAtualizar=['painel','ordens-servico','ordens-abertas','ranking-os'].includes(id);
   // Métricas não deve prender a navegação aguardando milhares de O.S. encerradas.
   // O histórico completo é carregado depois que a aba já teve oportunidade de pintar.
   const carregamento=id==='almoxarifado'?carregarAlmoxarifado():(id==='auditoria-ordens'?carregarAuditoriaOrdens():(precisaAtualizar?carregarDadosSupabase().then(()=>id==='painel'?carregarHistoricoOSSupervisor():null):Promise.resolve()));
@@ -9727,7 +9758,7 @@ async function carregarHistoricoOSMetricas(){
       window.__erimaxMetricasOSCache=window.__erimaxOSHistoricoCache.filter(os=>['Concluída','Cancelada'].includes(String(os.status||'')));
       return window.__erimaxMetricasOSCache;
     }
-    const pagina=500,registros=[];
+    const pagina=1000,registros=[];
     // Busca a primeira página junto da contagem exata para evitar uma sequência
     // de viagens à rede quando o histórico possui muitas páginas.
     const primeira=await _supabase.from('os').select('*',{count:'exact'})
@@ -9773,7 +9804,7 @@ async function carregarHistoricoOSMetricas(){
 async function carregarHistoricoReaberturasMetricas(){
   if(Array.isArray(window.__erimaxReaberturasMetricasCache))return window.__erimaxReaberturasMetricasCache;
   if(window.__erimaxReaberturasMetricasPromessa)return window.__erimaxReaberturasMetricasPromessa;
-  const promessa=(async()=>{const pagina=500,registros=[];for(let inicio=0;;inicio+=pagina){const {data,error}=await _supabase.from('historico_reaberturas_os').select('*').order('reaberta_em',{ascending:true}).range(inicio,inicio+pagina-1);if(error)throw error;const lote=Array.isArray(data)?data:[];registros.push(...lote);if(lote.length<pagina)break}window.__erimaxReaberturasMetricasCache=registros;return registros})().finally(()=>{if(window.__erimaxReaberturasMetricasPromessa===promessa)window.__erimaxReaberturasMetricasPromessa=null});
+  const promessa=(async()=>{const pagina=1000,registros=[];for(let inicio=0;;inicio+=pagina){const {data,error}=await _supabase.from('historico_reaberturas_os').select('*').order('reaberta_em',{ascending:true}).range(inicio,inicio+pagina-1);if(error)throw error;const lote=Array.isArray(data)?data:[];registros.push(...lote);if(lote.length<pagina)break}window.__erimaxReaberturasMetricasCache=registros;return registros})().finally(()=>{if(window.__erimaxReaberturasMetricasPromessa===promessa)window.__erimaxReaberturasMetricasPromessa=null});
   window.__erimaxReaberturasMetricasPromessa=promessa;return promessa;
 }
 async function carregarHistoricoOSCompleto(){
@@ -10959,12 +10990,11 @@ function atualizarTemposParadaPainel(){
   document.querySelectorAll('[data-tempo-parada-os]').forEach(el=>{
     const id=Number(el.dataset.tempoParadaOs),os=chamados.find(c=>Number(c.id)===id);
     if(!os)return;
-    const turno=Number((String(os.turno||'').match(/\d+/)||[])[0])||null;
-    el.textContent=fmt(Math.round(paradaProd(os,turno)));
+    el.textContent=fmt(Math.max(0,Math.floor(paradaProd(os,null))));
     const pausa=document.querySelector('[data-tempo-pausa-os="'+id+'"]');
     if(pausa){
       const minutos=Math.round(minutosPausaOS(id));
-      pausa.textContent=minutos>0?'Observação: ficou pausada por '+fmt(minutos)+' (a contagem de parada continua durante o turno).':'';
+      pausa.textContent=minutos>0?'Ficou pausada por '+fmt(minutos)+' (a contagem de parada continua durante o turno).':'';
       pausa.style.display=minutos>0?'block':'none';
     }
   });
@@ -11230,7 +11260,7 @@ async function __renderizarChamadosOriginal(destino='listaOS',apenasAbertas=fals
     const duracaoOS=Number.isFinite(inicioOS)?fmt(Math.max(0,Math.floor((fimOS-inicioOS)/60000))):'—';
     const responsavelOS=os.tecnico|| (os.transferencia_para?'Aguardando aceite de '+os.transferencia_para:'Aguardando técnico');
     const duracaoHtml='<span data-duracao-os="'+id+'" data-inicio-os="'+(Number.isFinite(inicioOS)?inicioOS:'')+'" data-fim-os="'+(status==='Concluída'&&Number.isFinite(fimOS)?fimOS:'')+'" data-status-os="'+escaparHtml(status)+'">'+escaparHtml(duracaoOS)+'</span>';
-    html+=listaAbertasCompacta?'<div class="oa-card-facts"><span><small>SITUAÇÃO DA MÁQUINA</small><b class="'+(String(os.situacao_equipamento||'').toLowerCase()==='parado'?'oa-machine-stopped':'')+'">'+escaparHtml(os.situacao_equipamento||'Não informada')+'</b></span><span><small>RESPONSÁVEL</small><b>'+escaparHtml(responsavelOS)+'</b></span><span><small>'+(status==='Concluída'?'DURAÇÃO TOTAL':'TEMPO EM ABERTO')+'</small><b>'+duracaoHtml+'</b></span></div>':'<div class="os-resumo-info"><span><small>PRIORIDADE</small><b class="os-prioridade-'+prioridade.toLowerCase().replace('é','e')+'">'+escaparHtml(prioridade)+'</b></span><span><small>RESPONSÁVEL</small><b>'+escaparHtml(responsavelOS)+'</b></span><span><small>'+(status==='Concluída'?'DURAÇÃO TOTAL':'TEMPO EM ABERTO')+'</small><b>'+duracaoHtml+'</b></span></div>';
+    html+=listaAbertasCompacta?'<div class="oa-card-facts"><span><small>SITUAÇÃO DA MÁQUINA</small><b class="'+(String(os.situacao_equipamento||'').toLowerCase()==='parado'?'oa-machine-stopped':'')+'">'+escaparHtml(os.situacao_equipamento||'Não informada')+'</b></span><span><small>RESPONSÁVEL</small><b>'+escaparHtml(responsavelOS)+'</b></span></div>':'<div class="os-resumo-info"><span><small>PRIORIDADE</small><b class="os-prioridade-'+prioridade.toLowerCase().replace('é','e')+'">'+escaparHtml(prioridade)+'</b></span><span><small>RESPONSÁVEL</small><b>'+escaparHtml(responsavelOS)+'</b></span></div>';
     if(listaAbertasCompacta)html+='<div class="oa-card-problem"><span>PROBLEMA RELATADO</span><p>'+escaparHtml(os.problema||os.descricao||os.defeito||'Problema não informado')+'</p></div><details class="oa-more"><summary>Ver detalhes da O.S.</summary><div class="oa-more-content">';if(os.ajustado_em){html+='<div class="os-zoom-extra-60" style="margin:7px 0;padding:8px;background:#fff7ed;border:1px solid #f59e0b;border-radius:6px;color:#9a3412;font-size:.78rem"><b>⚠️ HORÁRIO CORRIGIDO PELO GESTOR</b><br>Por: '+escaparHtml(os.ajustado_por||'Gestor')+' • Em: '+escaparHtml(new Date(os.ajustado_em).toLocaleString('pt-BR'))+'<br>Motivo: '+escaparHtml(os.ajuste_obs||'Não informado')+'</div>'}
     html+='<p class="os-zoom-extra-80" style="font-size:.8rem;color:var(--primary-dark)">Aberta por: <b>'+escaparHtml(os.aberto_por||'—')+'</b> • Equipamento: <b>'+escaparHtml(os.situacao_equipamento||'—')+'</b></p>';
     if(os.data_atendimento)html+='<p class="os-zoom-extra-80" style="font-size:.72rem;color:#64748b">🕐 Início do atendimento: '+escaparHtml(hm(os.data_atendimento))+(os.data_conclusao?' • Fechada: '+escaparHtml(hm(os.data_conclusao)):'')+'</p>';
@@ -11249,8 +11279,6 @@ async function __renderizarChamadosOriginal(destino='listaOS',apenasAbertas=fals
     }else if(os.tecnico)html+='<p class="os-zoom-extra-60" style="font-size:.8rem;color:var(--primary-dark)">Manutentor responsável pela finalização: <b>'+escaparHtml(os.tecnico)+'</b></p>';
     if(os.mecanico_auxiliar)html+='<p class="os-zoom-extra-60" style="font-size:.8rem;color:var(--primary-dark)">Mecânico auxiliar: <b>'+escaparHtml(os.mecanico_auxiliar)+'</b></p>';
     if(equipeOS.length&&os.tipo!=='Preventiva')html+='<p class="os-zoom-extra-60" style="font-size:.8rem;color:var(--primary-dark)">Equipe participante: <b>'+escaparHtml(equipeOS.join(', '))+'</b></p>';
-    if(os.situacao_equipamento==='Parado')html+='<p style="margin:6px 0;padding:7px 9px;background:#fff1f0;border:1px solid #fecaca;border-radius:5px;font-size:.8rem;color:#991b1b">⏱️ <b>Tempo de máquina parada:</b> <span data-tempo-parada-os="'+id+'">'+escaparHtml(fmt(Math.round(paradaProd(os,Number((String(os.turno||'').match(/\d+/)||[])[0])||null))))+'</span><small data-tempo-pausa-os="'+id+'" style="display:none;margin-top:3px;color:#805b00"></small></p>';
-    if(os.rodando_em){const tempoObs=Math.max(0,Math.round(((os.data_conclusao?new Date(os.data_conclusao):new Date()).getTime()-new Date(os.rodando_em).getTime())/60000));html+='<p class="os-rodando-status">▶ <b>'+(status==='Concluída'?'Máquina liberada para produção':'Máquina rodando — em observação')+'</b> desde '+escaparHtml(hm(os.rodando_em))+' • '+(status==='Concluída'?'Tempo em observação: ':'Em observação há ')+escaparHtml(fmt(tempoObs))+(os.observacao_rodando?' • '+escaparHtml(os.observacao_rodando):'')+'</p>';}
     if(status==='Pausada')html+='<p style="margin:6px 0;padding:8px;background:#fff7df;border:1px solid #f2d48a;border-radius:5px;font-size:.8rem;color:#805b00">⏸️ <b>Motivo da pausa:</b> '+escaparHtml(os.motivo_pausa||'Não informado')+'<br><small>Desde: '+escaparHtml(hm(os.pausada_em))+'</small></p>';
     if(os.transferencia_para)html+='<p style="margin:6px 0;padding:7px;background:#fff7df;border:1px solid #f2d48a;border-radius:5px;font-size:.78rem;color:#805b00">🔄 Transferência aguardando aceite de <b>'+escaparHtml(os.transferencia_para)+'</b>. A responsabilidade continua com '+escaparHtml(os.tecnico||'o técnico atual')+' até o aceite.</p>';
     if(os.servico_executado)html+='<p style="margin-top:6px;background:#e6f4ea;padding:6px;border-radius:4px;font-size:.8rem;color:#137333"><b>Técnico ('+escaparHtml(os.tecnico||'')+'):</b> "'+escaparHtml(os.servico_executado)+'"</p>';
@@ -11954,11 +11982,16 @@ function atualizarMaquinasMetrica(){
   const sel=document.getElementById('filtroMaquinaMetrica');
   if(!setorEl||!sel)return;
   const s=setorEl.value,atual=sel.value;
+  // Reconstruir o select a cada sincronização custava DOM e disparava os
+  // vigias; só refaz quando o cadastro ou o setor mudam.
+  const assinatura=atualizarMaquinasMetrica._a;
+  if(assinatura&&assinatura.ref===MAQUINAS&&assinatura.tam===MAQUINAS.length&&assinatura.setor===s&&sel.options.length)return;
   // A lista vem do cadastro oficial de máquinas, não das OS já abertas.
   // Assim máquinas novas aparecem mesmo antes da primeira OS.
   const cadastro=MAQUINAS.filter(m=>m&&m.nome&&(s==='Todos'||normalizarIdentificadorReincidencia(normSetor(m.setor))===normalizarIdentificadorReincidencia(normSetor(s)))).sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR')||String(a.prefixo||'').localeCompare(String(b.prefixo||''),'pt-BR'));
   sel.innerHTML='<option value="Todas">Todas as Máquinas</option>'+cadastro.map(m=>`<option value="${Number(m.id)}">${escaparHtml(m.nome)}${m.prefixo?' • '+escaparHtml(m.prefixo):' • Código não informado'} — ${escaparHtml(m.setor)}</option>`).join('');
   if(cadastro.some(m=>String(m.id)===atual))sel.value=atual;
+  atualizarMaquinasMetrica._a={ref:MAQUINAS,tam:MAQUINAS.length,setor:s};
 }
 
 /* ===== MÉTRICAS ===== */
@@ -12043,16 +12076,32 @@ function mensagemSobreposicaoTurnos(o){
   return 'Sobreposição na '+dia+': '+nome(o.a)+' e '+nome(o.b)+' coincidem entre '+hora(inicio)+' e '+hora(fim)+'. Ajuste os horários antes de salvar.';
 }
 function horariosDoDia(s,d){
+  // Cache por setor+dia; a grade é substituída inteira ao recarregar a
+  // configuração, então trocar qualquer referência limpa o cache.
+  // Quem chama só lê os horários, não altera os objetos devolvidos.
+  let cache=horariosDoDia._c;
+  if(!cache||cache.semanais!==HORARIOS_SEMANAIS||cache.turnos!==TURNOS_CFG||cache.excecoes!==EXCECOES_HORARIO){
+    cache={semanais:HORARIOS_SEMANAIS,turnos:TURNOS_CFG,excecoes:EXCECOES_HORARIO,mapa:new Map()};
+    horariosDoDia._c=cache;
+  }
   const chave=s+'|'+dataISOlocal(d);
+  let resultado=cache.mapa.get(chave);
+  if(resultado)return resultado;
   if(Object.prototype.hasOwnProperty.call(EXCECOES_HORARIO,chave))
-    return (EXCECOES_HORARIO[chave].horarios||[]).filter(horarioTurnoValido).map(h=>({...h}));
-  const rows=HORARIOS_SEMANAIS[s]||[];
-  // Uma grade semanal ativa é a fonte oficial; linhas inativas não viram horários.
-  const temGradeSemanal=rows.some(r=>r.ativo===true);
-  if(temGradeSemanal)
-    return rows.filter(r=>r.ativo===true&&+r.dia_semana===d.getDay()&&horarioTurnoValido(r)).map(r=>({...r}));
-  // Compatibilidade com o cadastro antigo: só horários explícitos e ativos.
-  return (TURNOS_CFG[s]||[]).filter(t=>t.ativo!==false&&(t.dias||'').includes(String(d.getDay()))&&horarioTurnoValido(t)).map(t=>({...t}));
+    resultado=(EXCECOES_HORARIO[chave].horarios||[]).filter(horarioTurnoValido).map(h=>({...h}));
+  else{
+    const rows=HORARIOS_SEMANAIS[s]||[];
+    // Uma grade semanal ativa é a fonte oficial; linhas inativas não viram horários.
+    const temGradeSemanal=rows.some(r=>r.ativo===true);
+    if(temGradeSemanal)
+      resultado=rows.filter(r=>r.ativo===true&&+r.dia_semana===d.getDay()&&horarioTurnoValido(r)).map(r=>({...r}));
+    else
+      // Compatibilidade com o cadastro antigo: só horários explícitos e ativos.
+      resultado=(TURNOS_CFG[s]||[]).filter(t=>t.ativo!==false&&(t.dias||'').includes(String(d.getDay()))&&horarioTurnoValido(t)).map(t=>({...t}));
+  }
+  if(cache.mapa.size>4000)cache.mapa.clear();
+  cache.mapa.set(chave,resultado);
+  return resultado;
 }
 
 function limparPeriodoPersonalizado(recalcular=false){
@@ -12205,7 +12254,25 @@ function intervalosProdutivosAtribuidosOS(c,periodoInicio,periodoFim,turnoFiltro
   return resultado;
 }
 function reaberturasDaOS(c){
-  return (window.__erimaxReaberturasMetricasCache||[]).filter(r=>Number(r.os_id)===Number(c.id)&&r.dados_conclusao?.status==='Concluída'&&r.dados_conclusao?.data_conclusao).sort((x,y)=>new Date(x.reaberta_em)-new Date(y.reaberta_em));
+  // Índice por os_id montado uma vez por carga do cache. Antes, cada chamada
+  // filtrava e ordenava o cache inteiro (várias vezes por O.S. nas Métricas).
+  // A lista devolvida é compartilhada: quem chama só lê, não altera.
+  const fonte=window.__erimaxReaberturasMetricasCache||[];
+  let idx=reaberturasDaOS._idx;
+  if(!idx||idx.ref!==fonte||idx.tam!==fonte.length){
+    const mapa=new Map();
+    fonte.forEach(r=>{
+      if(!r||r.dados_conclusao?.status!=='Concluída'||!r.dados_conclusao?.data_conclusao)return;
+      const k=Number(r.os_id);if(Number.isNaN(k))return;
+      if(!mapa.has(k))mapa.set(k,[]);
+      mapa.get(k).push(r);
+    });
+    mapa.forEach(lista=>lista.sort((x,y)=>new Date(x.reaberta_em)-new Date(y.reaberta_em)));
+    idx={ref:fonte,tam:fonte.length,mapa};
+    reaberturasDaOS._idx=idx;
+  }
+  const chave=Number(c.id);
+  return Number.isNaN(chave)?[]:(idx.mapa.get(chave)||[]);
 }
 function ciclosAtendimentoOS(c){
   const eventos=reaberturasDaOS(c),ciclos=[];let inicio=c.data_atendimento||null;
@@ -12215,8 +12282,25 @@ function ciclosAtendimentoOS(c){
   return ciclos;
 }
 function tempoAtendimentoOS(c){
+  // O.S. encerrada tem tempo fixo: memoiza por id+datas (o cache de
+  // reaberturas trocado limpa tudo). Em atendimento/pausada sem conclusão
+  // o tempo corre com o relógio, então não entra no cache.
+  const cacheavel=!!c.data_conclusao||!['Em Atendimento','Pausada'].includes(c.status);
+  let cache=null,chave=null;
+  if(cacheavel){
+    const fonte=window.__erimaxReaberturasMetricasCache||[];
+    cache=tempoAtendimentoOS._c;
+    if(!cache||cache.ref!==fonte||cache.tam!==fonte.length){
+      cache={ref:fonte,tam:fonte.length,mapa:new Map()};tempoAtendimentoOS._c=cache;
+    }
+    chave=String(c.id)+'|'+String(c.data_atendimento||'')+'|'+String(c.data_conclusao||'')+'|'+String(c.status||'');
+    const pronto=cache.mapa.get(chave);
+    if(pronto!==undefined)return pronto;
+  }
   const ciclos=ciclosAtendimentoOS(c);
-  return ciclos.length?ciclos.reduce((t,x)=>t+Math.max(0,(new Date(x.fim)-new Date(x.inicio))/60000),0):(c.data_atendimento&&c.data_conclusao?Math.max(0,(new Date(c.data_conclusao)-new Date(c.data_atendimento))/60000):0);
+  const resultado=ciclos.length?ciclos.reduce((t,x)=>t+Math.max(0,(new Date(x.fim)-new Date(x.inicio))/60000),0):(c.data_atendimento&&c.data_conclusao?Math.max(0,(new Date(c.data_conclusao)-new Date(c.data_atendimento))/60000):0);
+  if(cache){if(cache.mapa.size>8000)cache.mapa.clear();cache.mapa.set(chave,resultado)}
+  return resultado;
 }
 function intervalosParadaOS(c){
   const eventos=reaberturasDaOS(c),intervalos=[];let inicio=c.created_at;
@@ -12232,14 +12316,56 @@ function paradaProdIntervalo(c,tn,periodoInicio,periodoFim){
   return faixas.reduce((t,p)=>t+(p[1]-p[0])/60000,0);
 }
 function indicadorSituacaoAberturaOS(os){
-  const situacaoInicial=String(os?.situacao_equipamento||'').trim().toLocaleLowerCase('pt-BR');
-  if(situacaoInicial==='rodando')return '<div class="os-maquina-rodando"><small>CONDIÇÃO NA ABERTURA</small><b>▶ MÁQUINA RODANDO NA ABERTURA</b></div>';
-  const minutos=paradaProd(os,null,null,null);
-  const tempo=Number.isFinite(minutos)?fmt(Math.max(0,Math.floor(minutos))):'—';
-  return '<div class="os-tempo-parada"><small>TEMPO DE MÁQUINA PARADA</small><b>'+escaparHtml(tempo)+'</b></div>';
+  // Painel único de tempo/condição do card (2026-12-21): substitui
+  // TEMPO EM ABERTO + "Tempo de máquina parada" ao vivo + TEMPO DE MÁQUINA
+  // PARADA + CONDIÇÃO NA ABERTURA. Parada usa a mesma base de sempre
+  // (paradaProd: tempo produtivo, intervalos de parada/reabertura, até
+  // rodando_em ou data_conclusao), total sem recorte de turno e truncado
+  // em minutos — era o arredondar-vs-truncar que dava 26 vs 27 min.
+  const situacao=String(os?.situacao_equipamento||'').trim().toLocaleLowerCase('pt-BR');
+  const status=String(os?.status||'');
+  const id=Number(os?.id);
+  const inicio=os?.created_at?new Date(os.created_at).getTime():NaN;
+  const fim=status==='Concluída'&&os?.data_conclusao?new Date(os.data_conclusao).getTime():Date.now();
+  const duracao=Number.isFinite(inicio)?fmt(Math.max(0,Math.floor((fim-inicio)/60000))):'—';
+  const duracaoSpan='<span data-duracao-os="'+id+'" data-inicio-os="'+(Number.isFinite(inicio)?inicio:'')+'" data-fim-os="'+(status==='Concluída'&&Number.isFinite(fim)?fim:'')+'" data-status-os="'+escaparHtml(status)+'">'+escaparHtml(duracao)+'</span>';
+  const rotuloDuracao=status==='Concluída'?'Duração total da O.S.':'Tempo em aberto';
+  if(os?.rodando_em){
+    const tempoObs=Math.max(0,Math.round(((os.data_conclusao?new Date(os.data_conclusao):new Date()).getTime()-new Date(os.rodando_em).getTime())/60000));
+    const paradaAteLiberar=paradaProd(os,null,null,null);
+    const linhaParada=Number.isFinite(paradaAteLiberar)&&paradaAteLiberar>=1?'<span class="os-painel-tempo-sub">Tempo total de máquina parada até a liberação: <b>'+escaparHtml(fmt(Math.floor(paradaAteLiberar)))+'</b></span>':'';
+    return '<div class="os-painel-tempo rodando"><small>'+(status==='Concluída'?'MÁQUINA LIBERADA PARA PRODUÇÃO':'MÁQUINA RODANDO — EM OBSERVAÇÃO')+'</small><b>▶ Desde '+escaparHtml(hm(os.rodando_em))+' • '+(status==='Concluída'?'Tempo em observação: ':'Em observação há ')+escaparHtml(fmt(tempoObs))+'</b>'+(os.observacao_rodando?'<span class="os-painel-tempo-sub">'+escaparHtml(os.observacao_rodando)+'</span>':'')+linhaParada+'</div>';
+  }
+  if(situacao==='rodando'){
+    return '<div class="os-painel-tempo rodando"><small>CONDIÇÃO NA ABERTURA</small><b>▶ Máquina rodando na abertura</b><span class="os-painel-tempo-sub">'+rotuloDuracao+': <b>'+duracaoSpan+'</b></span></div>';
+  }
+  if(situacao==='parado'){
+    const minutos=paradaProd(os,null,null,null);
+    const tempo=Number.isFinite(minutos)?fmt(Math.max(0,Math.floor(minutos))):'—';
+    const sub=status==='Concluída'?'Desde a abertura até a conclusão':status==='Cancelada'?'Desde a abertura':'Desde a abertura, contando';
+    return '<div class="os-painel-tempo parada"><small>TEMPO TOTAL DE MÁQUINA PARADA</small><b><span data-tempo-parada-os="'+id+'">'+escaparHtml(tempo)+'</span></b><span class="os-painel-tempo-sub">'+sub+'</span><small data-tempo-pausa-os="'+id+'" style="display:none"></small></div>';
+  }
+  return '<div class="os-painel-tempo neutro"><small>'+rotuloDuracao.toLocaleUpperCase('pt-BR')+'</small><b>'+duracaoSpan+'</b><span class="os-painel-tempo-sub">Situação da máquina não informada na abertura</span></div>';
 }
 function paradaProd(c,tn,periodoInicio,periodoFim){
-  return intervalosParadaOS(c).reduce((t,x)=>t+paradaProdIntervalo({...c,created_at:x.inicio,data_conclusao:x.fim,rodando_em:null,situacao_equipamento:'Parado'},tn,periodoInicio,periodoFim),0);
+  // Parada de O.S. já liberada/concluída é fixa para a mesma grade de
+  // horários: memoiza (relatório das Métricas recalculava tudo a cada filtro).
+  const cacheavel=!!(c.rodando_em||c.data_conclusao)||!['Aberta','Em Atendimento','Pausada'].includes(c.status);
+  let cache=null,chave=null;
+  if(cacheavel){
+    const fonte=window.__erimaxReaberturasMetricasCache||[];
+    cache=paradaProd._c;
+    if(!cache||cache.ref!==fonte||cache.tam!==fonte.length||cache.semanais!==HORARIOS_SEMANAIS||cache.turnos!==TURNOS_CFG||cache.excecoes!==EXCECOES_HORARIO){
+      cache={ref:fonte,tam:fonte.length,semanais:HORARIOS_SEMANAIS,turnos:TURNOS_CFG,excecoes:EXCECOES_HORARIO,mapa:new Map()};
+      paradaProd._c=cache;
+    }
+    chave=[c.id,c.created_at,c.data_conclusao,c.rodando_em,c.situacao_equipamento,c.setor,c.turno,tn,periodoInicio,periodoFim].map(v=>String(v??'')).join('|');
+    const pronto=cache.mapa.get(chave);
+    if(pronto!==undefined)return pronto;
+  }
+  const resultado=intervalosParadaOS(c).reduce((t,x)=>t+paradaProdIntervalo({...c,created_at:x.inicio,data_conclusao:x.fim,rodando_em:null,situacao_equipamento:'Parado'},tn,periodoInicio,periodoFim),0);
+  if(cache){if(cache.mapa.size>8000)cache.mapa.clear();cache.mapa.set(chave,resultado)}
+  return resultado;
 }
 const charts={};
 const DETALHES_GRAFICOS={};
@@ -12247,7 +12373,7 @@ let OS_PARADA_ATUAL=[];
 let OS_MTBF_ATUAL=[];
 let OS_PARADA_PARETO=[];
 const COR=['#0e4a5f','#1f9d6b','#f97316','#22666a','#d97706','#2e7d96','#7a8b99','#65a30d'];
-const diaLocal=d=>new Date(d).toLocaleDateString('sv-SE'); // AAAA-MM-DD no fuso local
+const diaLocal=(()=>{const cache=new Map();return d=>{const chave=d instanceof Date?d.getTime():String(d);let r=cache.get(chave);if(r===undefined){r=new Date(d).toLocaleDateString('sv-SE');if(cache.size>8000)cache.clear();cache.set(chave,r)}return r}})(); // AAAA-MM-DD no fuso local
 const min=(a,b)=>(new Date(b)-new Date(a))/60000;
 const fmt=m=>{m=Math.round(m);return m<60?m+' min':Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')};
 const media=(s,n)=>n?s/n:0;
@@ -12266,7 +12392,10 @@ function polirGraficoMetrica(cfg){
   const escuroTema=typeof document!=='undefined'&&!!document.body&&document.body.classList.contains('pv-dark');
   cfg.options=cfg.options||{};
   const op=cfg.options;
-  op.animation=reduzMovimento?false:{duration:520,easing:'easeOutQuart'};
+  // Sem animacao de grafico: 13 graficos animando 520ms ao mesmo tempo na
+  // abertura parecia travamento no celular (e o Fii ja rejeitou animacao
+  // que parece travar). O desenho final e o mesmo, so aparece de uma vez.
+  op.animation=false;
   op.plugins=op.plugins||{};
   const legenda=op.plugins.legend=op.plugins.legend||{};
   legenda.labels=Object.assign({usePointStyle:true,pointStyle:'circle',boxWidth:8,boxHeight:8,padding:15,color:escuroTema?'#c9dae2':'#43596a',font:{family:fonte,size:11.5,weight:'600'}},legenda.labels||{});
@@ -12359,24 +12488,86 @@ function mk(id,cfg){
   });
   if(!cfg.options.onClick)cfg.options.onClick=(_evt,items)=>{const item=items&&items[0],resolver=DETALHES_GRAFICOS[id];if(item&&resolver){const r=resolver(item.datasetIndex,item.index);mostrarOSDetalhe(r.titulo,r.lista)}};
   cfg.options=Object.assign({responsive:true,maintainAspectRatio:false},cfg.options||{});
+  // Teto de resolucao do canvas: celular com DPR 2,6-3 desenhava cada
+  // grafico com quase o dobro de pixels sem ganho visivel na tela.
+  cfg.options.devicePixelRatio=Math.min(window.devicePixelRatio||1,2);
   polirGraficoMetrica(cfg);
-  // O gráfico de disponibilidade é atualizado muitas vezes pela sincronização.
-  // Reutilizar a instância evita destruir/recriar o canvas e elimina a animação repetida.
-  if(id==='chEfGeral'){
-    cfg.options.animation=false;
-    if(charts[id]){
-      const grafico=charts[id];
-      grafico.stop();
-      grafico.data=cfg.data;
-      grafico.config.options=cfg.options;
-      grafico.options.animation=false;
-      grafico.config.plugins=cfg.plugins||[];
-      grafico.update('none');
-      return;
+  // Reaproveita a instância do gráfico: destruir e recriar todos a cada
+  // filtro/sincronização (com animação de 520ms em cada um) travava as
+  // Métricas. Dados, opções e plugins novos entram na mesma instância e a
+  // atualização é imediata; o desenho final é o mesmo.
+  if(id==='chEfGeral')cfg.options.animation=false;
+  const canvasGrafico=document.getElementById(id);
+  if(!canvasGrafico)return;
+  // Grafico longe da tela nao nasce na abertura: fica pendente com a
+  // configuracao mais recente e e desenhado quando chega perto da tela
+  // (rolagem) ou quando o PDF/impressao pede todos. Mesmos dados e mesmo
+  // desenho; so muda QUANDO desenha. Sem IntersectionObserver, desenha ja.
+  if(typeof IntersectionObserver!=='undefined'&&document.getElementById('tab-metricas')?.classList.contains('active')){
+    __graficosPendentesMetricas.set(id,cfg);
+    if(!__observadorGraficosMetricas){
+      __observadorGraficosMetricas=new IntersectionObserver(entradas=>{
+        entradas.forEach(entrada=>{
+          if(!entrada.isIntersecting)return;
+          __observadorGraficosMetricas.unobserve(entrada.target);
+          agendarDesenhoGraficoMetrica(entrada.target.id);
+        });
+      },{rootMargin:'800px 0px'});
     }
+    __observadorGraficosMetricas.observe(canvasGrafico);
+    return;
   }
-  if(charts[id])charts[id].destroy();
-  charts[id]=new Chart(document.getElementById(id),cfg);
+  __graficosPendentesMetricas.delete(id);
+  desenharGraficoMetrica(id,cfg);
+}
+const __graficosPendentesMetricas=new Map();
+let __observadorGraficosMetricas=null;
+const __filaDesenhoGraficosMetricas=[];
+let __desenhoGraficosAgendado=false;
+function agendarDesenhoGraficoMetrica(id){
+  if(!__filaDesenhoGraficosMetricas.includes(id))__filaDesenhoGraficosMetricas.push(id);
+  if(__desenhoGraficosAgendado)return;
+  __desenhoGraficosAgendado=true;
+  const passo=()=>{
+    __desenhoGraficosAgendado=false;
+    // Orcamento por quadro: desenha os que couberem em ~12ms e cede o
+    // resto para o proximo quadro, sem prender a rolagem/toque.
+    const inicio=performance.now();
+    while(__filaDesenhoGraficosMetricas.length){
+      const gid=__filaDesenhoGraficosMetricas.shift();
+      const gcfg=__graficosPendentesMetricas.get(gid);
+      if(gcfg){__graficosPendentesMetricas.delete(gid);desenharGraficoMetrica(gid,gcfg)}
+      if(performance.now()-inicio>12)break;
+    }
+    if(__filaDesenhoGraficosMetricas.length){
+      __desenhoGraficosAgendado=true;
+      if(window.requestAnimationFrame)requestAnimationFrame(passo);else setTimeout(passo,16);
+    }
+  };
+  if(window.requestAnimationFrame)requestAnimationFrame(passo);else setTimeout(passo,16);
+}
+window.__erimaxMetricasDesenharPendentes=function(){
+  __filaDesenhoGraficosMetricas.length=0;
+  const pendentes=[...__graficosPendentesMetricas.entries()];
+  __graficosPendentesMetricas.clear();
+  pendentes.forEach(([id,cfg])=>desenharGraficoMetrica(id,cfg));
+};
+function desenharGraficoMetrica(id,cfg){
+  const canvasGrafico=document.getElementById(id);
+  if(!canvasGrafico)return;
+  const graficoAtual=charts[id];
+  if(graficoAtual&&canvasGrafico&&graficoAtual.canvas===canvasGrafico&&graficoAtual.config&&graficoAtual.config.type===cfg.type){
+    graficoAtual.stop();
+    graficoAtual.data=cfg.data;
+    graficoAtual.config.data=cfg.data;
+    graficoAtual.config.options=cfg.options;
+    graficoAtual.options=cfg.options;
+    graficoAtual.config.plugins=cfg.plugins||[];
+    graficoAtual.update('none');
+    return;
+  }
+  if(graficoAtual)graficoAtual.destroy();
+  charts[id]=new Chart(canvasGrafico,cfg);
 }
 
 function escaparHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -12409,30 +12600,72 @@ function fecharModalEfOS(){modalEfOS.style.display='none'}
 
 /* ===== IDENTIFICAÇÃO AUTOMÁTICA DE REINCIDÊNCIA (SEM CATÁLOGO OU SERVIÇO EXTERNO) ===== */
 function normalizarNomeMaquina(valor){
-  return String(valor||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR')
+  const chave=String(valor||'');
+  const cache=normalizarNomeMaquina._c||(normalizarNomeMaquina._c=new Map());
+  let r=cache.get(chave);if(r!==undefined)return r;
+  r=chave.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR')
     .replace(/[^a-z0-9]+/g,' ').trim().replace(/\b0+(\d)/g,'$1').replace(/\s+/g,' ');
+  if(cache.size>4000)cache.clear();cache.set(chave,r);return r;
 }
 function resolverIdMaquinaRegistro(os){
+  if(!Array.isArray(MAQUINAS))return null;
+  // Índice do cadastro montado uma vez por carga de MAQUINAS (a lista é
+  // substituída inteira ao recarregar). Antes, cada O.S. varria o cadastro
+  // inteiro normalizando nome/código/setor de todas as máquinas.
+  let idx=resolverIdMaquinaRegistro._idx;
+  if(!idx||idx.ref!==MAQUINAS||idx.tam!==MAQUINAS.length){
+    idx={ref:MAQUINAS,tam:MAQUINAS.length,ids:new Set(),porIdTexto:new Map(),porIdNumero:new Map(),cache:new Map(),
+      lista:MAQUINAS.map(m=>({m,nomeCad:normalizarNomeMaquina(m.nome),codigo:normalizarNomeMaquina(m.prefixo),setor:normalizarIdentificadorReincidencia(normSetor(m.setor))}))};
+    idx.lista.forEach(x=>{idx.ids.add(Number(x.m.id));
+      if(!idx.porIdTexto.has(String(x.m.id)))idx.porIdTexto.set(String(x.m.id),x.m);
+      if(!idx.porIdNumero.has(Number(x.m.id)))idx.porIdNumero.set(Number(x.m.id),x.m);});
+    resolverIdMaquinaRegistro._idx=idx;
+  }
+  const chaveCache=String(os?.maquina_id??'')+'|'+String(os?.maquina||'')+'|'+String(os?.setor||'');
+  if(idx.cache.has(chaveCache))return idx.cache.get(chaveCache);
   const id=Number(os?.maquina_id);
-  if(Number.isFinite(id)&&id>0&&Array.isArray(MAQUINAS)&&MAQUINAS.some(m=>Number(m.id)===id))return id;
-  const nome=normalizarNomeMaquina(os?.maquina),setor=normalizarIdentificadorReincidencia(normSetor(os?.setor));
-  if(!nome||!Array.isArray(MAQUINAS))return null;
-  const compacto=nome.replace(/\s+/g,'');
-  const candidatos=MAQUINAS.filter(m=>{
-    const nomeCad=normalizarNomeMaquina(m.nome),codigo=normalizarNomeMaquina(m.prefixo);
-    return nome===nomeCad||(codigo&&(nome===codigo||compacto===codigo.replace(/\s+/g,'')||nome===nomeCad+' '+codigo));
-  });
-  const mesmoSetor=candidatos.filter(m=>normalizarIdentificadorReincidencia(normSetor(m.setor))===setor);
-  if(mesmoSetor.length===1)return Number(mesmoSetor[0].id);
-  return candidatos.length===1?Number(candidatos[0].id):null;
+  let resultado=null;
+  if(Number.isFinite(id)&&id>0&&idx.ids.has(id))resultado=id;
+  else{
+    const nome=normalizarNomeMaquina(os?.maquina),setor=normalizarIdentificadorReincidencia(normSetor(os?.setor));
+    if(nome){
+      const compacto=nome.replace(/\s+/g,'');
+      const candidatos=idx.lista.filter(x=>nome===x.nomeCad||(x.codigo&&(nome===x.codigo||compacto===x.codigo.replace(/\s+/g,'')||nome===x.nomeCad+' '+x.codigo)));
+      const mesmoSetor=candidatos.filter(x=>x.setor===setor);
+      if(mesmoSetor.length===1)resultado=Number(mesmoSetor[0].m.id);
+      else if(candidatos.length===1)resultado=Number(candidatos[0].m.id);
+    }
+  }
+  if(idx.cache.size>4000)idx.cache.clear();
+  idx.cache.set(chaveCache,resultado);
+  return resultado;
+}
+// Cadastro por id sem varrer MAQUINAS (mesma semântica do find: primeiro que casa).
+function erimaxMaquinaCadastro(id,numerico){
+  if(!Array.isArray(MAQUINAS))return undefined;
+  resolverIdMaquinaRegistro(null);
+  const idx=resolverIdMaquinaRegistro._idx;
+  return numerico?idx.porIdNumero.get(Number(id)):idx.porIdTexto.get(String(id));
 }
 function normalizarIdentificadorReincidencia(valor){
-  return String(valor||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim().replace(/\s+/g,' ');
+  const chave=String(valor||'');
+  const cache=normalizarIdentificadorReincidencia._c||(normalizarIdentificadorReincidencia._c=new Map());
+  let r=cache.get(chave);if(r!==undefined)return r;
+  r=chave.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim().replace(/\s+/g,' ');
+  if(cache.size>4000)cache.clear();cache.set(chave,r);return r;
 }
 function normalizarDescricaoProblemaOS(descricao){
-  return String(descricao||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
+  const chave=String(descricao||'');
+  const cache=normalizarDescricaoProblemaOS._c||(normalizarDescricaoProblemaOS._c=new Map());
+  let r=cache.get(chave);if(r!==undefined)return r;
+  r=chave.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
+  if(cache.size>4000)cache.clear();cache.set(chave,r);return r;
 }
 function tokensProblemaOS(os){
+  const chaveTokens=String((os&&os.descricao)||'');
+  const cacheTokens=tokensProblemaOS._c||(tokensProblemaOS._c=new Map());
+  const tokensProntos=cacheTokens.get(chaveTokens);
+  if(tokensProntos)return tokensProntos;
   const texto=normalizarDescricaoProblemaOS(os&&os.descricao);
   const ignorar=new Set(['a','o','as','os','um','uma','de','do','da','dos','das','em','no','na','nos','nas','com','sem','para','por','que','e','ou','foi','esta','estava','estao','estao','ser','ter','tem','tinha','nao','muito','pouco','mais','menos','maquina','equipamento','problema','defeito','apresenta','apresentou','parou','parar','parada','voltou','ficou','fica','ficando','ajustar','ajusta','ajustando','subindo','sobe','subir','na','ao']);
   const sinonimos={
@@ -12454,21 +12687,34 @@ function tokensProblemaOS(os){
   const radical=p=>{let r=sinonimos[p]||componentes[p]||p;if(r.length>5&&r.endsWith('oes'))r=r.slice(0,-3)+'ao';else if(r.length>4&&r.endsWith('s'))r=r.slice(0,-1);return sinonimos[r]||componentes[r]||r};
   const palavras=texto.replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/);
   // Ordem de aparição preservada: o primeiro componente citado é o principal.
-  return [...new Set(palavras.map(radical).filter(p=>p.length>=3&&!ignorar.has(p)&&!acoes.has(p)))];
+  const resultadoTokens=[...new Set(palavras.map(radical).filter(p=>p.length>=3&&!ignorar.has(p)&&!acoes.has(p)))];
+  if(cacheTokens.size>4000)cacheTokens.clear();
+  cacheTokens.set(chaveTokens,resultadoTokens);
+  return resultadoTokens;
 }
 const COMPONENTES_REINCIDENCIA=new Set(['datador','balancim','sensor','fotocelula','motor','correia','esteira','faca','seladora','molde','rolamento','mancal','eixo','valvula','cilindro','encoder','inversor','redutor','bomba','compressor','mangueira','bico','dosador','funil','rosca','corrente','engrenagem','polia','freio','embreagem','resistencia','termostato','placa','fonte','contator','disjuntor','botoeira','painel','clp']);
 const FALHAS_REINCIDENCIA=new Set(['travamento','quebra','vazamento','queima','vibracao','aquecimento','folga','desgaste','corte','rompimento','entupimento','trinca','empeno','desalinhamento','impressao','selagem','falha']);
 function componentePrincipalOS(tokens){return (tokens||[]).find(t=>COMPONENTES_REINCIDENCIA.has(t))||null}
 function compararProblemasOS(a,b){
-  const A=new Set(a||[]),B=new Set(b||[]),comunsLista=[...A].filter(x=>B.has(x));
-  const uniao=new Set([...(a||[]),...(b||[])]);
+  // Conjuntos reaproveitados por lista de tokens (o grupo de reincidência
+  // ganha termos com o tempo: o tamanho denuncia e o conjunto é refeito).
+  const cache=compararProblemasOS._c||(compararProblemasOS._c=new WeakMap());
+  const conjunto=lista=>{
+    if(!Array.isArray(lista))return new Set(lista||[]);
+    let reg=cache.get(lista);
+    if(!reg||reg.tam!==lista.length){reg={tam:lista.length,set:new Set(lista)};cache.set(lista,reg)}
+    return reg.set;
+  };
+  const A=conjunto(a),B=conjunto(b),comunsLista=[...A].filter(x=>B.has(x));
+  const uniaoTam=A.size+B.size-comunsLista.length;
   const menor=Math.min(A.size,B.size);
-  return {comuns:comunsLista.length,comunsLista,indice:uniao.size?comunsLista.length/uniao.size:0,contencao:menor?comunsLista.length/menor:0};
+  return {comuns:comunsLista.length,comunsLista,indice:uniaoTam?comunsLista.length/uniaoTam:0,contencao:menor?comunsLista.length/menor:0};
 }
 function calcularReincidenciasHistorico(historico){
   const porMaquina=new Map(),resultado=new Map(),vistos=new Set();
-  const ordenadas=(historico||[]).filter(c=>{if(!c||c.status==='Cancelada'||c.tipo==='Preventiva'||c.id==null||vistos.has(String(c.id)))return false;vistos.add(String(c.id));return true})
-    .slice().sort((a,b)=>new Date(a.created_at||0)-new Date(b.created_at||0));
+  const filtradas=(historico||[]).filter(c=>{if(!c||c.status==='Cancelada'||c.tipo==='Preventiva'||c.id==null||vistos.has(String(c.id)))return false;vistos.add(String(c.id));return true});
+  const temposReinc=new Map(filtradas.map(c=>[c,new Date(c.created_at||0).getTime()]));
+  const ordenadas=filtradas.slice().sort((a,b)=>temposReinc.get(a)-temposReinc.get(b));
   ordenadas.forEach(os=>{
     const maquina=normalizarIdentificadorReincidencia(os.maquina);
     const setor=normalizarIdentificadorReincidencia(os.setor);
@@ -12477,10 +12723,22 @@ function calcularReincidenciasHistorico(historico){
     const descricaoNormalizada=normalizarDescricaoProblemaOS(os.descricao);
     const tokens=tokensProblemaOS(os);
     if(!maquina||!descricaoNormalizada)return;
-    const grupos=porMaquina.get(chaveMaquina)||[];
+    // Indice por token/descricao: so pontua grupo com token em comum ou
+    // descricao identica (todas as regras abaixo exigem um dos dois).
+    // Antes cada O.S. era comparada com TODOS os grupos da maquina, a
+    // cada abertura/filtro, sobre o historico inteiro. A ordem de
+    // avaliacao continua a dos grupos (desempate identico).
+    let registroMaquina=porMaquina.get(chaveMaquina);
+    if(!registroMaquina){registroMaquina={grupos:[],porToken:new Map(),porDescricao:new Map()};porMaquina.set(chaveMaquina,registroMaquina)}
+    const grupos=registroMaquina.grupos;
     const principal=componentePrincipalOS(tokens);
+    const candidatos=new Set();
+    tokens.forEach(t=>{const conj=registroMaquina.porToken.get(t);if(conj)conj.forEach(g=>candidatos.add(g))});
+    const mesmaDescricao=registroMaquina.porDescricao.get(descricaoNormalizada);
+    if(mesmaDescricao)mesmaDescricao.forEach(g=>candidatos.add(g));
     let grupo=null,melhorPontuacao=0;
     for(const candidato of grupos){
+      if(!candidatos.has(candidato))continue;
       const comp=compararProblemasOS(tokens,candidato.tokens);
       let pontuacao=0;
       // Descrição igual após normalização (acento/caixa/pontuação) é o mesmo defeito.
@@ -12503,10 +12761,24 @@ function calcularReincidenciasHistorico(historico){
       grupo.ocorrencias++;
       // O grupo aprende os termos das ocorrências seguintes, sem trocar
       // rótulo, componente principal nem a primeira O.S.
-      tokens.forEach(t=>{if(!grupo.tokens.includes(t))grupo.tokens.push(t)});
+      tokens.forEach(t=>{
+        if(grupo.tokens.includes(t))return;
+        grupo.tokens.push(t);
+        let conj=registroMaquina.porToken.get(t);
+        if(!conj){conj=new Set();registroMaquina.porToken.set(t,conj)}
+        conj.add(grupo);
+      });
     }else{
-      grupos.push({tokens:[...tokens],principal,descricaoNormalizada,rotulo:String(os.descricao||'Problema não informado').trim()||descricaoNormalizada,primeiraOS:os,ocorrencias:1});
-      porMaquina.set(chaveMaquina,grupos);
+      const novoGrupo={tokens:[...tokens],principal,descricaoNormalizada,rotulo:String(os.descricao||'Problema não informado').trim()||descricaoNormalizada,primeiraOS:os,ocorrencias:1};
+      grupos.push(novoGrupo);
+      novoGrupo.tokens.forEach(t=>{
+        let conj=registroMaquina.porToken.get(t);
+        if(!conj){conj=new Set();registroMaquina.porToken.set(t,conj)}
+        conj.add(novoGrupo);
+      });
+      let conjDesc=registroMaquina.porDescricao.get(descricaoNormalizada);
+      if(!conjDesc){conjDesc=new Set();registroMaquina.porDescricao.set(descricaoNormalizada,conjDesc)}
+      conjDesc.add(novoGrupo);
     }
   });
   return resultado;
@@ -12536,7 +12808,7 @@ function abrirDetalheMetrica(tipo){
  if(detalheMaquinaAtivo){
   const sel=METRICA_MAQUINA_SELECIONADA,listaMaquina=ordenarOSRecentes(todos.filter(os=>sel.maquina_id?String(resolverIdMaquinaRegistro(os)||'')===String(sel.maquina_id):normalizarNomeMaquina(os.maquina)===normalizarNomeMaquina(sel.maquina)&&normalizarIdentificadorReincidencia(normSetor(os.setor))===normalizarIdentificadorReincidencia(normSetor(sel.setor))));
   titulo.textContent='Histórico da máquina';
-  const codigoMaquina=MAQUINAS.find(m=>String(m.id)===String(sel.maquina_id))?.prefixo||'';
+  const codigoMaquina=erimaxMaquinaCadastro(sel.maquina_id)?.prefixo||'';
   const explicacaoMaquina='Máquina: '+sel.maquina+(codigoMaquina?' • '+codigoMaquina:'')+' • Setor: '+sel.setor+' • '+listaMaquina.length+' O.S. encontradas nos filtros atuais. Consulte os problemas, situação, técnico, datas e serviços executados.';
   box.innerHTML='<section class="metrics-recurrence-detail-machine"><header><div><small>MÁQUINA SELECIONADA</small><h3>'+escaparHtml(sel.maquina)+(codigoMaquina?' • '+escaparHtml(codigoMaquina):'')+'</h3><p>'+escaparHtml(sel.setor)+'</p></div><strong>'+listaMaquina.length+' O.S. no histórico</strong></header>'+(listaMaquina.length?'<div class="metrics-recurrence-detail-sequence">'+listaMaquina.map((os,i)=>'<article class="metrics-recurrence-detail-order"><span class="metrics-recurrence-step">'+String(i+1).padStart(2,'0')+'</span><div><b>'+escaparHtml(nOS(os))+' · '+escaparHtml(os.created_at?new Date(os.created_at).toLocaleString('pt-BR'):'Data não informada')+'</b><p><b>Problema:</b> '+escaparHtml(os.descricao||'Não informado')+'</p><p><b>Tipo:</b> '+escaparHtml(os.tipo||'Não informado')+' • <b>Causa:</b> '+escaparHtml(os.causa||'Não informada')+'</p><p><b>Situação:</b> '+escaparHtml(os.status||'Não informada')+' • <b>Turno:</b> '+escaparHtml(os.turno||'Não informado')+'</p><p><b>Técnico:</b> '+escaparHtml(os.tecnico||'Não assumida')+'</p><small>Atendimento: '+escaparHtml(os.data_atendimento?new Date(os.data_atendimento).toLocaleString('pt-BR'):'Não iniciado')+' • Conclusão: '+escaparHtml(os.data_conclusao?new Date(os.data_conclusao).toLocaleString('pt-BR'):'Pendente')+'</small>'+(os.servico_executado?'<p><b>Serviço executado:</b> '+escaparHtml(os.servico_executado)+'</p>':'')+'</div><button type="button" class="btn-action btn-assumir" onclick="fecharDetalheMetrica();abrirOSNoPainel('+Number(os.id)+')">Abrir O.S.</button></article>').join('')+'</div>':'<p class="metrics-recurrence-empty">Nenhuma O.S. encontrada para esta máquina nos filtros atuais.</p>')+'</section>';
   resumo.textContent=explicacaoMaquina;if(areaGrafico)areaGrafico.style.display='none';document.body.appendChild(modal);modal.scrollTop=0;modal.style.display='flex';if(chartDetalheMetrica){chartDetalheMetrica.destroy();chartDetalheMetrica=null}return;
@@ -12553,7 +12825,7 @@ function abrirDetalheMetrica(tipo){
   const gruposParada=new Map();
   (OS_PARADA_ATUAL||[]).forEach(x=>{
     const os=x.os||{},id=resolverIdMaquinaRegistro(os),chave=id?'id:'+id:'legacy:'+normalizarIdentificadorReincidencia(os.setor)+'|'+normalizarIdentificadorReincidencia(os.maquina);
-    if(!gruposParada.has(chave))gruposParada.set(chave,{label:(os.maquina||'Máquina não informada')+(id&&MAQUINAS.find(m=>Number(m.id)===id)?.prefixo?' • '+MAQUINAS.find(m=>Number(m.id)===id).prefixo:'')+' — '+(os.setor||'Setor não informado'),maquina:os.maquina||'Máquina não informada',setor:os.setor||'Setor não informado',maquina_id:id,total:0});
+    if(!gruposParada.has(chave))gruposParada.set(chave,{label:(os.maquina||'Máquina não informada')+(id&&erimaxMaquinaCadastro(id,true)?.prefixo?' • '+erimaxMaquinaCadastro(id,true).prefixo:'')+' — '+(os.setor||'Setor não informado'),maquina:os.maquina||'Máquina não informada',setor:os.setor||'Setor não informado',maquina_id:id,total:0});
     gruposParada.get(chave).total+=Number(x.parada)||0;
   });
   const g=[...gruposParada.values()].sort((a,b)=>b.total-a.total).slice(0,12),maquinasGrafico=g;
@@ -12572,7 +12844,7 @@ function abrirDetalheMetrica(tipo){
   titulo.textContent='MTBF — intervalo médio entre falhas';const mtbfDados=OS_MTBF_ATUAL||[],gruposMTBF=new Map();
   mtbfDados.forEach(os=>{
     const id=resolverIdMaquinaRegistro(os),chave=id?'id:'+id:'legacy:'+normalizarIdentificadorReincidencia(os.setor)+'|'+normalizarIdentificadorReincidencia(os.maquina);
-    if(!gruposMTBF.has(chave))gruposMTBF.set(chave,{maquina:os.maquina||'Máquina não informada',setor:os.setor||'Setor não informado',maquina_id:id,prefixo:MAQUINAS.find(m=>Number(m.id)===Number(id))?.prefixo||'',total:0});
+    if(!gruposMTBF.has(chave))gruposMTBF.set(chave,{maquina:os.maquina||'Máquina não informada',setor:os.setor||'Setor não informado',maquina_id:id,prefixo:erimaxMaquinaCadastro(id,true)?.prefixo||'',total:0});
     gruposMTBF.get(chave).total++;
   });
   const g=[...gruposMTBF.values()].sort((a,b)=>b.total-a.total).slice(0,12),maquinasGrafico=g;
@@ -12594,7 +12866,7 @@ function abrirDetalheMetrica(tipo){
   const mapa=calcularReincidenciasHistorico(baseReincidencia),grupos={};
   dados.forEach(os=>{
     const info=mapa.get(String(os.id));if(!info)return;
-    const maquina=os.maquina||'Máquina não informada',setor=os.setor||'Setor não informado',maquina_id=resolverIdMaquinaRegistro(os),prefixo=MAQUINAS.find(m=>String(m.id)===String(maquina_id))?.prefixo||'',k=JSON.stringify([maquina_id?'id:'+maquina_id:'legacy:'+normalizarIdentificadorReincidencia(normSetor(setor))+'|'+normalizarNomeMaquina(maquina),info.grupo]);
+    const maquina=os.maquina||'Máquina não informada',setor=os.setor||'Setor não informado',maquina_id=resolverIdMaquinaRegistro(os),prefixo=erimaxMaquinaCadastro(maquina_id)?.prefixo||'',k=JSON.stringify([maquina_id?'id:'+maquina_id:'legacy:'+normalizarIdentificadorReincidencia(normSetor(setor))+'|'+normalizarNomeMaquina(maquina),info.grupo]);
     if(!grupos[k])grupos[k]={maquina,setor,maquina_id,prefixo,problema:info.grupo,os:[],primeiraOS:info.primeiraOS};
     grupos[k].os.push(os);
   });
@@ -12625,7 +12897,60 @@ function abrirDetalheMetrica(tipo){
  resumo.textContent=explicacao;document.body.appendChild(modal);modal.scrollTop=0;modal.style.display='flex';if(chartDetalheMetrica){chartDetalheMetrica.destroy();chartDetalheMetrica=null}chartDetalheMetrica=(areaGrafico&&areaGrafico.style.display==='none')?null:new Chart(canvas,polirGraficoMetrica(cfg));
 }
 
-function atualizarMetricasReais(){
+// Listas longas das Metricas (relatorio de fechamentos, reincidencias,
+// mapa de calor) entram em partes com orcamento por quadro: no escopo
+// padrao "tudo" sao milhares de cartoes, e montar/inserir todos de uma
+// vez prendia a pagina antes do primeiro grafico pintar. O DOM final e
+// identico ao de uma insercao unica; PDF/impressao forcam completar.
+window.__erimaxMetricasGen=window.__erimaxMetricasGen||0;
+const __listasPendentesMetricas=new Map();
+function renderizarListaMetricaEmPartes(container,itens,construir,porParte,vazio,gen,aoInserir){
+  if(!container)return;
+  if(!itens.length){container.innerHTML=vazio;__listasPendentesMetricas.delete(container.id);return}
+  let pos=0,primeira=true;
+  const passo=forcar=>{
+    if(gen!==window.__erimaxMetricasGen)return true;
+    const inicio=performance.now();
+    while(pos<itens.length){
+      const fim=Math.min(itens.length,pos+porParte);
+      const html=itens.slice(pos,fim).map((item,i)=>construir(item,pos+i)).join('');
+      if(pos===0)container.innerHTML=html;else container.insertAdjacentHTML('beforeend',html);
+      pos=fim;
+      if(aoInserir)aoInserir();
+      // A primeira parte e sempre so porParte: e o que pinta (e o que o
+      // vigia do tema escuro varre) antes do primeiro grafico aparecer.
+      if(!forcar&&(primeira||performance.now()-inicio>12))break;
+    }
+    primeira=false;
+    return pos>=itens.length;
+  };
+  if(passo(false)){__listasPendentesMetricas.delete(container.id);return}
+  __listasPendentesMetricas.set(container.id,{gen,completar:()=>{passo(true);__listasPendentesMetricas.delete(container.id)}});
+  const agendar=()=>{
+    if(gen!==window.__erimaxMetricasGen)return;
+    if(passo(false)){__listasPendentesMetricas.delete(container.id);return}
+    if(window.requestIdleCallback)requestIdleCallback(agendar,{timeout:120});else setTimeout(agendar,16);
+  };
+  if(window.requestIdleCallback)requestIdleCallback(agendar,{timeout:120});else setTimeout(agendar,16);
+}
+window.__erimaxMetricasRenderizarTudo=function(){
+  [...__listasPendentesMetricas.values()].forEach(pendente=>{try{pendente.completar()}catch(e){}});
+  __listasPendentesMetricas.clear();
+  if(typeof window.__erimaxMetricasDesenharPendentes==='function')window.__erimaxMetricasDesenharPendentes();
+};
+window.addEventListener('beforeprint',()=>{if(typeof window.__erimaxMetricasRenderizarTudo==='function')window.__erimaxMetricasRenderizarTudo()});
+function cederQuadroMetricas(gen){
+  // Cede um quadro para a pagina pintar/responder entre secoes do calculo.
+  // Se o filtro mudou (geracao nova) ou saiu das Metricas, a rodada velha
+  // para aqui em vez de sobrescrever a nova; ao voltar, a carga recomeca.
+  return new Promise(resolve=>{
+    const seguir=()=>resolve(gen===window.__erimaxMetricasGen&&!!document.getElementById('tab-metricas')?.classList.contains('active'));
+    if(window.requestAnimationFrame)requestAnimationFrame(()=>setTimeout(seguir,0));else setTimeout(seguir,0);
+  });
+}
+async function atualizarMetricasReais(){
+  const __genMetricas=++window.__erimaxMetricasGen;
+  const __promessaMetricas=(async()=>{
   // O histórico concluído/cancelado fica em cache próprio: não infla a lista operacional.
   const metricasOS=[...(chamados||[]).filter(os=>['Aberta','Em Atendimento','Pausada'].includes(String(os.status||''))),...(window.__erimaxMetricasOSCache||[])];
   const dia=filtroDia.value,mes=filtroMes.value,dataInicio=document.getElementById('filtroDataInicio')?.value||'',dataFim=document.getElementById('filtroDataFim')?.value||'',periodoPersonalizado=!!(dataInicio&&dataFim),tn=filtroTurnoMetrica.value,st=filtroSetorMetrica.value,mq=filtroMaquinaMetrica.value,tp=filtroTipoMetrica.value;
@@ -12633,7 +12958,7 @@ function atualizarMetricasReais(){
   const dataBR=v=>v?String(v).split('-').reverse().join('/'):'';
   const periodoResumo=periodoPersonalizado?dataBR(dataInicio)+' a '+dataBR(dataFim):dia?'Dia '+dataBR(dia):mes?'Mês '+mes:'Todo o histórico';
   const resumoFiltros=document.getElementById('metricsFiltroResumo');
-  const maquinaResumo=mq==='Todas'?'Todas as máquinas':(()=>{const m=MAQUINAS.find(x=>String(x.id)===String(mq));return m?m.nome+(m.prefixo?' • '+m.prefixo:''):'Máquina selecionada'})();
+  const maquinaResumo=mq==='Todas'?'Todas as máquinas':(()=>{const m=erimaxMaquinaCadastro(mq);return m?m.nome+(m.prefixo?' • '+m.prefixo:''):'Máquina selecionada'})();
   if(resumoFiltros)resumoFiltros.textContent=[periodoResumo,tn==='Todos'?'Todos os turnos':tn,st==='Todos'?'Todos os setores':st,maquinaResumo,tp==='Todos'?'Todos os tipos':tp].join('  •  ');
   const avisoHorario=document.getElementById('metricsHorarioAviso');
   const turnoNum=tn==='Todos'?null:+tn.slice(-1);
@@ -12644,6 +12969,8 @@ function atualizarMetricasReais(){
   const setoresComHorarioFiltro=setoresEscopo.filter(setor=>periodoPersonalizado?setorTemHorarioConfirmadoPeriodo(setor,turnoNum,dataInicio,dataFim):setorTemHorarioConfirmado(setor,turnoNum,dia||null));
   const setoresComHorarioSet=new Set(setoresComHorarioFiltro);
   const setoresSemHorarioFiltro=setoresEscopo.filter(setor=>!setoresComHorarioSet.has(setor));
+  const setoresEscopoNorm=new Set(setoresEscopo.map(sx=>normalizarIdentificadorReincidencia(normSetor(sx))));
+  const setoresComHorarioNorm=new Set(setoresComHorarioFiltro.map(sx=>normalizarIdentificadorReincidencia(normSetor(sx))));
   const horarioOKFiltro=setoresComHorarioFiltro.length>0;
   // Não esconda o painel inteiro por causa de um único setor sem grade.
   // Os cálculos passam a usar somente os setores com horários confirmados.
@@ -12734,7 +13061,16 @@ function atualizarMetricasReais(){
   FILTRADAS_MTTR=fConclusao;
   // agregadores
   let parada=0,sResp=0,nResp=0,sRep=0,nRep=0,concl=0,abertas=0;
-  const chaveMetricaMaq=(setor,nome,maquinaId)=>{const cad=maquinaId?MAQUINAS.find(m=>String(m.id)===String(maquinaId)):null;return JSON.stringify([normSetor(cad?.setor||setor||''),cad?.nome||String(nome||'').trim(),maquinaId?String(maquinaId):'legacy:'+normalizarNomeMaquina(nome)])};
+  const cacheChaveMetricaMaq=new Map();
+  const chaveMetricaMaq=(setor,nome,maquinaId)=>{
+    const chaveCache=String(setor||'')+'|'+String(nome||'')+'|'+String(maquinaId??'');
+    let chave=cacheChaveMetricaMaq.get(chaveCache);
+    if(chave!==undefined)return chave;
+    const cad=maquinaId?erimaxMaquinaCadastro(maquinaId):null;
+    chave=JSON.stringify([normSetor(cad?.setor||setor||''),cad?.nome||String(nome||'').trim(),maquinaId?String(maquinaId):'legacy:'+normalizarNomeMaquina(nome)]);
+    cacheChaveMetricaMaq.set(chaveCache,chave);
+    return chave;
+  };
   const maq={},setor={},tec={},tipo={},causa={},turno={'Turno 1':0,'Turno 2':0,'Turno 3':0},hora=Array(24).fill(0),aberDia={},conclDia={};
 
   fIndicadores.forEach(c=>{
@@ -12769,10 +13105,10 @@ function atualizarMetricasReais(){
     // O histórico do período não pode depender do turno de abertura selecionado:
     // uma O.S. aberta no Turno 1 pode gerar parada atribuída ao Turno 2.
     const chamadosEscopo=metricasOS.filter(c=>
-      setoresEscopo.some(sx=>mesmoSetor(sx,c.setor))&&c.tipo!=='Preventiva'&&c.status!=='Cancelada'&&
+      setoresEscopoNorm.has(normalizarIdentificadorReincidencia(normSetor(c.setor)))&&c.tipo!=='Preventiva'&&c.status!=='Cancelada'&&
       (st==='Todos'||mesmoSetor(c.setor,st))&&(mq==='Todas'||String(resolverMaquinaIdOS(c)||'')===String(mq))&&(tp==='Todos'||c.tipo===tp)
     );
-    pIni=chamadosEscopo.length?new Date(Math.min(...chamadosEscopo.map(c=>new Date(c.created_at)))):new Date(hoje);
+    if(chamadosEscopo.length){let menor=Infinity;chamadosEscopo.forEach(c=>{menor=Math.min(menor,new Date(c.created_at).getTime())});pIni=new Date(menor)}else pIni=new Date(hoje);
     pIni.setHours(0,0,0,0);pFim=hoje
   }
   const pLimiteIni=new Date(pIni);pLimiteIni.setHours(0,0,0,0);
@@ -12780,17 +13116,20 @@ function atualizarMetricasReais(){
   // Não filtra pela coluna c.turno: ela guarda o turno de abertura da O.S.
   // O cálculo cruza o intervalo real da O.S. com a grade de cada turno.
   const tnum=tn==='Todos'?null:+tn.slice(-1);
+  const intervalosParadaPorOS=new Map();
   const fp=metricasOS.filter(c=>{
     if(c.tipo==='Preventiva'||c.status==='Cancelada')return false;
-    if(![...setoresComHorarioSet].some(sx=>mesmoSetor(sx,c.setor)))return false;
+    if(!setoresComHorarioNorm.has(normalizarIdentificadorReincidencia(normSetor(c.setor))))return false;
     if((st!=='Todos'&&!mesmoSetor(c.setor,st))||(mq!=='Todas'&&String(resolverMaquinaIdOS(c)||'')!==String(mq))||(tp!=='Todos'&&c.tipo!==tp))return false;
-    return intervalosParadaOS(c).some(x=>new Date(x.fim)>pLimiteIni&&new Date(x.inicio)<pLimiteFim);
+    const intervalos=intervalosParadaOS(c);
+    intervalosParadaPorOS.set(c,intervalos);
+    return intervalos.some(x=>new Date(x.fim)>pLimiteIni&&new Date(x.inicio)<pLimiteFim);
   });
   // Evita contar duas vezes o mesmo minuto quando há O.S. sobrepostas na mesma máquina.
   // Atribui cada trecho de tempo à O.S. cronologicamente mais antiga.
   const osParada=[];
   const intervalosCobertosPorMaquina=new Map();
-  const fpOrdenadas=fp.flatMap(os=>intervalosParadaOS(os).map(ciclo=>({os,inicio:new Date(ciclo.inicio).getTime(),fim:new Date(ciclo.fim).getTime()})))
+  const fpOrdenadas=fp.flatMap(os=>(intervalosParadaPorOS.get(os)||intervalosParadaOS(os)).map(ciclo=>({os,inicio:new Date(ciclo.inicio).getTime(),fim:new Date(ciclo.fim).getTime()})))
     .filter(x=>Number.isFinite(x.inicio)&&x.fim>x.inicio).sort((a,b)=>a.inicio-b.inicio);
   fpOrdenadas.forEach(intervalo=>{
     const c=intervalo.os;
@@ -12800,8 +13139,12 @@ function atualizarMetricasReais(){
     if(!(fim>inicio))return;
 
     const cobertos=intervalosCobertosPorMaquina.get(chave)||[];
+    // cobertos ja vem ordenado e mesclado: so os que sobrepoem este
+    // intervalo importam (antes varria todos, a cada O.S. da maquina).
     let trechos=[{ini:inicio,fim}];
-    cobertos.forEach(intervalo=>{
+    for(const intervalo of cobertos){
+      if(intervalo.fim<=inicio)continue;
+      if(intervalo.ini>=fim)break;
       trechos=trechos.flatMap(t=>{
         if(intervalo.fim<=t.ini||intervalo.ini>=t.fim)return [t];
         const partes=[];
@@ -12809,7 +13152,8 @@ function atualizarMetricasReais(){
         if(intervalo.fim<t.fim)partes.push({ini:intervalo.fim,fim:t.fim});
         return partes;
       });
-    });
+      if(!trechos.length)break;
+    }
 
     let p=0;
     trechos.forEach(t=>{
@@ -12819,13 +13163,22 @@ function atualizarMetricasReais(){
     });
     if(p>0)osParada.push({os:c,parada:p});
 
-    const unidos=[...cobertos,{ini:inicio,fim}].sort((a,b)=>a.ini-b.ini);
+    // Insere o intervalo na lista ja mesclada (antes: reordenava e
+    // remesclava a lista inteira da maquina a cada O.S.). Mesmo resultado,
+    // inclusive encostar conta como sobrepor, como antes.
     const mesclados=[];
-    unidos.forEach(t=>{
-      const ultimo=mesclados[mesclados.length-1];
-      if(ultimo&&t.ini<=ultimo.fim)ultimo.fim=Math.max(ultimo.fim,t.fim);
-      else mesclados.push({ini:t.ini,fim:t.fim});
-    });
+    let novoIni=inicio,novoFim=fim,inserido=false;
+    for(const t of cobertos){
+      if(t.fim<novoIni)mesclados.push(t);
+      else if(novoFim<t.ini){
+        if(!inserido){mesclados.push({ini:novoIni,fim:novoFim});inserido=true}
+        mesclados.push(t);
+      }else{
+        novoIni=Math.min(novoIni,t.ini);
+        novoFim=Math.max(novoFim,t.fim);
+      }
+    }
+    if(!inserido)mesclados.push({ini:novoIni,fim:novoFim});
     intervalosCobertosPorMaquina.set(chave,mesclados);
   });
   // O Pareto considera todas as O.S. dos setores produtivos com horário válido.
@@ -12837,7 +13190,7 @@ function atualizarMetricasReais(){
   osParadaCadastradas.forEach(({os,parada:p})=>{
     const idMaquina=resolverMaquinaIdOS(os);
     parada+=p;setor[os.setor]=(setor[os.setor]||0)+p;
-    if(idMaquina){const chave=chaveMetricaMaq(os.setor,os.maquina,idMaquina),m=maq[chave]||(maq[chave]={nome:os.maquina,maquina_id:idMaquina,prefixo:MAQUINAS.find(x=>Number(x.id)===idMaquina)?.prefixo||'',falhas:0,parada:0,sRep:0,nRep:0,reinc:0,setor:os.setor});m.parada+=p;}
+    if(idMaquina){const chave=chaveMetricaMaq(os.setor,os.maquina,idMaquina),m=maq[chave]||(maq[chave]={nome:os.maquina,maquina_id:idMaquina,prefixo:erimaxMaquinaCadastro(idMaquina,true)?.prefixo||'',falhas:0,parada:0,sRep:0,nRep:0,reinc:0,setor:os.setor});m.parada+=p;}
   });
   OS_PARADA_ATUAL=osParadaCadastradas;
 
@@ -12907,14 +13260,18 @@ function atualizarMetricasReais(){
   cTotal.innerText=f.length;cTotalSub.innerText=abertas+' pendentes • '+(f.length-fIndicadores.length)+' canceladas';
   cTaxa.innerText=fIndicadores.length?Math.round(concl/fIndicadores.length*100)+'%':'—';
   cReinc.innerText=fIndicadores.length?Math.round(reincOS/fIndicadores.length*100)+'%':'—';
+  const avisoCargaMetricas=document.getElementById('metricsLoadingState');
+  if(avisoCargaMetricas)avisoCargaMetricas.style.display='none';
+  if(!await cederQuadroMetricas(__genMetricas))return;
 
   // Ranking visual de máquinas: mesmos dados e cálculos, em cartões responsivos.
   // O ranking exibe disponibilidade e MTBF por máquina: mantém o mesmo escopo produtivo da base geral.
+  const idsMaqsBase=new Set(maqsBase.map(base=>String(base.id)));
   const chavesRank=new Set([...metricasPorMaquinaTurno.keys(),...(OS_PARADA_ATUAL||[]).map(x=>{const id=resolverMaquinaIdOS(x.os);return id?chaveMetricaMaq(x.os.setor,x.os.maquina,id):null}).filter(Boolean)]);
   const rank=[...chavesRank].map(chave=>{
-    const dados=maq[chave]||{},metricas=metricasPorMaquinaTurno.get(chave)||{},[setor,nome,identidade]=JSON.parse(chave),cadastro=MAQUINAS.find(m=>String(m.id)===String(identidade));
+    const dados=maq[chave]||{},metricas=metricasPorMaquinaTurno.get(chave)||{},[setor,nome,identidade]=JSON.parse(chave),cadastro=erimaxMaquinaCadastro(identidade);
     return{nome:dados.nome||nome,setor:dados.setor||setor,maquina_id:cadastro?.id||null,prefixo:cadastro?.prefixo||'',parada:dados.parada||0,sRep:metricas.sRep||0,nRep:metricas.nRep||0,reinc:metricas.reinc||0,falhas:metricas.falhas||0};
-  }).filter(m=>maqsBase.some(base=>String(base.id)===String(m.maquina_id))&&(m.falhas>0||m.parada>0)).sort((a,b)=>b.parada-a.parada);
+  }).filter(m=>idsMaqsBase.has(String(m.maquina_id))&&(m.falhas>0||m.parada>0)).sort((a,b)=>b.parada-a.parada);
   const tbRanking=document.getElementById('tbRanking');
   if(tbRanking)tbRanking.innerHTML=rank.length?rank.slice(0,30).map((m,i)=>{
     const n=m.nome,bd=baseDe(m.setor),rodou=Math.max(0,bd-m.parada),pct=bd?Math.max(0,Math.min(100,Math.round(rodou/bd*100))):0;
@@ -12941,13 +13298,14 @@ function atualizarMetricasReais(){
     </article>`;
   }).join(''):'<div class="downtime-empty">Sem dados para os filtros selecionados.</div>';
 
+  if(!await cederQuadroMetricas(__genMetricas))return;
   // Reincidências agrupadas por máquina e, dentro dela, por problema.
   // A classificação continua vindo do histórico completo; a tela apenas organiza os resultados.
   const reincPorMaquina={};
   fIndicadores.forEach(os=>{
     const info=reincidenciasHistorico.get(String(os.id));if(!info)return;
     const nome=os.maquina||'Máquina não informada',setorOS=os.setor||'—';
-    const maquinaId=resolverIdMaquinaRegistro(os),prefixo=MAQUINAS.find(m=>String(m.id)===String(maquinaId))?.prefixo||'';
+    const maquinaId=resolverIdMaquinaRegistro(os),prefixo=erimaxMaquinaCadastro(maquinaId)?.prefixo||'';
     const chave=maquinaId?'id:'+maquinaId:'legacy:'+normalizarIdentificadorReincidencia(normSetor(setorOS))+'|'+normalizarNomeMaquina(nome);
     if(!reincPorMaquina[chave])reincPorMaquina[chave]={nome,setor:setorOS,maquina_id:maquinaId,prefixo,total:0,problemas:new Map()};
     const maquina=reincPorMaquina[chave];maquina.total++;
@@ -12957,7 +13315,7 @@ function atualizarMetricasReais(){
   });
   const rankingReinc=Object.values(reincPorMaquina).sort((a,b)=>b.total-a.total||a.nome.localeCompare(b.nome,'pt-BR'));
   const listaRankingReinc=document.getElementById('listaRankingReincidencia');
-  if(listaRankingReinc)listaRankingReinc.innerHTML=rankingReinc.length?rankingReinc.map((maquina,idx)=>{
+  const cartaoReincidenciaMetrica=(maquina,idx)=>{
     const problemas=[...maquina.problemas.values()].sort((a,b)=>b.total-a.total||a.nome.localeCompare(b.nome,'pt-BR'));
     return `<article class="metrics-recurrence-machine">
       <button type="button" class="metrics-recurrence-machine-head" onclick="abrirDetalheReincidenciaMaquina('${encodeURIComponent(maquina.setor).replace(/'/g,'%27')}','${encodeURIComponent(maquina.nome).replace(/'/g,'%27')}','${maquina.maquina_id||''}')" aria-label="Abrir histórico de reincidências de ${escaparHtml(maquina.nome)}">
@@ -12971,12 +13329,13 @@ function atualizarMetricasReais(){
       </div>`).join('')}</div>
       <button type="button" class="metrics-recurrence-open" onclick="abrirDetalheReincidenciaMaquina('${encodeURIComponent(maquina.setor).replace(/'/g,'%27')}','${encodeURIComponent(maquina.nome).replace(/'/g,'%27')}','${maquina.maquina_id||''}')">Ver sequência completa das O.S. <span aria-hidden="true">›</span></button>
     </article>`;
-  }).join(''):'<div class="metrics-recurrence-empty">Nenhuma reincidência identificada neste filtro.</div>';
+  };
+  if(listaRankingReinc)renderizarListaMetricaEmPartes(listaRankingReinc,rankingReinc,cartaoReincidenciaMetrica,8,'<div class="metrics-recurrence-empty">Nenhuma reincidência identificada neste filtro.</div>',__genMetricas);
 
   // relatório
   const rel=document.getElementById('listaRelatorioProblemas');
   const fechadas=ordenarOSRecentes(f.filter(c=>c.status==='Concluída'));
-  rel.innerHTML=fechadas.length?fechadas.map(c=>`<article class="report-item erimax-history-report-card">
+  const cartaoRelatorioMetrica=c=>`<article class="report-item erimax-history-report-card">
     <header class="erimax-history-report-head"><div><span class="erimax-history-report-id">${escaparHtml(nOS(c))}</span><h4>${escaparHtml(c.maquina||'Máquina não informada')}</h4><p>${escaparHtml(c.turno||'Turno não informado')} • ${escaparHtml(c.setor||'Setor não informado')}</p></div><span class="erimax-history-report-status">Concluída</span></header>
     <div class="erimax-history-report-times">
       <div><small>ABERTA</small><b>${escaparHtml(hm(c.created_at)||'—')}</b></div>
@@ -12991,12 +13350,21 @@ function atualizarMetricasReais(){
       <section class="erimax-history-report-solution"><small>SOLUÇÃO EXECUTADA · ${escaparHtml(c.tecnico||'Técnico não informado')}</small><p>${escaparHtml(c.servico_executado||'Não informado')}</p></section>
     </div>
     ${c.ajustado_por?`<p class="erimax-history-report-adjustment">✏️ Horário ajustado por ${escaparHtml(c.ajustado_por)} em ${escaparHtml(hm(c.ajustado_em))}${c.ajuste_obs?' — '+escaparHtml(c.ajuste_obs):''}</p>`:''}
-  </article>`).join(''):'<p class="erimax-history-report-empty">Nenhum chamado concluído no filtro selecionado.</p>';
+  </article>`;
+  renderizarListaMetricaEmPartes(rel,fechadas,cartaoRelatorioMetrica,24,'<p class="erimax-history-report-empty">Nenhum chamado concluído no filtro selecionado.</p>',__genMetricas);
 
+  if(!await cederQuadroMetricas(__genMetricas))return;
   // Evolução por setor: visão diária para períodos longos e detalhamento horário ao selecionar um dia.
   const eventosPorDia={};
   const eventosPorHoraDia={};
   let primeiroDia=null,ultimoDia=null;
+  const idsPorListaEvento=new WeakMap();
+  const registrarNaListaEvento=(resumo,os)=>{
+    let ids=idsPorListaEvento.get(resumo);
+    if(!ids){ids=new Set();idsPorListaEvento.set(resumo,ids)}
+    const chaveId=String(os.id);
+    if(!ids.has(chaveId)){ids.add(chaveId);resumo.lista.push(os)}
+  };
   const registrarEvento=(os,data,tipo)=>{
     if(!data||!Number.isFinite(new Date(data).getTime()))return;
     const dataEvento=new Date(data),dia=diaLocal(dataEvento);
@@ -13008,7 +13376,7 @@ function atualizarMetricasReais(){
     const resumo=eventosPorDia[setor][dia];
     resumo.y++;
     if(tipo==='abertura')resumo.aberturas++;else resumo.conclusoes++;
-    if(!resumo.lista.some(item=>String(item.id)===String(os.id)))resumo.lista.push(os);
+    registrarNaListaEvento(resumo,os);
     if(!eventosPorHoraDia[dia])eventosPorHoraDia[dia]={};
     if(!eventosPorHoraDia[dia][setor])eventosPorHoraDia[dia][setor]={};
     dataEvento.setMinutes(0,0,0);
@@ -13017,7 +13385,7 @@ function atualizarMetricasReais(){
     const ponto=eventosPorHoraDia[dia][setor][hora];
     ponto.y++;
     if(tipo==='abertura')ponto.aberturas++;else ponto.conclusoes++;
-    if(!ponto.lista.some(item=>String(item.id)===String(os.id)))ponto.lista.push(os);
+    registrarNaListaEvento(ponto,os);
   };
   baseEscopo.forEach(os=>{
     if(eventoNoPeriodo(os.created_at)&&eventoNoTurno(os,os.created_at))registrarEvento(os,os.created_at,'abertura');
@@ -13094,6 +13462,7 @@ function atualizarMetricasReais(){
     {type:'line',label:'% acumulado',data:causasPareto.map(x=>Math.round((acumuladoCausa+=x[1])/totalParadasCausa*100)),borderColor:'#245b91',backgroundColor:'#245b91',pointRadius:4,pointHoverRadius:6,borderWidth:3,tension:.2,yAxisID:'y1'}]},
     options:{plugins:{legend:{display:true,position:'bottom'},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+(ctx.dataset.yAxisID==='y1'?ctx.raw+'%':fmt(ctx.raw))}}},scales:{x:{beginAtZero:true,title:{display:true,text:'causas registradas'},ticks:{autoSkip:true,maxRotation:45,minRotation:0}},y:{beginAtZero:true,title:{display:true,text:'minutos de parada'},ticks:{precision:0}},y1:{type:'linear',position:'right',min:0,max:100,grid:{drawOnChartArea:false},ticks:{callback:v=>v+'%'}}}}});
 
+  if(!await cederQuadroMetricas(__genMetricas))return;
   // eficiência real = (horas previstas − parada) ÷ horas previstas, por máquina cadastrada e por setor
   const efM=[],efS={},semHorarioMaq=maquinasMetricaEscopo.filter(m=>!setoresComHorarioSet.has(m.setor));
   maqsBaseAgrupadas.forEach(m=>{const bd=baseDe(m.setor);if(!bd)return;const chave=chaveMetricaMaq(m.setor,m.nome,m.id),pa=Math.min(bd,(maq[chave]&&maq[chave].parada)||0);
@@ -13134,16 +13503,23 @@ function atualizarMetricasReais(){
   const heatmap=document.getElementById('metricsHeatmapMaquinas');
   if(heatmap){
     const heat=efM.slice().sort((a,b)=>a.pct-b.pct);
-    heatmap.innerHTML=heat.length?heat.map(m=>{
+    const linhaHeatmapMetrica=m=>{
       const nivel=m.pct>=95?'alta':m.pct>=85?'media':'baixa';
       return '<button type="button" class="metrics-heat-row" data-machine-id="'+Number(m.maquina_id)+'" data-machine="'+escaparHtml(m.nome)+'" data-sector="'+escaparHtml(m.setor)+'"><span class="metrics-heat-name">'+escaparHtml(m.n)+'</span><span class="metrics-heat-track"><i class="metrics-heat-fill '+nivel+'" style="width:'+Math.max(0,Math.min(100,m.pct))+'%"></i></span><b>'+m.pct+'%</b><small>'+fmt(m.par)+' parado</small></button>';
-    }).join(''):'<p class="metrics-heat-empty">Sem máquinas com horário de produção confirmado neste filtro.</p>';
-    heatmap.querySelectorAll('[data-machine-id]').forEach(btn=>btn.addEventListener('click',()=>{
-      const nome=btn.getAttribute('data-machine'),setor=btn.getAttribute('data-sector'),maquinaId=btn.getAttribute('data-machine-id');
-      mostrarOSDetalhe('O.S. com parada registrada — '+nome,(OS_PARADA_ATUAL||[]).filter(item=>item.os&&String(resolverIdMaquinaRegistro(item.os)||'')===maquinaId).map(item=>item.os));
-    }));
+    };
+    const ligarBotoesHeatmap=()=>{
+      heatmap.querySelectorAll('[data-machine-id]:not([data-heat-ligado])').forEach(btn=>{
+        btn.dataset.heatLigado='1';
+        btn.addEventListener('click',()=>{
+          const nome=btn.getAttribute('data-machine'),setor=btn.getAttribute('data-sector'),maquinaId=btn.getAttribute('data-machine-id');
+          mostrarOSDetalhe('O.S. com parada registrada — '+nome,(OS_PARADA_ATUAL||[]).filter(item=>item.os&&String(resolverIdMaquinaRegistro(item.os)||'')===maquinaId).map(item=>item.os));
+        });
+      });
+    };
+    renderizarListaMetricaEmPartes(heatmap,heat,linhaHeatmapMetrica,48,'<p class="metrics-heat-empty">Sem máquinas com horário de produção confirmado neste filtro.</p>',__genMetricas,ligarBotoesHeatmap);
   }
 
+  if(!await cederQuadroMetricas(__genMetricas))return;
   // Evolução mensal: contar abertura e conclusão pela data de cada evento.
   // Assim, uma O.S. aberta em um mês e concluída em outro aparece nos dois meses corretos.
   const porMes={};
@@ -13203,7 +13579,7 @@ function atualizarMetricasReais(){
   fIndicadores.forEach(os=>{
     const info=reincidenciasHistorico.get(String(os.id));
     if(!info)return;
-    const nome=os.maquina||'Máquina não informada',setorOS=os.setor||'—',maquinaId=resolverIdMaquinaRegistro(os),cadastro=MAQUINAS.find(m=>Number(m.id)===Number(maquinaId)),chave=chaveMetricaMaq(setorOS,nome,maquinaId);
+    const nome=os.maquina||'Máquina não informada',setorOS=os.setor||'—',maquinaId=resolverIdMaquinaRegistro(os),cadastro=erimaxMaquinaCadastro(maquinaId,true),chave=chaveMetricaMaq(setorOS,nome,maquinaId);
     if(!reincidenciasPorMaq.has(chave))reincidenciasPorMaq.set(chave,{nome,setor:setorOS,maquina_id:maquinaId,prefixo:cadastro?.prefixo||'',total:0,lista:[]});
     const grupo=reincidenciasPorMaq.get(chave);grupo.total++;grupo.lista.push(os);
   });
@@ -13220,6 +13596,7 @@ function atualizarMetricasReais(){
   mk('chTipos',{type:'doughnut',data:{labels:Object.entries(tipo).map(([k,v])=>`${k}: ${v} OS (${Math.round(v/tt*100)}%)`),datasets:[{data:Object.values(tipo),backgroundColor:COR}]},options:{plugins:{legend:{position:'bottom',labels:{font:{size:12}}}}},plugins:[{id:'pct',afterDatasetsDraw(ch){const c=ch.ctx,d=ch.data.datasets[0].data;c.save();c.fillStyle='#fff';c.font='bold 13px sans-serif';c.textAlign='center';c.textBaseline='middle';c.shadowColor='rgba(0,0,0,.7)';c.shadowBlur=3;ch.getDatasetMeta(0).data.forEach((arc,i)=>{const p=Math.round(d[i]/tt*100);if(!d[i]||p<5)return;const pos=arc.tooltipPosition();c.fillText(p+'%',pos.x,pos.y)});c.restore()}}]});
 
 
+  if(!await cederQuadroMetricas(__genMetricas))return;
   // Leitura gerencial: transforma os agregados do próprio painel em sinais rastreáveis.
   const periodoExec=document.getElementById('metricsExecutivePeriod');
   if(periodoExec)periodoExec.textContent=periodoResumo;
@@ -13249,7 +13626,7 @@ function atualizarMetricasReais(){
   const mapaPrioridades=new Map();
   const obterPrioridade=(setorOS,nome,maquinaId=null)=>{
     const chave=chaveMetricaMaq(setorOS,nome,maquinaId);
-    if(!mapaPrioridades.has(chave))mapaPrioridades.set(chave,{nome,setor:setorOS||'—',maquina_id:maquinaId||null,prefixo:MAQUINAS.find(m=>String(m.id)===String(maquinaId))?.prefixo||'',parada:0,falhas:0,reinc:0,pendentes:[],motivos:[]});
+    if(!mapaPrioridades.has(chave))mapaPrioridades.set(chave,{nome,setor:setorOS||'—',maquina_id:maquinaId||null,prefixo:erimaxMaquinaCadastro(maquinaId)?.prefixo||'',parada:0,falhas:0,reinc:0,pendentes:[],motivos:[]});
     return mapaPrioridades.get(chave);
   };
   rank.forEach(d=>{
@@ -13263,7 +13640,18 @@ function atualizarMetricasReais(){
     const nome=os.maquina||'Máquina não informada';const p=obterPrioridade(os.setor||'—',nome,resolverIdMaquinaRegistro(os));
     if(!p.pendentes.some(x=>String(x.id)===String(os.id)))p.pendentes.push(os);
   }));
-  mapaPrioridades.forEach(p=>{p.falhas=fIndicadores.filter(os=>p.maquina_id?String(resolverIdMaquinaRegistro(os)||'')===String(p.maquina_id):normalizarNomeMaquina(os.maquina)===normalizarNomeMaquina(p.nome)&&mesmoSetor(os.setor,p.setor)).length;});
+  const falhasPorMaquinaId=new Map(),falhasLegadoPrioridade=new Map();
+  fIndicadores.forEach(os=>{
+    const idResolvido=resolverIdMaquinaRegistro(os);
+    if(idResolvido)falhasPorMaquinaId.set(String(idResolvido),(falhasPorMaquinaId.get(String(idResolvido))||0)+1);
+    const chaveLegado=JSON.stringify([normalizarNomeMaquina(os.maquina),normalizarIdentificadorReincidencia(normSetor(os.setor))]);
+    falhasLegadoPrioridade.set(chaveLegado,(falhasLegadoPrioridade.get(chaveLegado)||0)+1);
+  });
+  mapaPrioridades.forEach(p=>{
+    p.falhas=p.maquina_id
+      ?(falhasPorMaquinaId.get(String(p.maquina_id))||0)
+      :(falhasLegadoPrioridade.get(JSON.stringify([normalizarNomeMaquina(p.nome),normalizarIdentificadorReincidencia(normSetor(p.setor))]))||0);
+  });
   const prioridadesOrdenadas=[...mapaPrioridades.values()].map(p=>{
     if(p.pendentes.length)p.motivos.push(p.pendentes.some(os=>{const dias=(agoraIdade-new Date(os.created_at).getTime())/86400000;return dias>15})?'O.S. há mais de 15 dias':'O.S. há mais de 7 dias');
     if(p.reinc)p.motivos.push('Reincidência identificada');
@@ -13326,6 +13714,7 @@ function atualizarMetricasReais(){
     return '<tr><td>'+escaparHtml(nome)+'</td><td>'+(t.nR||0)+'</td><td>'+(t.nP||0)+'</td><td>'+((t.nR||0)?escaparHtml(fmt(media(t.sR,t.nR))):'—')+'</td><td>'+((t.nP||0)?escaparHtml(fmt(media(t.sP,t.nP))):'—')+'</td></tr>';
   }).join(''):'<tr><td colspan="5">Sem tempos de atendimento registrados para os filtros selecionados.</td></tr>';
   DETALHES_GRAFICOS.chTecnico=(ds,i)=>{const nome=tn_[i];const fonte=ds===0?fIndicadores:fConclusao;const lista=fonte.filter(c=>c.tecnico===nome&&(ds===0?!!c.data_atendimento:!!c.data_atendimento&&!!c.data_conclusao)&&min(ds===0?c.created_at:c.data_atendimento,ds===0?c.data_atendimento:c.data_conclusao)>=0);return{titulo:(ds===0?'Tempo de resposta — ':'Tempo de reparo — ')+nome,lista}};
+  if(!await cederQuadroMetricas(__genMetricas))return;
   mk('chTecnico',{type:'bar',data:{labels:tn_,datasets:[
     {label:'Resposta (min)',data:tn_.map(t=>Math.round(media(tec[t].sR,tec[t].nR))),backgroundColor:'#0056b3'},
     {label:'Reparo (min)',data:tn_.map(t=>Math.round(media(tec[t].sP,tec[t].nP))),backgroundColor:'#28a745'}]}});
@@ -13355,6 +13744,9 @@ function atualizarMetricasReais(){
   atualizarSetoresComparacaoMaquinas();
   const comparacaoAtual=document.getElementById('comparacaoMaquinas');
   if(comparacaoAtual&&comparacaoAtual.selectedOptions.length>=2)renderizarComparacaoMaquinas();
+  })();
+  window.__erimaxMetricasAtualizacaoPromessa=__promessaMetricas;
+  return __promessaMetricas;
 }
 
 /* ===== NOTIFICAÇÃO PUSH (só funciona dentro do APK) ===== */
@@ -13670,6 +14062,17 @@ function renderPresencas(){
 async function iniciarApp(user){
   const {data}=await _supabase.from('perfis').select('*').eq('id',user.id).maybeSingle();
   PERFIL=data||{nome:user.email,perfil:'operador'};MEU_ID=user.id;
+  // Gestor abre direto na Supervisão: ativa a aba já aqui, antes de esconder o
+  // login e das cargas demoradas abaixo. Sem isso, a aba padrão (Abrir O.S.)
+  // aparecia durante o carregamento e só no fim trocava pra Supervisão — a
+  // piscada relatada. Só troca a classe ativa; a carga da Supervisão continua
+  // no mudarAba('painel') do fim, sem carga duplicada. Link direto pra O.S.
+  // mantém prioridade, como antes.
+  if(PERFIL.perfil==='gestor'&&!new URLSearchParams(location.search).get('os')&&!localStorage.getItem('erimax_os_pendente')){
+    document.querySelectorAll('.tab-content').forEach(e=>e.classList.toggle('active',e.id==='tab-painel'));
+    document.querySelectorAll('.tab-btn').forEach(e=>e.classList.toggle('active',e.id==='tbPainel'));
+    if(typeof atualizarNavegacaoMobileEriMax==='function')atualizarNavegacaoMobileEriMax('painel');
+  }
   // Prioriza o cabeçalho do expediente: mostra um estado neutro imediatamente e
   // consulta somente o registro deste usuário, sem esperar presença ou cadastros.
   window.__erimaxStatusTurnoInicialCarregado=false;
@@ -13809,6 +14212,10 @@ function dataHoraRelatorio(v){
   return Number.isNaN(d.getTime())?'':d.toLocaleString('pt-BR');
 }
 async function prepararPDF(){
+  // PDF clona a pagina e os canvas: espera a rodada atual terminar e
+  // completa graficos/listas pendentes para nao sair faltando secao.
+  try{await window.__erimaxMetricasAtualizacaoPromessa}catch(e){}
+  if(typeof window.__erimaxMetricasRenderizarTudo==='function')window.__erimaxMetricasRenderizarTudo();
   const f=obterFiltrosRelatorio();
   const filtros=[
     'Dia: '+(f.dia||'Todos'),'Mês: '+(f.mes||'Todos'),'Período: '+(f.dataInicio&&f.dataFim?f.dataInicio.split('-').reverse().join('/')+' até '+f.dataFim.split('-').reverse().join('/'):'Não selecionado'),'Turno: '+f.turno,
@@ -15892,6 +16299,7 @@ header img.logo{
   window.print();
 }
 async function exportarExcel(){
+  try{await window.__erimaxMetricasAtualizacaoPromessa}catch(e){}
   if(typeof XLSX==='undefined'){alert('A biblioteca de Excel não carregou. Verifique a internet e tente novamente.');return}
   const f=obterFiltrosRelatorio(),os=ordenarOSRecentes(FILTRADAS||[]);
   const d=dataHoraRelatorio,m=(a,b)=>a&&b?Math.round((new Date(b)-new Date(a))/60000):'';
@@ -18116,20 +18524,35 @@ async function excluirSolicitacaoAlmox(id){
 function atualizarListaComparacaoMaquinas(){
   const setor=document.getElementById('comparacaoSetor'),lista=document.getElementById('comparacaoMaquinas');
   if(!setor||!lista)return;
-  const anterior=[...lista.selectedOptions].map(o=>o.value);
   const nomeSetor=setor.value;
+  const assinatura=atualizarListaComparacaoMaquinas._a;
+  if(assinatura&&assinatura.ref===MAQUINAS&&assinatura.tam===MAQUINAS.length&&assinatura.setor===nomeSetor&&lista.options.length){
+    const ajudaPronta=document.getElementById('comparacaoAjuda');
+    if(ajudaPronta)ajudaPronta.textContent=assinatura.total?assinatura.total+' máquina(s) cadastrada(s) neste setor. Cada opção é identificada pelo código.':'Nenhuma máquina cadastrada neste setor.';
+    return;
+  }
+  const anterior=[...lista.selectedOptions].map(o=>o.value);
   const maquinas=MAQUINAS.filter(m=>m&&m.nome&&normalizarIdentificadorReincidencia(normSetor(m.setor))===normalizarIdentificadorReincidencia(normSetor(nomeSetor))).sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR')||String(a.prefixo||'').localeCompare(String(b.prefixo||''),'pt-BR'));
   lista.innerHTML=maquinas.map(m=>'<option value="'+Number(m.id)+'">'+escaparHtml(m.nome)+(m.prefixo?' • '+escaparHtml(m.prefixo):' • Código não informado')+'</option>').join('');
   anterior.forEach(id=>{const opt=[...lista.options].find(o=>o.value===id);if(opt)opt.selected=true});
   const ajuda=document.getElementById('comparacaoAjuda');
   if(ajuda)ajuda.textContent=maquinas.length?maquinas.length+' máquina(s) cadastrada(s) neste setor. Cada opção é identificada pelo código.':'Nenhuma máquina cadastrada neste setor.';
+  atualizarListaComparacaoMaquinas._a={ref:MAQUINAS,tam:MAQUINAS.length,setor:nomeSetor,total:maquinas.length};
 }
 function atualizarSetoresComparacaoMaquinas(){
   const setor=document.getElementById('comparacaoSetor');if(!setor)return;
+  // Chamado ao fim de cada atualização das Métricas: sem mudança de
+  // cadastro, não reconstrói os selects (DOM + vigias a cada filtro).
+  const assinatura=atualizarSetoresComparacaoMaquinas._a;
+  if(assinatura&&assinatura.ref===MAQUINAS&&assinatura.tam===MAQUINAS.length&&setor.options.length){
+    atualizarListaComparacaoMaquinas();
+    return;
+  }
   const atual=setor.value,base=[...new Set(MAQUINAS.filter(m=>m&&m.nome&&m.setor).map(m=>m.setor))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
   setor.innerHTML=base.map(nome=>'<option value="'+escaparHtml(nome)+'">'+escaparHtml(nome)+'</option>').join('');
   const filtro=document.getElementById('filtroSetorMetrica')?.value;
   setor.value=base.includes(atual)?atual:(base.includes(filtro)?filtro:(base[0]||''));
+  atualizarSetoresComparacaoMaquinas._a={ref:MAQUINAS,tam:MAQUINAS.length};
   atualizarListaComparacaoMaquinas();
 }
 function validarSelecaoComparacaoMaquinas(){
@@ -18156,9 +18579,18 @@ function renderizarComparacaoMaquinas(){
   const dentroData=os=>{const d=os.created_at?new Date(os.created_at):null;return !!d&&(!ini||d>=ini)&&(!fim||d<fim)};
   const baseComparacao=[];const idsComparacao=new Set();
   [...(chamados||[]).filter(os=>['Aberta','Em Atendimento','Pausada'].includes(String(os.status||''))),...(window.__erimaxMetricasOSCache||[]),...(window.__erimaxOSHistoricoCache||[]),...(chamados||[])].forEach(os=>{if(!os||os.id==null||idsComparacao.has(String(os.id)))return;idsComparacao.add(String(os.id));baseComparacao.push(os)});
+  const porMaquinaComparacao=new Map();
+  const tipoNormComparacao=tipo==='Todos'?null:normalizarIdentificadorReincidencia(tipo);
+  baseComparacao.forEach(os=>{
+    if(os.tipo==='Preventiva'||os.status==='Cancelada')return;
+    if(tipoNormComparacao!==null&&normalizarIdentificadorReincidencia(os.tipo)!==tipoNormComparacao)return;
+    const chaveMaquina=String(resolverIdMaquinaRegistro(os)||'');
+    if(!porMaquinaComparacao.has(chaveMaquina))porMaquinaComparacao.set(chaveMaquina,[]);
+    porMaquinaComparacao.get(chaveMaquina).push(os);
+  });
   const dados=selecionadas.map(maquinaId=>{
-    const cadastro=MAQUINAS.find(m=>String(m.id)===String(maquinaId)),nome=cadastro?.nome||'Máquina não encontrada',codigo=cadastro?.prefixo||'';
-    const todos=baseComparacao.filter(os=>String(resolverIdMaquinaRegistro(os)||'')===String(maquinaId)&&os.tipo!=='Preventiva'&&os.status!=='Cancelada'&&(tipo==='Todos'||normalizarIdentificadorReincidencia(os.tipo)===normalizarIdentificadorReincidencia(tipo)));
+    const cadastro=erimaxMaquinaCadastro(maquinaId),nome=cadastro?.nome||'Máquina não encontrada',codigo=cadastro?.prefixo||'';
+    const todos=porMaquinaComparacao.get(String(maquinaId))||[];
      const abertasPeriodo=todos.filter(os=>{
        const texto=String(os.turno??'').trim();
        const numero=(texto.match(/(?:^|\D)0?([1-3])(?:\D|$)/)||[])[1];
@@ -21737,18 +22169,25 @@ body.pv-logado .box h2{font-size:19px!important;font-weight:750!important;letter
     if (avatar && avatar.textContent !== d.iniciais) avatar.textContent = d.iniciais;
     var push = document.getElementById('btnWebPush');
     var notif = document.getElementById('pvDrawerNotif');
-    if (notif) notif.hidden = !(push && push.style.display !== 'none' && window.getComputedStyle(push).display !== 'none');
+    if (notif) {
+      var esconderNotif = !(push && push.style.display !== 'none' && window.getComputedStyle(push).display !== 'none');
+      if (notif.hidden !== esconderNotif) notif.hidden = esconderNotif;
+    }
     // Barra do usuário: avatar + nome limpo, sem emoji
     var ub = document.getElementById('ubNome');
     if (ub) {
       if (/^\s*\u{1F464}/u.test(ub.textContent)) ub.textContent = d.nome + ' \u00B7 ' + d.papel;
-      if (!document.querySelector('.pv-user-avatar')) {
-        var av = document.createElement('span');
-        av.className = 'pv-user-avatar';
-        av.setAttribute('aria-hidden', 'true');
-        ub.parentNode.insertBefore(av, ub);
+      var avEl = preencherPerfil._av;
+      if (!avEl || !avEl.isConnected) {
+        avEl = document.querySelector('.pv-user-avatar');
+        if (!avEl) {
+          avEl = document.createElement('span');
+          avEl.className = 'pv-user-avatar';
+          avEl.setAttribute('aria-hidden', 'true');
+          ub.parentNode.insertBefore(avEl, ub);
+        }
+        preencherPerfil._av = avEl;
       }
-      var avEl = document.querySelector('.pv-user-avatar');
       if (avEl && avEl.textContent !== d.iniciais) avEl.textContent = d.iniciais;
     }
   }
@@ -21802,9 +22241,11 @@ body.pv-logado .box h2{font-size:19px!important;font-weight:750!important;letter
     if (document.body.classList.contains('pv-drawer-aberto')) fecharDrawer(); else abrirDrawer();
   });
 
+  var cacheBadgePreventivas = null;
   function sincronizar() {
     var login = document.getElementById('login');
-    var logado = !!login && window.getComputedStyle(login).display === 'none';
+    var logado = !!login && (login.style.display === 'none' ||
+      window.getComputedStyle(login).display === 'none');
     document.body.classList.toggle('pv-logado', logado);
     if (!logado) return;
     preencherPerfil();
@@ -21813,7 +22254,8 @@ body.pv-logado .box h2{font-size:19px!important;font-weight:750!important;letter
     quick.forEach(function (item) {
       var tb = document.getElementById(item.getAttribute('data-pv-tb'));
       var visivel = !!tb && tb.style.display !== 'none'; // idem: permissão vem do estilo inline do tb*
-      item.style.display = visivel ? '' : 'none';
+      var display = visivel ? '' : 'none';
+      if (item.style.display !== display) item.style.display = display;
     });
 
     var ativa = document.querySelector('.tab-content.active');
@@ -21822,7 +22264,8 @@ body.pv-logado .box h2{font-size:19px!important;font-weight:750!important;letter
     drawerItems.forEach(function (item) {
       var tb = document.getElementById(item.getAttribute('data-pv-tb'));
       var visivel = !!tb && tb.style.display !== 'none'; // idem: permissão vem do estilo inline do tb*
-      item.style.display = visivel ? '' : 'none';
+      var display = visivel ? '' : 'none';
+      if (item.style.display !== display) item.style.display = display;
       item.classList.toggle('pv-active', item.getAttribute('data-pv-aba') === aba);
     });
     // Esconde título de grupo sem nenhum item visível
@@ -21832,7 +22275,8 @@ body.pv-logado .box h2{font-size:19px!important;font-weight:750!important;letter
         if (el.style.display !== 'none') algum = true;
         el = el.nextElementSibling;
       }
-      g.style.display = algum ? '' : 'none';
+      var displayGrupo = algum ? '' : 'none';
+      if (g.style.display !== displayGrupo) g.style.display = displayGrupo;
     });
     quick.forEach(function (item) {
       item.classList.toggle('pv-active', item.getAttribute('data-pv-aba') === aba);
@@ -21843,15 +22287,24 @@ body.pv-logado .box h2{font-size:19px!important;font-weight:750!important;letter
     var original = document.getElementById('badgePendentes');
     var count = document.getElementById('pvCount');
     var n = original ? (Number(original.textContent) || 0) : 0;
-    count.textContent = n > 99 ? '99+' : String(n);
-    count.hidden = n <= 0;
-    document.getElementById('pvOrdens').setAttribute('aria-label', n > 0 ? 'Ordens, ' + n + ' pendentes' : 'Ordens');
+    var textoCount = n > 99 ? '99+' : String(n);
+    if (count.textContent !== textoCount) count.textContent = textoCount;
+    if (count.hidden !== (n <= 0)) count.hidden = n <= 0;
+    var rotuloOrdens = n > 0 ? 'Ordens, ' + n + ' pendentes' : 'Ordens';
+    var btnOrdens = document.getElementById('pvOrdens');
+    if (btnOrdens.getAttribute('aria-label') !== rotuloOrdens) btnOrdens.setAttribute('aria-label', rotuloOrdens);
 
     // Badges reais: preventivas vencendo/vencidas (mesma regra do card "Preventivas a fazer": dias <= 3)
+    // Recalcula só quando a lista recarrega ou o dia vira (antes: a cada 600ms).
     var nPrev = 0;
     try {
       if (typeof PREV !== 'undefined' && Array.isArray(PREV)) {
         var hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+        var chavePrev = hoje.getTime();
+        if (cacheBadgePreventivas && cacheBadgePreventivas.ref === PREV &&
+            cacheBadgePreventivas.tam === PREV.length && cacheBadgePreventivas.dia === chavePrev) {
+          nPrev = cacheBadgePreventivas.valor;
+        } else {
         PREV.forEach(function (pv) {
           var base;
           if (pv.data_prevista) base = new Date(String(pv.data_prevista).slice(0, 10) + 'T00:00:00');
@@ -21862,6 +22315,8 @@ body.pv-logado .box h2{font-size:19px!important;font-weight:750!important;letter
           var dias = Math.ceil((base.getTime() - hoje.getTime()) / 864e5);
           if (isFinite(dias) && dias <= 3) nPrev++;
         });
+        cacheBadgePreventivas = { ref: PREV, tam: PREV.length, dia: chavePrev, valor: nPrev };
+        }
       }
     } catch (e) { nPrev = 0; }
     // Pendências do almoxarifado já carregadas pelo sistema
@@ -21872,8 +22327,9 @@ body.pv-logado .box h2{font-size:19px!important;font-weight:750!important;letter
 
     function aplicarBadge(el, valor) {
       if (!el) return;
-      el.textContent = valor > 99 ? '99+' : String(valor);
-      el.hidden = valor <= 0;
+      var texto = valor > 99 ? '99+' : String(valor);
+      if (el.textContent !== texto) el.textContent = texto;
+      if (el.hidden !== (valor <= 0)) el.hidden = valor <= 0;
     }
     aplicarBadge(document.getElementById('pvBadgePreventivas'), nPrev);
     aplicarBadge(document.getElementById('pvBadgeAlmox'), nAlmox);
@@ -21890,11 +22346,14 @@ body.pv-logado .box h2{font-size:19px!important;font-weight:750!important;letter
       aplicarBadge(badge, counts[chave] || 0);
     });
     var qp = document.getElementById('pvQuickPreventivas');
-    if (qp) qp.setAttribute('aria-label', nPrev > 0 ? 'Preventivas, ' + nPrev + ' vencendo ou vencidas' : 'Preventivas');
+    if (qp) {
+      var rotuloPrev = nPrev > 0 ? 'Preventivas, ' + nPrev + ' vencendo ou vencidas' : 'Preventivas';
+      if (qp.getAttribute('aria-label') !== rotuloPrev) qp.setAttribute('aria-label', rotuloPrev);
+    }
   }
 
   sincronizar();
-  window.setInterval(sincronizar, 600);
+  window.setInterval(function () { if (!document.hidden) sincronizar(); }, 600);
 })();
 </script>
 <!-- ===== /carrossel + barra inferior ===== -->
@@ -22124,8 +22583,23 @@ body.pv-logado .tab-content.active{animation:pvTelaIn .22s ease-out}
     }
   }
 
-  function varrer() {
-    var alvos = document.querySelectorAll('button, .tab-content h2, .tab-content h3, .box h2');
+  function varrer(raizes) {
+    var alvos;
+    if (!raizes) {
+      alvos = document.querySelectorAll('button, .tab-content h2, .tab-content h3, .box h2');
+    } else {
+      alvos = [];
+      var vistos = new Set();
+      raizes.forEach(function (raiz) {
+        if (!raiz || raiz.nodeType !== 1) return;
+        var candidatos = [raiz].concat(Array.prototype.slice.call(raiz.querySelectorAll('button, h2, h3')));
+        candidatos.forEach(function (el) {
+          if (!vistos.has(el) && el.matches('button, .tab-content h2, .tab-content h3, .box h2')) {
+            vistos.add(el); alvos.push(el);
+          }
+        });
+      });
+    }
     for (var i = 0; i < alvos.length; i++) {
       var el = alvos[i];
       trocarIcone(el);
@@ -22139,7 +22613,32 @@ body.pv-logado .tab-content.active{animation:pvTelaIn .22s ease-out}
     }
   }
   varrer();
-  window.setInterval(varrer, 900);
+  /* Conteúdo novo é tratado quando entra no DOM; o intervalo curto que
+     varria o documento inteiro a cada 900ms virou rede de segurança rara. */
+  var raizesIcones = new Set(), timerIcones = null;
+  function agendarVarreduraIcones(records) {
+    records.forEach(function (rec) {
+      if (rec.type === 'characterData') {
+        if (rec.target.parentElement) raizesIcones.add(rec.target.parentElement);
+      } else {
+        for (var i = 0; i < rec.addedNodes.length; i++) {
+          if (rec.addedNodes[i].nodeType === 1) raizesIcones.add(rec.addedNodes[i]);
+        }
+      }
+    });
+    if (timerIcones) return;
+    timerIcones = window.setTimeout(function () {
+      timerIcones = null;
+      var raizes = Array.from(raizesIcones);
+      raizesIcones.clear();
+      if (raizes.length) varrer(raizes);
+    }, 200);
+  }
+  if (typeof MutationObserver !== 'undefined') {
+    new MutationObserver(agendarVarreduraIcones)
+      .observe(document.body, { childList: true, characterData: true, subtree: true });
+  }
+  window.setInterval(function () { if (!document.hidden) varrer(); }, 20000);
 
   /* Gráficos de Métricas no mesmo padrão: fonte do sistema, grade leve,
      tooltip escuro elegante, linhas suaves (só estilo; dados intactos). */
@@ -22657,6 +23156,7 @@ body.pv-dark #lgErro{background:#3a1a1a;border-color:#5c2a2a;color:#f2a3a3!impor
 
   function aplicarTema(escuro, salvar) {
     document.body.classList.toggle('pv-dark', escuro);
+    document.documentElement.classList.toggle('pv-dark-boot', escuro);
     btnTema.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (escuro ? SOL : LUA) + '</svg>';
     btnTema.setAttribute('aria-label', escuro ? 'Usar modo claro' : 'Usar modo escuro');
     btnTema.setAttribute('aria-pressed', escuro ? 'true' : 'false');
@@ -22825,15 +23325,33 @@ body.pv-dark #lgErro{background:#3a1a1a;border-color:#5c2a2a;color:#f2a3a3!impor
     '\u{1F4E6}': '<path d="M21 8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>'
   };
   var CHAVES_EXTRA = Object.keys(ICONES_EXTRA).sort(function (a, b) { return b.length - a.length; });
-  function varrerFundacao() {
-    var rotulos = document.querySelectorAll('.tab-content label, .box label');
+  function varrerFundacao(raizes) {
+    var rotulos, alvos;
+    if (!raizes) {
+      rotulos = document.querySelectorAll('.tab-content label, .box label');
+      alvos = document.querySelectorAll('button, .tab-content h2, .tab-content h3, .box h2, .ranking-os-card-head > span');
+    } else {
+      rotulos = []; alvos = [];
+      var vistosRotulos = new Set(), vistosAlvos = new Set();
+      raizes.forEach(function (raiz) {
+        if (!raiz || raiz.nodeType !== 1) return;
+        var candidatos = [raiz].concat(Array.prototype.slice.call(raiz.querySelectorAll('label, button, h2, h3, span')));
+        candidatos.forEach(function (el) {
+          if (!vistosRotulos.has(el) && el.matches('.tab-content label, .box label')) {
+            vistosRotulos.add(el); rotulos.push(el);
+          }
+          if (!vistosAlvos.has(el) && el.matches('button, .tab-content h2, .tab-content h3, .box h2, .ranking-os-card-head > span')) {
+            vistosAlvos.add(el); alvos.push(el);
+          }
+        });
+      });
+    }
     for (var i = 0; i < rotulos.length; i++) {
       var no = rotulos[i].firstChild;
       if (!no || no.nodeType !== 3) continue;
       var convertido = caixaDeFrase(no.nodeValue.trim());
       if (convertido) no.nodeValue = no.nodeValue.replace(no.nodeValue.trim(), convertido);
     }
-    var alvos = document.querySelectorAll('button, .tab-content h2, .tab-content h3, .box h2, .ranking-os-card-head > span');
     for (var j = 0; j < alvos.length; j++) {
       var el = alvos[j];
       var primeiro = el.firstChild;
@@ -22855,11 +23373,35 @@ body.pv-dark #lgErro{background:#3a1a1a;border-color:#5c2a2a;color:#f2a3a3!impor
     }
     var ub = document.getElementById('ubNome');
     if (ub && ub.firstChild && ub.firstChild.nodeType === 3) {
-      ub.firstChild.nodeValue = ub.firstChild.nodeValue.replace(/^\s*\u{1F464}\s*/u, '');
+      var ubLimpo = ub.firstChild.nodeValue.replace(/^\s*\u{1F464}\s*/u, '');
+      if (ubLimpo !== ub.firstChild.nodeValue) ub.firstChild.nodeValue = ubLimpo;
     }
   }
   varrerFundacao();
-  window.setInterval(varrerFundacao, 1400);
+  var raizesFundacao = new Set(), timerFundacao = null;
+  function agendarVarreduraFundacao(records) {
+    records.forEach(function (rec) {
+      if (rec.type === 'characterData') {
+        if (rec.target.parentElement) raizesFundacao.add(rec.target.parentElement);
+      } else {
+        for (var i = 0; i < rec.addedNodes.length; i++) {
+          if (rec.addedNodes[i].nodeType === 1) raizesFundacao.add(rec.addedNodes[i]);
+        }
+      }
+    });
+    if (timerFundacao) return;
+    timerFundacao = window.setTimeout(function () {
+      timerFundacao = null;
+      var raizes = Array.from(raizesFundacao);
+      raizesFundacao.clear();
+      if (raizes.length) varrerFundacao(raizes);
+    }, 200);
+  }
+  if (typeof MutationObserver !== 'undefined') {
+    new MutationObserver(agendarVarreduraFundacao)
+      .observe(document.body, { childList: true, characterData: true, subtree: true });
+  }
+  window.setInterval(function () { if (!document.hidden) varrerFundacao(); }, 20000);
 })();
 </script>
 <!-- ===== /RODADA 1 ===== -->
@@ -23097,7 +23639,7 @@ body.pv-dark :focus-visible{outline-color:rgba(100,222,198,.55)!important}
      original — mesmo se foi criado/clonado/reinserido enquanto o escuro
      estava ativo, sem depender de restaurar estilo inline. */
   function converterProp(el, prop, valor, classe, variavel, conferir) {
-    el.style.setProperty(variavel, valor);
+    if (el.style.getPropertyValue(variavel) !== valor) el.style.setProperty(variavel, valor);
     if (!el.classList.contains(classe)) el.classList.add(classe);
     /* Se uma regra inline/ID com !important vencer a classe, cai pro inline
        convertido (com restauração conferida pelo valor serializado). */
@@ -23141,6 +23683,9 @@ body.pv-dark :focus-visible{outline-color:rgba(100,222,198,.55)!important}
     /* Avatar com foto de perfil nunca é convertido: o fundo é a foto
        (barra do usuário, menu, cards online, Conectados, Ranking). */
     if (el.classList && el.classList.contains('pv-has-photo')) return;
+    /* Painel único de tempo: fundo translúcido vermelho/verde próprio
+       nos dois temas; o vigia não converte nem apaga. */
+    if (el.classList && el.classList.contains('os-painel-tempo')) return;
     var cs = window.getComputedStyle(el);
     var tag = el.tagName;
     var campo = tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA';
@@ -23171,7 +23716,7 @@ body.pv-dark :focus-visible{outline-color:rgba(100,222,198,.55)!important}
       else if (tag === 'TR') novo = '#0e3543';
       else if (el.parentElement && el.parentElement.closest('.card,.os-card,.metric-card,.box,.almox-panel,.pv-carousel-card,details,section')) novo = '#123c4a';
       else novo = '#0c2e3b';
-      el.style.setProperty('--pv-w-bg', novo);
+      if (el.style.getPropertyValue('--pv-w-bg') !== novo) el.style.setProperty('--pv-w-bg', novo);
       if (!el.classList.contains('pv-w-bg')) el.classList.add('pv-w-bg');
       if (paradasClaras && !el.classList.contains('pv-w-bgimg')) el.classList.add('pv-w-bgimg');
       var csDepois = window.getComputedStyle(el);
@@ -23369,45 +23914,157 @@ body.pv-dark :focus-visible{outline-color:rgba(100,222,198,.55)!important}
     } catch (e) { /* iframe de outra origem: sem travar */ }
   }
   var observador = null;
-  function varrer() {
+  var ultimoEstadoTema = null; /* 'escuro' | 'claro' já aplicado por completo */
+  var raizesPendentes = new Set();
+  var varreduraCompletaPendente = false;
+  function varrer(raizes) {
     var escuro = document.body.classList.contains('pv-dark');
-    if (!escuro) { restaurar(); temaGraficos(false); temaFechamento(false); return; }
+    if (!escuro) {
+      /* No claro, depois de restaurar uma vez, mutação nenhuma precisa
+         varrer de novo (antes: toda renderização disparava a varredura). */
+      if (ultimoEstadoTema === 'claro') return;
+      ultimoEstadoTema = 'claro';
+      restaurar(); temaGraficos(false); temaFechamento(false);
+      return;
+    }
     if (observador) observador.disconnect();
     try {
-      var els = document.body.querySelectorAll('*');
-      for (var i = 0; i < els.length; i++) {
-        var el = els[i];
+      /* Só o que mudou: antes era o body inteiro a cada mutação, clique e
+         a cada 2,6s, com getClientRects() intercalado com escrita de estilo
+         (layout forçado por elemento). Agora: coleta os visíveis primeiro
+         (um layout só) e converte depois. */
+      var candidatos = [];
+      if (!raizes) {
+        candidatos = document.body.querySelectorAll('*');
+      } else {
+        var vistos = new Set();
+        raizes.forEach(function (raiz) {
+          if (!raiz || raiz.nodeType !== 1 || !document.body.contains(raiz)) return;
+          if (!vistos.has(raiz)) { vistos.add(raiz); candidatos.push(raiz); }
+          var dentro = raiz.querySelectorAll('*');
+          for (var j = 0; j < dentro.length; j++) {
+            if (!vistos.has(dentro[j])) { vistos.add(dentro[j]); candidatos.push(dentro[j]); }
+          }
+        });
+      }
+      var visiveis = [];
+      for (var i = 0; i < candidatos.length; i++) {
+        var el = candidatos[i];
         var tag = el.tagName;
         if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'CANVAS' || tag === 'IMG' ||
             tag === 'IFRAME' || tag === 'SVG' || tag === 'PATH' || tag === 'BR' || tag === 'HR') continue;
         if (el.closest('header,#pvSplash,svg')) continue;
         if (!el.getClientRects().length) continue;
-        converterEl(el);
+        visiveis.push(el);
       }
+      for (var k = 0; k < visiveis.length; k++) converterEl(visiveis[k]);
     } catch (e) { /* nunca travar o sistema por causa do tema */ }
     temaGraficos(true);
     temaFechamento(true);
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta && meta.getAttribute('content') !== '#06202b') meta.setAttribute('content', '#06202b');
+    ultimoEstadoTema = 'escuro';
     if (observador) observar();
   }
-  function agendar() {
+  function executarAgendado() {
+    agendado = null;
+    var escuro = document.body.classList.contains('pv-dark');
+    /* Troca de tema (ou primeiro acerto) pede a tela inteira; o resto é
+       só a subárvore que mudou. */
+    if (varreduraCompletaPendente || (escuro && ultimoEstadoTema !== 'escuro') ||
+        (!escuro && ultimoEstadoTema !== 'claro')) {
+      varreduraCompletaPendente = false;
+      raizesPendentes.clear();
+      varrer();
+      return;
+    }
+    if (!escuro) { raizesPendentes.clear(); return; }
+    var raizes = Array.from(raizesPendentes);
+    raizesPendentes.clear();
+    /* Descarta raiz contida em outra raiz já pendente. */
+    var conjunto = new Set(raizes);
+    raizes = raizes.filter(function (raiz) {
+      var pai = raiz.parentElement;
+      while (pai) { if (conjunto.has(pai)) return false; pai = pai.parentElement; }
+      return true;
+    });
+    if (raizes.length) varrer(raizes);
+  }
+  function agendar(records) {
+    if (records && records.length) {
+      for (var i = 0; i < records.length; i++) {
+        var rec = records[i];
+        if (rec.type === 'attributes') {
+          if (rec.target === document.body || rec.target === document.documentElement) {
+            var escuroAgora = document.body.classList.contains('pv-dark');
+            if ((escuroAgora && ultimoEstadoTema !== 'escuro') ||
+                (!escuroAgora && ultimoEstadoTema !== 'claro')) {
+              varreduraCompletaPendente = true;
+            } else {
+              /* Classe de estado no body (aba inicial, menu, foto): só a
+                 aba ativa e o menu podem ter ganhado superfície nova. */
+              var abaAtiva = document.querySelector('.tab-content.active');
+              if (abaAtiva) raizesPendentes.add(abaAtiva);
+              var menuPv = document.getElementById('pvDrawer');
+              if (menuPv) raizesPendentes.add(menuPv);
+              var barraPv = document.getElementById('pvWrap');
+              if (barraPv) raizesPendentes.add(barraPv);
+            }
+          } else if (rec.target && rec.target.nodeType === 1) {
+            raizesPendentes.add(rec.target);
+          }
+        } else if (rec.type === 'childList') {
+          for (var j = 0; j < rec.addedNodes.length; j++) {
+            var no = rec.addedNodes[j];
+            if (no.nodeType === 1) raizesPendentes.add(no);
+          }
+        }
+      }
+    } else {
+      varreduraCompletaPendente = true;
+    }
     if (agendado) return;
-    agendado = window.setTimeout(function () { agendado = null; varrer(); }, 180);
+    /* Piscada branca (2/3) — causa: a conversão era agendada para 180ms
+       DEPOIS da mutação. Ao entrar/sair de uma página no escuro, a tela
+       nova (que nasce clara e só o vigia escurece) pintava branca e só
+       então convertia: a piscada que o Fii viu. Agora converte no
+       requestAnimationFrame, antes da próxima pintura, juntando todas as
+       mutações do mesmo quadro numa varredura só da subárvore alterada
+       (pente fino de performance mantido, sem varrer o DOM inteiro). */
+    agendado = true;
+    if (window.requestAnimationFrame) window.requestAnimationFrame(executarAgendado);
+    else window.setTimeout(executarAgendado, 0);
   }
   function observar() {
-    observador.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+    observador.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'hidden', 'open'] });
   }
   if (typeof MutationObserver !== 'undefined') {
     observador = new MutationObserver(agendar);
     observar();
   }
-  document.addEventListener('click', agendar, true);
+  /* Clique sozinho não muda cor: quem muda o DOM é observado acima. O
+     clique só interessa se o tema trocou sem o observador ver. */
+  document.addEventListener('click', function () {
+    var escuro = document.body.classList.contains('pv-dark');
+    if ((escuro && ultimoEstadoTema !== 'escuro') || (!escuro && ultimoEstadoTema !== 'claro')) agendar();
+  }, true);
+  /* Rede de segurança leve: gráfico/iframe novos no escuro e troca de tema
+     perdida. Não varre mais o DOM inteiro a cada 2,6s. */
   window.setInterval(function () {
-    if (document.body.classList.contains('pv-dark') && !document.hidden) varrer();
+    if (document.hidden) return;
+    var escuro = document.body.classList.contains('pv-dark');
+    if ((escuro && ultimoEstadoTema !== 'escuro') || (!escuro && ultimoEstadoTema !== 'claro')) {
+      agendar();
+    } else if (escuro) {
+      temaGraficos(true);
+      temaFechamento(true);
+    }
   }, 2600);
-  window.addEventListener('beforeprint', function () { restaurar(); });
-  window.addEventListener('afterprint', agendar);
+  window.addEventListener('resize', function () {
+    if (document.body.classList.contains('pv-dark')) agendar();
+  });
+  window.addEventListener('beforeprint', function () { restaurar(); ultimoEstadoTema = null; });
+  window.addEventListener('afterprint', function () { agendar(); });
   varrer();
 })();
 </script>
@@ -24214,7 +24871,7 @@ try{
      selo de status pastel único, chips de filtros ativos, indicador
      de zoom pinça premium, estado vazio elegante e linha do tempo do
      histórico. Só apresentação e organização: mesmas funções, ações
-     por perfil/estado, paginação, zoom e trava somente leitura.
+     por perfil/estado, paginação, zoom e regras de gravação.
      Sem animação de entrada/cascata/contagem. Temas por variáveis:
      claro aprovado preservado, escuro completo, sem resíduo. -->
 <style id="pv-rodada4">
@@ -24988,6 +25645,7 @@ function seloEvento(evento){
   }
 }
 function aprimorarHistorico(){
+  if(!document.getElementsByClassName('erimax-os-timeline').length)return;
   document.querySelectorAll('.erimax-os-timeline .erimax-os-event').forEach(seloEvento);
 }
 try{
@@ -24998,8 +25656,11 @@ try{
       setTimeout(aprimorarHistorico,1000);
     }
   });
-  new MutationObserver(function(){aprimorarHistorico()})
-    .observe(document.body,{childList:true});
+  var historicoAgendado=false;
+  new MutationObserver(function(){
+    if(historicoAgendado)return;historicoAgendado=true;
+    requestAnimationFrame(function(){historicoAgendado=false;aprimorarHistorico()});
+  }).observe(document.body,{childList:true});
   aprimorarHistorico();
 }catch(e){console.warn('Rodada 4 (histórico):',e)}
 
@@ -25025,7 +25686,7 @@ try{
 
 <style id="pv-rodada5">
 /* ===== Rodada 5 — Supervisão + Almoxarifado =====
-   Só apresentação: dados, regras, perfis e trava somente leitura intactos.
+   Só apresentação: dados, regras, perfis e regras de gravação intactos.
    Tema por variáveis: alternar claro/escuro não deixa resíduo.
    Sem animação de entrada/cascata/contagem (rejeitada por parecer travar). */
 body{--r5-card:#fff;--r5-inner:#f7fafb;--r5-soft:#eef4f6;--r5-line:#dfe9ee;
@@ -25854,7 +26515,7 @@ body.pv-dark #tab-almoxarifado .almox-page-head{
 </style>
 <script id="pv-rodada5-js">
 /* Rodada 5 — Supervisão + Almoxarifado: só apresentação.
-   Não altera dados, regras, perfis nem a trava somente leitura. */
+   Não altera dados, regras, perfis nem a regras de gravação. */
 (function(){
 'use strict';
 function $(id){return document.getElementById(id)}
@@ -26741,7 +27402,7 @@ body.pv-dark #painelMaquinasSupervisor .pv-sv-seg-sem{background:#33505f}
 </style>
 <script id="pv-supervisao-v2-js">
 /* Supervisão refeita — só apresentação sobre o HTML já renderizado.
-   Não altera dados, cálculos, regras, perfis nem a trava somente leitura.
+   Não altera dados, cálculos, regras, perfis nem a regras de gravação.
    Idempotente: roda a cada renderização sem duplicar nada. */
 (function(){
 'use strict';
@@ -26927,7 +27588,11 @@ function aprimorar(){
 }
 
 try{
-  new MutationObserver(aprimorar).observe(painel,{childList:true,subtree:true});
+  var aprimorarAgendado=false;
+  new MutationObserver(function(){
+    if(aprimorarAgendado)return;aprimorarAgendado=true;
+    requestAnimationFrame(function(){aprimorarAgendado=false;aprimorar()});
+  }).observe(painel,{childList:true,subtree:true});
   aprimorar();
 }catch(e){console.warn('Supervisão refeita:',e)}
 })();
@@ -27813,7 +28478,7 @@ body.pv-dark #tab-cadastro .cadastro-hub-tile.active .cadastro-hub-icon{
 </style>
 <script id="pv-rodada7-js">
 /* Rodada 7 — só apresentação. Não altera dados, regras, permissões,
-   ordem das listas nem a trava somente leitura. Os realces abaixo leem
+   ordem das listas nem a regras de gravação. Os realces abaixo leem
    o que as telas já renderizaram (ou os mesmos dados em memória) e
    apenas acrescentam selos, chips e ícones de traço. */
 function renderPresencas(){
@@ -29176,6 +29841,9 @@ body.pv-dark #tab-cadastro .cadastro-hub-tile.active .cadastro-hub-icon{
   var imagensBoas = {};
   var imagensRuins = {};
   var imagensCarregando = {};
+  var cacheFotoLocal = { quem: null, valor: '' };
+  var cacheFotoValida = new Map();
+  var cacheNomeNormalizado = new Map();
 
   var recorte = {
     urlObjeto: '',
@@ -29235,12 +29903,18 @@ body.pv-dark #tab-cadastro .cadastro-hub-tile.active .cadastro-hub-icon{
   }
 
   function normalizarNome(nome) {
-    return String(nome || '')
+    var chave = String(nome || '');
+    var pronto = cacheNomeNormalizado.get(chave);
+    if (pronto !== undefined) return pronto;
+    var resultado = chave
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .replace(/\s+/g, ' ')
       .trim()
       .toLowerCase();
+    if (cacheNomeNormalizado.size > 1000) cacheNomeNormalizado.clear();
+    cacheNomeNormalizado.set(chave, resultado);
+    return resultado;
   }
 
   function iniciaisDe(nome) {
@@ -29251,6 +29925,15 @@ body.pv-dark #tab-cadastro .cadastro-hub-tile.active .cadastro-hub-icon{
 
   function fotoValida(valor) {
     if (!valor || typeof valor !== 'string') return '';
+    var pronta = cacheFotoValida.get(valor);
+    if (pronta !== undefined) return pronta;
+    var resultado = validarFotoSemCache(valor);
+    if (cacheFotoValida.size > 500) cacheFotoValida.clear();
+    cacheFotoValida.set(valor, resultado);
+    return resultado;
+  }
+
+  function validarFotoSemCache(valor) {
     var foto = valor.trim();
     if (/^data:image\/(png|jpeg|webp|gif);base64,/i.test(foto)) return foto;
     if (/^blob:/i.test(foto)) return foto;
@@ -29369,8 +30052,11 @@ body.pv-dark #tab-cadastro .cadastro-hub-tile.active .cadastro-hub-icon{
   function fotoLocalSalva() {
     var quem = identidade();
     if (!quem) return '';
+    if (cacheFotoLocal.quem === quem) return cacheFotoLocal.valor;
     try {
-      return window.localStorage.getItem(CHAVE_LOCAL + quem) || '';
+      var valor = window.localStorage.getItem(CHAVE_LOCAL + quem) || '';
+      cacheFotoLocal = { quem: quem, valor: valor };
+      return valor;
     } catch (e) {
       return '';
     }
@@ -29452,12 +30138,17 @@ body.pv-dark #tab-cadastro .cadastro-hub-tile.active .cadastro-hub-icon{
     }
     if (usar) elemento.classList.remove('pv-w-bgimg', 'pv-w-color');
     if (info && !info.semClique) {
-      elemento.dataset.pvFotoNome = info.nome || '';
-      elemento.dataset.pvFotoPapel = info.papel || '';
-      elemento.dataset.pvFotoPropria = info.propria ? '1' : '';
-      elemento.dataset.pvFotoStatus = info.status || '';
-      elemento.dataset.pvFotoStatusClasse = info.statusClasse || '';
-      elemento.dataset.pvFotoDetalhe = info.detalhe || '';
+      var dados = {
+        pvFotoNome: info.nome || '',
+        pvFotoPapel: info.papel || '',
+        pvFotoPropria: info.propria ? '1' : '',
+        pvFotoStatus: info.status || '',
+        pvFotoStatusClasse: info.statusClasse || '',
+        pvFotoDetalhe: info.detalhe || ''
+      };
+      Object.keys(dados).forEach(function (chave) {
+        if (elemento.dataset[chave] !== dados[chave]) elemento.dataset[chave] = dados[chave];
+      });
       prepararAvatarClicavel(elemento);
       atualizarCliqueAvatar(elemento);
     }
@@ -29472,10 +30163,17 @@ body.pv-dark #tab-cadastro .cadastro-hub-tile.active .cadastro-hub-icon{
   }
 
   function atualizarCliqueAvatar(elemento) {
+    function definir(nome, valor) {
+      if (valor === null) {
+        if (elemento.hasAttribute(nome)) elemento.removeAttribute(nome);
+      } else if (elemento.getAttribute(nome) !== valor) {
+        elemento.setAttribute(nome, valor);
+      }
+    }
     if (avatarClicavelAgora(elemento)) {
-      elemento.removeAttribute('aria-hidden');
-      elemento.setAttribute('role', 'button');
-      elemento.setAttribute('tabindex', '0');
+      definir('aria-hidden', null);
+      definir('role', 'button');
+      definir('tabindex', '0');
       var rotulo;
       if (elemento.dataset.pvFotoAplicada) {
         rotulo = avatarProprio(elemento)
@@ -29484,14 +30182,14 @@ body.pv-dark #tab-cadastro .cadastro-hub-tile.active .cadastro-hub-icon{
       } else {
         rotulo = 'Adicionar foto do perfil';
       }
-      elemento.setAttribute('aria-label', rotulo);
-      elemento.setAttribute('title', rotulo);
+      definir('aria-label', rotulo);
+      definir('title', rotulo);
     } else {
-      elemento.removeAttribute('role');
-      elemento.removeAttribute('tabindex');
-      elemento.removeAttribute('aria-label');
-      elemento.removeAttribute('title');
-      elemento.setAttribute('aria-hidden', 'true');
+      definir('role', null);
+      definir('tabindex', null);
+      definir('aria-label', null);
+      definir('title', null);
+      definir('aria-hidden', 'true');
     }
   }
 
@@ -29672,8 +30370,25 @@ body.pv-dark #tab-cadastro .cadastro-hub-tile.active .cadastro-hub-icon{
   }
 
   function decorarCards() {
+    /* Só a aba ativa: varrer o documento inteiro a cada 700ms pesava
+       justamente nas telas grandes (Métricas). Ao trocar de aba, o
+       próximo ciclo decora a aba que abriu. */
+    function emAbaAtiva(el) {
+      var aba = el.closest('.tab-content');
+      return !aba || aba.classList.contains('active');
+    }
+    function coletar(ids, seletor) {
+      var lista = [];
+      ids.forEach(function (id) {
+        var recipiente = document.getElementById(id);
+        if (recipiente && emAbaAtiva(recipiente)) {
+          lista = lista.concat(Array.prototype.slice.call(recipiente.querySelectorAll(seletor)));
+        }
+      });
+      return lista;
+    }
     Array.prototype.forEach.call(
-      document.querySelectorAll('.erimax-tec-card'),
+      coletar(['boxTec', 'boxTec2'], '.erimax-tec-card'),
       function (card) {
         var avatar = card.querySelector('.erimax-tec-avatar');
         var nomeEl = card.querySelector('.erimax-tec-ident b');
@@ -29709,7 +30424,7 @@ body.pv-dark #tab-cadastro .cadastro-hub-tile.active .cadastro-hub-icon{
     );
 
     Array.prototype.forEach.call(
-      document.querySelectorAll('.r7-presenca-item'),
+      coletar(['listaPresenca'], '.r7-presenca-item'),
       function (item) {
         var avatar = item.querySelector('.r7-presenca-avatar');
         var nomeEl = item.querySelector('.r7-presenca-main b');
@@ -29745,7 +30460,7 @@ body.pv-dark #tab-cadastro .cadastro-hub-tile.active .cadastro-hub-icon{
     );
 
     Array.prototype.forEach.call(
-      document.querySelectorAll('#tab-ranking-os .rk-avatar'),
+      coletar(['tab-ranking-os'], '.rk-avatar'),
       function (avatar) {
         var podio = avatar.closest('.rk-podium-card');
         var linha = avatar.closest('.rk-row');
@@ -30117,6 +30832,7 @@ body.pv-dark #tab-cadastro .cadastro-hub-tile.active .cadastro-hub-icon{
     var quem = identidade();
     if (!quem) throw new Error('sem-identidade');
     window.localStorage.setItem(CHAVE_LOCAL + quem, foto);
+    cacheFotoLocal = { quem: quem, valor: foto };
   }
 
   function dataUrlParaBlob(dataUrl) {
@@ -30246,6 +30962,7 @@ body.pv-dark #tab-cadastro .cadastro-hub-tile.active .cadastro-hub-icon{
     if (!quem) return;
     try {
       window.localStorage.setItem(CHAVE_LOCAL + quem, MARCA_REMOVIDA);
+      cacheFotoLocal = { quem: quem, valor: MARCA_REMOVIDA };
     } catch (e) {
       if (visualizador && !visualizador.hidden) {
         var origem = ultimoFoco;
@@ -30493,7 +31210,9 @@ body.pv-dark #tab-cadastro .cadastro-hub-tile.active .cadastro-hub-icon{
   }
 
   sincronizarAvatares();
-  window.setInterval(sincronizarAvatares, 700);
+  window.setInterval(function () {
+    if (!document.hidden) sincronizarAvatares();
+  }, 700);
 })();
 </script>
 
@@ -31556,27 +32275,29 @@ body.pv-dark /* Telas médias/altas (390x844): volta o respiro do Android, sem e
     if (ehAndroidNativo() || !ehTecnicoOuGestor()) return;
     var btn = document.getElementById('btnWebPush');
     if (!btn) return;
+    function escrever(texto, titulo) {
+      if (btn.style.display !== '') btn.style.display = '';
+      if (texto !== null && btn.textContent !== texto) btn.textContent = texto;
+      if (btn.title !== titulo) btn.title = titulo;
+    }
     var tituloAtivo = 'Aviso de O.S. nova na tela bloqueada/barra de status ' +
       'neste aparelho: som e vibração do sistema; toque na notificação ' +
       'abre a tela de aceitar/silenciar.';
     if (ehIOSNaoInstalado()) {
-      btn.style.display = '';
-      btn.textContent = '🔔 Instalar p/ alertas';
-      btn.title = 'No iPhone, instale o EriMax na tela de início e ative as ' +
-        'notificações dentro do app instalado para receber O.S. nova na tela bloqueada.';
+      escrever('🔔 Instalar p/ alertas',
+        'No iPhone, instale o EriMax na tela de início e ative as ' +
+        'notificações dentro do app instalado para receber O.S. nova na tela bloqueada.');
       return;
     }
     if (!('Notification' in window)) return;
-    btn.style.display = '';
     if (Notification.permission === 'denied') {
-      btn.textContent = '🔕 Notificações bloqueadas';
-      btn.title = 'Permissão negada neste navegador/app. Libere as ' +
-        'notificações nas configurações para receber O.S. nova na tela bloqueada.';
+      escrever('🔕 Notificações bloqueadas',
+        'Permissão negada neste navegador/app. Libere as ' +
+        'notificações nas configurações para receber O.S. nova na tela bloqueada.');
     } else if (Notification.permission === 'default') {
-      btn.textContent = '🔔 Ativar notificações';
-      btn.title = tituloAtivo + ' Toque para ativar.';
+      escrever('🔔 Ativar notificações', tituloAtivo + ' Toque para ativar.');
     } else {
-      btn.title = tituloAtivo; // rótulo Ativar/Atualizar fica com configurarWebPush
+      escrever(null, tituloAtivo); // rótulo Ativar/Atualizar fica com configurarWebPush
     }
   }
 
@@ -32050,10 +32771,13 @@ body>header .pv-brand img{height:36px!important;max-width:min(52vw,150px)!import
     bMenu.classList.toggle('pv-active', document.body.classList.contains('pv-drawer-aberto'));
     var count = document.getElementById('pvCount');
     var texto = count ? count.textContent.trim() : '';
-    selo.textContent = texto;
-    selo.hidden = !count || count.hidden || !texto || texto === '0';
-    bOrdens.setAttribute('aria-label', ordens.getAttribute('aria-label') || 'Ordens');
-    bInicio.setAttribute('aria-label', inicio.getAttribute('aria-label') || 'Início');
+    if (selo.textContent !== texto) selo.textContent = texto;
+    var esconderSelo = !count || count.hidden || !texto || texto === '0';
+    if (selo.hidden !== esconderSelo) selo.hidden = esconderSelo;
+    var rotuloOrdensTopo = ordens.getAttribute('aria-label') || 'Ordens';
+    if (bOrdens.getAttribute('aria-label') !== rotuloOrdensTopo) bOrdens.setAttribute('aria-label', rotuloOrdensTopo);
+    var rotuloInicioTopo = inicio.getAttribute('aria-label') || 'Início';
+    if (bInicio.getAttribute('aria-label') !== rotuloInicioTopo) bInicio.setAttribute('aria-label', rotuloInicioTopo);
   }
   sincronizar();
   var obs = new MutationObserver(sincronizar);
@@ -32327,5 +33051,183 @@ body.pv-dark .pv-photo-avatar.pv-has-photo{
   text-shadow:none!important;background-position:center!important;
   background-repeat:no-repeat!important;background-size:cover!important}
 </style>
+
+<!-- ===== desempenho das listas longas =====
+     O relatório das Métricas monta um cartão por O.S. concluída do filtro
+     (no histórico completo são milhares). content-visibility faz o
+     navegador só desenhar os cartões perto da tela; o conteúdo, a ordem e
+     a impressão ficam iguais. -->
+<style id="pv-performance-listas">
+#tab-metricas .erimax-history-report-card{content-visibility:auto;contain-intrinsic-size:auto 340px}
+#tab-metricas .downtime-machine-card{content-visibility:auto;contain-intrinsic-size:auto 220px}
+#tab-metricas .metrics-recurrence-machine{content-visibility:auto;contain-intrinsic-size:auto 200px}
+#tab-metricas .metrics-heat-row{content-visibility:auto;contain-intrinsic-size:auto 46px}
+.os-card{content-visibility:auto;contain-intrinsic-size:auto 240px}
+@media print{
+  #tab-metricas .erimax-history-report-card,#tab-metricas .downtime-machine-card,
+  #tab-metricas .metrics-recurrence-machine,#tab-metricas .metrics-heat-row,.os-card{
+    content-visibility:visible;contain-intrinsic-size:none}
+}
+</style>
+
+<!-- ===== piscada branca no tema escuro =====
+     Causa: o vigia do tema convertia as superfícies claras 180ms depois
+     da página aparecer (corrigido para antes da pintura, acima), o fundo
+     do <html> continuava claro (#eef2f5) mesmo no escuro e as caixas
+     "ATIVIDADE ATUAL" dos cards de técnicos não tinham regra escura
+     própria — dependiam só do vigia e apareciam brancas no print do Fii.
+     Aqui: fundo do html petróleo quando o body está escuro e os cards de
+     técnicos já nascem escuros, nos mesmos tons que o vigia aplicava
+     (#123c4a interno, borda #265263), sem redesenhar nada. Só body.pv-dark:
+     tema claro, login sempre escuro e foto de perfil intactos. -->
+<style id="pv-piscada-branca">
+html:has(>body.pv-dark){background:#06202b!important;color-scheme:dark}
+body.pv-dark .erimax-tec-atividade{background:#123c4a!important;border-color:#265263!important}
+body.pv-dark .erimax-tec-section-label{color:#9dbcb6!important}
+body.pv-dark .erimax-tec-sem-os{color:#bfd6d2!important}
+body.pv-dark .erimax-tec-foot{color:#9dbcb6!important}
+body.pv-dark .erimax-tec-ident small{color:#9dbcb6!important}
+body.pv-dark .erimax-tec-local{color:#bfd6d2!important}
+body.pv-dark .erimax-tec-local b{color:#eef7f4!important}
+body.pv-dark .erimax-tec-local small{color:#9dbcb6!important}
+body.pv-dark .erimax-tec-os+.erimax-tec-os{border-top-color:#265263!important}
+body.pv-dark .erimax-tec-os-top b{color:#eef7f4!important}
+body.pv-dark .erimax-tec-avatar:not(.pv-has-photo){
+  background:linear-gradient(145deg,#14586e,#22666a)!important;color:#fff!important}
+body.pv-dark .erimax-tec-status.online{background:rgba(33,131,87,.20)!important;color:#7fe0b2!important}
+body.pv-dark .erimax-tec-status.offline{background:rgba(117,131,145,.20)!important;color:#bfd6d2!important}
+body.pv-dark .erimax-tec-status.servico{background:rgba(166,107,22,.24)!important;color:#f5c877!important}
+@media print{html:has(>body.pv-dark){background:#fff!important}}
+</style>
+
+<!-- ===== painel único de tempo de parada — correção (2026-12-21) =====
+     A rodada anterior inseriu este bloco dentro do template de impressão
+     (antes de </body></html>`), então o estilo nunca chegou ao documento:
+     painel sem fundo, texto colado e grade Prioridade/Responsável quebrada
+     (buraco ao lado de PRIORIDADE). Aqui o bloco vai no fim do documento.
+     Um painel só por card, translúcido com brilho suave tipo luz:
+     vermelho claro quando parada contando, verde claro quando rodando/
+     em observação; no claro, pastel suave. Título em cima, valor grande
+     em linha própria, observação embaixo — nada colado, inclusive no
+     zoom 2 colunas. O vigia do tema escuro não converte o painel. -->
+<style id="pv-painel-tempo-unico">
+.os-card .os-resumo-info{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+.os-card .os-resumo-info>span{min-width:0!important;width:auto!important;grid-column:auto!important}
+#tab-ordens-abertas .os-card .oa-card-facts{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+#tab-ordens-abertas .os-card .oa-card-facts>span{min-width:0!important;width:auto!important}
+.os-card .os-painel-tempo{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:3px!important;margin:10px 0!important;padding:11px 12px!important;border-radius:13px!important;border:1px solid transparent!important;font-size:.8rem!important;line-height:1.35!important;box-sizing:border-box!important;overflow-wrap:break-word}
+.os-card .os-painel-tempo>small{display:block!important;font-size:.58rem!important;font-weight:850!important;letter-spacing:.05em!important;line-height:1.3!important}
+.os-card .os-painel-tempo>b{display:block!important;font-size:.95rem!important;font-weight:850!important;line-height:1.3!important;overflow-wrap:break-word}
+.os-card .os-painel-tempo .os-painel-tempo-sub{display:block!important;font-size:.72rem!important;line-height:1.4!important;opacity:.94}
+.os-card .os-painel-tempo [data-tempo-pausa-os]{display:block;font-size:.7rem!important;line-height:1.4!important;margin-top:2px!important}
+.os-card .os-painel-tempo [data-tempo-pausa-os]:empty{display:none!important}
+.os-card .os-painel-tempo.parada{background:rgba(248,113,113,.18)!important;border-color:rgba(220,38,38,.38)!important;color:#991b1b!important;box-shadow:0 0 18px rgba(248,113,113,.28),inset 0 0 14px rgba(248,113,113,.14)!important}
+.os-card .os-painel-tempo.parada>small{color:#b91c1c!important}
+.os-card .os-painel-tempo.parada>b{color:#7f1d1d!important;font-size:1.12rem!important}
+.os-card .os-painel-tempo.rodando{background:rgba(74,222,128,.18)!important;border-color:rgba(22,163,74,.38)!important;color:#166534!important;box-shadow:0 0 18px rgba(74,222,128,.28),inset 0 0 14px rgba(74,222,128,.14)!important}
+.os-card .os-painel-tempo.rodando>small{color:#15803d!important}
+.os-card .os-painel-tempo.rodando>b{color:#14532d!important}
+.os-card .os-painel-tempo.neutro{background:rgba(100,150,170,.16)!important;border-color:rgba(70,120,140,.35)!important;color:#294a60!important}
+body.pv-dark .os-card .os-painel-tempo.parada{background:rgba(248,113,113,.22)!important;border-color:rgba(252,165,165,.55)!important;color:#fecaca!important;box-shadow:0 0 24px rgba(248,113,113,.38),inset 0 0 18px rgba(248,113,113,.18)!important}
+body.pv-dark .os-card .os-painel-tempo.parada>small{color:#fca5a5!important}
+body.pv-dark .os-card .os-painel-tempo.parada>b{color:#fff1f2!important}
+body.pv-dark .os-card .os-painel-tempo.rodando{background:rgba(74,222,128,.20)!important;border-color:rgba(134,239,172,.52)!important;color:#bbf7d0!important;box-shadow:0 0 24px rgba(74,222,128,.36),inset 0 0 18px rgba(74,222,128,.17)!important}
+body.pv-dark .os-card .os-painel-tempo.rodando>small{color:#86efac!important}
+body.pv-dark .os-card .os-painel-tempo.rodando>b{color:#f0fdf4!important}
+body.pv-dark .os-card .os-painel-tempo.neutro{background:rgba(125,190,205,.18)!important;border-color:rgba(125,190,205,.45)!important;color:#cfe8ec!important}
+#tab-ordens-servico[data-erimax-zoom] .os-card .os-resumo-info,
+#tab-ordens-abertas[data-erimax-zoom] .os-card .oa-card-facts{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important}
+#tab-ordens-servico[data-erimax-zoom] .os-card .os-painel-tempo,
+#tab-ordens-abertas[data-erimax-zoom] .os-card .os-painel-tempo{padding:8px 9px!important;gap:2px!important;font-size:.68rem!important}
+#tab-ordens-servico[data-erimax-zoom] .os-card .os-painel-tempo>b,
+#tab-ordens-abertas[data-erimax-zoom] .os-card .os-painel-tempo>b{font-size:.8rem!important}
+#tab-ordens-servico[data-erimax-zoom] .os-card .os-painel-tempo.parada>b,
+#tab-ordens-abertas[data-erimax-zoom] .os-card .os-painel-tempo.parada>b{font-size:.95rem!important}
+#tab-ordens-servico[data-erimax-zoom] .os-card .os-painel-tempo .os-painel-tempo-sub,
+#tab-ordens-abertas[data-erimax-zoom] .os-card .os-painel-tempo .os-painel-tempo-sub{font-size:.64rem!important}
+@media print{.os-card .os-painel-tempo{box-shadow:none!important}}
+</style>
+<!-- ===== painel com borda nas informações dos cards de O.S. (2026-12-21) =====
+     Fii marcou as linhas soltas dos cards (setor/turno/data, problema,
+     responsável, prioridade) e pediu painel com borda em todas as O.S.
+     Linhas soltas consecutivas de cada card viram UM painel com borda fina
+     e fundo suave, divisórias entre linhas, nos dois temas e no zoom.
+     Blocos que já são painel (resumo, problema, avisos, tempo) não mudam.
+     Painel neutro de tempo (sem situação informada) ganha azul petróleo
+     translúcido, sem cinza chapado. Bloco no fim do documento, fora de
+     qualquer string/template de impressão. -->
+<style id="pv-painel-info-os">
+.os-card .os-info-painel{display:block!important;margin:10px 0!important;padding:4px 12px!important;border:1px solid rgba(23,72,94,.22)!important;border-radius:13px!important;background:rgba(23,101,122,.07)!important;box-sizing:border-box!important;overflow-wrap:break-word}
+.os-card .os-info-painel>p{margin:0!important;padding:7px 0!important;color:#46616f!important;font-size:.8rem!important;line-height:1.5!important;overflow-wrap:break-word}
+.os-card .os-info-painel>p+p{border-top:1px solid rgba(23,72,94,.14)!important}
+.os-card .os-info-painel>p b{color:#17313f!important}
+body.pv-dark .os-card .os-info-painel{border-color:rgba(125,190,205,.34)!important;background:rgba(64,145,165,.13)!important}
+body.pv-dark .os-card .os-info-painel>p{color:#b3c9d4!important}
+body.pv-dark .os-card .os-info-painel>p+p{border-top-color:rgba(125,190,205,.20)!important}
+body.pv-dark .os-card .os-info-painel>p b{color:#eef6f8!important}
+#tab-ordens-servico[data-erimax-zoom] .os-card .os-info-painel,
+#tab-ordens-abertas[data-erimax-zoom] .os-card .os-info-painel{margin:8px 0!important;padding:3px 9px!important;border-radius:12px!important}
+#tab-ordens-servico[data-erimax-zoom] .os-card .os-info-painel>p,
+#tab-ordens-abertas[data-erimax-zoom] .os-card .os-info-painel>p{padding:6px 0!important;font-size:.72rem!important;line-height:1.45!important}
+/* Painel neutro de tempo: azul petróleo translúcido, sem cinza chapado */
+.os-card .os-painel-tempo.neutro{background:rgba(38,128,152,.14)!important;border-color:rgba(23,101,122,.38)!important;color:#1d4e63!important;box-shadow:0 0 18px rgba(38,128,152,.22),inset 0 0 14px rgba(38,128,152,.10)!important}
+.os-card .os-painel-tempo.neutro>small{color:#22667a!important}
+.os-card .os-painel-tempo.neutro>b{color:#123c4a!important}
+body.pv-dark .os-card .os-painel-tempo.neutro{background:rgba(64,160,185,.20)!important;border-color:rgba(125,205,225,.50)!important;color:#cfeef5!important;box-shadow:0 0 24px rgba(64,160,185,.32),inset 0 0 18px rgba(64,160,185,.15)!important}
+body.pv-dark .os-card .os-painel-tempo.neutro>small{color:#8fd0e0!important}
+body.pv-dark .os-card .os-painel-tempo.neutro>b{color:#f0fbfe!important}
+@media print{.os-card .os-info-painel,.os-card .os-painel-tempo.neutro{box-shadow:none!important}}
+</style>
+<script id="pv-painel-info-os-script">
+(function(){
+  function elegivel(el){
+    if(!el||el.tagName!=='P')return false;
+    if(el.classList.contains('pv-r4-note'))return false;
+    if(el.style&&(el.style.background||el.style.backgroundColor))return false;
+    return !!(el.textContent||'').trim();
+  }
+  function agrupar(container){
+    if(!container)return;
+    var filhos=Array.prototype.slice.call(container.children),grupo=[];
+    function fechar(){
+      if(!grupo.length)return;
+      var painel=document.createElement('div');
+      painel.className='os-info-painel';
+      var todos80=grupo.every(function(p){return p.classList.contains('os-zoom-extra-80')});
+      var todosExtra=grupo.every(function(p){
+        return p.classList.contains('os-zoom-extra-80')||p.classList.contains('os-zoom-extra-60')});
+      if(todos80)painel.classList.add('os-zoom-extra-80');
+      else if(todosExtra)painel.classList.add('os-zoom-extra-60');
+      container.insertBefore(painel,grupo[0]);
+      grupo.forEach(function(p){painel.appendChild(p)});
+      grupo=[];
+    }
+    filhos.forEach(function(el){
+      if(elegivel(el))grupo.push(el);else fechar();
+    });
+    fechar();
+  }
+  function aplicar(){
+    document.querySelectorAll(
+      '#listaOS .os-card,#listaOSAbertas .os-card,#osHistoricoResultado .os-card'
+    ).forEach(function(card){
+      agrupar(card);
+      card.querySelectorAll('.oa-more-content').forEach(agrupar);
+    });
+  }
+  var pendente=false;
+  function agendar(){
+    if(pendente)return;pendente=true;
+    requestAnimationFrame(function(){pendente=false;aplicar()});
+  }
+  try{
+    ['listaOS','listaOSAbertas','osHistoricoResultado'].forEach(function(id){
+      var el=document.getElementById(id);if(!el)return;
+      new MutationObserver(agendar).observe(el,{childList:true,subtree:true});
+    });
+    aplicar();
+  }catch(e){console.warn('Painel de informações dos cards:',e)}
+})();
+</script>
 </body>
 </html>
