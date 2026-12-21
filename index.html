@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="pv-boot-login">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -9,6 +9,28 @@
    petróleo antes da primeira pintura, em vez de pintar claro e escurecer
    quando o script do tema roda no fim da página. */
 try{if(window.localStorage.getItem('erimax_tema')==='escuro')document.documentElement.classList.add('pv-dark-boot');}catch(e){}</script>
+<style id="pv-login-boot">/* Abertura sem login antigo: o markup do login nasce no meio do
+   documento e o visual novo/splash so chegam bem depois; sem esta capa o
+   navegador pinta o cartao antigo durante a leitura da pagina. A capa usa
+   o mesmo fundo do splash e a logo completa do splash reduzida (540px) na
+   mesma posicao/tamanho do splash, pra nao piscar nem pular na troca.
+   O bloco no fim do documento a retira quando o login novo esta pronto
+   ou quando a sessao salva ja entrou. Fica abaixo do splash (z 3000). */
+html.pv-boot-login{background:#0a2436}
+html.pv-boot-login::before{content:"";position:fixed;inset:0;z-index:2900;
+  background:radial-gradient(ellipse at 18% 12%,rgba(64,160,150,.35),transparent 55%),
+    radial-gradient(ellipse at 85% 88%,rgba(249,115,22,.16),transparent 50%),
+    linear-gradient(135deg,#0a2436 0%,#102f45 38%,#17485e 68%,#22666a 100%)}
+html.pv-boot-login::after{content:"";position:fixed;left:50%;top:calc(50% - 36px);
+  transform:translate(-50%,-50%);z-index:2901;
+  width:min(64vw,270px);aspect-ratio:540/185;
+  background:url("data:image/png;base64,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") center/contain no-repeat;
+  filter:drop-shadow(0 10px 26px rgba(0,0,0,.35))}
+@media print{html.pv-boot-login::before,html.pv-boot-login::after{display:none!important}}
+</style>
+<script>/* Trava de seguranca da capa de abertura: se algo falhar no caminho,
+   ela sai sozinha e o login (ja no visual novo) aparece. */
+window.__pvBootLoginTimer=setTimeout(function(){document.documentElement.classList.remove('pv-boot-login')},15000);</script>
 <style id="pv-dark-boot">html.pv-dark-boot{background:#06202b!important;color-scheme:dark}html.pv-dark-boot body{background:#06202b!important}@media print{html.pv-dark-boot,html.pv-dark-boot body{background:#fff!important}}</style>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -33372,6 +33394,441 @@ html.pv-android-nativo #btnWebPush{display:none!important}
   aplicar();
   /* Capacitor/perfil podem aparecer depois: reavalia sem custo. */
   window.setInterval(function () { ligarBotao(); aplicar(); }, 900);
+})();
+</script>
+<!-- Tema claro suave (2026-12-21): fundo petróleo acinzentado claro em vez
+     de quase-branco, cards destacados, textos secundários mais escuros e
+     bordas mais presentes. Só tema claro: tudo escopado em
+     body:not(.pv-dark); escuro e login sempre escuro intactos. -->
+<style id="pv-tema-claro-suave">
+/* ---------- Paleta do claro suave ---------- */
+body:not(.pv-dark){
+  --cl-bg:#eef3f5;--cl-card:#fcfdfe;--cl-inner:#f7fafb;--cl-soft:#eef4f6;
+  --cl-ink:#122e3c;--cl-muted:#3f5a6a;--cl-faint:#4f6b7a;
+  --cl-line:#bfd0d9;--cl-line2:#a9bfca;
+  --cl-shadow:0 1px 2px rgba(11,46,58,.06),0 10px 26px rgba(11,46,58,.09);
+  /* famílias de variáveis das rodadas anteriores, mesmo padrão */
+  --pv-bg:var(--cl-bg);--pv-ink:var(--cl-ink);--pv-muted:var(--cl-muted);
+  --pv-faint:var(--cl-faint);--pv-line:var(--cl-line);--pv-shadow:var(--cl-shadow);
+  --r3-card:var(--cl-card);--r3-inner:var(--cl-inner);--r3-soft:var(--cl-soft);
+  --r3-line:var(--cl-line);--r3-line2:var(--cl-line2);--r3-ink:var(--cl-ink);
+  --r3-muted:var(--cl-muted);--r3-chip:var(--cl-soft);
+  --r4-card:var(--cl-card);--r4-inner:var(--cl-inner);--r4-soft:var(--cl-soft);
+  --r4-line:var(--cl-line);--r4-line2:var(--cl-line2);--r4-ink:var(--cl-ink);
+  --r4-muted:var(--cl-muted);--r4-faint:var(--cl-faint);--r4-shadow:var(--cl-shadow);
+  --r5-page:var(--cl-bg);--r5-card:var(--cl-card);--r5-inner:var(--cl-inner);
+  --r5-soft:var(--cl-soft);--r5-line:var(--cl-line);--r5-line2:var(--cl-line2);
+  --r5-ink:var(--cl-ink);--r5-muted:var(--cl-muted);--r5-faint:var(--cl-faint);
+  --r5-shadow:var(--cl-shadow);
+  --r7-card:var(--cl-card);--r7-inner:var(--cl-inner);--r7-soft:var(--cl-soft);
+  --r7-line:var(--cl-line);--r7-line2:var(--cl-line2);--r7-ink:var(--cl-ink);
+  --r7-muted:var(--cl-muted);--r7-faint:var(--cl-faint);--r7-shadow:var(--cl-shadow);
+}
+/* ---------- Fundo da página: claro petróleo, não branco ---------- */
+html:not(.pv-dark-boot){background:#eef3f5!important}
+html:not(.pv-dark-boot) body:not(.pv-dark),
+html.erimax-app-android:not(.pv-dark-boot) body:not(.pv-dark){
+  background:#eef3f5!important;color:#122e3c}
+body.pv-logado:not(.pv-dark){background:#eef3f5!important;color:#122e3c}
+body.pv-logado:not(.pv-dark) .container,
+body.pv-logado:not(.pv-dark) .tab-content{background:transparent!important}
+/* ---------- Cards e superfícies destacados do fundo ---------- */
+body.pv-logado:not(.pv-dark) .card,
+body.pv-logado:not(.pv-dark) .box,
+body.pv-logado:not(.pv-dark) .os-card,
+body.pv-logado:not(.pv-dark) .metric-card,
+body.pv-logado:not(.pv-dark) .almox-panel,
+body.pv-logado:not(.pv-dark) .pv-carousel-card,
+body.pv-logado:not(.pv-dark) .erimax-tec-panel,
+body.pv-logado:not(.pv-dark) details,
+body.pv-logado:not(.pv-dark) .almox-trace-dialog{
+  background:#fcfdfe!important;border-color:#bfd0d9!important;
+  box-shadow:0 1px 2px rgba(11,46,58,.06),0 10px 26px rgba(11,46,58,.09)!important;
+  color:#122e3c!important}
+/* superfícies internas: quase brancas, um fio acima do fundo; a
+   separação vem da borda fina e da sombra, não do tom cinza */
+body.pv-logado:not(.pv-dark) .erimax-tec-card,
+body.pv-logado:not(.pv-dark) .erimax-tec-atividade,
+body.pv-logado:not(.pv-dark) .erimax-tec-kpis>div,
+body.pv-logado:not(.pv-dark) .erimax-tec-pending,
+body.pv-logado:not(.pv-dark) .os-card .os-resumo-info>span,
+body.pv-logado:not(.pv-dark) .oa-card-facts>span{
+  background:#f7fafb!important;border-color:#bfd0d9!important;color:#122e3c!important}
+body.pv-logado:not(.pv-dark) .tab-content select,
+body.pv-logado:not(.pv-dark) .tab-content input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+body.pv-logado:not(.pv-dark) .tab-content textarea,
+body.pv-logado:not(.pv-dark) .box select,
+body.pv-logado:not(.pv-dark) .box input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+body.pv-logado:not(.pv-dark) .box textarea{
+  background:#fbfcfd!important;border-color:#a9bfca!important;color:#122e3c!important}
+body.pv-logado:not(.pv-dark) .tab-content input:focus,
+body.pv-logado:not(.pv-dark) .tab-content select:focus,
+body.pv-logado:not(.pv-dark) .tab-content textarea:focus,
+body.pv-logado:not(.pv-dark) .box input:focus,
+body.pv-logado:not(.pv-dark) .box select:focus,
+body.pv-logado:not(.pv-dark) .box textarea:focus{background:#fcfdfe!important}
+body.pv-logado:not(.pv-dark) ::placeholder{color:#546e7e!important;opacity:1}
+body.pv-logado:not(.pv-dark) hr{border-top-color:#bfd0d9!important}
+body.pv-logado:not(.pv-dark) th{background:#eef4f6!important;color:#3f5a6a!important;
+  border-bottom-color:#bfd0d9!important}
+body.pv-logado:not(.pv-dark) td{border-bottom-color:#d3dfe6!important;color:#24414f!important}
+/* ---------- Barra do usuário, menu, barra inferior, carrossel ---------- */
+body.pv-logado:not(.pv-dark) .user-bar{background:#fcfdfe!important;
+  border-bottom:1px solid #bfd0d9!important}
+body.pv-logado:not(.pv-dark) .user-bar button{background:#f7fafb!important;
+  border-color:#bfd0d9!important;color:#0e4a5f!important}
+body:not(.pv-dark) #pvDrawer{background:#fbfcfd!important}
+body:not(.pv-dark) .pv-drawer-item .pv-d-circle{background:#eef4f6!important}
+body:not(.pv-dark) .pv-bar{background:rgba(252,253,254,.95)!important;
+  border-color:#bfd0d9!important;
+  box-shadow:0 10px 28px rgba(11,46,58,.16),0 2px 8px rgba(11,46,58,.08)!important}
+body:not(.pv-dark) .pv-bar-item{color:#4f6b7a!important}
+body:not(.pv-dark) .pv-bar-item.pv-active,
+body:not(.pv-dark) .pv-bar-center.pv-active{background:#eef4f6!important;color:#0e4a5f!important}
+body:not(.pv-dark) .pv-quick .pv-circle{background:#eef4f6!important;color:#0f4c5c!important}
+body:not(.pv-dark) .pv-quick .pv-label{color:#33566a!important}
+/* ---------- Textos: secundários legíveis (AA no texto pequeno) ---------- */
+body.pv-logado:not(.pv-dark) .tab-content h2,
+body.pv-logado:not(.pv-dark) .tab-content h3,
+body.pv-logado:not(.pv-dark) .tab-content h4{color:#122e3c!important}
+body.pv-logado:not(.pv-dark) .tab-content p{color:#3f5a6a!important}
+body.pv-logado:not(.pv-dark) .tab-content p b,
+body.pv-logado:not(.pv-dark) .tab-content p strong{color:#122e3c!important}
+body.pv-logado:not(.pv-dark) .tab-content small,
+body.pv-logado:not(.pv-dark) .box small{color:#4f6b7a!important}
+body.pv-logado:not(.pv-dark) label{color:#33566a!important}
+/* técnicos online (print do Fii) */
+body.pv-logado:not(.pv-dark) .erimax-tec-eyebrow,
+body.pv-logado:not(.pv-dark) .erimax-tec-section-label{color:#4f6b7a!important}
+body.pv-logado:not(.pv-dark) .erimax-tec-heading h3,
+body.pv-logado:not(.pv-dark) .erimax-tec-ident b{color:#122e3c!important}
+body.pv-logado:not(.pv-dark) .erimax-tec-heading p,
+body.pv-logado:not(.pv-dark) .erimax-tec-ident small,
+body.pv-logado:not(.pv-dark) .erimax-tec-foot,
+body.pv-logado:not(.pv-dark) .erimax-tec-kpis span,
+body.pv-logado:not(.pv-dark) .erimax-tec-pending small{color:#435e6d!important}
+/* painel de informações da O.S.: borda/fundo um pouco mais presentes */
+body.pv-logado:not(.pv-dark) .os-card .os-info-painel{
+  background:rgba(23,101,122,.05)!important;border-color:rgba(23,72,94,.32)!important}
+body.pv-logado:not(.pv-dark) .os-card .os-info-painel>p{color:#3d5766!important}
+body.pv-logado:not(.pv-dark) .os-card .os-info-painel>p+p{
+  border-top-color:rgba(23,72,94,.20)!important}
+/* ---------- Cabeçalhos degradê e textos sobre ele: intactos ---------- */
+body.pv-logado:not(.pv-dark) [class*="hero"] h2,
+body.pv-logado:not(.pv-dark) [class*="hero"] h3,
+body.pv-logado:not(.pv-dark) [class*="hero"] p,
+body.pv-logado:not(.pv-dark) [class*="hero"] small,
+body.pv-logado:not(.pv-dark) [class*="hero"] b,
+body.pv-logado:not(.pv-dark) [class*="hero"] strong{color:#eef6f8!important}
+body.pv-logado:not(.pv-dark)>header,
+body.pv-logado:not(.pv-dark)>header p,
+body.pv-logado:not(.pv-dark)>header small{color:#fff!important}
+/* superfícies internas equivalentes em outras telas: mesmo quase-branco */
+body.pv-logado:not(.pv-dark) #painelMaquinasSupervisor .sv-folder,
+body.pv-logado:not(.pv-dark) #painelMaquinasSupervisor .sv-sector>summary,
+body.pv-logado:not(.pv-dark) #painelMaquinasSupervisor .sv-machine>summary,
+body.pv-logado:not(.pv-dark) #tab-metricas .metrics-executive-subhead,
+body.pv-logado:not(.pv-dark) #tab-cadastro .cadastro-machine-head,
+body.pv-logado:not(.pv-dark) #tab-cadastro .cadastro-record-head,
+body.pv-logado:not(.pv-dark) #tab-cadastro .cadastro-setor-item-head{
+  background:#f7fafb!important}
+@media print{
+  html:not(.pv-dark-boot),html:not(.pv-dark-boot) body:not(.pv-dark),
+  body.pv-logado:not(.pv-dark){background:#fff!important}
+  body.pv-logado:not(.pv-dark) .card,body.pv-logado:not(.pv-dark) .box,
+  body.pv-logado:not(.pv-dark) .os-card{box-shadow:none!important}
+}
+</style>
+<script id="pv-tema-claro-fechamento">
+/* Fechamento (iframe): mesmo claro suave; no escuro quem manda é o
+   injetor escuro existente — aqui só remove o estilo claro. */
+(function () {
+  var CSS =
+    ':root{color:#122e3c!important;background:#eef3f5!important;--line:#bfd0d9!important;--muted:#3f5a6a!important;--faint:#4f6b7a!important;--card:#fcfdfe!important;--inner:#f7fafb!important}' +
+    'body{background:#eef3f5!important;color:#122e3c!important}' +
+    '.panel,.kpi,.pane .kpi,.sector-group,.pane details:not(.sector-group){background:#fcfdfe!important;border-color:#bfd0d9!important;color:#122e3c!important;box-shadow:0 1px 2px rgba(11,46,58,.06),0 10px 26px rgba(11,46,58,.09)!important}' +
+    '.sector-overview>div,.sector-kpis>div,.pane details:not(.sector-group)>summary{background:#f7fafb!important;border-color:#bfd0d9!important;color:#24414f!important}' +
+    '.small,.kpi span,.kpi small,p,small,.sector-summary-main span,.sector-summary-time span,.sector-subline,.machine-extra,.pareto-head span{color:#435e6d!important}' +
+    'label,.field label{color:#33566a!important}' +
+    '.note{background:#f7fafb!important;border-color:#bfd0d9!important;color:#33566a!important}' +
+    '.field input,.field select,select,input,textarea{background:#fbfcfd!important;border-color:#a9bfca!important;color:#122e3c!important}' +
+    'th{background:#eef4f6!important;color:#3f5a6a!important;border-bottom-color:#bfd0d9!important}' +
+    'td,.pane td{border-bottom-color:#d3dfe6!important;color:#24414f!important}td small{color:#4f6b7a!important}' +
+    '::placeholder{color:#546e7e!important;opacity:1}' +
+    '@media print{body{background:#fff!important}.panel,.kpi,.pane .kpi,.sector-group{box-shadow:none!important}}';
+  function aplicar() {
+    try {
+      var iframe = document.querySelector('#tab-fechamento-producao iframe');
+      if (!iframe || !iframe.contentDocument || !iframe.contentDocument.head) return;
+      var doc = iframe.contentDocument;
+      var estilo = doc.getElementById('pv-claro-fechamento');
+      if (document.body.classList.contains('pv-dark')) {
+        if (estilo) estilo.remove();
+        return;
+      }
+      if (!estilo) {
+        estilo = doc.createElement('style');
+        estilo.id = 'pv-claro-fechamento';
+        doc.head.appendChild(estilo);
+      }
+      if (estilo.textContent !== CSS) estilo.textContent = CSS;
+    } catch (e) { /* iframe de outra origem: sem travar */ }
+  }
+  aplicar();
+  var iframe = document.querySelector('#tab-fechamento-producao iframe');
+  if (iframe) iframe.addEventListener('load', aplicar);
+  try {
+    new MutationObserver(aplicar).observe(document.body,
+      { attributes: true, attributeFilter: ['class'] });
+  } catch (e) {}
+})();
+</script>
+
+<script id="pv-painel-tec-imediato">
+/* Painel de técnicos online sem espera.
+   Causa da demora: ao entrar em Ordens, o painel só era desenhado depois
+   de carregarDadosSupabase() (O.S. ativas + perfis + status) E depois de
+   renderizarChamados() baixar o histórico inteiro de reaberturas — mesmo
+   com equipe/status/O.S. já em memória. Em Abrir O.S. ninguém chamava
+   renderTecnicos() ao entrar, e na abertura do app os dados só começavam
+   depois de máquinas/configurações/preventivas em sequência.
+   Correção: pintar o painel na hora com os dados em memória ao entrar na
+   tela (e antes da espera das reaberturas), atualizar quando a rede
+   responder, e começar a carga operacional em paralelo na abertura.
+   Sem skeleton, sem animação, sem mudar visual/dados/regras de presença. */
+(function () {
+  if (window.__pvPainelTecImediato) return;
+  window.__pvPainelTecImediato = true;
+  var ultimoCarregamento = 0;
+
+  function temEquipe() {
+    try {
+      return (Array.isArray(USUARIOS_STATUS) && USUARIOS_STATUS.length > 0) ||
+             (Array.isArray(TECNICOS) && TECNICOS.length > 0);
+    } catch (e) { return false; }
+  }
+  function pintarAgora() {
+    if (temEquipe() && typeof renderTecnicos === 'function') {
+      try { renderTecnicos(); } catch (e) {}
+    }
+  }
+
+  /* Assim que a carga operacional responde, o painel atualiza — inclusive
+     em Abrir O.S., que renderizarAbasVisiveis() não cobre. */
+  if (typeof carregarDadosSupabase === 'function') {
+    var carregarOriginal = carregarDadosSupabase;
+    window.carregarDadosSupabase = function () {
+      var promessa = carregarOriginal.apply(this, arguments);
+      if (promessa && typeof promessa.then === 'function') {
+        promessa.then(function () {
+          ultimoCarregamento = Date.now();
+          pintarAgora();
+        });
+      }
+      return promessa;
+    };
+  }
+
+  /* renderizarChamados() espera o histórico de reaberturas antes de
+     desenhar qualquer coisa; o painel não depende dele. */
+  if (typeof renderizarChamados === 'function') {
+    var renderizarOriginal = renderizarChamados;
+    window.renderizarChamados = function () {
+      pintarAgora();
+      return renderizarOriginal.apply(this, arguments);
+    };
+  }
+
+  /* Ao entrar na tela, painel imediato com o que já está em memória;
+     a atualização de rede que mudarAba já dispara redesenha em seguida.
+     Em Abrir O.S. (que não disparava carga), atualiza em segundo plano
+     se os dados tiverem mais de 30s. */
+  if (typeof mudarAba === 'function') {
+    var mudarOriginal = mudarAba;
+    window.mudarAba = function (id) {
+      var resultado = mudarOriginal.apply(this, arguments);
+      if (id === 'abrir' || id === 'ordens-servico' || id === 'ordens-abertas') {
+        pintarAgora();
+        if (id === 'abrir' && temEquipe() &&
+            Date.now() - ultimoCarregamento > 30000 &&
+            typeof carregarDadosSupabase === 'function') {
+          try { carregarDadosSupabase(); } catch (e) {}
+        }
+      }
+      return resultado;
+    };
+  }
+
+  /* Abertura do app: iniciarApp() carrega máquinas, configurações e
+     preventivas em sequência antes dos dados operacionais. Assim que o
+     usuário é conhecido (MEU_ID), começa a carga operacional em paralelo
+     — a chamada posterior de iniciarApp() reaproveita a mesma promessa
+     (deduplicação existente), sem consulta duplicada. */
+  if (typeof iniciarApp === 'function') {
+    var iniciarOriginal = iniciarApp;
+    window.iniciarApp = function () {
+      var resultado = iniciarOriginal.apply(this, arguments);
+      var tentativas = 0;
+      var vigia = setInterval(function () {
+        tentativas++;
+        var conhecido = false;
+        try { conhecido = !!MEU_ID; } catch (e) {}
+        if (conhecido) {
+          clearInterval(vigia);
+          if (!temEquipe() && typeof carregarDadosSupabase === 'function') {
+            try { carregarDadosSupabase(); } catch (e) {}
+          }
+        } else if (tentativas > 200) {
+          clearInterval(vigia);
+        }
+      }, 50);
+      return resultado;
+    };
+  }
+})();
+</script>
+
+<!-- Selecionado visível (2026-12-21): a rodada do tema claro suave
+     sobrescreveu o fundo do item ativo da barra inferior (e do círculo
+     do Acesso rápido) com o tom "soft" quase branco, mas o ícone
+     continuou branco — o botão selecionado sumia. Este bloco, no fim
+     do documento, restaura o padrão definido pelo Fii em todos os
+     selecionados, nos dois temas: degradê azul petróleo→verde, ícone
+     e rótulo brancos, sem borda laranja (laranja só no selo de
+     pendências e em emergência). -->
+<style id="pv-selecionado-visivel">
+/* Barra inferior + nav móvel: ativo no degradê, ícone/rótulo brancos */
+body.pv-logado .pv-bar-item.pv-active,
+body.pv-logado .pv-bar-center.pv-active,
+body.pv-logado .erimax-mobile-nav-item.is-active{
+  background:var(--pv-sel-grad)!important;color:#fff!important;
+  box-shadow:var(--pv-sel-shadow)!important}
+body.pv-logado .pv-bar-item.pv-active svg,
+body.pv-logado .pv-bar-center.pv-active svg,
+body.pv-logado .erimax-mobile-nav-item.is-active svg{color:#fff!important}
+body.pv-logado .pv-bar-center.pv-active .pv-fab{
+  background:rgba(255,255,255,.16)!important;color:#fff!important;
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.38),
+    0 4px 10px rgba(11,46,58,.25)!important}
+body.pv-logado .pv-bar-center .pv-count{
+  background:#f97316!important;color:#fff!important;z-index:2!important}
+/* Acesso rápido: círculo selecionado no degradê, ícone branco */
+body.pv-logado .pv-quick.pv-active .pv-circle{
+  background:var(--pv-sel-grad)!important;color:#fff!important;
+  box-shadow:0 6px 14px rgba(16,47,69,.24)!important}
+body.pv-logado .pv-quick.pv-active .pv-circle svg{color:#fff!important}
+body.pv-logado:not(.pv-dark) .pv-quick.pv-active .pv-label{color:#17485e!important}
+body.pv-logado.pv-dark .pv-quick.pv-active .pv-label{color:#fff!important}
+/* Menu lateral e abas: ativo no degradê */
+body.pv-logado #pvDrawer .pv-drawer-item.pv-active,
+body.pv-logado .nav-tabs .tab-btn.active{
+  background:var(--pv-sel-grad)!important;color:#fff!important;
+  border-color:rgba(255,255,255,.16)!important;
+  box-shadow:var(--pv-sel-shadow)!important}
+body.pv-logado #pvDrawer .pv-drawer-item.pv-active .pv-d-label{color:#fff!important}
+body.pv-logado #pvDrawer .pv-drawer-item.pv-active .pv-d-circle,
+body.pv-logado .nav-tabs .tab-btn.active .tab-icon{
+  background:rgba(255,255,255,.16)!important;color:#fff!important;
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.38)!important}
+body.pv-logado .nav-tabs .tab-btn.active .badge-count{
+  background:rgba(255,255,255,.2)!important;color:#fff!important}
+/* Chips, filtros e paginação selecionados */
+body.pv-logado #tab-ordens-servico .os-quick.active,
+body.pv-logado #osHistoricoPaginado .os-quick.active,
+body.pv-logado #painelMaquinasSupervisor .sv-filter.active,
+body.pv-logado .audit-ordens-pagination button.active{
+  background:var(--pv-sel-grad)!important;border-color:transparent!important;
+  color:#fff!important;box-shadow:var(--pv-sel-shadow)!important}
+body.pv-logado #tab-ordens-servico .os-quick.active b,
+body.pv-logado #painelMaquinasSupervisor .sv-filter.active b,
+body.pv-logado #painelMaquinasSupervisor .sv-filter.active>span{
+  background:rgba(255,255,255,.22)!important;color:#fff!important;box-shadow:none!important}
+/* Cadastro: área aberta e itens marcados */
+body.pv-logado #tab-cadastro .cadastro-hub-tile.active,
+body.pv-logado #tab-cadastro #pvListaMaquinas label:has(input:checked),
+body.pv-logado #tab-cadastro #pvEquipeTecnicos label:has(input:checked){
+  background:var(--pv-sel-grad)!important;border-color:transparent!important;
+  color:#fff!important;box-shadow:var(--pv-sel-shadow)!important}
+body.pv-logado #tab-cadastro .cadastro-hub-tile.active .cadastro-hub-icon{
+  background:rgba(255,255,255,.16)!important;border-color:rgba(255,255,255,.38)!important;
+  color:#fff!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)!important}
+body.pv-logado #tab-cadastro .cadastro-hub-tile.active .cadastro-hub-copy b{color:#fff!important}
+body.pv-logado #tab-cadastro .cadastro-hub-tile.active .cadastro-hub-copy small{color:rgba(255,255,255,.82)!important}
+/* Segmentados selecionados (emergência mantém laranja pelo significado) */
+body.pv-logado .pv-seg-btn[aria-pressed="true"]{
+  background:var(--pv-sel-grad)!important;border-color:transparent!important;
+  color:#fff!important;box-shadow:var(--pv-sel-shadow)!important}
+body.pv-logado .pv-seg-btn[aria-pressed="true"] b{color:#fff!important}
+body.pv-logado .pv-seg-btn[aria-pressed="true"] small{color:rgba(255,255,255,.85)!important}
+body.pv-logado .pv-seg-btn[data-tom="alta"][aria-pressed="true"]{
+  background:linear-gradient(118deg,#b44a12 0%,#d96a1e 100%)!important}
+/* KPI / indicador selecionado */
+body.pv-logado #tab-almoxarifado .almox-stats>article.is-selected,
+body.pv-logado #painelMaquinasSupervisor .sv-metric[aria-expanded="true"],
+body.pv-logado #tab-ordens-servico .os-stat.is-selected,
+body.pv-logado #tab-ordens-abertas .oa-stat.is-selected{
+  background:var(--pv-sel-grad)!important;border-color:transparent!important;
+  color:#fff!important;box-shadow:var(--pv-sel-shadow)!important}
+body.pv-logado #tab-almoxarifado .almox-stats>article.is-selected :is(span,small,strong,b),
+body.pv-logado #painelMaquinasSupervisor .sv-metric[aria-expanded="true"] :is(span,small,strong,b),
+body.pv-logado #tab-ordens-servico .os-stat.is-selected :is(span,small,strong,b),
+body.pv-logado #tab-ordens-abertas .oa-stat.is-selected :is(span,small,strong,b){
+  color:#fff!important}
+body.pv-logado #tab-almoxarifado .almox-stats>article.is-selected::after,
+body.pv-logado #painelMaquinasSupervisor .sv-metric[aria-expanded="true"]::after,
+body.pv-logado #tab-ordens-servico .os-stat.is-selected::after,
+body.pv-logado #tab-ordens-abertas .oa-stat.is-selected::after{
+  background:rgba(255,255,255,.28)!important;color:#fff!important;box-shadow:none!important}
+</style>
+
+<style id="pv-login-sem-entrar">/* Login sem o titulo "Entrar" (pedido do Fii): fica a logo ERIMAX
+   em cima e GESTAO INTELIGENTE DE MANUTENCAO logo abaixo dela, sem vao
+   onde estava o titulo. O botao Entrar e os campos nao mudam. O texto do
+   h2 some visualmente; o ::after (gestao) vira a linha visivel. */
+#login .box h2{font-size:0!important;line-height:0!important;
+  margin:2px 0 22px!important;text-align:center}
+#login .box h2::after{content:"GESTÃO INTELIGENTE DE MANUTENÇÃO";display:block;
+  margin-top:0!important;font-size:10.5px!important;line-height:1.35!important;
+  font-weight:700!important;letter-spacing:.14em!important;color:#a9c0cb!important}
+</style>
+<!-- ===== Abertura sem piscada do login antigo =====
+     Causa: o login antigo (cartao claro, logo sem src) e pintado durante a
+     leitura do documento, porque o CSS premium, o splash e a copia da logo
+     so chegam centenas de KB depois. A capa pv-boot-login (no head) cobre
+     desde a primeira pintura; aqui, com o login novo pronto, ela sai:
+     sem sessao, o splash existente esconde e revela o login novo; com
+     sessao salva, a capa fica ate o iniciarApp esconder o login, entao
+     entra direto (gestor na Supervisao) sem mostrar login nenhum. -->
+<script id="pv-login-abertura">
+(function () {
+  var raiz = document.documentElement;
+  if (!raiz.classList.contains('pv-boot-login')) return;
+  var login = document.getElementById('login');
+  function revelar() {
+    raiz.classList.remove('pv-boot-login');
+    if (window.__pvBootLoginTimer) clearTimeout(window.__pvBootLoginTimer);
+  }
+  function loginOculto() {
+    return !login || login.style.display === 'none' ||
+      window.getComputedStyle(login).display === 'none';
+  }
+  if (loginOculto()) { revelar(); return; }
+  function esperarEntrada() {
+    var vigia = window.setInterval(function () {
+      if (loginOculto()) { window.clearInterval(vigia); revelar(); }
+    }, 100);
+    /* Sessao invalida/expirada ou entrada muito lenta: nao prender a capa;
+       o que aparece e o login novo, nunca o antigo. */
+    window.setTimeout(function () { window.clearInterval(vigia); revelar(); }, 15000);
+  }
+  try {
+    if (typeof _supabase !== 'undefined' && _supabase.auth && _supabase.auth.getSession) {
+      _supabase.auth.getSession().then(function (r) {
+        if (r && r.data && r.data.session) esperarEntrada();
+        else revelar();
+      }).catch(revelar);
+    } else revelar();
+  } catch (e) { revelar(); }
 })();
 </script>
 </body>
