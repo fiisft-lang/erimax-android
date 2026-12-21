@@ -23460,7 +23460,13 @@ body.pv-dark .pv-carousel-card,body.pv-dark #pvDrawer,body.pv-dark .erimax-os-hi
 body.pv-dark .cadastro-hub-tile,body.pv-dark .tbl-wrap,body.pv-dark details,
 body.pv-dark #cardHorarioRanking{background:var(--pv-card)!important;border-color:var(--pv-line)!important;color:var(--pv-ink)!important;box-shadow:var(--pv-shadow)!important}
 body.pv-dark .metrics-custom-period,body.pv-dark .downtime-machine-card,
-body.pv-dark .almox-request,body.pv-dark .os-problema,body.pv-dark .metrics-recurrence-machine,
+body.pv-dark .almox-request,body.pv-dark #tab-ordens-servico .os-card .os-problema,
+body.pv-dark #tab-ordens-abertas .os-card .oa-card-problem,
+body.pv-dark #tab-ordens-servico .os-card .os-resumo-info>span,
+body.pv-dark #tab-ordens-abertas .os-card .oa-card-facts>span,
+body.pv-dark #cardHorarioRanking .downtime-machine-card,
+body.pv-dark #painelMaquinasSupervisor .sv-attention-item,
+body.pv-dark #tab-almoxarifado .almox-stats article,body.pv-dark .metrics-recurrence-machine,
 body.pv-dark .metrics-recurrence-detail-machine,body.pv-dark .ranking-os-person,
 body.pv-dark .supervisor-kpi,body.pv-dark .sv-sector,body.pv-dark .sv-machine,
 body.pv-dark .sv-os-card,body.pv-dark .sv-attention-item,body.pv-dark .sv-history-item,
@@ -32880,7 +32886,13 @@ body.pv-dark #cardHorarioRanking,body.pv-dark #tab-presenca>.card{
   background:var(--pv-card)!important;border-color:var(--pv-line)!important;
   color:var(--pv-ink)!important;box-shadow:var(--pv-shadow)!important}
 body.pv-dark .metrics-custom-period,body.pv-dark .downtime-machine-card,
-body.pv-dark .almox-request,body.pv-dark .os-problema,
+body.pv-dark .almox-request,body.pv-dark #tab-ordens-servico .os-card .os-problema,
+body.pv-dark #tab-ordens-abertas .os-card .oa-card-problem,
+body.pv-dark #tab-ordens-servico .os-card .os-resumo-info>span,
+body.pv-dark #tab-ordens-abertas .os-card .oa-card-facts>span,
+body.pv-dark #cardHorarioRanking .downtime-machine-card,
+body.pv-dark #painelMaquinasSupervisor .sv-attention-item,
+body.pv-dark #tab-almoxarifado .almox-stats article,
 body.pv-dark .metrics-recurrence-machine,body.pv-dark .metrics-recurrence-detail-machine,
 body.pv-dark .ranking-os-person,body.pv-dark .supervisor-kpi,body.pv-dark .sv-sector,
 body.pv-dark .sv-machine,body.pv-dark .sv-os-card,body.pv-dark .sv-attention-item,
@@ -33829,6 +33841,136 @@ body.pv-logado #tab-ordens-abertas .oa-stat.is-selected::after{
       }).catch(revelar);
     } else revelar();
   } catch (e) { revelar(); }
+})();
+</script>
+<!-- ===== Rodada: tema escuro com a mesma tonalidade em todas as telas =====
+     Causa da diferenca que o Fii viu: o painel de tecnicos do Inicio
+     (Abrir O.S.) nasce claro e o vigia do tema converte para a escala
+     petroleo (--pv-card #0c2e3b / --pv-inner #123c4a), mas em Ordens as
+     regras da rodada 4 pintam o mesmo painel com variaveis proprias
+     (--r4-card #102830 / --r4-inner #0e222c, interno mais escuro que o
+     card) e o vigia nao converte porque ja esta escuro. O mesmo valia
+     para as familias --r3/--r5/--r7/--sv2/--rk de outras telas
+     (Supervisao, Almoxarifado, Cadastro, Ranking...), cada uma com seu
+     tom. Correcao: todas as familias apontam para a mesma escala da
+     tela inicial e as superficies explicitas (painel de tecnicos nos
+     dois lugares, cards, internos, campos, menu, barra) usam essa
+     escala. So body.pv-dark: tema claro nao muda. Degrade continua so
+     em cabecalhos/destaques/selecionados; paineis translucidos de
+     tempo e avatar com foto nao sao tocados. -->
+<style id="pv-escuro-unificado">
+body.pv-dark{
+  --r3-card:var(--pv-card);--r3-inner:var(--pv-inner);--r3-soft:var(--pv-chip);--r3-chip:var(--pv-chip);
+  --r3-line:var(--pv-line);--r3-line2:#2c5a6b;--r3-ink:var(--pv-ink);--r3-muted:var(--pv-muted);
+  --r4-card:var(--pv-card);--r4-inner:var(--pv-inner);--r4-soft:var(--pv-chip);
+  --r4-line:var(--pv-line);--r4-line2:#2c5a6b;--r4-ink:var(--pv-ink);--r4-muted:var(--pv-muted);--r4-faint:var(--pv-faint);
+  --r5-page:var(--pv-bg);--r5-card:var(--pv-card);--r5-inner:var(--pv-inner);--r5-soft:var(--pv-chip);
+  --r5-line:var(--pv-line);--r5-line2:#2c5a6b;--r5-ink:var(--pv-ink);--r5-muted:var(--pv-muted);--r5-faint:var(--pv-faint);
+  --r7-card:var(--pv-card);--r7-inner:var(--pv-inner);--r7-soft:var(--pv-chip);
+  --r7-line:var(--pv-line);--r7-line2:#2c5a6b;--r7-ink:var(--pv-ink);--r7-muted:var(--pv-muted);--r7-faint:var(--pv-faint);
+  --sv2-card:var(--pv-card);--sv2-inner:var(--pv-inner);--sv2-soft:var(--pv-chip);
+  --sv2-line:var(--pv-line);--sv2-line2:#2c5a6b;--sv2-ink:var(--pv-ink);--sv2-muted:var(--pv-muted);--sv2-faint:var(--pv-faint);
+}
+body.pv-dark #tab-ranking-os{
+  --rk-card:var(--pv-card);--rk-inner:var(--pv-inner);--rk-chip:var(--pv-chip);
+  --rk-line:var(--pv-line);--rk-ink:var(--pv-ink);--rk-muted:var(--pv-muted);--rk-faint:var(--pv-faint);
+}
+/* Painel de tecnicos: mesmo tom no Inicio e em Ordens, ja nascendo
+   escuro (sem depender do vigia, sem piscada ao trocar de tela) */
+body.pv-dark .erimax-tec-panel{
+  background:var(--pv-card)!important;background-image:none!important;
+  border-color:var(--pv-line)!important;color:var(--pv-ink)!important;
+  box-shadow:var(--pv-shadow)!important}
+body.pv-dark .erimax-tec-kpis>div,body.pv-dark .erimax-tec-pending,
+body.pv-dark .erimax-tec-card,body.pv-dark .erimax-tec-atividade{
+  background:var(--pv-inner)!important;background-image:none!important;
+  border-color:var(--pv-line)!important;color:var(--pv-ink)!important}
+body.pv-dark .erimax-tec-heading h3,body.pv-dark .erimax-tec-kpis b,
+body.pv-dark .erimax-tec-pending b,body.pv-dark .erimax-tec-ident b{
+  color:var(--pv-ink)!important}
+body.pv-dark .erimax-tec-heading p,body.pv-dark .erimax-tec-kpis span,
+body.pv-dark .erimax-tec-pending small,body.pv-dark .erimax-tec-ident small,
+body.pv-dark .erimax-tec-foot,body.pv-dark .erimax-tec-empty{
+  color:var(--pv-muted)!important}
+body.pv-dark .erimax-tec-eyebrow,body.pv-dark .erimax-tec-section-label{
+  color:var(--pv-faint)!important}
+/* Superficies principais e internas: uma escala so em todas as telas */
+body.pv-dark .tab-content .card,body.pv-dark .os-card,body.pv-dark .metric-card,
+body.pv-dark .almox-panel,body.pv-dark .report-item,body.pv-dark .box,
+body.pv-dark .pv-carousel-card,body.pv-dark .erimax-os-history-panel,
+body.pv-dark .cadastro-hub-tile,body.pv-dark .tbl-wrap,body.pv-dark details,
+body.pv-dark #cardHorarioRanking,body.pv-dark #tab-presenca>.card,
+body.pv-dark #boxPrev>.card,body.pv-dark .sv-sector{
+  background:var(--pv-card)!important;border-color:var(--pv-line)!important;
+  color:var(--pv-ink)!important;box-shadow:var(--pv-shadow)!important}
+body.pv-dark .metrics-custom-period,body.pv-dark .downtime-machine-card,
+body.pv-dark .almox-request,body.pv-dark #tab-ordens-servico .os-card .os-problema,
+body.pv-dark #tab-ordens-abertas .os-card .oa-card-problem,
+body.pv-dark #tab-ordens-servico .os-card .os-resumo-info>span,
+body.pv-dark #tab-ordens-abertas .os-card .oa-card-facts>span,
+body.pv-dark #cardHorarioRanking .downtime-machine-card,
+body.pv-dark #painelMaquinasSupervisor .sv-attention-item,
+body.pv-dark #tab-almoxarifado .almox-stats article,
+body.pv-dark .metrics-recurrence-machine,body.pv-dark .metrics-recurrence-detail-machine,
+body.pv-dark .ranking-os-person,body.pv-dark .supervisor-kpi,
+body.pv-dark .sv-machine,body.pv-dark .sv-os-card,body.pv-dark .sv-attention-item,
+body.pv-dark .sv-history-item,body.pv-dark .almox-stats article,
+body.pv-dark #tab-abrir #formOS .form-group,body.pv-dark [class*="-empty"],
+body.pv-dark .almox-empty{
+  background:var(--pv-inner)!important;border-color:var(--pv-line)!important;
+  color:var(--pv-ink)!important}
+/* Campos, menu, barra do usuario e barra inferior na mesma escala */
+body.pv-dark .tab-content select,
+body.pv-dark .tab-content input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+body.pv-dark .tab-content textarea,body.pv-dark .box select,
+body.pv-dark .box input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+body.pv-dark .box textarea,body.pv-dark th,
+body.pv-dark #tab-abrir #formOS :is(input,select,textarea),
+body.pv-dark .tab-content .form-group :is(input,select,textarea){
+  background:var(--pv-field)!important;border-color:#2c5a6b!important;color:var(--pv-ink)!important}
+body.pv-dark #pvDrawer,body.pv-dark.pv-logado .user-bar{
+  background:var(--pv-card)!important;border-color:var(--pv-line)!important}
+body.pv-dark .pv-bar{background:rgba(12,46,59,.94)!important;border-color:var(--pv-line)!important}
+body.pv-dark .nav-tabs{background:rgba(8,38,49,.97)!important;border-color:var(--pv-line)!important}
+@media print{
+  body.pv-dark .erimax-tec-panel,body.pv-dark .erimax-tec-card,
+  body.pv-dark .tab-content .card,body.pv-dark .os-card,body.pv-dark .box{
+    background:#fff!important;color:#000!important;box-shadow:none!important}
+}
+</style>
+<!-- ===== Rodada: cabecalho abaixo da barra de status (safe-area) =====
+     No app Android o WebView desenha por baixo da barra de status
+     (hora/bateria sobre a logo e o botao de tema) e o
+     env(safe-area-inset-top) vem zerado, entao o respiro que ja
+     existia no CSS nao aparecia. Aqui o respiro vira variavel:
+     env() onde ele existe (iPhone instalado com notch/Dynamic
+     Island), minimo de 30px so no app Android nativo, e zero no
+     navegador/desktop (sem vao onde ja ha separacao). -->
+<style id="pv-safe-area-topo">
+:root{--pv-safe-top:env(safe-area-inset-top,0px)}
+html.pv-app-android{--pv-safe-top:max(env(safe-area-inset-top,0px),30px)}
+@media(max-width:1023px){
+  body>header,body.pv-logado>header{
+    padding-top:calc(8px + var(--pv-safe-top))!important;
+    min-height:calc(60px + var(--pv-safe-top))!important}
+  /* Barra do usuario gruda logo abaixo do cabecalho ja com o respiro */
+  body.pv-logado .user-bar{top:calc(60px + var(--pv-safe-top))!important}
+  /* Gaveta do menu tambem nasce abaixo da barra de status */
+  #pvDrawer,#pvDrawerBackdrop{top:max(var(--pv-faixa-h,0px),var(--pv-safe-top))!important}
+  .pv-drawer-head{padding-top:16px!important}
+}
+@media print{
+  body>header,body.pv-logado>header{padding-top:8px!important;min-height:0!important}
+}
+</style>
+<script>
+(function () {
+  try {
+    var cap = window.Capacitor;
+    if (cap && typeof cap.getPlatform === 'function' && cap.getPlatform() === 'android') {
+      document.documentElement.classList.add('pv-app-android');
+    }
+  } catch (e) { /* navegador comum: sem respiro extra */ }
 })();
 </script>
 </body>
