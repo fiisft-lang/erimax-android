@@ -34135,5 +34135,442 @@ html.pv-tema-trocando *,html.pv-tema-trocando *::before,html.pv-tema-trocando *:
   document.addEventListener('click', temaTrocando, true);
 })();
 </script>
+<!-- ===== ERIMAX: velocidade — troca de página e botões instantâneos (2026-12-21) =====
+     Auditoria (medida no código da base ad7559cf):
+     - Entrar em Ordens/Painel/Ranking chamava carregarDadosSupabase() toda vez
+       (3 consultas + 3 tabelas de histórico em segundo plano) e a tela só
+       redesenhava depois da rede; em Ordens nem o dado em memória pintava.
+     - Cada carga redesenhava as abas visíveis 2x (dados + históricos), mesmo
+       com dado idêntico; renderizarChamados ainda redesenhava técnicos e
+       expediente a cada vez.
+     - Supervisão buscava o histórico de 30 dias a cada entrada (contagem +
+       2 janelas paginadas + 3 tabelas de histórico).
+     - Almoxarifado apagava a lista ("Carregando estoque...") e fazia 3
+       consultas + 5 renders a cada entrada; Ranking apagava pro
+       "Consultando..." mesmo com o mês já em cache.
+     - Métricas recalculava tudo a cada entrada, mesmos filtros e dados.
+     - Buscas renderizavam a lista inteira a cada tecla, sem pausa.
+     Correção sem mudar visual/função/dado/cálculo/filtro:
+     - Troca de página pinta na hora com o dado em memória; rede só quando o
+       dado passou do frescor (20s operacional/almox, 60s histórico da
+       Supervisão) ou quando algo mudou (realtime invalida; ação do usuário
+       — assumir/concluir/etc. — sempre busca dado novo, nunca usa o frescor).
+     - Render idêntico ao anterior é pulado (assinatura de dados+filtros+
+       perfil+minuto); mudou qualquer coisa, redesenha igual a antes.
+     - Buscas com pausa curta de 110ms; listas longas fora da tela não
+       desenham (content-visibility, impressão intacta); toque sem atraso
+       de duplo-toque (touch-action:manipulation).
+     - Ranking do mês aquece em segundo plano quando o aparelho está ocioso.
+     Sem animação nova, skeleton, busca global ou redesign. Realtime, push,
+     alertas, trava do Android, foto, respiro do topo e cor unificada intactos. -->
+<style id="pv-velocidade-style">
+button,a,summary,[role="button"],input[type="checkbox"],input[type="radio"]{touch-action:manipulation}
+.almox-material,.almox-request{content-visibility:auto;contain-intrinsic-size:auto 92px}
+.sv-sector{content-visibility:auto;contain-intrinsic-size:auto 120px}
+.rk-row,.audit-ordens-row{content-visibility:auto;contain-intrinsic-size:auto 72px}
+.erimax-tec-card{content-visibility:auto;contain-intrinsic-size:auto 190px}
+@media print{
+  .almox-material,.almox-request,.sv-sector,.rk-row,.audit-ordens-row,.erimax-tec-card{
+    content-visibility:visible;contain-intrinsic-size:none}
+}
+</style>
+<script id="pv-velocidade">
+(function () {
+  'use strict';
+  if (window.__pvVelocidade) return;
+  window.__pvVelocidade = true;
+
+  var FRESCOR_DADOS = 20000;   /* operacional: navegação reaproveita por 20s */
+  var FRESCOR_ALMOX = 20000;
+  var FRESCOR_SUP = 60000;     /* histórico 30d da Supervisão: 60s */
+  var navegando = false;
+  var ultimoDados = 0, ultimoAlmox = 0;
+  var dadosSujos = true, almoxSujo = true;
+  var ultimas = {};
+
+  function seguro(fn, padrao) { try { return fn(); } catch (e) { return padrao; } }
+  function lista(nome) {
+    return seguro(function () {
+      var v = { chamados: chamados, pausas: HISTORICO_PAUSAS,
+        transf: HISTORICO_TRANSFERENCIAS, sit: HISTORICO_SITUACAO_OS,
+        status: STATUS_TECNICOS, tecnicos: TECNICOS, usuarios: USUARIOS_STATUS,
+        maquinas: MAQUINAS, almox: ALMOX_MATERIAIS }[nome];
+      return Array.isArray(v) ? v : [];
+    }, []);
+  }
+  function misturar(h, texto) {
+    texto = String(texto == null ? '' : texto);
+    for (var i = 0; i < texto.length; i++) {
+      h ^= texto.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h;
+  }
+  function hashChamados() {
+    var h = 2166136261, os = lista('chamados');
+    for (var i = 0; i < os.length; i++) {
+      var c = os[i] || {};
+      h = misturar(h, c.id + '|' + c.status + '|' + (c.tecnico || '') + '|' +
+        (c.prioridade || '') + '|' + (c.transferencia_para || '') + '|' +
+        (c.situacao_equipamento || '') + '|' + (c.pausada_em || '') + '|' +
+        (c.data_atendimento || '') + '|' + (c.data_conclusao || '') + '|' +
+        (c.ajustado_em || '') + '|' + (c.rodando_em || '') + '|' +
+        String(c.descricao || '').length + '|' +
+        String(c.servico_executado || '').length + '|' +
+        (c.foto_url ? 1 : 0) + ';');
+    }
+    return (h >>> 0).toString(36) + ':' + os.length;
+  }
+  function sigHistoricos() {
+    return ['pausas', 'transf', 'sit'].map(function (nome) {
+      var l = lista(nome);
+      return l.length + ':' + (l.length ? (l[l.length - 1].id || '') : '');
+    }).join(',');
+  }
+  function sigStatus() {
+    return lista('status').map(function (x) {
+      return x.user_id + '|' + x.status + '|' + x.turno_ativo + '|' +
+        (x.os_atual_id || '') + '|' + (x.atualizado_em || '');
+    }).sort().join(';');
+  }
+  function sigPerfil() {
+    return seguro(function () {
+      return (PERFIL ? PERFIL.nome + '|' + PERFIL.perfil : '') + '|' + (MEU_ID || '');
+    }, '');
+  }
+  function sigBase() {
+    return [hashChamados(), sigHistoricos(), sigStatus(), sigPerfil(),
+      Math.floor(Date.now() / 60000)].join('|');
+  }
+  function valor(id) {
+    var el = document.getElementById(id);
+    return el ? String(el.value || '') : '';
+  }
+  /* true = render idêntico ao último, pode pular (DOM continua o mesmo) */
+  function jaRenderizado(chave, sig, boxId) {
+    if (ultimas[chave] !== sig) return false;
+    var box = boxId ? document.getElementById(boxId) : null;
+    return !boxId || !!(box && box.children.length);
+  }
+
+  /* ---------- renderizarChamados: pula redesenho idêntico ---------- */
+  if (typeof window.renderizarChamados === 'function') {
+    var renderChamadosOrig = window.renderizarChamados;
+    window.renderizarChamados = function (destino, apenasAbertas, apenasPausadas) {
+      destino = destino || 'listaOS';
+      var sig = [destino, apenasAbertas ? 1 : 0, apenasPausadas ? 1 : 0,
+        valor('filtroStatus'), valor('buscaOS'), valor('filtroPrioridadeOS'),
+        valor('filtroSetorOS'), valor('filtroTecnicoOS'),
+        valor('filtroTransferenciaOS'),
+        seguro(function () { return window.__erimaxFiltroOSAbertas || ''; }, ''),
+        seguro(function () {
+          var t = document.getElementById('tab-ordens-servico');
+          return t ? (t.dataset.erimaxZoom || '') : '';
+        }, ''),
+        sigBase()].join('|');
+      if (jaRenderizado('chamados:' + destino, sig, destino))
+        return Promise.resolve();
+      var r = renderChamadosOrig.apply(this, arguments);
+      return Promise.resolve(r).then(function (v) {
+        ultimas['chamados:' + destino] = sig;
+        return v;
+      });
+    };
+  }
+
+  /* ---------- Supervisão: pula redesenho idêntico ---------- */
+  if (typeof window.renderPainelMaquinasSupervisor === 'function') {
+    var renderPainelOrig = window.renderPainelMaquinasSupervisor;
+    window.renderPainelMaquinasSupervisor = function () {
+      var sig = [sigBase(), lista('maquinas').length,
+        seguro(function () { return window.__erimaxSupervisorHistoricoAtualizadoEm || 0; }, 0),
+        seguro(function () { return window.__erimaxSupervisorOSConcluidasTotal || 0; }, 0)
+      ].join('|');
+      if (jaRenderizado('painel', sig, 'painelMaquinasSupervisor')) return;
+      ultimas.painel = sig;
+      return renderPainelOrig.apply(this, arguments);
+    };
+  }
+
+  /* ---------- Técnicos/expediente: não redesenha igual ---------- */
+  if (typeof window.renderTecnicos === 'function') {
+    var renderTecnicosOrig = window.renderTecnicos;
+    window.renderTecnicos = function () {
+      var equipe = lista('usuarios').length ? lista('usuarios') : lista('tecnicos');
+      var sig = [hashChamados(), sigStatus(),
+        equipe.map(function (t) { return t.id + ':' + t.nome; }).join(';')].join('|');
+      if (jaRenderizado('tecnicos', sig, 'boxTec')) return;
+      ultimas.tecnicos = sig;
+      return renderTecnicosOrig.apply(this, arguments);
+    };
+  }
+  if (typeof window.renderStatusTurno === 'function') {
+    var renderTurnoOrig = window.renderStatusTurno;
+    window.renderStatusTurno = function () {
+      var sig = [sigPerfil(), sigStatus(), hashChamados(),
+        seguro(function () { return window.__erimaxStatusTurnoInicialCarregado ? 1 : 0; }, 0),
+        seguro(function () { return window.__erimaxTurnoEmAtualizacao ? 1 : 0; }, 0)
+      ].join('|');
+      if (jaRenderizado('turno', sig, 'boxStatusTurno')) return;
+      ultimas.turno = sig;
+      return renderTurnoOrig.apply(this, arguments);
+    };
+  }
+
+  /* ---------- Ranking: sem apagar pro "Consultando" se já está igual ---------- */
+  function sigRanking() {
+    var mes = valor('rankingMes');
+    if (!mes) {
+      var agora = new Date();
+      mes = agora.getFullYear() + '-' + String(agora.getMonth() + 1).padStart(2, '0');
+    }
+    var cache = seguro(function () {
+      return (window.__erimaxRankingOSCache || {})[mes];
+    }, null);
+    return [mes, Array.isArray(cache) ? cache.length : 'miss',
+      lista('tecnicos').map(function (t) { return t.nome; }).join(';')].join('|');
+  }
+  if (typeof window.renderRankingOperadores === 'function') {
+    var renderRankingOrig = window.renderRankingOperadores;
+    window.renderRankingOperadores = function () {
+      var sig = sigRanking();
+      if (jaRenderizado('ranking', sig, 'boxRankingOperadores'))
+        return Promise.resolve();
+      var r = renderRankingOrig.apply(this, arguments);
+      return Promise.resolve(r).then(function (v) {
+        ultimas.ranking = sigRanking();
+        return v;
+      });
+    };
+  }
+
+  /* ---------- Métricas: mesmos filtros+dados não recalcula ---------- */
+  function sigMetricas() {
+    return [valor('filtroDia'), valor('filtroMes'), valor('filtroDataInicio'),
+      valor('filtroDataFim'), valor('filtroTurnoMetrica'),
+      valor('filtroTipoMetrica'), valor('filtroSetorMetrica'),
+      valor('filtroMaquinaMetrica'), hashChamados(),
+      seguro(function () {
+        return Array.isArray(window.__erimaxMetricasOSCache)
+          ? window.__erimaxMetricasOSCache.length : 'miss';
+      }, 'miss'),
+      seguro(function () {
+        return Array.isArray(window.__erimaxReaberturasMetricasCache)
+          ? window.__erimaxReaberturasMetricasCache.length : 'miss';
+      }, 'miss'),
+      lista('maquinas').length,
+      Math.floor(Date.now() / 60000)].join('|');
+  }
+  if (typeof window.atualizarMetricasReais === 'function') {
+    var atualizarMetricasOrig = window.atualizarMetricasReais;
+    window.atualizarMetricasReais = function () {
+      var sig = sigMetricas();
+      if (ultimas.metricas === sig) {
+        var aviso = document.getElementById('metricsLoadingState');
+        if (aviso) aviso.style.display = 'none';
+        return Promise.resolve();
+      }
+      var r = atualizarMetricasOrig.apply(this, arguments);
+      return Promise.resolve(r).then(function (v) {
+        ultimas.metricas = sigMetricas();
+        return v;
+      });
+    };
+  }
+
+  /* ---------- Materiais do almox: pula redesenho idêntico ---------- */
+  if (typeof window.renderMateriaisAlmox === 'function') {
+    var renderMateriaisOrig = window.renderMateriaisAlmox;
+    window.renderMateriaisAlmox = function () {
+      var h = 2166136261, mats = lista('almox');
+      for (var i = 0; i < mats.length; i++) {
+        var m = mats[i] || {};
+        h = misturar(h, m.id + '|' + m.quantidade_atual + '|' +
+          m.estoque_minimo + '|' + (m.ativo === false ? 0 : 1) + ';');
+      }
+      var sig = [valor('almoxBusca'), valor('almoxFiltroEstoque'),
+        (h >>> 0).toString(36), mats.length, sigPerfil()].join('|');
+      if (jaRenderizado('almox-materiais', sig, 'almoxListaMateriais')) return;
+      ultimas['almox-materiais'] = sig;
+      return renderMateriaisOrig.apply(this, arguments);
+    };
+  }
+
+  /* ---------- Frescor na navegação: rede só quando precisa ---------- */
+  if (typeof window.carregarDadosSupabase === 'function') {
+    var carregarDadosOrig = window.carregarDadosSupabase;
+    window.carregarDadosSupabase = function () {
+      if (navegando) {
+        var emCurso = seguro(function () {
+          return window.__erimaxDadosSupabaseEmCurso;
+        }, null);
+        if (emCurso) return emCurso; /* não enfileira uma 2ª carga igual */
+        if (!dadosSujos && ultimoDados &&
+            Date.now() - ultimoDados < FRESCOR_DADOS)
+          return Promise.resolve();
+      }
+      var r = carregarDadosOrig.apply(this, arguments);
+      return Promise.resolve(r).then(function (v) {
+        ultimoDados = Date.now();
+        dadosSujos = false;
+        return v;
+      });
+    };
+  }
+  if (typeof window.carregarAlmoxarifado === 'function') {
+    var carregarAlmoxOrig = window.carregarAlmoxarifado;
+    window.carregarAlmoxarifado = function () {
+      if (navegando && !almoxSujo && ultimoAlmox &&
+          Date.now() - ultimoAlmox < FRESCOR_ALMOX &&
+          lista('almox').length)
+        return Promise.resolve();
+      var r = carregarAlmoxOrig.apply(this, arguments);
+      return Promise.resolve(r).then(function (v) {
+        ultimoAlmox = Date.now();
+        almoxSujo = false;
+        return v;
+      });
+    };
+  }
+  if (typeof window.carregarHistoricoOSSupervisor === 'function') {
+    var carregarSupOrig = window.carregarHistoricoOSSupervisor;
+    window.carregarHistoricoOSSupervisor = function () {
+      var cache = seguro(function () {
+        return window.__erimaxSupervisorHistoricoCache;
+      }, null);
+      var atualizadoEm = seguro(function () {
+        return window.__erimaxSupervisorHistoricoAtualizadoEm || 0;
+      }, 0);
+      if (!dadosSujos && Array.isArray(cache) && atualizadoEm &&
+          Date.now() - atualizadoEm < FRESCOR_SUP) {
+        /* chamados pode ter voltado a ser só as ativas: remonta com o
+           histórico recente que já está em memória, sem ir à rede. */
+        seguro(function () {
+          var ativos = chamados.filter(function (os) {
+            return ['Aberta', 'Em Atendimento', 'Pausada']
+              .indexOf(String(os.status || '')) >= 0;
+          });
+          chamados = ativos.concat(cache);
+        });
+        return Promise.resolve(cache);
+      }
+      return carregarSupOrig.apply(this, arguments);
+    };
+  }
+  /* Métricas começa a carga de forma síncrona: marca como navegação */
+  if (typeof window.iniciarCarregamentoMetricasProgressivo === 'function') {
+    var iniciarMetricasOrig = window.iniciarCarregamentoMetricasProgressivo;
+    window.iniciarCarregamentoMetricasProgressivo = function () {
+      navegando = true;
+      try { return iniciarMetricasOrig.apply(this, arguments); }
+      finally { navegando = false; }
+    };
+  }
+
+  /* ---------- Invalidação: mudou no servidor, frescor cai ---------- */
+  ['aplicarMudancaOSRealtime', 'agendarCarregamentoDadosRealtime']
+    .forEach(function (nome) {
+      if (typeof window[nome] !== 'function') return;
+      var orig = window[nome];
+      window[nome] = function () {
+        dadosSujos = true;
+        return orig.apply(this, arguments);
+      };
+    });
+  if (typeof window.atualizarAlmoxarifadoRealtime === 'function') {
+    var almoxRealtimeOrig = window.atualizarAlmoxarifadoRealtime;
+    window.atualizarAlmoxarifadoRealtime = function () {
+      almoxSujo = true;
+      return almoxRealtimeOrig.apply(this, arguments);
+    };
+  }
+
+  /* ---------- Troca de página pinta da memória na hora ---------- */
+  function pintarDaMemoria(id) {
+    var temDados = ultimoDados > 0 || lista('chamados').length ||
+      lista('tecnicos').length;
+    if (!temDados && id !== 'almoxarifado') return;
+    seguro(function () {
+      if (id === 'ordens-servico') window.renderizarChamados();
+      else if (id === 'ordens-abertas')
+        window.renderizarChamados('listaOSAbertas', true);
+      else if (id === 'painel') window.renderPainelMaquinasSupervisor();
+      else if (id === 'ranking-os') window.renderRankingOperadores();
+      else if (id === 'abrir') {
+        window.renderTecnicos();
+        window.renderStatusTurno();
+      } else if (id === 'almoxarifado' && lista('almox').length) {
+        /* desfaz o "Carregando estoque..." mostrando a lista em memória;
+           a rede, quando voltar, atualiza por cima */
+        window.renderMateriaisAlmox();
+      }
+    });
+  }
+  if (typeof window.mudarAba === 'function') {
+    var mudarAbaOrig = window.mudarAba;
+    window.mudarAba = function (id) {
+      navegando = true;
+      var r;
+      try { r = mudarAbaOrig.apply(this, arguments); }
+      finally { navegando = false; }
+      pintarDaMemoria(id);
+      return r;
+    };
+  }
+
+  /* ---------- Buscas: pausa curta em vez de render por tecla ---------- */
+  var timersBusca = {};
+  function buscaComPausa(chave, fn) {
+    if (timersBusca[chave]) clearTimeout(timersBusca[chave]);
+    timersBusca[chave] = setTimeout(function () {
+      timersBusca[chave] = null;
+      seguro(fn);
+    }, 110);
+  }
+  document.addEventListener('input', function (e) {
+    var alvo = e.target;
+    if (!alvo || !alvo.id && !(alvo.closest && alvo.closest('.sv-search')))
+      return;
+    if (alvo.id === 'buscaOS') {
+      e.stopPropagation();
+      buscaComPausa('buscaOS', function () { window.renderizarChamados(); });
+    } else if (alvo.id === 'almoxBusca') {
+      e.stopPropagation();
+      buscaComPausa('almoxBusca', function () {
+        window.renderMateriaisAlmox();
+      });
+    } else if (alvo.closest && alvo.closest('.sv-search')) {
+      e.stopPropagation();
+      var v = alvo.value;
+      buscaComPausa('svBusca', function () {
+        window.filtrarTextoMaquinasSupervisor(v);
+      });
+    }
+  }, true);
+
+  /* ---------- Ranking do mês aquece com o aparelho ocioso ---------- */
+  var aqueceuRanking = false;
+  function aquecerRanking() {
+    if (aqueceuRanking || document.hidden) return;
+    var logado = seguro(function () { return !!PERFIL; }, false);
+    if (!logado || typeof window.consultarOSConcluidasMes !== 'function')
+      return;
+    aqueceuRanking = true;
+    var agora = new Date();
+    var mes = agora.getFullYear() + '-' +
+      String(agora.getMonth() + 1).padStart(2, '0');
+    seguro(function () {
+      var p = window.consultarOSConcluidasMes(mes);
+      if (p && p.catch) p.catch(function () {});
+    });
+  }
+  var vigiaAquece = setInterval(function () {
+    if (aqueceuRanking) { clearInterval(vigiaAquece); return; }
+    if (typeof window.requestIdleCallback === 'function')
+      window.requestIdleCallback(aquecerRanking, { timeout: 4000 });
+    else aquecerRanking();
+  }, 3000);
+})();
+</script>
 </body>
 </html>
