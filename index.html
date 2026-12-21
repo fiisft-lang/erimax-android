@@ -23188,8 +23188,23 @@ body.pv-dark #lgErro{background:#3a1a1a;border-color:#5c2a2a;color:#f2a3a3!impor
     if (salvar) {
       try { window.localStorage.setItem(CHAVE_TEMA, escuro ? 'escuro' : 'claro'); } catch (e) {}
     }
-    temaGraficos(escuro);
-    temaFechamento(escuro);
+    /* Graficos e Fechamento redesenham depois da primeira pintura do
+       tema novo: o toque responde na hora, sem esperar chart.update()
+       de todos os graficos nem o iframe. Coalesce toques seguidos. */
+    window.__pvTemaExtra = escuro;
+    if (!window.__pvTemaExtraAgendado) {
+      window.__pvTemaExtraAgendado = true;
+      var depoisDaPintura = function () {
+        window.__pvTemaExtraAgendado = false;
+        temaGraficos(window.__pvTemaExtra);
+        temaFechamento(window.__pvTemaExtra);
+      };
+      if (window.requestAnimationFrame) {
+        window.requestAnimationFrame(function () {
+          window.requestAnimationFrame(function () { window.setTimeout(depoisDaPintura, 0); });
+        });
+      } else window.setTimeout(depoisDaPintura, 0);
+    }
   }
   btnTema.addEventListener('click', function () {
     aplicarTema(!document.body.classList.contains('pv-dark'), true);
@@ -23687,6 +23702,7 @@ body.pv-dark :focus-visible{outline-color:rgba(100,222,198,.55)!important}
   }
   function restaurar() {
     convertidos.forEach(function (el) {
+      delete el._pvWOk;
       var reg = originais.get(el);
       if (!reg) return;
       Object.keys(reg).forEach(function (prop) {
@@ -23708,6 +23724,11 @@ body.pv-dark :focus-visible{outline-color:rgba(100,222,198,.55)!important}
     return false;
   }
   function converterEl(el) {
+    /* Ja convertido e sem mutacao de style/class desde entao (o agendar
+       limpa a marca): as classes pv-w-* ja fazem o servico no escuro e
+       somem no claro. Sem isto, toda troca de tema reconferia o DOM
+       inteiro com getComputedStyle por elemento. */
+    if (el._pvWOk) return;
     /* Avatar com foto de perfil nunca é convertido: o fundo é a foto
        (barra do usuário, menu, cards online, Conectados, Ranking). */
     if (el.classList && el.classList.contains('pv-has-photo')) return;
@@ -23789,6 +23810,7 @@ body.pv-dark :focus-visible{outline-color:rgba(100,222,198,.55)!important}
         });
       }
     }
+    el._pvWOk = 1;
   }
 
   var ultimoTemaGrafico = null;
@@ -23942,6 +23964,27 @@ body.pv-dark :focus-visible{outline-color:rgba(100,222,198,.55)!important}
     } catch (e) { /* iframe de outra origem: sem travar */ }
   }
   var observador = null;
+  var filaTema = [];
+  var filaTemaAgendada = false;
+  function processarFilaTema() {
+    if (filaTemaAgendada || !filaTema.length) return;
+    filaTemaAgendada = true;
+    var passo = function () {
+      filaTemaAgendada = false;
+      if (!document.body.classList.contains('pv-dark')) { filaTema.length = 0; return; }
+      if (observador) observador.disconnect();
+      try {
+        var inicio = Date.now();
+        while (filaTema.length && Date.now() - inicio < 8) {
+          converterEl(filaTema.shift());
+        }
+      } catch (e) { /* segue no proximo quadro */ }
+      if (observador) observar();
+      if (filaTema.length) processarFilaTema();
+    };
+    if (window.requestAnimationFrame) window.requestAnimationFrame(passo);
+    else window.setTimeout(passo, 16);
+  }
   var ultimoEstadoTema = null; /* 'escuro' | 'claro' já aplicado por completo */
   var raizesPendentes = new Set();
   var varreduraCompletaPendente = false;
@@ -23952,6 +23995,7 @@ body.pv-dark :focus-visible{outline-color:rgba(100,222,198,.55)!important}
          varrer de novo (antes: toda renderização disparava a varredura). */
       if (ultimoEstadoTema === 'claro') return;
       ultimoEstadoTema = 'claro';
+      filaTema.length = 0;
       restaurar(); temaGraficos(false); temaFechamento(false);
       return;
     }
@@ -23963,7 +24007,20 @@ body.pv-dark :focus-visible{outline-color:rgba(100,222,198,.55)!important}
          (um layout só) e converte depois. */
       var candidatos = [];
       if (!raizes) {
-        candidatos = document.body.querySelectorAll('*');
+        /* Troca de tema: so o que esta montado/visivel agora (filhos do
+           body, pulando abas inativas). Aba escondida converte quando
+           abre, pela mutacao da troca de aba. Antes era o DOM inteiro
+           (todas as telas) antes da primeira pintura do tema novo:
+           era a demora do botao de tema. */
+        var filhos = document.body.children;
+        for (var f = 0; f < filhos.length; f++) {
+          var filho = filhos[f];
+          if (filho.classList && filho.classList.contains('tab-content') &&
+              !filho.classList.contains('active')) continue;
+          candidatos.push(filho);
+          var dentroFilho = filho.querySelectorAll('*');
+          for (var d = 0; d < dentroFilho.length; d++) candidatos.push(dentroFilho[d]);
+        }
       } else {
         var vistos = new Set();
         raizes.forEach(function (raiz) {
@@ -23976,19 +24033,35 @@ body.pv-dark :focus-visible{outline-color:rgba(100,222,198,.55)!important}
         });
       }
       var visiveis = [];
+      var alturaTela = window.innerHeight || 800;
       for (var i = 0; i < candidatos.length; i++) {
         var el = candidatos[i];
+        if (el._pvWOk) continue;
         var tag = el.tagName;
         if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'CANVAS' || tag === 'IMG' ||
             tag === 'IFRAME' || tag === 'SVG' || tag === 'PATH' || tag === 'BR' || tag === 'HR') continue;
         if (el.closest('header,#pvSplash,svg')) continue;
-        if (!el.getClientRects().length) continue;
-        visiveis.push(el);
+        var retangulos = el.getClientRects();
+        if (!retangulos.length) continue;
+        var r = retangulos[0];
+        /* Perto da tela converte ja (sem piscada); abaixo da dobra vai
+           fatiado depois da pintura. */
+        if (r.bottom > -240 && r.top < alturaTela + 240) visiveis.push(el);
+        else filaTema.push(el);
       }
       for (var k = 0; k < visiveis.length; k++) converterEl(visiveis[k]);
     } catch (e) { /* nunca travar o sistema por causa do tema */ }
-    temaGraficos(true);
-    temaFechamento(true);
+    /* Graficos/Fechamento depois da pintura, igual ao aplicarTema. */
+    if (window.requestAnimationFrame) {
+      window.requestAnimationFrame(function () {
+        window.requestAnimationFrame(function () {
+          if (document.body.classList.contains('pv-dark')) {
+            temaGraficos(true); temaFechamento(true);
+          }
+        });
+      });
+    } else { temaGraficos(true); temaFechamento(true); }
+    processarFilaTema();
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta && meta.getAttribute('content') !== '#06202b') meta.setAttribute('content', '#06202b');
     ultimoEstadoTema = 'escuro';
@@ -24039,6 +24112,7 @@ body.pv-dark :focus-visible{outline-color:rgba(100,222,198,.55)!important}
               if (barraPv) raizesPendentes.add(barraPv);
             }
           } else if (rec.target && rec.target.nodeType === 1) {
+            delete rec.target._pvWOk;
             raizesPendentes.add(rec.target);
           }
         } else if (rec.type === 'childList') {
@@ -33971,6 +34045,94 @@ html.pv-app-android{--pv-safe-top:max(env(safe-area-inset-top,0px),30px)}
       document.documentElement.classList.add('pv-app-android');
     }
   } catch (e) { /* navegador comum: sem respiro extra */ }
+})();
+</script>
+
+<!-- ===== respiro do topo que vence a regra antiga + tema imediato =====
+     Causa do respiro nao aparecer no app: a regra antiga
+     html.erimax-app-android body>header{padding-top:0!important}
+     (erimax-android-header-safe-area-final-2026) tem especificidade
+     maior que body>header do bloco anterior e vencia mesmo vindo
+     antes. Aqui o seletor espelha e supera o dela, usando a MESMA
+     classe que o sistema ja poe no app (erimax-app-android, via
+     Capacitor.isNativePlatform) e deteccao redundante.
+     Tema: sem transicoes durante a troca (resposta na hora). -->
+<style id="pv-respiro-tema-rapido">
+:root{--pv-safe-top:env(safe-area-inset-top,0px)}
+html.erimax-app-android,html.pv-app-android{--pv-safe-top:max(env(safe-area-inset-top,0px),32px)}
+@media(max-width:1023px){
+  html.erimax-app-android body>header,
+  html.pv-app-android body>header,
+  html.erimax-app-android body.pv-logado>header,
+  html.pv-app-android body.pv-logado>header,
+  body>header,body.pv-logado>header{
+    padding-top:calc(8px + var(--pv-safe-top))!important;
+    min-height:calc(60px + var(--pv-safe-top))!important}
+  html.erimax-app-android body.pv-logado .user-bar,
+  html.pv-app-android body.pv-logado .user-bar,
+  body.pv-logado .user-bar{top:calc(60px + var(--pv-safe-top))!important}
+  #pvDrawer,#pvDrawerBackdrop{top:max(var(--pv-faixa-h,0px),var(--pv-safe-top))!important}
+}
+@media print{
+  html.erimax-app-android body>header,html.pv-app-android body>header,
+  body>header,body.pv-logado>header{padding-top:8px!important;min-height:0!important}
+}
+/* Troca de tema sem animar centenas de elementos: pinta de uma vez */
+html.pv-tema-trocando *,html.pv-tema-trocando *::before,html.pv-tema-trocando *::after{
+  transition:none!important}
+</style>
+<script>
+(function () {
+  'use strict';
+  function marcarAndroid() {
+    try {
+      var html = document.documentElement;
+      if (html.classList.contains('erimax-app-android') ||
+          html.classList.contains('pv-app-android')) {
+        html.classList.add('pv-app-android');
+        html.classList.add('erimax-app-android');
+        return true;
+      }
+      if (typeof estaNoAppAndroid === 'function' && estaNoAppAndroid()) {
+        html.classList.add('pv-app-android');
+        html.classList.add('erimax-app-android');
+        return true;
+      }
+      var cap = window.Capacitor;
+      if (cap) {
+        var plataforma = '';
+        try { plataforma = typeof cap.getPlatform === 'function' ? cap.getPlatform() : ''; } catch (e) {}
+        var nativo = false;
+        try { nativo = typeof cap.isNativePlatform === 'function' && cap.isNativePlatform(); } catch (e) {}
+        if (plataforma === 'android' || (nativo && /Android/i.test(navigator.userAgent || ''))) {
+          html.classList.add('pv-app-android');
+          html.classList.add('erimax-app-android');
+          return true;
+        }
+      }
+    } catch (e) { /* navegador comum: sem respiro extra */ }
+    return false;
+  }
+  /* Capacitor pode ser injetado depois do primeiro script: tenta de novo
+     nos marcos de abertura, sem custo depois que marcou. */
+  if (!marcarAndroid()) {
+    [100, 500, 1500].forEach(function (ms) { window.setTimeout(marcarAndroid, ms); });
+    document.addEventListener('DOMContentLoaded', marcarAndroid);
+    window.addEventListener('load', marcarAndroid);
+  }
+  /* Botao de tema: resposta visual no toque, sem transicao arrastando */
+  var fimTroca = null;
+  function temaTrocando(ev) {
+    var alvo = ev.target;
+    if (!alvo || !alvo.closest || !alvo.closest('#pvTemaBtn')) return;
+    document.documentElement.classList.add('pv-tema-trocando');
+    if (fimTroca) window.clearTimeout(fimTroca);
+    fimTroca = window.setTimeout(function () {
+      document.documentElement.classList.remove('pv-tema-trocando');
+    }, 400);
+  }
+  document.addEventListener('pointerdown', temaTrocando, true);
+  document.addEventListener('click', temaTrocando, true);
 })();
 </script>
 </body>
