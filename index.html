@@ -33229,5 +33229,150 @@ body.pv-dark .os-card .os-painel-tempo.neutro>b{color:#f0fbfe!important}
   }catch(e){console.warn('Painel de informações dos cards:',e)}
 })();
 </script>
+<!-- ===== Alarme/notificações num botão só (2026-12-21) =====
+     Antes eram duas coisas: a faixa grande "CLIQUE AQUI PARA ATIVAR O
+     ALARME E VIBRAÇÃO DO CELULAR" (ativarAudioManual: só desbloqueava o
+     áudio da sirene com um play/pause) e o botão da barra do usuário
+     (ativarWebPush: permissão + assinatura web push).
+     Agora: a faixa grande sai em tudo. No app Android nativo some também
+     o botão web (alarme, vibração e push já são nativos; tela de alerta
+     nativa intacta). No site/iPhone fica só o botão da barra do usuário,
+     e o clique nele faz o serviço completo: desbloqueia o alarme
+     (play/pause da sirene no gesto do usuário), vibra de confirmação
+     onde o navegador permite e segue o fluxo existente de notificações
+     push (permissão/assinatura, estados bloqueado/iPhone não instalado
+     preservados). O rótulo reflete o estado, inclusive alarme já
+     ativado nesta sessão. -->
+<style id="pv-alarme-botao-unico-style">
+#barraAtivacaoAudio{display:none!important}
+html.pv-android-nativo #btnWebPush{display:none!important}
+@media print{#barraAtivacaoAudio{display:none!important}}
+</style>
+<script id="pv-alarme-botao-unico">
+(function () {
+  'use strict';
+  if (window.__erimaxAlarmeBotaoUnico) return;
+  window.__erimaxAlarmeBotaoUnico = true;
+
+  var alarmeAtivado = false; // desbloqueado nesta sessão (gesto do usuário)
+
+  function ehAndroidNativo() {
+    try {
+      if (typeof estaNoAppAndroid === 'function' && estaNoAppAndroid()) return true;
+    } catch (e) {}
+    try {
+      var cap = window.Capacitor;
+      return !!(cap && typeof cap.getPlatform === 'function' &&
+        cap.getPlatform() === 'android');
+    } catch (e) { return false; }
+  }
+  function ehIOSNaoInstalado() {
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+    var instalado = false;
+    try {
+      instalado = window.matchMedia('(display-mode: standalone)').matches ||
+        navigator.standalone === true;
+    } catch (e) {}
+    return ios && !instalado;
+  }
+  function somenteLeitura() { return false; } // produção: sempre grava
+  function avisar(texto) {
+    if (typeof mostrarToastOS === 'function') mostrarToastOS(texto);
+  }
+
+  /* O que a faixa grande fazia, agora no clique do botão: desbloquear o
+     áudio da sirene dentro do gesto do usuário (play + pause) e vibrar
+     de confirmação. Se a sirene já estiver tocando (alerta aberto), não
+     interrompe. Retorna promessa de true/false. */
+  function desbloquearAlarme() {
+    try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) {}
+    var a = document.getElementById('audioSirene');
+    if (!a) return Promise.resolve(false);
+    if (!a.paused) { alarmeAtivado = true; aplicar(); return Promise.resolve(true); }
+    var tocou;
+    try { tocou = a.play(); } catch (e) { tocou = null; }
+    if (!tocou || typeof tocou.then !== 'function') {
+      alarmeAtivado = true; aplicar(); return Promise.resolve(true);
+    }
+    return tocou.then(function () {
+      try { a.pause(); a.currentTime = 0; } catch (e) {}
+      alarmeAtivado = true;
+      window.__erimaxAlarmeAtivadoSessao = true;
+      aplicar();
+      return true;
+    }).catch(function () {
+      avisar('Toque no botão de novo para permitir o som do alarme.');
+      return false;
+    });
+  }
+  /* Qualquer chamada antiga à faixa cai no mesmo desbloqueio. */
+  window.ativarAudioManual = function () { return desbloquearAlarme(); };
+
+  function rotuloDesejado(btn) {
+    var atual = (btn.textContent || '').trim();
+    if (ehIOSNaoInstalado()) return null; // "Instalar p/ alertas" fica
+    var permissao = (typeof Notification !== 'undefined') ? Notification.permission : null;
+    if (permissao === 'denied') return null; // "Notificações bloqueadas" fica
+    if (btn.disabled || /Notificações ativadas/.test(atual))
+      return alarmeAtivado ? '✅ Alarme e notificações ativados' : null;
+    if (alarmeAtivado) {
+      if (somenteLeitura()) return '✅ Alarme ativado';
+      if (permissao === 'granted') return '✅ Alarme ativado · atualizar';
+      return null; // permissão pendente: "Ativar notificações" fica
+    }
+    if (permissao === 'granted' &&
+        /Atualizar notificações|Ativar notificações/.test(atual))
+      return '🔊 Ativar alarme e notificações';
+    return null;
+  }
+
+  function aplicar() {
+    var faixa = document.getElementById('barraAtivacaoAudio');
+    if (faixa && faixa.style.display !== 'none')
+      faixa.style.setProperty('display', 'none', 'important');
+    var btn = document.getElementById('btnWebPush');
+    if (!btn) return;
+    if (ehAndroidNativo()) {
+      document.documentElement.classList.add('pv-android-nativo');
+      if (btn.style.display !== 'none')
+        btn.style.setProperty('display', 'none', 'important');
+      var drawer = document.getElementById('pvDrawerNotif');
+      if (drawer && !drawer.hidden) drawer.hidden = true;
+      return;
+    }
+    var rotulo = rotuloDesejado(btn);
+    if (rotulo && btn.textContent !== rotulo) btn.textContent = rotulo;
+    if (alarmeAtivado) {
+      var titulo = 'Alarme e vibração ativados nesta sessão. Toque para ' +
+        'atualizar as notificações de O.S. nova neste aparelho.';
+      if (btn.title !== titulo) btn.title = titulo;
+    }
+  }
+
+  function ligarBotao() {
+    var btn = document.getElementById('btnWebPush');
+    if (!btn || btn.__pvAlarmeLigado) return;
+    btn.__pvAlarmeLigado = true;
+    /* Capture: desbloqueia o alarme no mesmo gesto, sem impedir o
+       onclick existente (ativarWebPush) de cuidar do push. */
+    btn.addEventListener('click', function () {
+      if (ehAndroidNativo()) return;
+      desbloquearAlarme();
+    }, true);
+    /* O vigia do alerta reescreve o rótulo a cada 1,2s; reaplica o
+       estado do alarme na hora, sem piscar. */
+    try {
+      new MutationObserver(aplicar).observe(btn,
+        { childList: true, characterData: true, subtree: true, attributes: true,
+          attributeFilter: ['style', 'disabled'] });
+    } catch (e) {}
+  }
+
+  ligarBotao();
+  aplicar();
+  /* Capacitor/perfil podem aparecer depois: reavalia sem custo. */
+  window.setInterval(function () { ligarBotao(); aplicar(); }, 900);
+})();
+</script>
 </body>
 </html>
