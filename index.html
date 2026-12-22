@@ -35665,11 +35665,9 @@ do Fechamento e se a janela cruzar a guarda desktop. */
   flex:0 0 auto;width:9px;height:9px;margin-top:5px;border-radius:50%;
   background:#9db4c1;
 }
-#pvFotoViewer .pv-viewer-atividade.pv-atv-servico .pv-viewer-atividade-linha i{
+#pvFotoViewer .pv-viewer-atividade.pv-atv-servico .pv-viewer-atividade-linha i,
+#pvFotoViewer .pv-viewer-atividade.pv-atv-disponivel .pv-viewer-atividade-linha i{
   background:#1fa37a;box-shadow:0 0 0 3px rgba(52,211,153,.18);
-}
-#pvFotoViewer .pv-viewer-atividade.pv-atv-pausada .pv-viewer-atividade-linha i{
-  background:#e8a91c;box-shadow:0 0 0 3px rgba(232,169,28,.18);
 }
 #pvFotoViewer .pv-viewer-atividade-principal{
   font-size:14.5px;line-height:1.45;font-weight:600;color:#14313f;
@@ -35724,7 +35722,7 @@ body.pv-dark #pvFotoViewer .pv-viewer-atividade-meta{color:#b9cdd6}
     return Number.isFinite(ts) ? ts : 0;
   }
 
-  function atividadeDe(nome) {
+  function atividadeDe(nome, statusTexto, statusClasse) {
     var lista = [];
     try {
       if (typeof chamados !== 'undefined' && Array.isArray(chamados)) lista = chamados;
@@ -35740,9 +35738,25 @@ body.pv-dark #pvFotoViewer .pv-viewer-atividade-meta{color:#b9cdd6}
     }
     var emAtendimento = maisRecente('Em Atendimento');
     var pausadas = maisRecente('Pausada');
-    var os = emAtendimento[0] || pausadas[0] || null;
+    /* Pausada (mesmo antiga) nao e atividade atual: quem esta online
+       e disponivel nao esta em manutencao. Pausadas entram so como
+       contagem secundaria discreta. */
+    var notaPausadas = pausadas.length
+      ? pausadas.length + (pausadas.length === 1
+          ? ' O.S. pausada aguardando retomada'
+          : ' O.S. pausadas aguardando retomada')
+      : '';
+    var os = emAtendimento[0] || null;
     if (!os) {
-      return { classe: 'pv-atv-sem', principal: 'Nenhuma O.S. em execução', meta: '' };
+      var disponivel = /online|dispon/i.test(String(statusTexto || '')) ||
+        /online/i.test(String(statusClasse || ''));
+      return {
+        classe: disponivel ? 'pv-atv-disponivel' : 'pv-atv-sem',
+        principal: disponivel
+          ? 'Disponível para receber O.S.'
+          : 'Nenhuma O.S. em execução',
+        meta: notaPausadas
+      };
     }
     var maquina = String(os.maquina || '').trim() || 'Máquina não informada';
     var setor = String(os.setor || '').trim();
@@ -35751,20 +35765,14 @@ body.pv-dark #pvFotoViewer .pv-viewer-atividade-meta{color:#b9cdd6}
       : '');
     var problema = resumir(os.problema || os.descricao || os.defeito || '', 90);
     var meta = [numeroOS(os), problema].filter(Boolean).join(' • ');
-    if (emAtendimento.length) {
-      if (emAtendimento.length > 1) {
-        meta += (meta ? ' • ' : '') + 'e mais ' +
-          (emAtendimento.length - 1) + ' O.S. em atendimento';
-      }
-      return {
-        classe: 'pv-atv-servico',
-        principal: 'Em manutenção • ' + local,
-        meta: meta
-      };
+    if (emAtendimento.length > 1) {
+      meta += (meta ? ' • ' : '') + 'e mais ' +
+        (emAtendimento.length - 1) + ' O.S. em atendimento';
     }
+    if (notaPausadas) meta += (meta ? ' • ' : '') + notaPausadas;
     return {
-      classe: 'pv-atv-pausada',
-      principal: 'O.S. pausada • ' + local,
+      classe: 'pv-atv-servico',
+      principal: 'Em manutenção • ' + local,
       meta: meta
     };
   }
@@ -35774,7 +35782,12 @@ body.pv-dark #pvFotoViewer .pv-viewer-atividade-meta{color:#b9cdd6}
     if (!viewer || viewer.hidden) return;
     var nomeEl = document.getElementById('pvViewerNome');
     if (!nomeEl) return;
-    var atividade = atividadeDe(nomeEl.textContent);
+    var statusEl = document.getElementById('pvViewerStatus');
+    var atividade = atividadeDe(
+      nomeEl.textContent,
+      statusEl ? statusEl.textContent : '',
+      statusEl ? statusEl.className : ''
+    );
     var secao = document.getElementById('pvViewerAtividade');
     if (!secao) {
       secao = document.createElement('section');
@@ -35930,5 +35943,167 @@ body.pv-dark.pv-logado .user-bar #btnWebPush:disabled{
   body.pv-logado .user-bar button[onclick*="sair"]{padding:7px 9px!important}
 }
 </style>
+<style id="pv-etapa-menu-pontinhos-v5">
+/* Etapa menu de tres pontinhos v5 (centralizado): o painel abre
+   no centro da tela, inteiro e acima de tudo, celular e desktop.
+   Antes de virar portal ele fica invisivel -- a posicao final e
+   calculada antes de mostrar, entao nao abre em cima e cai pra
+   baixo (o salto/bugada no computador). No escuro, sem marrom:
+   painel petroleo, acoes neutras petroleo, principal no degrade
+   oficial e excluir em vermelho suave translucido. */
+details.os-actions-menu[open]>.os-actions-menu-panel:not(.pv-menu-portal),
+details.almox-more-menu[open]>.almox-more-menu-pop:not(.pv-menu-portal){
+  visibility:hidden!important;
+}
+.os-actions-menu-panel.pv-menu-portal,
+.almox-more-menu-pop.pv-menu-portal{
+  position:fixed!important;
+  z-index:100000!important;
+  box-sizing:border-box!important;
+  display:grid!important;
+  gap:6px!important;
+  padding:10px!important;
+  border:1px solid var(--r4-line,#dce5eb)!important;
+  border-radius:16px!important;
+  background:var(--r4-card,#fff)!important;
+  box-shadow:0 18px 44px rgba(11,46,58,.35)!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  visibility:visible!important;
+}
+.os-actions-menu-panel.pv-menu-portal .btn-action,
+.almox-more-menu-pop.pv-menu-portal button{
+  white-space:normal!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
+  min-height:46px!important;
+  border-radius:12px!important;
+}
+/* Tema escuro: nada de marrom/abacate no menu. */
+body.pv-dark .os-actions-menu-panel.pv-menu-portal,
+body.pv-dark .almox-more-menu-pop.pv-menu-portal{
+  background:#15495f!important;
+  border-color:#42788f!important;
+  box-shadow:0 18px 44px rgba(0,0,0,.5)!important;
+}
+body.pv-dark .pv-menu-portal .btn-action,
+body.pv-dark .pv-menu-portal button{
+  background:#1d5870!important;
+  border:1px solid #42788f!important;
+  color:#eaf5f8!important;
+}
+body.pv-dark .pv-menu-portal .os-action-primary,
+body.pv-dark .pv-menu-portal .btn-assumir,
+body.pv-dark .pv-menu-portal .btn-concluir{
+  background:linear-gradient(112deg,#102f45,#17485e 58%,#22666a)!important;
+  border-color:#2c6a74!important;
+  color:#fff!important;
+}
+body.pv-dark .pv-menu-portal .btn-excluir{
+  background:rgba(220,80,80,.16)!important;
+  border-color:rgba(240,120,120,.45)!important;
+  color:#ffb4b4!important;
+}
+</style>
+<script id="pv-etapa-menu-pontinhos-v5-js">
+/* Menu de tres pontinhos v5: abre centralizado na tela, inteiro,
+   sem salto -- o painel fica invisivel no card, a posicao final
+   (centro) e calculada com ele ainda escondido e so entao ele
+   aparece, ja no lugar. Apertar outro fecha o anterior; tocar
+   fora ou Esc fecha. Centralizado, rolar nao move nem fecha. */
+(function () {
+  'use strict';
+  var SELETOR = 'details.os-actions-menu, details.almox-more-menu';
+  var ABERTOS = 'details.os-actions-menu[open], details.almox-more-menu[open]';
+  function menusAbertos() {
+    return Array.prototype.slice.call(document.querySelectorAll(ABERTOS));
+  }
+  function painelDe(menu) {
+    return menu._pvPainel ||
+      menu.querySelector('.os-actions-menu-panel, .almox-more-menu-pop');
+  }
+  function devolver(menu) {
+    var painel = menu._pvPainel;
+    if (!painel) return;
+    painel.classList.remove('pv-menu-portal');
+    painel.style.cssText = menu._pvEstiloOriginal || '';
+    if (menu._pvPai) {
+      if (menu._pvIrmao && menu._pvIrmao.parentNode === menu._pvPai) {
+        menu._pvPai.insertBefore(painel, menu._pvIrmao);
+      } else {
+        menu._pvPai.appendChild(painel);
+      }
+    }
+    menu._pvPainel = null;
+    menu._pvPai = null;
+    menu._pvIrmao = null;
+  }
+  function fechar(menu) {
+    if (!menu) return;
+    if (menu.open) menu.open = false;
+    devolver(menu);
+  }
+  function posicionar(menu) {
+    var painel = painelDe(menu);
+    if (!painel || !menu.open) return;
+    if (!menu._pvPainel) {
+      menu._pvPainel = painel;
+      menu._pvPai = painel.parentNode;
+      menu._pvIrmao = painel.nextSibling;
+      menu._pvEstiloOriginal = painel.style.cssText || '';
+    }
+    var larguraTela = window.innerWidth ||
+      document.documentElement.clientWidth || 360;
+    var alturaTela = window.innerHeight ||
+      document.documentElement.clientHeight || 640;
+    var margemBaixo = larguraTela < 900 ? 96 : 16;
+    var largura = Math.min(320, larguraTela - 32);
+    /* Escondido enquanto mede e posiciona: sem salto. */
+    painel.style.visibility = 'hidden';
+    if (painel.parentNode !== document.body) {
+      document.body.appendChild(painel);
+    }
+    painel.classList.add('pv-menu-portal');
+    painel.style.width = largura + 'px';
+    painel.style.maxHeight = 'none';
+    var alturaPainel = painel.scrollHeight || painel.offsetHeight || 210;
+    var alturaFinal = Math.min(alturaPainel, alturaTela - margemBaixo - 16);
+    /* Centro da area visivel (desconta a barra inferior no celular). */
+    var esquerda = Math.round((larguraTela - largura) / 2);
+    var topo = Math.round(Math.max(8,
+      (alturaTela - margemBaixo - alturaFinal) / 2));
+    painel.style.left = esquerda + 'px';
+    painel.style.top = topo + 'px';
+    painel.style.right = 'auto';
+    painel.style.bottom = 'auto';
+    painel.style.maxHeight = alturaFinal + 'px';
+    painel.style.visibility = '';
+  }
+  document.addEventListener('toggle', function (ev) {
+    var menu = ev.target;
+    if (!menu || !menu.matches || !menu.matches(SELETOR)) return;
+    if (!menu.open) { devolver(menu); return; }
+    menusAbertos().forEach(function (outro) {
+      if (outro !== menu) fechar(outro);
+    });
+    posicionar(menu);
+  }, true);
+  window.addEventListener('resize', function () {
+    menusAbertos().forEach(posicionar);
+  }, { passive: true });
+  document.addEventListener('pointerdown', function (ev) {
+    menusAbertos().forEach(function (menu) {
+      var painel = painelDe(menu);
+      if (!menu.contains(ev.target) &&
+          !(painel && painel.contains(ev.target))) {
+        fechar(menu);
+      }
+    });
+  }, true);
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') menusAbertos().forEach(fechar);
+  }, true);
+})();
+</script>
 </body>
 </html>
