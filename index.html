@@ -9180,7 +9180,11 @@ function alertarNovaOSRealtime(os){
   if(idsOSAlertadas.has(String(os.id)))return;
   idsOSAlertadas.add(String(os.id));
   if(idsOSAlertadas.size>100)idsOSAlertadas.delete(idsOSAlertadas.values().next().value);
-  if(PERFIL&&PERFIL.perfil!=='operador')exibirBannerAlerta(os);
+  const statusOS=String(os.status||'Aberta').trim().toLowerCase();
+  const responsavelOS=String(os.tecnico||'').trim().toLowerCase();
+  const semResponsavel=!responsavelOS||['null','-','sem técnico','sem tecnico','não atribuído','nao atribuido','aguardando','aguardando técnico','aguardando tecnico','nenhum','nenhum técnico','nenhum tecnico'].includes(responsavelOS);
+  const propriaOS=!!(PERFIL&&os.aberto_por&&String(os.aberto_por).trim().toLowerCase()===String(PERFIL.nome||'').trim().toLowerCase());
+  if(PERFIL&&PERFIL.perfil!=='operador'&&statusOS==='aberta'&&semResponsavel&&!propriaOS)exibirBannerAlerta(os);
 }
 function agendarReconexaoTempoReal(){
   if(timerReconexaoOS)return;
@@ -13791,12 +13795,10 @@ async function iniciarPush(){
         if(audio){audio.pause();audio.currentTime=0;audio.loop=false;audio.play().catch(()=>{});audio.onended=()=>{audio.loop=true}}
         if('vibrate' in navigator){try{navigator.vibrate([500,250,500])}catch(e){}}
       }else if(dados.os_id||dados.osId){
-        const numero=dados.numero||dados.os_id||dados.osId;
-        const maquina=dados.maquina||'Máquina não informada';
-        mostrarToastOS('🚨 Nova O.S. '+numero+' • '+maquina);
-        const audio=document.getElementById('audioSirene');
-        if(audio){audio.pause();audio.currentTime=0;audio.loop=false;audio.play().catch(()=>{})}
-        if('vibrate' in navigator){try{navigator.vibrate([500,250,500])}catch(e){}}
+        // Sem toast/som duplicados: com o app aberto quem alerta e a
+        // tela de aceitar/silenciar (realtime); fechado/bloqueado, a
+        // tela nativa do push. O listener do modulo de alerta usa este
+        // evento so pra nao duplicar quando a tela nativa assume.
       }
     });
     PN.addListener('pushNotificationActionPerformed',async e=>{
@@ -31935,13 +31937,18 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
       return !!(cap && typeof cap.getPlatform === 'function' && cap.getPlatform() === 'android');
     } catch (e) { return false; }
   }
-  if (ehAndroidNativo()) return;
+  /* Android nativo com o app ABERTO: o fullScreenIntent pode ser
+     rebaixado para heads-up (aparelho desbloqueado/em uso) e a tela
+     nativa nao abre; quem abre aceitar/silenciar e esta tela web.
+     Com o app fechado/bloqueado o JS nao roda e a tela nativa segue
+     sendo a unica. Duplicacao evitada no tratarNovaOS/push abaixo. */
   window.__erimaxAlertaOSInstalado = true;
 
   var fila = [];            // itens aguardando: {os, demo, origem}
   var atual = null;         // item em tela
   var resolvidas = new Set(); // ids silenciadas/aceitas nesta sessão (não reabre)
   var aceitando = false;
+  var pendentesAndroid = {}; // id -> {os, timer} aguardando a tela nativa
   var suprimirResolucao = false; // desligar alarme sem fechar a tela (aceite/outro assumiu)
   var focoAnterior = null;
 
@@ -31989,7 +31996,9 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
     return nome;
   }
   function elegivel(os) {
-    if (!os || os.id == null || ehAndroidNativo() || !ehTecnicoOuGestor()) return false;
+    if (!os || os.id == null || !ehTecnicoOuGestor()) return false;
+    var recente = listaChamados().find(function (c) { return String(c.id) === String(os.id); });
+    if (recente) os = Object.assign({}, os, { status: recente.status, tecnico: recente.tecnico });
     if (normalizarTexto(os.status || 'Aberta') !== 'aberta') return false;
     if (ehPropriaOS(os)) return false;
     var p = perfilAtual();
@@ -32191,7 +32200,7 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
 
   function enfileirar(os, opcoes) {
     opcoes = opcoes || {};
-    if (!os || os.id == null || ehAndroidNativo()) return false;
+    if (!os || os.id == null) return false;
     var id = String(os.id);
     if (atual && String(atual.os.id) === id) { renderizar(); return true; }
     if (fila.some(function (item) { return String(item.os.id) === id; })) return true;
@@ -32319,7 +32328,10 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
      NÃO marca como vista antes de saber o perfil: INSERT que chega
      durante o login é retomado pela varredura de recentes/polling. --- */
   function tratarNovaOS(os, origem) {
-    if (!os || os.id == null || ehAndroidNativo()) return false;
+    if (!os || os.id == null) return false;
+    // Android: recentes ao logar nao reabrem (push nativo ja alertou com
+    // o app fechado; silenciar la nao pode ressuscitar a tela aqui).
+    if (ehAndroidNativo() && origem === 'login') return false;
     if (!ehTecnicoOuGestor()) return false; // sem perfil/operador: não consome
     var id = String(os.id);
     // Baseline só avança no polling, depois de processar tudo que voltou:
@@ -32336,6 +32348,22 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
     vistos.add(id);
     if (vistos.size > 300) vistos.delete(vistos.values().next().value);
     if (elegivel(os)) {
+      if (ehAndroidNativo() && origem !== 'notificacao') {
+        // Carencia: se a tela nativa abrir por cima, o documento fica
+        // hidden e o listener de push cancela esta abertura. Com o app
+        // aberto e so heads-up, a tela web de aceitar/silenciar abre.
+        if (!pendentesAndroid[id]) {
+          pendentesAndroid[id] = { os: os, timer: setTimeout(function () {
+            var pendente = pendentesAndroid[id];
+            if (!pendente) return;
+            pendente.timer = null;
+            if (document.visibilityState === 'hidden') return; // flush ao voltar
+            delete pendentesAndroid[id];
+            if (elegivel(pendente.os)) enfileirar(pendente.os, { origem: origem || 'realtime' });
+          }, 3500) };
+        }
+        return true;
+      }
       enfileirar(os, { origem: origem || 'realtime' });
       // Página em segundo plano/tela bloqueada: a tela abre ao voltar, e
       // a notificação do sistema avisa na barra de status com som e
@@ -32343,13 +32371,9 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
       if (document.visibilityState === 'hidden') mostrarNotificacaoSistema(os);
       return true;
     }
-    // Responsável já definido: sem tela cheia nem banner
-    // vermelho; aviso discreto com o alarme devido, se a tela não estiver
-    // aberta (com ela aberta, o alarme já está tocando e o selo registra).
-    if (origem !== 'login' && !atual) {
-      mostrarDiscreto(os);
-      if (typeof dispararSireneEVibracao === 'function') dispararSireneEVibracao();
-    }
+    // Responsavel ja definido (ou finalizada/cancelada): nenhum alerta,
+    // nem tela, nem aviso discreto, nem som. So O.S. nova aberta e sem
+    // responsavel alerta.
     return false;
   }
 
@@ -32529,7 +32553,45 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
     }
   }
 
+  var listenerPushNativoInstalado = false;
+  function instalarListenerPushNativo() {
+    if (listenerPushNativoInstalado || !ehAndroidNativo()) return;
+    var PN = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.PushNotifications;
+    if (!PN || typeof PN.addListener !== 'function') return;
+    listenerPushNativoInstalado = true;
+    PN.addListener('pushNotificationReceived', function (e) {
+      var dados = (e && (e.data || (e.notification && e.notification.data))) || {};
+      var id = dados.os_id || dados.osId;
+      if (!id) return;
+      id = String(id);
+      // App aberto e visivel: a tela web e o aceitar/silenciar (o nativo
+      // virou heads-up); nao cancela. Oculto/bloqueado: a tela nativa
+      // assumiu, cancela a abertura web pra nao duplicar.
+      if (document.visibilityState !== 'hidden') return;
+      var pendente = pendentesAndroid[id];
+      if (pendente) { if (pendente.timer) clearTimeout(pendente.timer); delete pendentesAndroid[id]; }
+      resolvidas.add(id);
+      if (atual && String(atual.os.id) === id) {
+        suprimirResolucao = true;
+        if (typeof desligarAlarme === 'function') desligarAlarme();
+        suprimirResolucao = false;
+        resolverAtual();
+      }
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') return;
+      Object.keys(pendentesAndroid).forEach(function (id) {
+        var pendente = pendentesAndroid[id];
+        if (!pendente || pendente.timer) return;
+        delete pendentesAndroid[id];
+        if (!resolvidas.has(id) && elegivel(pendente.os))
+          enfileirar(pendente.os, { origem: 'realtime' });
+      });
+    });
+  }
+
   function instalarIntegracoes() {
+    instalarListenerPushNativo();
   if (!integracoes.ativar && typeof ativarWebPush === 'function') {
     integracoes.ativar = true;
     var ativarOriginal = ativarWebPush;
