@@ -290,7 +290,110 @@ footer.small{text-align:center;padding:16px;font-size:11px;color:var(--faint)}
  #p-reuniao textarea{border:1px solid #cfdde3!important;background:#fff!important;color:#132f3d!important}
  footer.small{color:#8aa3ae!important}
 }
-</style></head><body>
+</style><style id="pv-fechamento-tema">
+/* Tema escuro do Fechamento (desktop): o iframe e um documento data:
+   de origem opaca, entao o tema nao entra por injecao do pai — entra
+   por postMessage (script abaixo) e liga a classe no <html> daqui.
+   Sem a classe, o claro original fica identico (celular intacto).
+   Impressao/PDF sempre claros, no fim deste bloco. */
+html.pv-fech-escuro{color-scheme:dark;color:#eaf5f8;background:#0e3648;--line:#3d7188;--muted:#b9cdd6;--faint:#9db4c0;--petrol:#8fd0e0;--deep:#eaf5f8;--teal:#3fae9d;--card:#15495f;--inner:#1d5870;--shadow:0 1px 2px rgba(0,0,0,.25),0 10px 26px rgba(0,0,0,.28)}
+html.pv-fech-escuro body{background:#0e3648!important;color:#eaf5f8!important}
+html.pv-fech-escuro ::selection{background:rgba(111,195,216,.28)}
+html.pv-fech-escuro .hero{background:linear-gradient(112deg,#102f45 0%,#17485e 58%,#22666a 100%)!important;border-color:rgba(255,255,255,.14)!important;color:#fff!important}
+html.pv-fech-escuro .hero small{color:#b7d6de!important}
+html.pv-fech-escuro .hero h1{color:#fff!important;font-weight:650!important}
+html.pv-fech-escuro .hero p{color:rgba(255,255,255,.88)!important}
+html.pv-fech-escuro .pane>h2{background:linear-gradient(112deg,#102f45 0%,#17485e 58%,#22666a 100%)!important;color:#fff!important;font-weight:650!important;padding:12px 14px!important;border-radius:12px!important;margin:14px 0 10px!important}
+html.pv-fech-escuro .panel,html.pv-fech-escuro .kpi,html.pv-fech-escuro .pane .kpi,html.pv-fech-escuro .sector-group,html.pv-fech-escuro .pane details:not(.sector-group){background:#15495f!important;border-color:#3d7188!important;color:#eaf5f8!important;box-shadow:var(--shadow)!important}
+html.pv-fech-escuro h2,html.pv-fech-escuro h3,html.pv-fech-escuro h4,html.pv-fech-escuro .kpi strong,html.pv-fech-escuro .sector-overview b,html.pv-fech-escuro .sector-kpis b,html.pv-fech-escuro .sector-summary-main b,html.pv-fech-escuro .machine-row-head b{color:#eaf5f8!important}
+html.pv-fech-escuro .pane .panel>h3,html.pv-fech-escuro .pane .two>.panel>h3{border-bottom-color:#315a6d!important}
+html.pv-fech-escuro .small,html.pv-fech-escuro .kpi span,html.pv-fech-escuro .kpi small,html.pv-fech-escuro p,html.pv-fech-escuro small,html.pv-fech-escuro .sector-summary-main span,html.pv-fech-escuro .sector-summary-time span,html.pv-fech-escuro .sector-subline,html.pv-fech-escuro .machine-extra,html.pv-fech-escuro .pareto-head span,html.pv-fech-escuro #msg{color:#b9cdd6!important}
+html.pv-fech-escuro .note{background:#15495f!important;border-color:#3d7188!important;border-left:3px solid #e8a91c!important;color:#d7e7ed!important}
+html.pv-fech-escuro .note b{color:#fff!important}
+html.pv-fech-escuro label,html.pv-fech-escuro .field label{color:#c9dae2!important}
+html.pv-fech-escuro .field input,html.pv-fech-escuro .field select,html.pv-fech-escuro select,html.pv-fech-escuro input,html.pv-fech-escuro textarea{background:#114153!important;border-color:#42707f!important;color:#eaf5f8!important}
+html.pv-fech-escuro input:focus,html.pv-fech-escuro select:focus,html.pv-fech-escuro textarea:focus{border-color:#3fae9d!important;box-shadow:0 0 0 3px rgba(63,174,157,.22)!important}
+html.pv-fech-escuro ::placeholder{color:#8fa9b6!important;opacity:1}
+html.pv-fech-escuro .btn{background:linear-gradient(112deg,#102f45 0%,#17485e 58%,#22666a 100%)!important;border-color:rgba(255,255,255,.16)!important;color:#fff!important;box-shadow:0 4px 12px rgba(0,0,0,.3)!important}
+html.pv-fech-escuro .btn.alt{background:#25647a!important;border-color:#3d7188!important;color:#d7e7ed!important}
+@media(hover:hover){html.pv-fech-escuro .btn:hover{filter:brightness(1.12)}html.pv-fech-escuro .btn.alt:hover{background:#296d84!important;border-color:#42788f!important}}
+html.pv-fech-escuro .tabs{background:rgba(14,54,72,.94)!important}
+html.pv-fech-escuro .tab{background:#1d5870!important;color:#d7e7ed!important;border-color:#3d7188!important}
+html.pv-fech-escuro .tab.active{background:linear-gradient(112deg,#102f45 0%,#17485e 58%,#22666a 100%)!important;border-color:rgba(255,255,255,.16)!important;color:#fff!important;box-shadow:0 6px 16px rgba(0,0,0,.35)!important}
+@media(hover:hover){html.pv-fech-escuro .tab:not(.active):hover{background:#25647a!important;border-color:#42788f!important}}
+html.pv-fech-escuro th,html.pv-fech-escuro .pane th{background:transparent!important;color:#9db4c0!important;border-bottom-color:#3d7188!important}
+html.pv-fech-escuro td,html.pv-fech-escuro .pane td{border-bottom-color:#315a6d!important;color:#d7e7ed!important}
+html.pv-fech-escuro td small{color:#9db4c0!important}
+html.pv-fech-escuro td:before{color:#7e99a5!important}
+html.pv-fech-escuro tr{border-bottom-color:#315a6d!important}
+@media(hover:hover){html.pv-fech-escuro .pane tbody tr:hover td{background:#1d5870!important}}
+html.pv-fech-escuro .bar-head span,html.pv-fech-escuro .pareto-head b{color:#d7e7ed!important}
+html.pv-fech-escuro .bar-head b{color:#eaf5f8!important}
+html.pv-fech-escuro .barbg,html.pv-fech-escuro .fx-prop,html.pv-fech-escuro .sector-meter{background:#25647a!important}
+html.pv-fech-escuro .bar,html.pv-fech-escuro .fx-prop i,html.pv-fech-escuro .sector-meter i{background:#3fae9d!important}
+html.pv-fech-escuro .barrow,html.pv-fech-escuro .pareto-row,html.pv-fech-escuro .machine-row,html.pv-fech-escuro .machine-list-title,html.pv-fech-escuro #p-reuniao #conclusoes li{border-bottom-color:#315a6d!important}
+html.pv-fech-escuro .sector-overview>div,html.pv-fech-escuro .sector-kpis>div{background:#1d5870!important;border-color:#3d7188!important;color:#d7e7ed!important}
+html.pv-fech-escuro .sector-group>summary,html.pv-fech-escuro .pane details:not(.sector-group)>summary{background:#1d5870!important;color:#eaf5f8!important}
+html.pv-fech-escuro .sector-content{border-top-color:#315a6d!important}
+html.pv-fech-escuro .sector-summary-time strong,html.pv-fech-escuro .machine-row-time strong{color:#8fd0e0!important}
+html.pv-fech-escuro .sector-chevron,html.pv-fech-escuro .pane details:not(.sector-group)>summary:after{color:#9db4c0!important}
+html.pv-fech-escuro .machine-list-title span{background:#1d5870!important;color:#8fd0e0!important}
+html.pv-fech-escuro .machine-facts span{background:#1d5870!important;color:#c9dae2!important}
+html.pv-fech-escuro .machine-extra b{color:#d7e7ed!important}
+html.pv-fech-escuro .empty{border-color:#3d7188!important;color:#b9cdd6!important;background:#134458!important}
+html.pv-fech-escuro .var-up{background:rgba(63,174,157,.16)!important;color:#7fd6a8!important}
+html.pv-fech-escuro .var-down{background:rgba(240,168,162,.14)!important;color:#f0a8a2!important}
+html.pv-fech-escuro .var-flat{background:#25647a!important;color:#b9cdd6!important}
+html.pv-fech-escuro #p-reuniao #conclusoes{color:#d7e7ed!important}
+html.pv-fech-escuro a{color:#8fd0e0!important}
+html.pv-fech-escuro footer.small{color:#7e99a5!important}
+html.pv-fech-escuro button:disabled{opacity:.55!important}
+@media print{
+html.pv-fech-escuro{color-scheme:light;color:#132f3d!important;background:#fff!important}
+html.pv-fech-escuro body{background:#fff!important;color:#132f3d!important}
+html.pv-fech-escuro .hero{background:linear-gradient(112deg,#102f45 0%,#17485e 58%,#22666a 100%)!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html.pv-fech-escuro .hero h1{color:#fff!important}
+html.pv-fech-escuro .hero p{color:rgba(255,255,255,.88)!important}
+html.pv-fech-escuro .pane>h2{background:#fff!important;color:#0b2e3a!important;padding:0!important;border-radius:0!important}
+html.pv-fech-escuro .panel,html.pv-fech-escuro .kpi,html.pv-fech-escuro .pane .kpi,html.pv-fech-escuro .sector-group,html.pv-fech-escuro .pane details:not(.sector-group),html.pv-fech-escuro .sector-overview>div,html.pv-fech-escuro .sector-kpis>div{background:#fff!important;border-color:#cfdde3!important;color:#132f3d!important;box-shadow:none!important}
+html.pv-fech-escuro .sector-group>summary,html.pv-fech-escuro .pane details:not(.sector-group)>summary{background:#f5f9fa!important;color:#21485d!important}
+html.pv-fech-escuro h2,html.pv-fech-escuro h3,html.pv-fech-escuro .kpi strong,html.pv-fech-escuro .sector-overview b,html.pv-fech-escuro .sector-kpis b,html.pv-fech-escuro .sector-summary-main b,html.pv-fech-escuro .machine-row-head b{color:#0b2e3a!important}
+html.pv-fech-escuro .small,html.pv-fech-escuro .kpi span,html.pv-fech-escuro .kpi small,html.pv-fech-escuro p,html.pv-fech-escuro small{color:#5a7180!important}
+html.pv-fech-escuro .note{background:#f7fafb!important;border-color:#cfdde3!important;color:#435c69!important}
+html.pv-fech-escuro .note b{color:#0b2e3a!important}
+html.pv-fech-escuro th,html.pv-fech-escuro .pane th{background:#f2f6f8!important;color:#5a7180!important;border-bottom-color:#cfdde3!important}
+html.pv-fech-escuro td,html.pv-fech-escuro .pane td{color:#2c4756!important;border-bottom-color:#e1eaee!important}
+html.pv-fech-escuro .barbg,html.pv-fech-escuro .fx-prop,html.pv-fech-escuro .sector-meter{background:#e8eff2!important}
+html.pv-fech-escuro .machine-facts span{background:#f1f5f6!important;color:#526c78!important}
+html.pv-fech-escuro .var-up{background:#e7f4ec!important;color:#1d7a4a!important}
+html.pv-fech-escuro .var-down{background:#fdeeee!important;color:#b3403a!important}
+html.pv-fech-escuro .var-flat{background:#eef2f4!important;color:#6b818d!important}
+html.pv-fech-escuro #p-reuniao #conclusoes{color:#2c4756!important}
+html.pv-fech-escuro #p-reuniao textarea{background:#fff!important;border-color:#cfdde3!important;color:#132f3d!important}
+html.pv-fech-escuro footer.small{color:#8aa3ae!important}
+}
+</style>
+<script id="pv-fechamento-tema-js">
+/* Recebe o tema do sistema (pai) por postMessage e pede o tema atual
+   ao abrir. So alterna a classe do tema; nenhum dado e tocado. */
+(function () {
+  var TIPO = 'pv-tema-fechamento';
+  window.addEventListener('message', function (ev) {
+    var d = ev && ev.data;
+    if (d && d.tipo === TIPO) {
+      document.documentElement.classList.toggle('pv-fech-escuro', !!d.escuro);
+    }
+  });
+  function pedir() {
+    try { window.parent.postMessage({ tipo: TIPO + '-pedido' }, '*'); } catch (e) {}
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', pedir);
+  } else pedir();
+  window.addEventListener('load', pedir);
+})();
+</script>
+</head><body>
 <div id="login" class="wrap login hidden"><section class="panel"><h2>Entrar no EriMax</h2><p class="small">Use o mesmo e-mail e senha do EriMax. A sessão desta prévia é independente e os dados são consultados somente para leitura.</p><label class="small">E-MAIL</label><input id="email" type="email" autocomplete="username"><label class="small">SENHA</label><input id="password" type="password" autocomplete="current-password"><button class="btn" style="width:100%" onclick="login()">Entrar e carregar dados</button><p id="loginError" class="small"></p></section></div>
 <main id="app" class="wrap hidden"><header class="hero"><small>ERIMAX • GESTÃO INDUSTRIAL</small><h1>Fechamento completo da produção</h1><p>Fechamento para reunião com O.S. do período, ranking por técnico, setores, máquinas, falhas, reincidências, paradas e histórico detalhado.</p></header>
 <section class="panel"><div class="filters"><div class="field"><label>DATA INICIAL</label><input id="ini" type="date" value="2026-10-26"></div><div class="field"><label>DATA FINAL</label><input id="fim" type="date" value="2026-11-25"></div><div class="field field-wide"><label>LISTA PRINCIPAL</label><select id="base"><option value="abertura">O.S. abertas no período</option><option value="conclusao">O.S. concluídas no período</option></select></div><div class="filter-actions"><button class="btn" onclick="aplicar()">Aplicar período</button><button class="btn alt" onclick="excel()">Exportar Excel</button><button class="btn alt" onclick="exportarPDF()">Gerar PDF</button><button class="btn alt" onclick="logout()">Sair</button></div></div><p id="msg" class="small">Conectando…</p></section>
