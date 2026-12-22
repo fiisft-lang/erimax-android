@@ -10136,6 +10136,8 @@ async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
       }
       if(gestor&&['Aberta','Em Atendimento','Pausada'].includes(status))menu.push('<button type="button" class="btn-action btn-transferir" role="menuitem" onclick="cancelarOS('+id+')">🚫 Cancelar</button>');
       if(gestor&&['Aberta','Em Atendimento','Pausada','Concluída'].includes(status))menu.push('<button type="button" class="btn-action btn-transferir" role="menuitem" onclick="abrirEdicaoCompletaOS('+id+')">✏️ Editar O.S.</button>');
+      if(gestor)menu.push('<button type="button" class="btn-action btn-transferir" role="menuitem" onclick="editarHorarios('+id+')">🕐 Editar horários</button>');
+      if(PERFIL&&['operador','gestor'].includes(PERFIL.perfil)&&['Aberta','Em Atendimento','Pausada','Concluída'].includes(status))menu.push('<button type="button" class="btn-action btn-transferir" role="menuitem" onclick="editarEquipamentoOS('+id+')">🔧 Corrigir equipamento</button>');
       if(gestor)menu.push('<button type="button" class="btn-action btn-excluir" role="menuitem" onclick="excluirOS('+id+')">🗑️ Excluir definitivamente</button>');
       botoes+='<button type="button" class="btn-action btn-historico os-action-history" onclick="abrirDetalheHistoricoPaginado('+id+')">Histórico</button>';
       botoes+='<details class="os-actions-menu"><summary class="os-actions-more" aria-label="Mais opções da ordem de serviço" title="Mais opções" aria-haspopup="menu"><span aria-hidden="true">⋮</span></summary><div class="os-actions-menu-panel" role="menu">'+(menu.length?menu.join(''):'<span class="os-actions-empty">Nenhuma outra ação disponível</span>')+'</div></details>';
@@ -11270,6 +11272,8 @@ async function __renderizarChamadosOriginal(destino='listaOS',apenasAbertas=fals
 
     if(gestor&&['Aberta','Em Atendimento','Pausada'].includes(status))adicionarOpcao('<button type="button" class="btn-action btn-transferir" role="menuitem" onclick="cancelarOS('+id+')">🚫 Cancelar</button>');
     if(gestor&&['Aberta','Em Atendimento','Pausada','Concluída'].includes(status))adicionarOpcao('<button type="button" class="btn-action btn-transferir" role="menuitem" onclick="abrirEdicaoCompletaOS('+id+')">✏️ Editar O.S.</button>');
+    if(gestor)adicionarOpcao('<button type="button" class="btn-action btn-transferir" role="menuitem" onclick="editarHorarios('+id+')">🕐 Editar horários</button>');
+    if(PERFIL&&['operador','gestor'].includes(PERFIL.perfil)&&['Aberta','Em Atendimento','Pausada','Concluída'].includes(status))adicionarOpcao('<button type="button" class="btn-action btn-transferir" role="menuitem" onclick="editarEquipamentoOS('+id+')">🔧 Corrigir equipamento</button>');
     if(gestor)adicionarOpcao('<button type="button" class="btn-action btn-excluir" role="menuitem" onclick="excluirOS('+id+')">🗑️ Excluir definitivamente</button>');
     b+='<button type="button" class="btn-action btn-historico os-action-history" onclick="verHistorico('+id+')">Histórico</button>';
     b+='<details class="os-actions-menu"><summary class="os-actions-more" aria-label="Mais opções da ordem de serviço" title="Mais opções" aria-haspopup="menu"><span aria-hidden="true">⋮</span></summary><div class="os-actions-menu-panel" role="menu">'+(menuAcoes||'<span class="os-actions-empty">Nenhuma outra ação disponível</span>')+'</div></details>';
@@ -17381,7 +17385,7 @@ function renderSolicitacoesAlmox(){
   const sid=JSON.stringify(s.id);
   const menu=gestorAlmox()?'<details class="almox-more-menu"><summary aria-label="Mais opções" title="Mais opções">⋮</summary><div class="almox-more-menu-pop"><button type="button" data-almox-pending-action="edit" data-id="'+htmlAlmox(s.id)+'">Editar</button><button type="button" class="danger" data-almox-pending-action="delete" data-id="'+htmlAlmox(s.id)+'">Excluir</button></div></details>':'';
   const controls=gestorAlmox()
-   ?'<div class="almox-request-controls"><select id="almoxReqMat-list-'+s.id+'"><option value="">Vincular ao material cadastrado...</option>'+opts+'</select>'+(!match?'<button class="almox-register" type="button" data-almox-pending-action="register" data-id="'+htmlAlmox(s.id)+'">Cadastrar material</button>':'')+'<button class="almox-approve" type="button" data-almox-pending-action="approve" data-id="'+htmlAlmox(s.id)+'">Registrar baixa</button></div>'
+   ?'<div class="almox-request-controls"><select id="almoxReqMat-list-'+s.id+'"><option value="">Vincular ao material cadastrado...</option>'+opts+'</select>'+(!match?'<button class="almox-register" type="button" data-almox-pending-action="register" data-id="'+htmlAlmox(s.id)+'">Cadastrar material</button>':'')+'<button class="almox-approve" type="button" data-almox-pending-action="approve" data-id="'+htmlAlmox(s.id)+'">Registrar baixa</button><button class="almox-reject" type="button" data-almox-pending-action="reject" data-id="'+htmlAlmox(s.id)+'">Recusar</button></div>'
    :'<small class="almox-request-readonly">Informação enviada pela manutenção. O gestor fará o cadastro ou a regularização do estoque.</small>';
   return '<article class="almox-request"><div class="almox-request-top"><div><strong>'+htmlAlmox(s.nome_material)+'</strong><span class="'+classe+'">'+status+'</span><small>O.S. #'+s.os_id+' • Quantidade: '+Number(s.quantidade).toLocaleString('pt-BR')+' '+htmlAlmox(s.unidade)+' • '+new Date(s.criado_em).toLocaleString('pt-BR')+'</small>'+(s.observacao?'<small>'+htmlAlmox(s.observacao)+'</small>':'')+'</div>'+menu+'</div>'+controls+'</article>';
  }).join('');
@@ -17778,7 +17782,7 @@ async function aprovarSolicitacaoAlmox(id,materialSelecionado){
   await carregarAlmoxarifado();
  }catch(error){console.error('Erro inesperado ao registrar baixa:',error);alert('Não foi possível registrar a baixa. '+(error?.message||'Verifique a conexão e tente novamente.'))}
 }
-async function recusarSolicitacaoAlmox(id){if(!gestorAlmox())return alert('Acesso exclusivo do Gestor.');const motivo=await erimaxPrompt('Informe o motivo da recusa:');if(motivo===null)return;if(motivo.trim().length<3)return alert('Informe um motivo com pelo menos 3 caracteres.');const {error}=await _supabase.from('almox_solicitacoes').update({status:'recusada',analisado_por:MEU_ID,analisado_em:new Date().toISOString(),justificativa_analise:motivo.trim()}).eq('id',id).eq('status','pendente');if(error){alert('Não foi possível recusar: '+error.message);return}await carregarAlmoxarifado()}
+async function recusarSolicitacaoAlmox(id){if(!gestorAlmox())return alert('Acesso exclusivo do Gestor.');const motivo=await erimaxPrompt('Informe o motivo da recusa:');if(motivo===null)return;if(motivo.trim().length<3)return alert('Informe um motivo com pelo menos 3 caracteres.');const {data,error}=await _supabase.from('almox_solicitacoes').update({status:'recusada',analisado_por:MEU_ID,analisado_em:new Date().toISOString(),justificativa_analise:motivo.trim()}).eq('id',id).in('status',['pendente','estoque_insuficiente','nao_cadastrado']).select('id').maybeSingle();if(error){alert('Não foi possível recusar: '+error.message);return}if(!data)return alert('A recusa não foi confirmada. Atualize o Almoxarifado e tente novamente.');await carregarAlmoxarifado()}
 async function excluirSolicitacaoAlmox(id){
  if(!gestorAlmox())return alert('Acesso exclusivo do Gestor.');
  const s=ALMOX_SOLICITACOES.find(x=>String(x.id)===String(id));
@@ -17805,7 +17809,7 @@ async function excluirSolicitacaoAlmox(id){
     const escolhido=s.material_id||match?.id||'';
     const opts=ALMOX_MATERIAIS.filter(m=>m.ativo!==false).map(m=>'<option value="'+htmlAlmox(m.id)+'" '+(String(escolhido)===String(m.id)?'selected':'')+'>'+htmlAlmox(m.nome)+' ('+Number(m.quantidade_atual||0).toLocaleString('pt-BR')+' '+htmlAlmox(m.unidade||'un')+')</option>').join('');
     const sid=JSON.stringify(s.id);
-    const menu=gestorAlmox()?'<details class="almox-more-menu almox-pending-menu"><summary aria-label="Ações da pendência" title="Ações da pendência">⋮</summary><div class="almox-more-menu-pop almox-pending-menu-pop"><label class="almox-pending-link-label">Vincular material cadastrado<select id="almoxReqMat-kpi-'+htmlAlmox(s.id)+'"><option value="">Selecione um material...</option>'+opts+'</select></label>'+(!match?'<button type="button" class="almox-register" data-almox-pending-action="register" data-id="'+htmlAlmox(s.id)+'">Cadastrar material</button>':'')+'<button type="button" class="almox-approve" data-almox-pending-action="approve" data-id="'+htmlAlmox(s.id)+'">Registrar baixa</button><div class="almox-menu-separator"></div><button type="button" data-almox-pending-action="edit" data-id="'+htmlAlmox(s.id)+'">Editar</button><button type="button" class="danger" data-almox-pending-action="delete" data-id="'+htmlAlmox(s.id)+'">Excluir</button></div></details>':'';
+    const menu=gestorAlmox()?'<details class="almox-more-menu almox-pending-menu"><summary aria-label="Ações da pendência" title="Ações da pendência">⋮</summary><div class="almox-more-menu-pop almox-pending-menu-pop"><label class="almox-pending-link-label">Vincular material cadastrado<select id="almoxReqMat-kpi-'+htmlAlmox(s.id)+'"><option value="">Selecione um material...</option>'+opts+'</select></label>'+(!match?'<button type="button" class="almox-register" data-almox-pending-action="register" data-id="'+htmlAlmox(s.id)+'">Cadastrar material</button>':'')+'<button type="button" class="almox-approve" data-almox-pending-action="approve" data-id="'+htmlAlmox(s.id)+'">Registrar baixa</button><button type="button" class="almox-reject" data-almox-pending-action="reject" data-id="'+htmlAlmox(s.id)+'">Recusar pendência</button><div class="almox-menu-separator"></div><button type="button" data-almox-pending-action="edit" data-id="'+htmlAlmox(s.id)+'">Editar</button><button type="button" class="danger" data-almox-pending-action="delete" data-id="'+htmlAlmox(s.id)+'">Excluir</button></div></details>':'';
     return '<article class="almox-kpi-row almox-kpi-pending-row"><div><strong>'+htmlAlmox(s.nome_material||'Peça não identificada')+'</strong><small>O.S. #'+htmlAlmox(s.os_id)+' • '+htmlAlmox(s.status==='nao_cadastrado'?'Não cadastrada':'Estoque insuficiente')+' • '+new Date(s.criado_em).toLocaleString('pt-BR')+'</small></div><b>'+Number(s.quantidade||0).toLocaleString('pt-BR')+' '+htmlAlmox(s.unidade||'un')+'</b>'+menu+'</article>';
    }).join(''):'<p class="almox-empty">Nenhuma pendência no momento.</p>';
   }else{
@@ -17833,6 +17837,7 @@ async function excluirSolicitacaoAlmox(id){
   const id=btn.dataset.id,action=btn.dataset.almoxPendingAction;
   btn.closest('details')?.removeAttribute('open');
   if(action==='edit')editarSolicitacaoAlmox(id);
+  else if(action==='reject')recusarSolicitacaoAlmox(id);
   else if(action==='delete')excluirSolicitacaoAlmox(id);
   else if(action==='register'){
    prepararCadastroMaterialAlmox(id);
@@ -36268,6 +36273,179 @@ html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.
   color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;
   border:1px solid #42788f!important;opacity:1!important;
 }
+</style>
+<style id="pv-modais-horarios-equipamento">
+/* Editar horarios / Corrigir equipamento: caixa rolavel com rodape de
+   acao sempre visivel (Cancelar/Salvar nao somem da tela). */
+#modalHor>.box,#modalEditarEquipamentoOS>.box{
+  display:flex!important;flex-direction:column!important;
+  max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px)
+    - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;
+  overflow-y:auto!important;-webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain}
+#modalHor>.box>*,#modalEditarEquipamentoOS>.box>*{flex-shrink:0}
+#modalHor>.box>.pv-modal-foot,#modalEditarEquipamentoOS>.box>.pv-modal-foot{
+  position:sticky!important;bottom:0!important;z-index:5}
+</style>
+<script id="pv-menu-fecha-ao-agir">
+/* Menu de tres pontinhos: tocar qualquer acao fecha o menu na hora,
+   antes do modal/tela abrir (o painel portal fica acima de tudo e
+   so sumia depois de rolar). Captura no documento: esconde o painel
+   de imediato e fecha o details; o clique segue pra acao normalmente.
+   Vale O.S. e almoxarifado, celular e desktop, dois temas. */
+(function () {
+  'use strict';
+  document.addEventListener('click', function (ev) {
+    var alvo = ev.target;
+    if (!alvo || !alvo.closest) return;
+    var painel = alvo.closest('.pv-menu-portal');
+    var menu = null;
+    if (!painel) {
+      menu = alvo.closest('details.os-actions-menu, details.almox-more-menu');
+      if (menu) painel = menu.querySelector('.os-actions-menu-panel, .almox-more-menu-pop');
+    }
+    if (!painel) return;
+    if (!alvo.closest('button, a, [role="menuitem"]')) return;
+    if (alvo.closest('summary')) return;
+    painel.style.setProperty('display', 'none', 'important');
+    document.querySelectorAll('details.os-actions-menu[open], details.almox-more-menu[open]')
+      .forEach(function (m) { m.open = false; });
+  }, true);
+})();
+</script>
+<style id="pv-almox-cartoes-grade">
+/* Cartoes do Almoxarifado, sem seta sobre o texto e sem buraco na grade.
+   1) A setinha sai do position:absolute e entra no fluxo do cartao
+      (icone | texto | seta): a coluna de texto termina antes dela por
+      construcao, e palavra longa quebra em vez de transbordar por baixo
+      da seta (era o caso de "Movimentacoes"). Sem a reserva de 36px.
+   2) Cada grupo tem 3 cartoes: no desktop sao 3 colunas numa linha so;
+      ate 900px sao 2 colunas e o terceiro cartao (Movimentacoes e
+      Pesquisa avancada) ocupa a largura toda da linha dele, sem sobrar
+      espaco vazio ao lado. Alturas iguais dentro de cada linha.
+   Celular e desktop, dois temas. */
+#tab-almoxarifado .almox-hub-group{align-items:stretch}
+#tab-almoxarifado .almox-hub-card{gap:10px}
+#tab-almoxarifado .almox-hub-card .almox-hub-arrow{position:static!important;
+  flex:0 0 26px;width:26px;height:26px;align-self:flex-start;margin-top:2px}
+#tab-almoxarifado .almox-hub-copy{min-width:0}
+#tab-almoxarifado .almox-hub-copy>strong,
+#tab-almoxarifado .almox-hub-copy>small{max-width:none;overflow-wrap:break-word}
+@media(max-width:900px){
+  #tab-almoxarifado .almox-hub-group>.almox-hub-card:last-child{grid-column:1/-1}
+}
+</style>
+<style id="pv-almox-marrom-selos">
+/* Almoxarifado, tema escuro sem marrom/abacate: as variaveis ambar e
+   laranja do escuro (#3d2f14/#3a2812) viram ambar translucido sobre
+   petroleo, texto ambar claro legivel -- mesmo padrao do selo de
+   O.S. pausada. Vale pra selos, icone de Pendencias, estoque baixo,
+   pendencias antigas, reposicao, historico e KPIs. Claro intacto. */
+body.pv-dark #tab-almoxarifado{
+  --r5-amber-bg:rgba(245,176,65,.13);--r5-amber-line:rgba(245,176,65,.36);
+  --r5-amber-ink:#f6cf8e;
+  --r5-orange-bg:rgba(245,176,65,.13);--r5-orange-line:rgba(245,176,65,.36);
+  --r5-orange-ink:#f6cf8e}
+body.pv-dark #tab-almoxarifado .almox-trace-source{
+  background:rgba(245,176,65,.13);color:#f6cf8e}
+/* Cartoes: titulo nunca quebra no meio da palavra; selo em uma linha
+   so, com altura automatica (a altura fixa cortava o texto em duas
+   linhas e vazava pra fora do cartao); o cartao cresce com o
+   conteudo e a linha da grade alinha pelo cartao mais alto. */
+#tab-almoxarifado .almox-hub-group{align-items:stretch}
+#tab-almoxarifado .almox-hub-card{height:auto;align-self:stretch}
+#tab-almoxarifado .almox-hub-copy>strong{
+  overflow-wrap:normal;word-break:normal;hyphens:none}
+#tab-almoxarifado .almox-hub-meta{flex-wrap:wrap}
+#tab-almoxarifado .almox-hub-count{
+  height:auto!important;min-height:22px;white-space:nowrap;line-height:1.2}
+@media(max-width:900px){
+  /* Coluna de texto mais larga e titulo/selo um passo menores:
+     "Pendencias" e "25 pendentes" cabem inteiros no cartao. */
+  #tab-almoxarifado .almox-hub-card{gap:8px;padding:12px 11px!important}
+  #tab-almoxarifado .almox-hub-icon{width:34px;height:34px;flex-basis:34px}
+  #tab-almoxarifado .almox-hub-card .almox-hub-arrow{flex-basis:22px;width:22px;height:22px}
+  #tab-almoxarifado .almox-hub-copy>strong{font-size:.84rem!important}
+  #tab-almoxarifado .almox-hub-count{padding:3px 7px;font-size:.62rem!important}
+}
+</style>
+<style id="pv-almox-botoes-claros">
+/* Almoxarifado: hero e cabecalho das subpaginas (Estoque completo,
+   Pendencias, Movimentacoes, Retirada avulsa, Cadastro de materiais,
+   Pesquisa avancada) no degrade oficial azul petroleo -> verde
+   #102f45 -> #17485e -> #22666a, dois temas, celular e desktop.
+   Sem o verde dominante das regras antigas e sem filete verde embaixo.
+   Titulo branco, subtitulo quebra dentro do cabecalho, sem cortar. */
+#tab-almoxarifado .almox-hero,
+#tab-almoxarifado .almox-page-head,
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-almoxarifado .almox-hero,
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-almoxarifado .almox-page-head{
+  background-color:#17485e!important;
+  background-image:linear-gradient(112deg,#102f45 0%,#17485e 58%,#22666a 100%)!important;
+  border-bottom:0!important;color:#fff!important}
+#tab-almoxarifado .almox-page-head-copy{flex:1 1 auto;min-width:0}
+#tab-almoxarifado .almox-page-head-copy strong{color:#fff!important;
+  white-space:normal;overflow-wrap:break-word}
+#tab-almoxarifado .almox-page-head-copy small{
+  color:rgba(255,255,255,.86)!important;
+  white-space:normal;overflow-wrap:break-word}
+#tab-almoxarifado .almox-hero h2{color:#fff!important}
+#tab-almoxarifado .almox-hero p{color:rgba(255,255,255,.86)!important}
+#tab-almoxarifado .almox-page-back{
+  background:rgba(255,255,255,.14)!important;
+  border:1px solid rgba(255,255,255,.32)!important;color:#fff!important}
+/* Tema escuro: botoes, selos, icones e caixas semanticas translucidos
+   bem clarinhos sobre o petroleo (pedido do Fii), texto claro legivel
+   na cor semantica suave e borda translucida. Fora os fundos solidos
+   escuros verde #14382a / vermelho-marrom #3d1d1d / azul #16324a.
+   Cobre Registrar baixa, Recusar, Adicionar material, selo ESTOQUE
+   INSUFICIENTE, caixa "Onde sera utilizado?", selos de estoque,
+   historico, status da retirada, icones dos cartoes e rastreio. */
+body.pv-dark #tab-almoxarifado{
+  --r5-green-bg:rgba(167,243,208,.17);--r5-green-line:rgba(167,243,208,.42);
+  --r5-green-ink:#bbf7d0;
+  --r5-red-bg:rgba(254,202,202,.15);--r5-red-line:rgba(254,202,202,.40);
+  --r5-red-ink:#fecaca;
+  --r5-blue-bg:rgba(191,219,254,.15);--r5-blue-line:rgba(191,219,254,.38);
+  --r5-blue-ink:#bfdbfe;
+  --r5-gray-bg:rgba(215,230,238,.13);--r5-gray-line:rgba(215,230,238,.32);
+  --r5-gray-ink:#d7e6ee;
+  --r5-amber-bg:rgba(253,230,138,.15);--r5-amber-line:rgba(253,230,138,.38);
+  --r5-amber-ink:#fde68a;
+  --r5-orange-bg:rgba(253,230,138,.15);--r5-orange-line:rgba(253,230,138,.38);
+  --r5-orange-ink:#fde68a}
+/* Garantia explicita nos botoes nomeados pelo Fii e nos irmaos. */
+body.pv-dark #tab-almoxarifado .almox-approve,
+body.pv-dark #tab-almoxarifado .almox-avulsa-add{
+  background:rgba(167,243,208,.17)!important;
+  border:1px solid rgba(167,243,208,.42)!important;color:#bbf7d0!important}
+body.pv-dark #tab-almoxarifado .almox-reject,
+body.pv-dark #tab-almoxarifado .almox-avulsa-item button,
+body.pv-dark #tab-almoxarifado .almox-delete-btn{
+  background:rgba(254,202,202,.15)!important;
+  border:1px solid rgba(254,202,202,.40)!important;color:#fecaca!important}
+body.pv-dark #tab-almoxarifado .almox-edit-btn{
+  background:rgba(191,219,254,.14)!important;
+  border:1px solid rgba(191,219,254,.36)!important;color:#dbeafe!important}
+body.pv-dark #tab-almoxarifado label.pv-r5-destino{
+  background:rgba(167,243,208,.13)!important;
+  border:1px solid rgba(167,243,208,.38)!important;color:#bbf7d0!important}
+body.pv-dark #tab-almoxarifado label.pv-r5-destino input{
+  background:rgba(13,52,72,.55)!important;
+  border-color:rgba(167,243,208,.38)!important;color:#fff!important}
+/* Reposicao necessaria no escuro: fundo petroleo da escala aprovada
+   (#15495f painel, #1d5870 interno, borda #42788f), ambar so no
+   titulo, na borda de alerta e na quantidade. Claro intacto. */
+body.pv-dark #tab-almoxarifado .almox-replenish-alert{
+  background:#15495f!important;color:#dceaf2!important;
+  border:1px solid #42788f!important;
+  border-left:4px solid rgba(253,230,138,.65)!important}
+body.pv-dark #tab-almoxarifado .almox-replenish-alert>strong{color:#fde68a!important}
+body.pv-dark #tab-almoxarifado .almox-replenish-alert>span{color:#c3d9e4!important}
+body.pv-dark #tab-almoxarifado .almox-replenish-row{
+  background:#1d5870!important;border:1px solid #42788f!important}
+body.pv-dark #tab-almoxarifado .almox-replenish-name{color:#fff!important}
+body.pv-dark #tab-almoxarifado .almox-replenish-qty b{color:#fde68a!important}
 </style>
 </body>
 </html>
