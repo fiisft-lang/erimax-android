@@ -37663,5 +37663,645 @@ html body.pv-logado.pv-dark .erimax-os-history-panel>footer{
   #pvDrawer{width:min(320px,80vw)!important}
 }
 </style>
+
+<style id="pv-alvos-toque-20261223">
+/* Alvos de toque (etapa 1 da auditoria visual): a area clicavel cresce
+   em volta do desenho com uma camada invisivel, sem aumentar o botao,
+   sem empurrar titulo/texto e sem mudar cor, hierarquia ou funcao.
+   Antes: recolher/expandir 29-32px, chips/filtros 36px, acoes de
+   cadastro/almoxarifado 29-34px, fechar 34-36px, tres pontinhos do
+   almoxarifado 30x32px. Depois: toque efetivo de ~40-44px. */
+
+/* Recolher/expandir cards (Metricas e demais): 29-32 -> ~41px de toque */
+.erimax-card-toggle{position:relative!important;overflow:visible!important}
+.erimax-card-toggle::after{content:"";position:absolute;inset:-6px -4px}
+
+/* Chips e filtros clicaveis: 36-38 -> ~42-44px de toque */
+.pv-r4-chip,#painelMaquinasSupervisor .sv-filter,
+#tab-ordens-servico .os-historico-atalhos .os-quick,
+#alertaPreventivaApp .prev-compacta-toggle{
+  position:relative!important;overflow:visible!important}
+.pv-r4-chip::after,#painelMaquinasSupervisor .sv-filter::after,
+#tab-ordens-servico .os-historico-atalhos .os-quick::after,
+#alertaPreventivaApp .prev-compacta-toggle::after{
+  content:"";position:absolute;inset:-4px -2px}
+
+/* Acoes pequenas de lista/cadastro/almoxarifado/metricas/auditoria:
+   29-36 -> ~40-44px de toque, linha da lista nao cresce */
+#tab-cadastro .btn-action,#tab-auditoria-ordens .btn-historico,
+#tab-almoxarifado .almox-kpi-btn,
+#tab-almoxarifado .almox-material-actions>button,
+#tab-almoxarifado .almox-refresh,
+#tab-metricas .metrics-custom-period button,
+#tab-auditoria-ordens .audit-ordens-pagination button,
+#painelMaquinasSupervisor .sv-metric-detail-actions button,
+#painelMaquinasSupervisor .sv-audit-detail button,
+#btnVoltarSistema{
+  position:relative!important;overflow:visible!important}
+#tab-cadastro .btn-action::after,#tab-auditoria-ordens .btn-historico::after,
+#tab-almoxarifado .almox-kpi-btn::after,
+#tab-almoxarifado .almox-material-actions>button::after,
+#tab-almoxarifado .almox-refresh::after,
+#tab-metricas .metrics-custom-period button::after,
+#tab-auditoria-ordens .audit-ordens-pagination button::after,
+#painelMaquinasSupervisor .sv-metric-detail-actions button::after,
+#painelMaquinasSupervisor .sv-audit-detail button::after,
+#btnVoltarSistema::after{
+  content:"";position:absolute;inset:-5px -3px}
+
+/* Tres pontinhos do almoxarifado: 30x32 -> 40x42px de toque
+   (os das O.S. ja sao 44x43, nao mexer) */
+#tab-almoxarifado .almox-more-menu>summary,
+#tab-almoxarifado .almox-material-more>summary,
+#tab-almoxarifado .almox-kpi-more>summary{
+  position:relative!important;overflow:visible!important}
+#tab-almoxarifado .almox-more-menu>summary::after,
+#tab-almoxarifado .almox-material-more>summary::after,
+#tab-almoxarifado .almox-kpi-more>summary::after{
+  content:"";position:absolute;inset:-5px}
+
+/* Botoes de icone/fechar: 34-39 -> ~42-45px de toque, desenho igual.
+   pv-viewer-close e absoluto: mantem a posicao, so ganha a camada. */
+.pv-head-btn,body.pv-logado .pv-btn-close,body.pv-logado .almox-trace-close,
+#pvFotoModal .pv-foto-close,#pvFotoModal .pv-foto-zoom-btn,
+.pv-modal-close,.menu-toggle,#tab-almoxarifado .almox-page-back,
+#alertaPreventivaApp .prev-alerta-fechar,
+#alertaPreventivaApp .prev-compacta-fechar{
+  position:relative!important;overflow:visible!important}
+#pvFotoViewer .pv-viewer-close{overflow:visible!important}
+.pv-head-btn::after,body.pv-logado .pv-btn-close::after,
+body.pv-logado .almox-trace-close::after,
+#pvFotoModal .pv-foto-close::after,#pvFotoModal .pv-foto-zoom-btn::after,
+#pvFotoViewer .pv-viewer-close::after,.pv-modal-close::after,
+.menu-toggle::after,#tab-almoxarifado .almox-page-back::after,
+#alertaPreventivaApp .prev-alerta-fechar::after,
+#alertaPreventivaApp .prev-compacta-fechar::after{
+  content:"";position:absolute;inset:-4px}
+</style>
+
+<style id="pv-micro-rotulos-20261223">
+/* Micro-rotulos (etapa 2 da auditoria visual): so rotulo pequeno em
+   caixa alta e secundario apagado. Sobe pra 11,5px com peso 700 e
+   espacamento menor, pra ler de relance sem letra grossa, sem empurrar
+   layout e sem quebrar cabecalho de tabela estreita. Nao e a
+   tipografia do sistema inteiro: corpo, titulos, botoes, selos de
+   status, logo/subtitulo e Fechamento ficam como aprovados.
+   Claro usa o secundario do Fechamento (#4d6575); escuro um passo
+   mais claro que o faint atual. Kickers sobre o degrade mantem a cor
+   verde-clara aprovada, so ganham tamanho. */
+
+/* Grupos do menu, kickers, titulo de cartao de Metricas e rotulos
+   pequenos das secoes: 9,6-10,9px -> 11,5px */
+body.pv-logado :is(
+  #pvDrawer .pv-drawer-group,
+  .tab-content [class*="kicker"],
+  #painelMaquinasSupervisor .sv-kicker,
+  #tab-metricas .metric-card .title,
+  #painelMaquinasSupervisor .sv-metric>span,
+  #tab-metricas .metrics-insight-card small,
+  #tab-cadastro .cadastro-setor-edit-label,
+  #tab-auditoria-ordens .os-modern-total span,
+  #tab-ordens-servico .os-problema-titulo,
+  #tab-ordens-abertas .oa-card-problem>span,
+  .erimax-os-detail-cell small,
+  #tab-almoxarifado .almox-stats>article>small,
+  #tab-metricas .metrics-filter-card label,
+  #tab-almoxarifado .almox-form-grid>label,
+  .erimax-tec-section-label,
+  .pv-alerta-rotulo
+){
+  font-size:11.5px!important;font-weight:700!important;
+  letter-spacing:.08em!important;line-height:1.35!important}
+
+/* Cabecalho de tabela: 11,2 -> 11,5px, espacamento curto pra nao
+   alargar coluna nem quebrar linha no celular */
+body.pv-logado .tab-content th,body.pv-logado table th{
+  font-size:11.5px!important;font-weight:700!important;
+  letter-spacing:.03em!important;line-height:1.3!important}
+
+/* Rotulo do cabecalho sobre o degrade: 10,5 -> 11,5px, cor igual */
+body.pv-logado>header .hd{
+  font-size:11.5px!important;font-weight:700!important;
+  letter-spacing:.07em!important}
+
+/* Claro: secundario um tom mais escuro (padrao Fechamento) */
+body.pv-logado:not(.pv-dark) :is(
+  #pvDrawer .pv-drawer-group,
+  .tab-content [class*="kicker"]:not(.metrics-hero-kicker):not(.metrics-report-kicker):not(.metrics-executive-kicker):not(.sv-kicker):not(.os-modern-kicker):not(.oa-kicker):not(.almox-kicker):not(.cadastro-hub-kicker):not(.erimax-open-os-kicker):not(.ranking-os-kicker),
+  #tab-metricas .metric-card .title,
+  #painelMaquinasSupervisor .sv-metric>span,
+  #tab-metricas .metrics-insight-card small,
+  #tab-cadastro .cadastro-setor-edit-label,
+  #tab-ordens-servico .os-problema-titulo,
+  #tab-ordens-abertas .oa-card-problem>span,
+  .erimax-os-detail-cell small,
+  #tab-almoxarifado .almox-stats>article>small,
+  #tab-metricas .metrics-filter-card label,
+  #tab-almoxarifado .almox-form-grid>label,
+  .erimax-tec-section-label,
+  #cardHorarioRanking .downtime-availability-label
+){color:#4d6575!important}
+body.pv-logado:not(.pv-dark) .tab-content th,body.pv-logado:not(.pv-dark) table th{color:#4d6575!important}
+
+/* Escuro: secundario um passo mais claro, sem virar branco */
+body.pv-logado.pv-dark :is(
+  #pvDrawer .pv-drawer-group,
+  .tab-content [class*="kicker"]:not(.metrics-hero-kicker):not(.metrics-report-kicker):not(.metrics-executive-kicker):not(.sv-kicker):not(.os-modern-kicker):not(.oa-kicker):not(.almox-kicker):not(.cadastro-hub-kicker):not(.erimax-open-os-kicker):not(.ranking-os-kicker),
+  #tab-metricas .metric-card .title,
+  #painelMaquinasSupervisor .sv-metric>span,
+  #tab-metricas .metrics-insight-card small,
+  #tab-cadastro .cadastro-setor-edit-label,
+  #tab-ordens-servico .os-problema-titulo,
+  #tab-ordens-abertas .oa-card-problem>span,
+  .erimax-os-detail-cell small,
+  #tab-almoxarifado .almox-stats>article>small,
+  #tab-metricas .metrics-filter-card label,
+  #tab-almoxarifado .almox-form-grid>label,
+  .erimax-tec-section-label,
+  #cardHorarioRanking .downtime-availability-label
+){color:#c9dae2!important}
+body.pv-logado.pv-dark .tab-content th,body.pv-logado.pv-dark table th{color:#c9dae2!important}
+
+/* Computador: kickers de hero que ja eram maiores nao encolhem */
+@media(min-width:1024px){
+  body.pv-logado :is(
+    #tab-abrir .erimax-open-os-kicker,
+    #tab-ordens-servico .os-modern-kicker,
+    #tab-ordens-abertas .oa-kicker,
+    #tab-ranking-os .ranking-os-kicker
+  ){font-size:12.16px!important}
+}
+</style>
+
+<!-- pv-vazios-carregando-20261223: etapa 3, telas vazias e carregando
+     com padrao unico. Sem bloco fantasma, sem mudar dados/filtros/logica. -->
+<style id="pv-vazios-carregando-20261223">
+body.pv-logado :is(
+  .almox-empty,.metrics-recurrence-empty,.cadastro-empty-item,.erimax-os-empty,
+  .almox-trace-empty,.metrics-action-empty,.metrics-schedule-empty,.rk-empty,
+  .sv-metric-detail-empty,.almox-global-trace-empty,.r7-empty,.sv-audit-empty,
+  .sv-movement-empty,.sv-empty,.erimax-tec-empty,.downtime-empty,
+  .erimax-history-report-empty,.metrics-heat-empty,.excecoes-hierarquia-empty,
+  .metrics-compare-empty,.sv-no-os,.sv-no-history,.rk-state,.pv-empty-plain
+),
+body.pv-logado :is(#tab-abrir,#tab-ordens-servico,#tab-ordens-abertas,#tab-painel,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-auditoria-ordens,#tab-presenca,#tab-fechamento-producao) :is(
+  .almox-empty,.metrics-recurrence-empty,.cadastro-empty-item,.erimax-os-empty,
+  .almox-trace-empty,.metrics-action-empty,.metrics-schedule-empty,.rk-empty,
+  .sv-metric-detail-empty,.almox-global-trace-empty,.r7-empty,.sv-audit-empty,
+  .sv-movement-empty,.sv-empty,.erimax-tec-empty,.downtime-empty,
+  .erimax-history-report-empty,.metrics-heat-empty,.excecoes-hierarquia-empty,
+  .metrics-compare-empty,.sv-no-os,.sv-no-history,.rk-state,.pv-empty-plain
+){
+  grid-column:1/-1!important;display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;gap:6px!important;
+  margin:0!important;padding:24px 18px!important;text-align:center!important;
+  border:1px dashed rgba(23,72,94,.24)!important;border-radius:16px!important;
+  background:#f4f9fb!important;color:#4d6575!important;box-shadow:none!important;
+  font-size:.86rem!important;font-weight:600!important;line-height:1.5!important}
+body.pv-logado.pv-dark :is(
+  .almox-empty,.metrics-recurrence-empty,.cadastro-empty-item,.erimax-os-empty,
+  .almox-trace-empty,.metrics-action-empty,.metrics-schedule-empty,.rk-empty,
+  .sv-metric-detail-empty,.almox-global-trace-empty,.r7-empty,.sv-audit-empty,
+  .sv-movement-empty,.sv-empty,.erimax-tec-empty,.downtime-empty,
+  .erimax-history-report-empty,.metrics-heat-empty,.excecoes-hierarquia-empty,
+  .metrics-compare-empty,.sv-no-os,.sv-no-history,.rk-state,.pv-empty-plain
+),
+body.pv-logado.pv-dark :is(#tab-abrir,#tab-ordens-servico,#tab-ordens-abertas,#tab-painel,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-auditoria-ordens,#tab-presenca,#tab-fechamento-producao) :is(
+  .almox-empty,.metrics-recurrence-empty,.cadastro-empty-item,.erimax-os-empty,
+  .almox-trace-empty,.metrics-action-empty,.metrics-schedule-empty,.rk-empty,
+  .sv-metric-detail-empty,.almox-global-trace-empty,.r7-empty,.sv-audit-empty,
+  .sv-movement-empty,.sv-empty,.erimax-tec-empty,.downtime-empty,
+  .erimax-history-report-empty,.metrics-heat-empty,.excecoes-hierarquia-empty,
+  .metrics-compare-empty,.sv-no-os,.sv-no-history,.rk-state,.pv-empty-plain
+){
+  border-color:#558aa0!important;background:#236278!important;color:#c9dae2!important}
+body.pv-logado :is(.rk-empty,.sv-empty,.r7-empty,.excecoes-hierarquia-empty) :is(b,strong){
+  color:#17485e!important;font-size:.95rem!important;font-weight:800!important;line-height:1.35!important}
+body.pv-logado.pv-dark :is(.rk-empty,.sv-empty,.r7-empty,.excecoes-hierarquia-empty) :is(b,strong){
+  color:#eef6f8!important}
+body.pv-logado :is(.rk-empty,.sv-empty,.r7-empty,.excecoes-hierarquia-empty) :is(p,small,span:not(.rk-empty-icon)){
+  margin:0!important;max-width:430px!important;color:#4d6575!important;
+  font-size:.83rem!important;font-weight:500!important;line-height:1.5!important}
+body.pv-logado.pv-dark :is(.rk-empty,.sv-empty,.r7-empty,.excecoes-hierarquia-empty) :is(p,small,span:not(.rk-empty-icon)){
+  color:#c9dae2!important}
+.pv-empty-icon{display:grid!important;place-items:center!important;width:44px!important;height:44px!important;
+  margin-bottom:2px!important;border-radius:50%!important;background:#e7f0f3!important;color:#2c6e84!important}
+body.pv-dark .pv-empty-icon{background:rgba(100,222,198,.14)!important;color:#64dec6!important}
+.pv-empty-icon svg{width:22px!important;height:22px!important;fill:none!important;stroke:currentColor!important;
+  stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+body.pv-logado .pv-empty-erro{border-color:rgba(180,60,60,.35)!important}
+body.pv-logado.pv-dark .pv-empty-erro{border-color:rgba(255,150,150,.45)!important}
+body.pv-logado .pv-empty-erro .pv-empty-icon{background:rgba(180,60,60,.10)!important;color:#b43c3c!important}
+body.pv-logado.pv-dark .pv-empty-erro .pv-empty-icon{background:rgba(255,150,150,.14)!important;color:#ffb0b0!important}
+/* Carregando: mesmo bloco, discreto, spinner pequeno (discreto) */
+body.pv-logado .pv-loading-state,body.pv-logado :is(#tab-abrir,#tab-ordens-servico,#tab-ordens-abertas,#tab-painel,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-auditoria-ordens,#tab-presenca,#tab-fechamento-producao) .pv-loading-state{
+  grid-column:1/-1!important;display:flex!important;flex-direction:row!important;
+  align-items:center!important;justify-content:center!important;gap:10px!important;
+  margin:0!important;padding:18px!important;text-align:center!important;
+  border:1px dashed rgba(23,72,94,.24)!important;border-radius:16px!important;
+  background:#f4f9fb!important;color:#4d6575!important;box-shadow:none!important;
+  font-size:.86rem!important;font-weight:600!important;line-height:1.5!important}
+body.pv-logado.pv-dark .pv-loading-state,body.pv-logado.pv-dark :is(#tab-abrir,#tab-ordens-servico,#tab-ordens-abertas,#tab-painel,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-auditoria-ordens,#tab-presenca,#tab-fechamento-producao) .pv-loading-state{
+  border-color:#558aa0!important;background:#236278!important;color:#c9dae2!important}
+.pv-loading-spin{flex:0 0 auto!important;width:18px!important;height:18px!important;border-radius:50%!important;
+  border:2px solid rgba(44,110,132,.25)!important;border-top-color:#2c6e84!important;
+  animation:pv-vazio-spin .8s linear infinite!important}
+body.pv-dark .pv-loading-spin{border-color:rgba(100,222,198,.25)!important;border-top-color:#64dec6!important}
+@keyframes pv-vazio-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.pv-loading-spin{animation:none!important}}
+/* Vazio sobre grafico: mesma superficie, sem tapar o grafico */
+body.pv-logado .metrics-empty-chart-state,body.pv-logado #tab-metricas .metrics-empty-chart-state{
+  border:1px dashed rgba(23,72,94,.28)!important;border-radius:16px!important;
+  background:rgba(244,249,251,.92)!important;color:#4d6575!important;
+  font-size:.84rem!important;font-weight:600!important;line-height:1.5!important}
+body.pv-logado.pv-dark .metrics-empty-chart-state,body.pv-logado.pv-dark #tab-metricas .metrics-empty-chart-state{
+  border-color:#558aa0!important;background:rgba(35,98,120,.92)!important;color:#c9dae2!important}
+</style>
+<script>
+(function(){
+  if(window.__pvVazios20261223)return;window.__pvVazios20261223=1;
+  var SEL='[class*="-empty"]:not(.os-actions-empty):not(.rk-empty-icon),'+
+    '.sv-no-os,.sv-no-history,.rk-state,'+
+    '#auditoriaOrdensResultados>p,#osHistoricoResultado>p,'+
+    '.md-auxiliares-list>small,#pvEquipeTecnicos>small';
+  var ICONE='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8M8.5 11h5"/></svg>';
+  var ICONE_ERRO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>';
+  function limpar(el){
+    el.querySelectorAll(':scope>.pv-empty-icon,:scope>.pv-loading-spin').forEach(function(n){n.remove()});
+    el.classList.remove('pv-empty-plain','pv-empty-erro','pv-loading-state');
+    delete el.dataset.pvEstado;
+  }
+  function aprimorar(el){
+    if(!el||el.nodeType!==1)return;
+    if(el.closest&&el.closest('#pvSplash,#login'))return;
+    var texto=(el.textContent||'').trim().replace(/\s+/g,' ');
+    if(!texto||texto.length>220)return;
+    var carregando=/^(Carregando|Calculando|Consultando)\b/i.test(texto);
+    var erro=/^Não foi possível/i.test(texto);
+    var vazio=/^(Nenhum|Nenhuma|Sem |Ainda não há|Não há|Nada por aqui|Selecione uma consulta)/i.test(texto);
+    if(!carregando&&!erro&&!vazio)return;
+    var rico=!!el.querySelector('button,a,input,select,textarea,strong,b,small,svg,img,table,ul,ol');
+    var estado=carregando?'carregando':(erro?'erro':'vazio');
+    if(el.dataset.pvEstado===estado)return;
+    limpar(el);el.dataset.pvEstado=estado;
+    if(rico)return; /* bloco rico: so o padrao visual do CSS, sem mexer no conteudo */
+    el.removeAttribute('style');
+    if(carregando){
+      el.classList.add('pv-loading-state');
+      el.setAttribute('role','status');el.setAttribute('aria-live','polite');
+      var spin=document.createElement('span');spin.className='pv-loading-spin';
+      spin.setAttribute('aria-hidden','true');el.prepend(spin);
+    }else{
+      el.classList.add('pv-empty-plain');if(erro)el.classList.add('pv-empty-erro');
+      var ic=document.createElement('span');ic.className='pv-empty-icon';
+      ic.setAttribute('aria-hidden','true');ic.innerHTML=erro?ICONE_ERRO:ICONE;
+      el.prepend(ic);
+    }
+  }
+  function varrer(raiz){
+    if(!raiz||raiz.nodeType!==1)return;
+    if(raiz.matches&&raiz.matches(SEL))aprimorar(raiz);
+    if(raiz.querySelectorAll)raiz.querySelectorAll(SEL).forEach(aprimorar);
+    /* paragrafo/div solto recem-inserido (listas que trocam innerHTML) */
+    if(raiz.querySelectorAll)raiz.querySelectorAll(':scope>p,:scope>div').forEach(function(el){
+      if(!el.children.length)aprimorar(el);
+    });
+  }
+  var fila=[],agendado=false;
+  function agendar(no){
+    fila.push(no);if(agendado)return;agendado=true;
+    requestAnimationFrame(function(){
+      agendado=false;var lote=fila;fila=[];
+      lote.forEach(varrer);
+    });
+  }
+  function iniciar(){
+    varrer(document.body);
+    new MutationObserver(function(muts){
+      muts.forEach(function(m){
+        if(m.type==='characterData'){
+          var alvo=m.target.parentElement;
+          if(alvo&&alvo.dataset&&alvo.dataset.pvEstado)agendar(alvo);
+          return;
+        }
+        m.addedNodes.forEach(function(n){if(n.nodeType===1)agendar(n)});
+      });
+    }).observe(document.body,{childList:true,subtree:true,characterData:true});
+  }
+  if(document.body)iniciar();
+  else document.addEventListener('DOMContentLoaded',iniciar);
+})();
+</script>
+
+<style id="pv-icones-linha-20261223">
+/* Etapa 4: icone de linha no lugar do emoji que sobrou em acao/titulo.
+   currentColor: acompanha claro/escuro, hover e selecionado sem laranja. */
+.pv-ico-linha{display:inline-flex;flex:0 0 auto;vertical-align:-3px;margin-right:7px}
+.pv-ico-linha svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pv-ico-linha.pv-ico-solo{margin-right:0;vertical-align:0}
+.ranking-os-card-head>span .pv-ico-linha svg{width:19px;height:19px}
+.prev-compacta-icone .pv-ico-linha{color:#f5b942}
+.prev-compacta-icone .pv-ico-linha svg{width:19px;height:19px}
+.os-alert-icon .pv-ico-linha svg{width:22px;height:22px}
+.excecoes-hierarquia-empty>span .pv-ico-linha svg{width:26px;height:26px}
+.cadastro-hub-icon .pv-ico-linha svg,.cadastro-area-heading-icon .pv-ico-linha svg,
+.cadastro-setores-heading-icon .pv-ico-linha svg,.excecoes-hierarquia-heading-icon .pv-ico-linha svg{width:19px;height:19px}
+.cadastro-hub-mark .pv-ico-linha svg{width:26px;height:26px}
+.excecao-data-icon .pv-ico-linha svg{width:16px;height:16px}
+#barraAtivacaoAudio .pv-ico-linha{vertical-align:-2px}
+h4 .pv-ico-linha,b .pv-ico-linha,strong .pv-ico-linha{margin-right:6px}
+h4 .pv-ico-linha svg{width:16px;height:16px;vertical-align:-2px}
+.almox-panel-icon .pv-ico-linha svg,.metrics-hero-icon .pv-ico-linha svg,
+.metrics-compare-icon .pv-ico-linha svg,.erimax-home-shift-icon .pv-ico-linha svg{width:19px;height:19px}
+.os-modern-search>span .pv-ico-linha svg,.os-historico-buscar-icone .pv-ico-linha svg{width:16px;height:16px}
+</style>
+<script>
+(function(){
+  if(window.__pvIconesLinha20261223)return;window.__pvIconesLinha20261223=1;
+  var IC={
+    '\u{1F50A}':'<path d="M11 5 6 9H2v6h4l5 4Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>',
+    '\u{1F550}':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    '\u{1F552}':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    '\u{1F527}':'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+    '\u26A0\uFE0F':'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    '\u26A0':'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    '\u{1F446}':'<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>',
+    '\u{1F501}':'<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+    '\u{1F4CB}':'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/>',
+    '\u{1F4C5}':'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    '\u{1F5D3}\uFE0F':'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/>',
+    '\u{1F5D3}':'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/>',
+    '\u{1F4BE}':'<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/>',
+    '\u2795':'<path d="M12 5v14M5 12h14"/>',
+    '\uFF0B':'<path d="M12 5v14M5 12h14"/>',
+    '\u270F\uFE0F':'<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+    '\u270F':'<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+    '\u{1F465}':'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/>',
+    '\u2659':'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/>',
+    '\u2699\uFE0F':'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M19.1 4.9l-2.2 2.2M7.1 16.9l-2.2 2.2"/>',
+    '\u2699':'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M19.1 4.9l-2.2 2.2M7.1 16.9l-2.2 2.2"/>',
+    '\u{1F3ED}':'<path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M17 18h1M12 18h1M7 18h1"/>',
+    '\u26D4':'<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',
+    '\u23F1\uFE0F':'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>',
+    '\u23F1':'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>',
+    '\u25A6':'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    '\u2315':'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+    '\u25A5':'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M8 17v-6M13 17V7M18 17v-9"/>',
+    '\u21C4':'<path d="m17 3 4 4-4 4"/><path d="M21 7H9"/><path d="m7 21-4-4 4-4"/><path d="M3 17h12"/>',
+    '\u25F7':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    '\u21BB':'<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>',
+    '\u21A7':'<path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/>',
+    '\u25A4':'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M9 15h6M9 11h2"/>',
+    '\u25B6':'<path d="m6 4 14 8-14 8Z"/>'
+  };
+  var CHAVES=Object.keys(IC).sort(function(a,b){return b.length-a.length});
+  var SEL='button:not(#btnWebPush),h2,h3,h4,.ranking-os-card-head>span,'+
+    '.prev-compacta-icone,.os-alert-icon,#barraAtivacaoAudio,.os-problema-titulo,'+
+    '#almoxAlertasReposicao>strong,#tab-metricas b,#listaCfg b,'+
+    '.excecoes-hierarquia-empty>span,.excecao-data-icon,.cadastro-hub-icon,'+
+    '.cadastro-hub-mark,.cadastro-setores-heading-icon,.cadastro-area-heading-icon,'+
+    '.excecoes-hierarquia-heading-icon,.os-zoom-extra-80,.erimax-history-report-adjustment,'+
+    'summary,.almox-panel-icon,.metrics-hero-icon,.metrics-compare-icon,'+
+    '.os-modern-search>span,.os-historico-buscar-icone,.erimax-home-shift-icon';
+  function icone(chave,solo){
+    var s=document.createElement('span');
+    s.className='pv-ico-linha'+(solo?' pv-ico-solo':'');
+    s.setAttribute('aria-hidden','true');
+    s.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[chave]+'</svg>';
+    return s;
+  }
+  function proibido(el){
+    return !el||el.nodeType!==1||el.id==='btnWebPush'||
+      (el.closest&&el.closest('#pvAlertaOS,#pvSplash,#login,#toastOS,script,style,textarea,select,[contenteditable="true"]'));
+  }
+  function trocar(el){
+    if(proibido(el)||el.querySelector(':scope>.pv-ico-linha,:scope>.pv-btn-ico'))return;
+    var no=el.firstChild;
+    if(!no||no.nodeType!==3)return;
+    var texto=no.nodeValue.replace(/^\s+/,'');
+    for(var i=0;i<CHAVES.length;i++){
+      var k=CHAVES[i];
+      if(texto.indexOf(k)!==0)continue;
+      var resto=texto.slice(k.length).replace(/^\s+/,'');
+      /* vazio de excecoes: se outro bloco ja pos icone, nao duplica */
+      if(el.parentElement&&el.parentElement.classList.contains('excecoes-hierarquia-empty')&&
+         el.parentElement.querySelector(':scope>svg,:scope>.pv-empty-icon')){
+        el.textContent='';el.style.display='none';return;
+      }
+      no.nodeValue=resto;
+      el.insertBefore(icone(k,!resto),no);
+      return;
+    }
+  }
+  /* Rotulos conhecidos que outro bloco ja limpa do emoji: devolve o
+     icone de linha sem mudar o texto. */
+  function rotulosConhecidos(raiz){
+    var pares=[
+      ['#listaCfg b','Horário semanal','\u{1F5D3}'],
+      ['#listaCfg b','Exceção / hora extra em uma data','\u{1F4C5}'],
+      ['#listaCfg button','Salvar grade semanal','\u{1F4BE}'],
+      ['#resultadoConsulta button','Mostrar histórico da O.S.','\u{1F4CB}'],
+      ['#tab-presenca>.card h3','Usuários no sistema','\u{1F465}']
+    ];
+    pares.forEach(function(p){
+      raiz.querySelectorAll(p[0]).forEach(function(el){
+        if(proibido(el)||el.querySelector(':scope>.pv-ico-linha,:scope>.pv-btn-ico,svg'))return;
+        if(el.textContent.trim()===p[1])el.insertBefore(icone(p[2],false),el.firstChild);
+      });
+    });
+    raiz.querySelectorAll('#listaCfg button').forEach(function(el){
+      if(proibido(el)||el.querySelector(':scope>.pv-ico-linha,svg'))return;
+      var no=el.firstChild;
+      if(no&&no.nodeType===3&&/^\s*\uFF0B\s*Salvar data especial/.test(no.nodeValue)){
+        no.nodeValue=no.nodeValue.replace(/^\s*\uFF0B\s*/,'');
+        el.insertBefore(icone('\u2795',false),no);
+      }
+    });
+  }
+  function varrer(raiz){
+    if(!raiz||raiz.nodeType!==1)return;
+    if(raiz.matches&&raiz.matches(SEL))trocar(raiz);
+    raiz.querySelectorAll(SEL).forEach(trocar);
+    rotulosConhecidos(raiz);
+  }
+  var fila=new Set(),timer=null;
+  function agendar(no){
+    if(no&&no.nodeType===1)fila.add(no);
+    if(timer)return;
+    timer=setTimeout(function(){
+      timer=null;var lista=Array.from(fila);fila.clear();
+      lista.forEach(varrer);
+    },120);
+  }
+  function iniciar(){
+    varrer(document.body);
+    new MutationObserver(function(muts){
+      muts.forEach(function(m){
+        if(m.type==='characterData'){agendar(m.target.parentElement);return;}
+        m.addedNodes.forEach(function(n){agendar(n)});
+      });
+    }).observe(document.body,{childList:true,subtree:true,characterData:true});
+  }
+  if(document.body)iniciar();
+  else document.addEventListener('DOMContentLoaded',iniciar);
+})();
+</script>
+
+<style id="pv-raios-sombras-20261223">
+/* Etapa 5: raios e sombras num padrao so.
+   16 secao/cartao, 12 bloco interno, 10 botao/campo.
+   Pilula (999) e circulo (50%) intactos. Sombra unica suave;
+   bloco interno sem sombra, borda de divisao mantida. So tela. */
+@media screen{
+:root,body{
+  --pv-r-secao:16px;--pv-r-bloco:12px;--pv-r-acao:10px;
+  --pv-sombra-unica:0 1px 2px rgba(11,46,58,.05),0 8px 24px rgba(11,46,58,.07)!important;
+  --pv-sombra-alta:0 2px 6px rgba(11,46,58,.10),0 18px 44px rgba(11,46,58,.16)!important;
+  --erimax-radius-xl:16px!important;--erimax-radius-lg:16px!important;
+  --erimax-radius-md:12px!important;--erimax-radius-sm:10px!important;
+  --erimax-ui-radius:16px!important;--erimax-v2-radius:16px!important;
+  --erimax-page-radius:16px!important;
+  --ex-radius-lg:16px!important;--ex-radius:16px!important;
+  --ex-radius-md:12px!important;--ex-radius-sm:10px!important;
+  --ex-radius-xs:10px!important;
+  --pv-shadow:var(--pv-sombra-unica)!important;
+  --pv-hero-shadow:var(--pv-sombra-unica)!important;
+  --pv-sel-shadow:0 4px 14px rgba(16,47,69,.18)!important;
+  --pv-shadow-btn:0 4px 14px rgba(16,47,69,.20),inset 0 1px 0 rgba(255,255,255,.22)!important;
+  --shadow-sm:var(--pv-sombra-unica)!important;
+  --shadow-md:var(--pv-sombra-unica)!important;
+  --rk-shadow:var(--pv-sombra-unica)!important;
+  --sv2-shadow:var(--pv-sombra-unica)!important;
+  --r4-shadow:var(--pv-sombra-unica)!important;
+  --r5-shadow:var(--pv-sombra-unica)!important;
+  --r7-shadow:var(--pv-sombra-unica)!important;
+  --ex-shadow:var(--pv-sombra-unica)!important;
+  --ex-shadow-soft:var(--pv-sombra-unica)!important;
+  --erimax-shadow:var(--pv-sombra-unica)!important;
+  --erimax-v2-shadow:var(--pv-sombra-unica)!important;
+  --erimax-ui-shadow:var(--pv-sombra-unica)!important;
+  --erimax-analytics-shadow:var(--pv-sombra-unica)!important;
+  --erimax-surface-shadow:var(--pv-sombra-unica)!important;
+  --erp-elev-1:var(--pv-sombra-unica)!important;
+}
+body.pv-dark{
+  --pv-sombra-unica:0 1px 2px rgba(0,0,0,.35),0 10px 28px rgba(0,0,0,.32)!important;
+  --pv-sombra-alta:0 2px 6px rgba(0,0,0,.42),0 20px 48px rgba(0,0,0,.46)!important;
+  --pv-sel-shadow:0 4px 14px rgba(0,0,0,.38)!important;
+  --pv-shadow-btn:0 4px 14px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.18)!important;
+}
+/* --- 16: secao, heroi, cartao principal --- */
+html body.pv-logado.pv-logado.pv-logado.pv-logado :is(
+  .tab-content>.card,.tab-content>div>.card,.os-card,.oa-card,
+  .os-modern-hero,.oa-hero,.almox-hero,.ranking-os-hero,
+  .cadastro-hub-hero,.metrics-hero,.sv-hero,.os-modern-controls,
+  .erimax-tec-panel,.supervisor-resumo,.ranking-os-card,
+  .rk-podium-card,.pv-carousel-card,.almox-stats article,
+  .supervisor-kpi-card,#alertaPreventivaApp,.r7-empty,.pv-r4-empty,
+  .erimax-os-empty,.metrics-filter-card,.metrics-compare-panel,
+  .metric-card,.sv-attention,.sv-movements,.sv-audit,.sv-workspace){
+  border-radius:16px!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado :is(
+  .tab-content>.card,.os-card,.oa-card,.os-modern-hero,.oa-hero,
+  .almox-hero,.ranking-os-hero,.cadastro-hub-hero,.metrics-hero,
+  .sv-hero,.os-modern-controls,.erimax-tec-panel,.supervisor-resumo,
+  .ranking-os-card,.rk-podium-card,.pv-carousel-card,
+  .almox-stats article){
+  box-shadow:var(--pv-sombra-unica)!important}
+/* --- 12: bloco interno, sem sombra (fundo ja separa) --- */
+html body.pv-logado.pv-logado.pv-logado.pv-logado :is(
+  .os-info-painel,.os-painel-tempo,.os-problema,.os-stat,
+  .supervisor-kpi,.form-group,.pv-quick,.almox-material,
+  .almox-request,.report-item,.metrics-insight-card,
+  .metrics-action-card,.chart-wrapper,.sv-sector,.sv-machine,
+  .prev-compacta-item,.prev-compacta-detalhe,.almox-kpi-detail,
+  .almox-trace-section,.erimax-os-detail-grid,.metrics-hero-side,
+  .os-resumo-info>span,.erimax-tec-atividade,.cfg-semana>div>div){
+  border-radius:12px!important;box-shadow:none!important}
+/* --- 10: botao e campo (pilula/circulo fora) --- */
+html body.pv-logado.pv-logado.pv-logado.pv-logado :is(
+  .btn-submit,.btn-action,.erimax-card-toggle,.pv-drawer-item,
+  .pv-bar-item,.pv-bar-center,.pv-seg-btn,.almox-refresh,
+  .os-actions-menu-panel .btn-action,.tab-content button:not(
+    [class*="badge"],[class*="chip"],[class*="pill"],[class*="tag"],
+    [class*="icon"],[class*="avatar"],[class*="foto"],[class*="status"],
+    [class*="count"],.pv-olho,.user-bar button)){
+  border-radius:10px!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado :is(
+  .tab-content input:not([type=checkbox],[type=radio],[type=range]),
+  .tab-content select,.tab-content textarea,
+  .modal input:not([type=checkbox],[type=radio]),
+  .modal select,.modal textarea){
+  border-radius:10px!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado .btn-submit{
+  box-shadow:var(--pv-shadow-btn)!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado .btn-action{
+  box-shadow:none!important}
+/* foco visivel preservado sobre a sombra unica */
+html body.pv-logado.pv-logado.pv-logado.pv-logado :is(
+  button,input,select,textarea,a):focus-visible{
+  box-shadow:0 0 0 3px rgba(43,138,125,.35)!important}
+/* --- superficies elevadas: modal, menu, gaveta, barra, alerta --- */
+.modal .box,.modal .box.box,#login.box,.box#login{
+  border-radius:16px!important;box-shadow:var(--pv-sombra-alta)!important}
+#login input,#login .btn-submit{border-radius:10px!important}
+#login .btn-submit{box-shadow:var(--pv-shadow-btn)!important}
+.os-actions-menu-panel.os-actions-menu-panel,
+.pv-modal-card.pv-modal-card,.pv-foto-card.pv-foto-card{
+  border-radius:16px!important;box-shadow:var(--pv-sombra-alta)!important}
+#pvDrawer#pvDrawer{border-radius:0 16px 16px 0!important;
+  box-shadow:var(--pv-sombra-alta)!important}
+.pv-bar.pv-bar{border-radius:16px!important;
+  box-shadow:var(--pv-sombra-alta)!important}
+#pvAlertaOS .pv-alerta-card.pv-alerta-card{
+  border-radius:16px!important;box-shadow:var(--pv-sombra-alta)!important}
+.erimax-toast.erimax-toast,.pv-toast.pv-toast{
+  border-radius:12px!important;box-shadow:var(--pv-sombra-alta)!important}
+
+/* camada com ID da pagina: vence regras antigas com ID+!important */
+html body.pv-logado :is(#tab-abrir,#tab-ordens-servico,#tab-ordens-abertas,
+  #tab-metricas,#tab-almoxarifado,#tab-ranking-os,#tab-cadastro,
+  #tab-presenca,#tab-consultas,#tab-auditoria,#tab-fechamento) :is(
+  .card,.os-card,.oa-card,.ranking-os-card,.rk-podium-card,
+  .erimax-tec-panel,.supervisor-resumo){
+  border-radius:16px!important;box-shadow:var(--pv-sombra-unica)!important}
+html body.pv-logado :is(#tab-abrir,#tab-ordens-servico,#tab-ordens-abertas,
+  #tab-metricas,#tab-almoxarifado,#tab-ranking-os,#tab-cadastro,
+  #painelMaquinasSupervisor) :is(
+  .os-info-painel,.os-painel-tempo,.os-problema,.os-stat,
+  .supervisor-kpi,.form-group,.almox-material,.almox-request,
+  .metrics-insight-card,.metrics-action-card,.chart-wrapper){
+  border-radius:12px!important;box-shadow:none!important}
+html body.pv-logado :is(#tab-abrir,#tab-ordens-servico,#tab-ordens-abertas,
+  #tab-metricas,#tab-almoxarifado,#tab-ranking-os,#tab-cadastro,
+  #formOS) :is(
+  input:not([type=checkbox],[type=radio],[type=range]),select,textarea,
+  .btn-submit,.btn-action,.almox-refresh){
+  border-radius:10px!important}
+html body.pv-logado :is(#tab-abrir,#tab-almoxarifado,#formOS) .btn-submit{
+  box-shadow:var(--pv-shadow-btn)!important}
+html body.pv-logado #painelMaquinasSupervisor#painelMaquinasSupervisor
+  .supervisor-resumo{border-radius:16px!important;
+  box-shadow:var(--pv-sombra-unica)!important}
+html body.pv-logado #painelMaquinasSupervisor#painelMaquinasSupervisor
+  .supervisor-kpi{border-radius:12px!important;box-shadow:none!important}
+#pvDrawer#pvDrawer .pv-drawer-item.pv-drawer-item{border-radius:10px!important}
+html body .modal.modal .box.box.box{border-radius:16px!important;
+  box-shadow:var(--pv-sombra-alta)!important}
+html body.pv-dark .os-actions-menu-panel.os-actions-menu-panel,
+html body .os-actions-menu-panel.os-actions-menu-panel{
+  border-radius:16px!important;box-shadow:var(--pv-sombra-alta)!important}
+html body.pv-logado :is(#boxTec,#boxTec2) .erimax-tec-panel{
+  border-radius:16px!important;box-shadow:var(--pv-sombra-unica)!important}
+
+html body.pv-logado #tab-abrir#tab-abrir #formOS#formOS :is(
+  .form-group){border-radius:12px!important;box-shadow:none!important}
+html body.pv-logado :is(#tab-abrir#tab-abrir,#tab-ordens-servico#tab-ordens-servico,
+  #tab-almoxarifado#tab-almoxarifado,#tab-cadastro#tab-cadastro,
+  #tab-metricas#tab-metricas) :is(
+  input:not([type=checkbox],[type=radio],[type=range]),select,textarea){
+  border-radius:10px!important}
+}
+</style>
 </body>
 </html>
