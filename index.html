@@ -23223,7 +23223,7 @@ body.pv-dark #lgErro{background:#3a1a1a;border-color:#5c2a2a;color:#f2a3a3!impor
     }
     var tip = Chart.defaults.plugins && Chart.defaults.plugins.tooltip;
     if (tip) {
-      tip.backgroundColor = escuro ? 'rgba(11,31,41,.97)' : 'rgba(11,46,58,.96)';
+      tip.backgroundColor = escuro ? 'rgba(21,73,95,.97)' : 'rgba(11,46,58,.96)';
       tip.titleColor = '#ffffff'; tip.bodyColor = escuro ? '#d7e7ed' : '#dcebee';
       tip.borderColor = escuro ? 'rgba(100,222,198,.35)' : 'rgba(255,255,255,.14)';
       tip.borderWidth = 1;
@@ -23283,7 +23283,7 @@ body.pv-dark #lgErro{background:#3a1a1a;border-color:#5c2a2a;color:#f2a3a3!impor
           if (plugins.datalabels.color !== dl) { plugins.datalabels.color = dl; mudou = true; }
         }
         if (plugins.tooltip) {
-          var fundoTip = escuro ? 'rgba(11,31,41,.97)' : claro(o.tipFundo, 'rgba(11,31,41,.97)', 'rgba(11,46,58,.97)');
+          var fundoTip = escuro ? 'rgba(21,73,95,.97)' : claro(o.tipFundo, 'rgba(21,73,95,.97)', 'rgba(11,46,58,.97)');
           if (plugins.tooltip.backgroundColor !== fundoTip) {
             plugins.tooltip.backgroundColor = fundoTip;
             plugins.tooltip.titleColor = '#ffffff';
@@ -23295,10 +23295,10 @@ body.pv-dark #lgErro{background:#3a1a1a;border-color:#5c2a2a;color:#f2a3a3!impor
         ((ch.data && ch.data.datasets) || []).forEach(function (ds) {
           if (!ds) return;
           if (escuro && (ds.borderColor === '#fff' || ds.borderColor === '#ffffff' || ds.borderColor === 'white')) {
-            ds._pvBordaClara = ds.borderColor; ds.borderColor = '#102830'; mudou = true;
+            ds._pvBordaClara = ds.borderColor; ds.borderColor = '#0e3648'; mudou = true;
           } else if (!escuro && ds._pvBordaClara) {
             ds.borderColor = ds._pvBordaClara; delete ds._pvBordaClara; mudou = true;
-          } else if (!escuro && ds.borderColor === '#102830' && ch.config &&
+          } else if (!escuro && ds.borderColor === '#0e3648' && ch.config &&
                      (ch.config.type === 'doughnut' || ch.config.type === 'pie')) {
             ds.borderColor = '#fff'; mudou = true;
           }
@@ -23309,33 +23309,33 @@ body.pv-dark #lgErro{background:#3a1a1a;border-color:#5c2a2a;color:#f2a3a3!impor
   }
 
   var CSS_FECHAMENTO_ESCURO =
-    ':root{color:#f0f6f8!important;background:#06202b!important;--line:#265263!important;--muted:#b9cdd6!important;--faint:#9db4c0!important;--petrol:#8fd0e0!important;--deep:#f0f6f8!important;--teal:#3fae9d!important;--card:#0c2e3b!important;--inner:#123c4a!important}' +
-    'body{background:#06202b!important;color:#f0f6f8!important}' +
-    '.hero{background:linear-gradient(112deg,#0b2e3a 0%,#0e4a5f 54%,#22666a 100%)!important;border-color:rgba(255,255,255,.12)!important}' +
-    '.panel,.kpi,.pane .kpi,.sector-group,.pane details:not(.sector-group){background:#0c2e3b!important;border-color:#265263!important;color:#f0f6f8!important}' +
-    '.sector-overview>div,.sector-kpis>div,.pane details:not(.sector-group)>summary{background:#123c4a!important;border-color:#265263!important;color:#d7e7ed!important}' +
+    ':root{color:#f0f6f8!important;background:#0e3648!important;--line:#42788f!important;--muted:#b9cdd6!important;--faint:#9db4c0!important;--petrol:#8fd0e0!important;--deep:#f0f6f8!important;--teal:#3fae9d!important;--card:#15495f!important;--inner:#1d5870!important}' +
+    'body{background:#0e3648!important;color:#f0f6f8!important}' +
+    '.hero{background:linear-gradient(112deg,#102f45 0%,#17485e 58%,#22666a 100%)!important;border-color:rgba(255,255,255,.12)!important}' +
+    '.panel,.kpi,.pane .kpi,.sector-group,.pane details:not(.sector-group){background:#15495f!important;border-color:#42788f!important;color:#f0f6f8!important}' +
+    '.sector-overview>div,.sector-kpis>div,.pane details:not(.sector-group)>summary{background:#1d5870!important;border-color:#42788f!important;color:#d7e7ed!important}' +
     'h2,h3,h4,.pane>h2,.kpi strong,.sector-overview b,.sector-kpis b,.sector-summary-main b,.machine-row-head b{color:#f0f6f8!important}' +
     '.sector-summary-time strong,.machine-row-time strong,.machine-list-title span{color:#8fd0e0!important}' +
-    '.machine-list-title span{background:#123c4a!important}' +
+    '.machine-list-title span{background:#1d5870!important}' +
     '.small,.kpi span,.kpi small,p,small,.sector-summary-main span,.sector-summary-time span,.sector-subline,.machine-extra,.pareto-head span{color:#b9cdd6!important}' +
     'label,.field label{color:#c9dae2!important}#msg{color:#b9cdd6!important}' +
-    '.note{background:#122b36!important;border-color:#265263!important;color:#c9dae2!important}.note b{color:#f0f6f8!important}' +
-    '.field input,.field select,select,input,textarea{background:#082632!important;border-color:#2c4b5a!important;color:#f0f6f8!important}' +
-    'th{background:transparent!important;color:#9db4c0!important;border-bottom-color:#265263!important}' +
-    'td,.pane td{border-bottom-color:#1e3a46!important;color:#d7e7ed!important}td small{color:#9db4c0!important}' +
-    'td:before{color:#7e99a5!important}tr{border-bottom-color:#1e3a46!important}' +
+    '.note{background:#15495f!important;border-color:#42788f!important;color:#c9dae2!important}.note b{color:#f0f6f8!important}' +
+    '.field input,.field select,select,input,textarea{background:#134458!important;border-color:#42788f!important;color:#f0f6f8!important}' +
+    'th{background:transparent!important;color:#9db4c0!important;border-bottom-color:#42788f!important}' +
+    'td,.pane td{border-bottom-color:#315a6d!important;color:#d7e7ed!important}td small{color:#9db4c0!important}' +
+    'td:before{color:#7e99a5!important}tr{border-bottom-color:#315a6d!important}' +
     '.bar-head span,.pareto-head b{color:#d7e7ed!important}.bar-head b{color:#f0f6f8!important}' +
-    '.barbg,.fx-prop,.sector-meter{background:#174657!important}.bar,.fx-prop i,.sector-meter i{background:#3fae9d!important}' +
-    '.barrow,.pareto-row,.machine-row,.machine-list-title,#p-reuniao #conclusoes li{border-bottom-color:#1e3a46!important}' +
+    '.barbg,.fx-prop,.sector-meter{background:#25647a!important}.bar,.fx-prop i,.sector-meter i{background:#3fae9d!important}' +
+    '.barrow,.pareto-row,.machine-row,.machine-list-title,#p-reuniao #conclusoes li{border-bottom-color:#315a6d!important}' +
     '#p-reuniao #conclusoes{color:#d7e7ed!important}' +
-    '.machine-facts span{background:#123c4a!important;color:#c9dae2!important}.machine-extra b{color:#d7e7ed!important}' +
-    '.tabs{background:rgba(8,22,30,.94)!important}' +
-    '.tab{background:#174657!important;color:#d7e7ed!important;border-color:#265263!important}' +
-    '.tab.active{background:linear-gradient(118deg,#0e3a4a 0%,#14586e 54%,#277a72 100%)!important;border-color:rgba(255,255,255,.16)!important;color:#fff!important;box-shadow:0 6px 16px rgba(0,0,0,.35)!important}' +
-    '.btn{background:#14586e!important;border-color:#14586e!important;color:#fff!important}' +
-    '.btn.alt{background:#174657!important;color:#d7e7ed!important;border-color:#265263!important}' +
-    '.empty{border-color:#265263!important;color:#b9cdd6!important;background:#0a2a37!important}' +
-    '.var-up{background:#14382a!important;color:#7fd6a8!important}.var-down{background:#3d2226!important;color:#f0a8a2!important}.var-flat{background:#174657!important;color:#b9cdd6!important}' +
+    '.machine-facts span{background:#1d5870!important;color:#c9dae2!important}.machine-extra b{color:#d7e7ed!important}' +
+    '.tabs{background:rgba(14,54,72,.94)!important}' +
+    '.tab{background:#25647a!important;color:#d7e7ed!important;border-color:#42788f!important}' +
+    '.tab.active{background:linear-gradient(112deg,#102f45 0%,#17485e 58%,#22666a 100%)!important;border-color:rgba(255,255,255,.16)!important;color:#fff!important;box-shadow:0 6px 16px rgba(0,0,0,.35)!important}' +
+    '.btn{background:linear-gradient(112deg,#102f45 0%,#17485e 58%,#22666a 100%)!important;border-color:rgba(255,255,255,.16)!important;color:#fff!important}' +
+    '.btn.alt{background:#25647a!important;color:#d7e7ed!important;border-color:#42788f!important}' +
+    '.empty{border-color:#42788f!important;color:#b9cdd6!important;background:#15495f!important}' +
+    '.var-up{background:rgba(167,243,208,.17)!important;color:#bbf7d0!important}.var-down{background:rgba(254,202,202,.15)!important;color:#fecaca!important}.var-flat{background:rgba(215,230,238,.13)!important;color:#d7e6ee!important}' +
     '::placeholder{color:#a9c0cb!important;opacity:1}a{color:#8fd0e0!important}footer.small{color:#7e99a5!important}' +
     'button:disabled{opacity:.6!important}caption,legend{color:#b9cdd6!important}' +
     '@media print{body{background:#fff!important;color:#132f3d!important}.panel,.kpi,.pane .kpi,.sector-group{background:#fff!important;border-color:#cfdde3!important;color:#132f3d!important}h2,h3,.pane>h2,.kpi strong{color:#0b2e3a!important}.small,.kpi span,.kpi small,p,small{color:#5a7180!important}.note{background:#f7fafb!important;color:#435c69!important}td,.pane td{color:#2c4756!important;border-bottom-color:#e1eaee!important}th{background:#f2f6f8!important;color:#5a7180!important}.hero{background:linear-gradient(112deg,#102f45 0%,#17485e 58%,#22666a 100%)!important}}';
@@ -23367,7 +23367,7 @@ body.pv-dark #lgErro{background:#3a1a1a;border-color:#5c2a2a;color:#f2a3a3!impor
     btnTema.setAttribute('aria-pressed', escuro ? 'true' : 'false');
     btnTema.title = escuro ? 'Modo claro' : 'Modo escuro';
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', escuro ? '#06202b' : '#102f45');
+    if (meta) meta.setAttribute('content', escuro ? '#0e3648' : '#102f45');
     if (salvar) {
       try { window.localStorage.setItem(CHAVE_TEMA, escuro ? 'escuro' : 'claro'); } catch (e) {}
     }
@@ -23940,14 +23940,26 @@ body.pv-dark :focus-visible{outline-color:rgba(100,222,198,.55)!important}
       var ref = solidoClaro ? fundo : paradasClaras[0];
       var novo;
       if (sat(ref) >= 0.18) {
-        novo = rgb(mistura({ r: 8, g: 38, b: 48 }, ref, 0.3));
-      } else if (campo) novo = '#082632';
-      else if (tag === 'BUTTON' || el.getAttribute('role') === 'button') novo = '#174657';
+        /* Pastel semantico claro vira translucido bem clarinho sobre o
+           petroleo (padrao aprovado), nao tinta escura enlameada. */
+        var mx = Math.max(ref.r, ref.g, ref.b), mn = Math.min(ref.r, ref.g, ref.b), dd = mx - mn, matiz = 0;
+        if (dd !== 0) {
+          if (mx === ref.r) matiz = ((ref.g - ref.b) / dd) % 6;
+          else if (mx === ref.g) matiz = (ref.b - ref.r) / dd + 2;
+          else matiz = (ref.r - ref.g) / dd + 4;
+          matiz *= 60; if (matiz < 0) matiz += 360;
+        }
+        if (matiz < 15 || matiz >= 345) novo = 'rgba(254,202,202,0.15)';
+        else if (matiz < 70) novo = 'rgba(253,230,138,0.15)';
+        else if (matiz < 175) novo = 'rgba(167,243,208,0.17)';
+        else novo = 'rgba(191,219,254,0.15)';
+      } else if (campo) novo = '#134458';
+      else if (tag === 'BUTTON' || el.getAttribute('role') === 'button') novo = '#25647a';
       else if (tag === 'TD') novo = 'rgba(255,255,255,0.02)';
-      else if (tag === 'TH') novo = '#082632';
-      else if (tag === 'TR') novo = '#0e3543';
-      else if (el.parentElement && el.parentElement.closest('.card,.os-card,.metric-card,.box,.almox-panel,.pv-carousel-card,details,section')) novo = '#123c4a';
-      else novo = '#0c2e3b';
+      else if (tag === 'TH') novo = '#134458';
+      else if (tag === 'TR') novo = '#1d5870';
+      else if (el.parentElement && el.parentElement.closest('.card,.os-card,.metric-card,.box,.almox-panel,.pv-carousel-card,details,section')) novo = '#1d5870';
+      else novo = '#15495f';
       if (el.style.getPropertyValue('--pv-w-bg') !== novo) el.style.setProperty('--pv-w-bg', novo);
       if (!el.classList.contains('pv-w-bg')) el.classList.add('pv-w-bg');
       if (paradasClaras && !el.classList.contains('pv-w-bgimg')) el.classList.add('pv-w-bgimg');
@@ -23987,7 +23999,7 @@ body.pv-dark :focus-visible{outline-color:rgba(100,222,198,.55)!important}
          parseFloat(cs.borderLeftWidth) > 0 || parseFloat(cs.borderRightWidth) > 0)) {
       var borda = parseCor(cs.borderTopColor);
       if (borda && borda.a > 0.4 && lum(borda) > 0.65 && sat(borda) < 0.3) {
-        converterProp(el, 'border-color', '#265263', 'pv-w-border', '--pv-w-border', function (c) {
+        converterProp(el, 'border-color', '#42788f', 'pv-w-border', '--pv-w-border', function (c) {
           var b = parseCor(c.borderTopColor);
           return !!b && (b.a <= 0.4 || lum(b) <= 0.65);
         });
@@ -24014,7 +24026,7 @@ body.pv-dark :focus-visible{outline-color:rgba(100,222,198,.55)!important}
     }
     var tip = Chart.defaults.plugins && Chart.defaults.plugins.tooltip;
     if (tip) {
-      tip.backgroundColor = escuro ? 'rgba(11,31,41,.97)' : 'rgba(11,46,58,.96)';
+      tip.backgroundColor = escuro ? 'rgba(21,73,95,.97)' : 'rgba(11,46,58,.96)';
       tip.titleColor = '#ffffff'; tip.bodyColor = escuro ? '#d7e7ed' : '#dcebee';
       tip.borderColor = escuro ? 'rgba(100,222,198,.35)' : 'rgba(255,255,255,.14)';
       tip.borderWidth = 1;
@@ -24074,7 +24086,7 @@ body.pv-dark :focus-visible{outline-color:rgba(100,222,198,.55)!important}
           if (plugins.datalabels.color !== dl) { plugins.datalabels.color = dl; mudou = true; }
         }
         if (plugins.tooltip) {
-          var fundoTip = escuro ? 'rgba(11,31,41,.97)' : claro(o.tipFundo, 'rgba(11,31,41,.97)', 'rgba(11,46,58,.97)');
+          var fundoTip = escuro ? 'rgba(21,73,95,.97)' : claro(o.tipFundo, 'rgba(21,73,95,.97)', 'rgba(11,46,58,.97)');
           if (plugins.tooltip.backgroundColor !== fundoTip) {
             plugins.tooltip.backgroundColor = fundoTip;
             plugins.tooltip.titleColor = '#ffffff';
@@ -37412,6 +37424,207 @@ html body.pv-logado.pv-logado.pv-logado.pv-logado #painelMaquinasSupervisor#pain
 html body.pv-logado.pv-logado.pv-logado.pv-logado #painelMaquinasSupervisor#painelMaquinasSupervisor .sv-page>.sv-audit{grid-area:audit!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado #painelMaquinasSupervisor#painelMaquinasSupervisor #svMetricDetail[hidden]{display:none!important}
 }
+</style>
+
+<style id="pv-escuro-auditoria-20261222">
+/* Auditoria do tema escuro em cada canto (desktop e celular, todas as
+   paginas/subpaginas/modais/botoes/selos/estados). So body.pv-dark:
+   tema claro intacto. Padrao aprovado: fundo #0e3648, paineis #15495f,
+   internos #1d5870, chips #25647a, campos #134458, bordas #42788f,
+   cabecalhos/selecionados no degrade oficial #102f45->#17485e->#22666a,
+   semantico translucido bem clarinho com texto claro legivel. */
+
+/* Escala e degrade oficiais sem guarda de largura (janela intermediaria
+   e desktop touch tambem), e familias semanticas translucidas. */
+body.pv-dark{
+  --pv-bg:#0e3648;--pv-card:#15495f;--pv-inner:#1d5870;
+  --pv-field:#134458;--pv-chip:#25647a;--pv-line:#42788f;
+  --pv-grad:linear-gradient(112deg,#102f45 0%,#17485e 58%,#22666a 100%);
+  --pv-hero-grad:linear-gradient(112deg,#102f45 0%,#17485e 58%,#22666a 100%);
+  --pv-sel-grad:linear-gradient(112deg,#102f45 0%,#17485e 58%,#22666a 100%);
+  --r3-err:#fecaca;--r3-err-bg:rgba(254,202,202,.15);--r3-line2:#42788f;
+  --r4-open-bg:rgba(254,202,202,.15);--r4-open-line:rgba(254,202,202,.40);--r4-open-ink:#fecaca;
+  --r4-att-bg:rgba(253,230,138,.15);--r4-att-line:rgba(253,230,138,.38);--r4-att-ink:#fde68a;
+  --r4-pause-bg:rgba(253,230,138,.15);--r4-pause-line:rgba(253,230,138,.38);--r4-pause-ink:#fde68a;
+  --r4-done-bg:rgba(167,243,208,.17);--r4-done-line:rgba(167,243,208,.42);--r4-done-ink:#bbf7d0;
+  --r4-cancel-bg:rgba(215,230,238,.13);--r4-cancel-line:rgba(215,230,238,.32);--r4-cancel-ink:#d7e6ee;
+  --r4-line2:#42788f;
+  --r5-red-bg:rgba(254,202,202,.15);--r5-red-line:rgba(254,202,202,.40);--r5-red-ink:#fecaca;
+  --r5-amber-bg:rgba(253,230,138,.15);--r5-amber-line:rgba(253,230,138,.38);--r5-amber-ink:#fde68a;
+  --r5-orange-bg:rgba(253,230,138,.15);--r5-orange-line:rgba(253,230,138,.38);--r5-orange-ink:#fde68a;
+  --r5-green-bg:rgba(167,243,208,.17);--r5-green-line:rgba(167,243,208,.42);--r5-green-ink:#bbf7d0;
+  --r5-blue-bg:rgba(191,219,254,.15);--r5-blue-line:rgba(191,219,254,.38);--r5-blue-ink:#bfdbfe;
+  --r5-gray-bg:rgba(215,230,238,.13);--r5-gray-line:rgba(215,230,238,.32);--r5-gray-ink:#d7e6ee;
+  --r5-line2:#42788f;
+  --r7-red-bg:rgba(254,202,202,.15);--r7-red-line:rgba(254,202,202,.40);--r7-red-ink:#fecaca;
+  --r7-orange-bg:rgba(253,230,138,.15);--r7-orange-line:rgba(253,230,138,.38);--r7-orange-ink:#fde68a;
+  --r7-green-bg:rgba(167,243,208,.17);--r7-green-line:rgba(167,243,208,.42);--r7-green-ink:#bbf7d0;
+  --r7-teal-bg:rgba(153,246,228,.15);--r7-teal-line:rgba(153,246,228,.38);--r7-teal-ink:#99f6e4;
+  --r7-blue-bg:rgba(191,219,254,.15);--r7-blue-line:rgba(191,219,254,.38);--r7-blue-ink:#bfdbfe;
+  --r7-gray-bg:rgba(215,230,238,.13);--r7-gray-line:rgba(215,230,238,.32);--r7-gray-ink:#d7e6ee;
+  --r7-mark:rgba(253,230,138,.20);--r7-mark-ink:#fde68a;--r7-line2:#42788f;
+  --sv2-red-bg:rgba(254,202,202,.15);--sv2-red-line:rgba(254,202,202,.40);--sv2-red-ink:#fecaca;
+  --sv2-amber-bg:rgba(253,230,138,.15);--sv2-amber-line:rgba(253,230,138,.38);--sv2-amber-ink:#fde68a;
+  --sv2-orange-bg:rgba(253,230,138,.15);--sv2-orange-line:rgba(253,230,138,.38);--sv2-orange-ink:#fde68a;
+  --sv2-green-bg:rgba(167,243,208,.17);--sv2-green-line:rgba(167,243,208,.42);--sv2-green-ink:#bbf7d0;
+  --sv2-teal-bg:rgba(153,246,228,.15);--sv2-teal-line:rgba(153,246,228,.38);--sv2-teal-ink:#99f6e4;
+  --sv2-blue-bg:rgba(191,219,254,.15);--sv2-blue-line:rgba(191,219,254,.38);--sv2-blue-ink:#bfdbfe;
+  --sv2-gray-bg:rgba(215,230,238,.13);--sv2-gray-line:rgba(215,230,238,.32);--sv2-gray-ink:#d7e6ee;
+  --sv2-att-bg:linear-gradient(135deg,rgba(253,230,138,.14) 0%,#15495f 62%);
+  --sv2-clear-bg:linear-gradient(135deg,rgba(167,243,208,.14) 0%,#15495f 62%);
+  --sv2-line2:#42788f}
+/* Ranking: podio sem marrom/oliva afundado */
+body.pv-dark #tab-ranking-os{
+  --rk-ouro-bg:rgba(253,230,138,.14);--rk-ouro-line:rgba(253,230,138,.40);
+  --rk-ouro-step:linear-gradient(180deg,rgba(253,230,138,.42),rgba(253,230,138,.16));
+  --rk-prata-bg:rgba(215,230,238,.12);--rk-prata-line:rgba(215,230,238,.34);
+  --rk-prata-step:linear-gradient(180deg,rgba(215,230,238,.38),rgba(215,230,238,.14));
+  --rk-bronze-bg:rgba(254,215,170,.13);--rk-bronze-line:rgba(254,215,170,.38);
+  --rk-bronze-step:linear-gradient(180deg,rgba(254,215,170,.40),rgba(254,215,170,.15))}
+
+/* Superficies na escala aprovada em qualquer largura */
+html body.pv-logado.pv-dark{background-color:#0e3648!important}
+html body.pv-logado.pv-dark :is(.card,.os-card,.metric-card,.panel,.almox-panel,
+  .erimax-tec-panel,.metrics-ranking-card,.metrics-insight-card,
+  .metrics-preventive-card,.metrics-action-card,.box,.report-item,
+  .pv-carousel-card,.cadastro-hub-tile,.tbl-wrap){
+  background-color:#15495f!important;border-color:#42788f!important}
+html body.pv-logado.pv-dark :is(.form-group,.erimax-tec-atividade,.os-info-panel){
+  background-color:#25647a!important;border-color:#42788f!important}
+html body.pv-logado.pv-dark :is(input,select,textarea){
+  background-color:#134458!important;border-color:#42788f!important}
+html body.pv-logado.pv-dark .user-bar{background:#15495f!important;border-bottom-color:#42788f!important}
+html body.pv-logado.pv-dark .nav-tabs{background:rgba(14,54,72,.97)!important;border-color:#42788f!important}
+html body.pv-logado.pv-dark #pvDrawer{background:#15495f!important;border-color:#42788f!important}
+html body.pv-logado.pv-dark .pv-bar{background:rgba(21,73,95,.96)!important;border-color:#42788f!important}
+html body.pv-logado.pv-dark :is([class*="-empty"],.almox-empty){
+  background:#15495f!important;border-color:#42788f!important;color:#b9cdd6!important}
+html body.pv-logado.pv-dark ::placeholder{color:#a9c0cb!important;opacity:1!important}
+html body.pv-logado.pv-dark ::-webkit-scrollbar-thumb{background:#25647a!important;border-color:#0e3648!important}
+html body.pv-logado.pv-dark select option{background:#15495f!important;color:#eaf5f8!important}
+html body.pv-logado.pv-dark input[type="file"]::file-selector-button{
+  background:#25647a!important;border-color:#42788f!important;color:#d7e7ed!important}
+html body.pv-logado.pv-dark tbody tr:hover td{background:#25647a!important;color:#eaf5f8!important}
+html body.pv-logado.pv-dark .almox-history-row:hover,
+html body.pv-logado.pv-dark .almox-global-trace-row:hover{background:#25647a!important}
+html body.pv-logado.pv-dark .pv-drawer-item:active{background:#25647a!important}
+html body.pv-logado.pv-dark :is(.btn-historico,.os-quick,.pv-btn-close,.almox-trace-close):active{
+  background:#296d84!important}
+
+/* Cabecalhos/herois e selecionados no degrade oficial */
+html body.pv-logado.pv-dark :is(#tab-ranking-os .ranking-os-hero,
+  #tab-ordens-servico .os-modern-hero,#tab-ordens-abertas .oa-hero,
+  #painelMaquinasSupervisor .sv-hero,#tab-almoxarifado .almox-hero,
+  #tab-almoxarifado .almox-page-head,#barraAtivacaoAudio){
+  background:linear-gradient(112deg,#102f45 0%,#17485e 58%,#22666a 100%)!important;
+  border-color:rgba(255,255,255,.12)!important;color:#fff!important}
+html body.pv-logado.pv-dark :is(.os-quick.active,.sv-filter.active,
+  .pv-quick.pv-active .pv-circle){
+  background:linear-gradient(112deg,#102f45 0%,#17485e 58%,#22666a 100%)!important;
+  border-color:transparent!important;color:#fff!important}
+html body.pv-logado.pv-dark .tab-btn.active .tab-icon{color:#fff!important}
+html body.pv-logado.pv-dark #tab-cadastro .cadastro-hub-tile.active{background:#1d5870!important}
+html body.pv-logado.pv-dark #tab-cadastro .cadastro-hub-tile.active .cadastro-hub-icon{
+  border-color:rgba(255,255,255,.38)!important}
+html body.pv-logado.pv-dark #tab-cadastro .btn-submit,
+html body.pv-logado.pv-dark #tab-auditoria-ordens .audit-ordens-actions .btn-action{
+  background:linear-gradient(112deg,#102f45 0%,#17485e 58%,#22666a 100%)!important;color:#fff!important}
+
+/* Selos de status e botoes semanticos translucidos clarinhos */
+html body.pv-logado.pv-dark .status-Aberta{
+  background:rgba(254,202,202,.15)!important;border-color:rgba(254,202,202,.40)!important;color:#fecaca!important}
+html body.pv-logado.pv-dark .status-EmAtendimento,
+html body.pv-logado.pv-dark .status-Pausada{
+  background:rgba(253,230,138,.15)!important;border-color:rgba(253,230,138,.38)!important;color:#fde68a!important}
+html body.pv-logado.pv-dark .status-Concluída{
+  background:rgba(167,243,208,.17)!important;border-color:rgba(167,243,208,.42)!important;color:#bbf7d0!important}
+html body.pv-logado.pv-dark .status-Cancelada{
+  background:rgba(215,230,238,.13)!important;border-color:rgba(215,230,238,.32)!important;color:#d7e6ee!important}
+html body.pv-logado.pv-dark .btn-transferir{
+  background:rgba(253,230,138,.15)!important;border:1px solid rgba(253,230,138,.38)!important;color:#fde68a!important}
+html body.pv-logado.pv-dark :is(.btn-excluir,.excecao-btn-delete){
+  background:rgba(254,202,202,.15)!important;border:1px solid rgba(254,202,202,.40)!important;color:#fecaca!important}
+html body.pv-logado.pv-dark .pv-drawer-item.pv-sair .pv-d-circle{
+  background:rgba(254,202,202,.15)!important;color:#fecaca!important}
+html body.pv-logado.pv-dark #lgErro{
+  background:rgba(254,202,202,.15)!important;border-color:rgba(254,202,202,.40)!important;color:#fecaca!important}
+
+/* Modal/viewer de foto na escala aprovada, perigo translucido */
+html body.pv-logado.pv-dark :is(#pvFotoModal .pv-foto-sheet,#pvFotoViewer .pv-viewer-card){
+  background:#15495f!important;border-color:#42788f!important;color:#eaf5f8!important}
+html body.pv-logado.pv-dark :is(#pvFotoModal .pv-foto-preview-row,#pvFotoViewer .pv-viewer-photo){
+  background:#1d5870!important;border-color:#42788f!important}
+html body.pv-logado.pv-dark :is(#pvFotoModal .pv-foto-close,#pvFotoModal .pv-foto-btn,
+  #pvFotoModal .pv-foto-zoom-btn,#pvFotoViewer .pv-viewer-close,#pvFotoViewer .pv-viewer-btn){
+  background:#25647a!important;border-color:#42788f!important;color:#d7e7ed!important}
+html body.pv-logado.pv-dark :is(#pvFotoModal .pv-foto-close:active,#pvFotoViewer .pv-viewer-close:active){
+  background:#296d84!important}
+html body.pv-logado.pv-dark :is(#pvFotoModal .pv-foto-btn-primary,#pvFotoViewer .pv-viewer-btn-primary){
+  background:linear-gradient(112deg,#102f45 0%,#17485e 58%,#22666a 100%)!important;color:#fff!important}
+html body.pv-logado.pv-dark :is(#pvFotoModal .pv-foto-btn-danger,#pvFotoModal .pv-foto-error,
+  #pvFotoViewer .pv-viewer-btn-danger){
+  background:rgba(254,202,202,.15)!important;border-color:rgba(254,202,202,.40)!important;color:#fecaca!important}
+
+/* Supervisao: maquinas por setor, filtros e ambar so translucido/claro */
+html body.pv-logado.pv-dark #painelMaquinasSupervisor .sv-sector,
+html body.pv-logado.pv-dark #painelMaquinasSupervisor .sv-machine[open],
+html body.pv-logado.pv-dark #painelMaquinasSupervisor :is(.sv-note,.sv-empty,.sv-machine-detail){
+  background:#15495f!important;border-color:#42788f!important}
+html body.pv-logado.pv-dark #painelMaquinasSupervisor .sv-sector>summary,
+html body.pv-logado.pv-dark #painelMaquinasSupervisor .sv-sector[open]>summary,
+html body.pv-logado.pv-dark #painelMaquinasSupervisor :is(.sv-machine,.sv-os-card,.sv-no-os,.sv-no-history,.sv-history-item){
+  background:#1d5870!important;border-color:#42788f!important}
+html body.pv-logado.pv-dark #painelMaquinasSupervisor :is(.sv-chevron,.pv-sv-barra,.sv-detail-title span){
+  background:#25647a!important}
+html body.pv-logado.pv-dark #painelMaquinasSupervisor .pv-sv-seg-sem{background:#25647a!important}
+html body.pv-logado.pv-dark #painelMaquinasSupervisor .sv-filter:not(.active){
+  background:#25647a!important;border-color:#42788f!important}
+html body.pv-logado.pv-dark #painelMaquinasSupervisor :is(.sv-filter b,.sv-machine-count){
+  background:#15495f!important;border-color:#42788f!important}
+html body.pv-logado.pv-dark #painelMaquinasSupervisor .sv-filter[data-sv-filter="O.S. pausada"]>span{
+  background:rgba(253,230,138,.15)!important;color:#fde68a!important}
+html body.pv-logado.pv-dark #painelMaquinasSupervisor .sv-machine[data-supervisor-estado="O.S. pausada"] .sv-machine-dot{
+  background:#fde68a!important}
+html body.pv-logado.pv-dark #alertaPreventivaApp{
+  background:#15495f!important;border-color:#42788f!important;
+  border-left-color:rgba(253,230,138,.65)!important;color:#eaf5f8!important}
+
+/* Ordens: consulta rapida e filtros na escala aprovada */
+html body.pv-logado.pv-dark #tab-ordens-servico>.os-modern-controls:has(#osFiltrosRapidos){
+  background:#15495f!important;border-color:#42788f!important}
+html body.pv-logado.pv-dark #tab-ordens-servico>.os-modern-controls:has(#osFiltrosRapidos)
+  :is(.os-modern-search,.os-historico-filtros-painel,.os-advanced-grid,.os-advanced-filters .os-advanced-grid){
+  background:#134458!important;border-color:#42788f!important}
+html body.pv-logado.pv-dark #tab-ordens-servico #osFiltrosRapidos .os-quick:not(.active),
+html body.pv-logado.pv-dark #tab-ordens-servico>.os-modern-controls:has(#osFiltrosRapidos)
+  :is(.pv-r4-chip,.os-historico-atalhos .os-quick,.os-advanced-filters>summary){
+  background:#25647a!important;border-color:#42788f!important}
+html body.pv-logado.pv-dark #tab-ordens-servico #osFiltrosRapidos .os-quick:not(.active):hover,
+html body.pv-logado.pv-dark #tab-ordens-servico>.os-modern-controls:has(#osFiltrosRapidos)
+  :is(.pv-r4-chip:hover,.os-advanced-filters>summary:hover){
+  background:#296d84!important;border-color:#558aa0!important}
+html body.pv-logado.pv-dark #tab-ordens-servico>.os-modern-controls:has(#osFiltrosRapidos) .pv-r4-chip i{
+  background:#15495f!important}
+
+/* Metricas/Ranking: graficos e trilhas sem bloco afundado */
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark :is(.metrics-compare-charts,.chart-wrapper){
+  background-color:#1d5870!important;border-color:#42788f!important}
+html body.pv-logado.pv-dark :is(.metrics-heat-track,.downtime-progress,.ranking-os-progress){
+  background:#25647a!important}
+html body.pv-logado.pv-dark #cardHorarioRanking .downtime-machine-card{
+  background:#1d5870!important;border-color:#42788f!important}
+html body.pv-logado.pv-dark .ranking-os-card-head>span{background:#25647a!important}
+
+/* Historico da O.S. (print do Fii): painel interno mais claro que o modal */
+html body.pv-logado.pv-dark .erimax-os-history-panel{
+  background:#15495f!important;border-color:#42788f!important;color:#eaf5f8!important}
+html body.pv-logado.pv-dark :is(.erimax-os-event>div:last-child,.erimax-os-detail-cell,
+  .erimax-os-history-section){
+  background:#1d5870!important;border-color:#42788f!important;color:#eaf5f8!important}
+html body.pv-logado.pv-dark .erimax-os-history-warning{
+  background:rgba(253,230,138,.15)!important;border-color:rgba(253,230,138,.38)!important;color:#fde68a!important}
+html body.pv-logado.pv-dark .erimax-os-history-panel>footer{
+  background:#15495f!important;border-top-color:#42788f!important}
 </style>
 </body>
 </html>
