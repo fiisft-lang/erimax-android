@@ -620,4 +620,22 @@ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelect
 .tab:not(.active),.btn.alt{box-shadow:none!important}
 }
 </style>
+
+<style id="pv-fechamento-raios-sombras">
+/* Fechamento na tela: mesmos tres raios (16/12/10) e sombra
+   unica suave; bloco interno sem sombra. Impressao/PDF intactos. */
+@media screen{
+.hero,.panel,.pane>.panel,.pane>.two>.panel,.sector-audit-card,.login{
+  border-radius:16px!important}
+.hero{box-shadow:0 1px 2px rgba(11,46,58,.05),0 8px 24px rgba(11,46,58,.07)!important}
+.panel,.pane>.panel,.pane>.two>.panel,.sector-audit-card{
+  box-shadow:none!important}
+.kpi,.pane .kpi,.note,.empty,.sector-group,.detail-machine,
+.sector-overview>div,.sector-kpis>div,.sector-audit-kpis>div,
+.pane details:not(.sector-group),.table{
+  border-radius:12px!important;box-shadow:none!important}
+.btn,.tab,input,select,textarea{border-radius:10px!important}
+.tab:not(.active),.btn.alt{box-shadow:none!important}
+}
+</style>
 </body></html>
