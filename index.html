@@ -10113,7 +10113,7 @@ async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
       const podeConcluir=os.tipo==='Preventiva'?tecnicoPreventivaPodeFinalizar:(gestor||tecnicoAtual);
       const menu=[];
       let botoes='';
-      if(statusNormalizado==='aberta'&&PERFIL&&['tecnico','gestor'].includes(String(PERFIL.perfil||'').trim().toLocaleLowerCase('pt-BR'))){
+      if(statusNormalizado==='aberta'&&PERFIL&&['tecnico','gestor'].includes(String(PERFIL.perfil||'').trim().toLocaleLowerCase('pt-BR'))&&(!String(os.tecnico||'').trim()||/^(null|-|sem t[ée]cnico|n[ãa]o atribu[íi]do|aguardando( t[ée]cnico)?|nenhum( t[ée]cnico)?)$/i.test(String(os.tecnico).trim())||os.tecnico===PERFIL.nome)){
         botoes+='<button type="button" class="btn-action btn-assumir os-action-primary" onclick="assumirOS('+id+')">Assumir</button>';
         if(ehTecnicoAtual())menu.push('<button type="button" class="btn-action btn-transferir" role="menuitem" onclick="silenciarAlarmeNativo()">🔕 Silenciar alerta</button>');
       }else if(statusNormalizado==='concluída'&&gestor){
@@ -10133,6 +10133,10 @@ async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
         const pausaAtiva=pausasDaOS[0]||null;
         const tecnicoQuePausou=!!(PERFIL&&ehTecnicoAtual()&&pausaAtiva&&pausaAtiva.tecnico===PERFIL.nome);
         if(gestor||tecnicoAtual||tecnicoQuePausou)menu.push('<button type="button" class="btn-action btn-assumir" role="menuitem" onclick="event.preventDefault();event.stopPropagation();retomarOS('+id+',event)">▶️ Retomar</button>');
+        if(PERFIL&&ehTecnicoAtual()&&os.transferencia_para===PERFIL.nome){
+          menu.push('<button type="button" class="btn-action btn-assumir" role="menuitem" onclick="aceitarTransferenciaOS('+id+')">🤝 Aceitar transferência</button>');
+          menu.push('<button type="button" class="btn-action btn-transferir" role="menuitem" onclick="recusarTransferenciaOS('+id+')">✖️ Recusar transferência</button>');
+        }
       }
       if(gestor&&['Aberta','Em Atendimento','Pausada'].includes(status))menu.push('<button type="button" class="btn-action btn-transferir" role="menuitem" onclick="cancelarOS('+id+')">🚫 Cancelar</button>');
       if(gestor&&['Aberta','Em Atendimento','Pausada','Concluída'].includes(status))menu.push('<button type="button" class="btn-action btn-transferir" role="menuitem" onclick="abrirEdicaoCompletaOS('+id+')">✏️ Editar O.S.</button>');
@@ -10307,6 +10311,52 @@ function atualizarSituacaoEquipamento(){
   if(predial)campo.value='';
 }
 
+/* pv-duplicacao-os-inicio */
+/* Idempotência da abertura de O.S.: uma chave UUID por tentativa.
+   Recarregar/reenviar a mesma tentativa reusa a chave e o índice único
+   do banco (os.chave_idempotencia_abertura) impede a segunda O.S.;
+   mudar os dados troca a chave; sucesso apaga, liberando abrir outra
+   O.S. idêntica de propósito depois. */
+const ERIMAX_CHAVE_ABERTURA_STORAGE='erimax-tentativa-abertura-os';
+function erimaxImpressaoTentativaAbertura(nova,fi){
+  return JSON.stringify([nova.aberto_por,nova.situacao_equipamento,nova.turno,
+    nova.setor,nova.maquina,nova.maquina_id,nova.tipo,nova.prioridade,
+    nova.descricao,fi?[fi.name,fi.size,fi.lastModified]:null]);
+}
+function erimaxNovaChaveAbertura(){
+  if(window.crypto&&typeof crypto.randomUUID==='function')return crypto.randomUUID();
+  const b=new Uint8Array(16);
+  if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(b);
+  else for(let i=0;i<16;i++)b[i]=Math.floor(Math.random()*256);
+  b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;
+  const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+  return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
+}
+function erimaxChaveTentativaAbertura(nova,fi){
+  const impressao=erimaxImpressaoTentativaAbertura(nova,fi);
+  let salva=null;
+  try{salva=JSON.parse(localStorage.getItem(ERIMAX_CHAVE_ABERTURA_STORAGE)||'null')}catch(e){}
+  if(!salva&&window.__erimaxTentativaAbertura)salva=window.__erimaxTentativaAbertura;
+  if(salva&&salva.impressao===impressao&&/^[0-9a-f-]{36}$/i.test(salva.chave||''))return salva.chave;
+  const tentativa={chave:erimaxNovaChaveAbertura(),impressao};
+  window.__erimaxTentativaAbertura=tentativa;
+  try{localStorage.setItem(ERIMAX_CHAVE_ABERTURA_STORAGE,JSON.stringify(tentativa))}catch(e){}
+  return tentativa.chave;
+}
+function erimaxLimparTentativaAbertura(chave){
+  if(window.__erimaxTentativaAbertura&&window.__erimaxTentativaAbertura.chave===chave)
+    window.__erimaxTentativaAbertura=null;
+  try{
+    const salva=JSON.parse(localStorage.getItem(ERIMAX_CHAVE_ABERTURA_STORAGE)||'null');
+    if(salva&&salva.chave===chave)localStorage.removeItem(ERIMAX_CHAVE_ABERTURA_STORAGE);
+  }catch(e){}
+}
+function erimaxEhConflitoChaveAbertura(error){
+  if(!error)return false;
+  return String(error.code||'')==='23505'||
+    /chave_idempotencia_abertura|duplicate key|already exists/i.test(String(error.message||''));
+}
+/* pv-duplicacao-os-fim */
 async function salvarOS(e){
   // O submit pode disparar mais de uma vez por toque duplo ou eventos repetidos.
   // O bloqueio é ativado antes da primeira operação assíncrona.
@@ -10328,14 +10378,23 @@ async function salvarOS(e){
     const maquinaOS=maquina.value==='__outros__'?'Outros — '+outroEquipamento:maquinaSelecionada.nome;
     const nova={aberto_por:abertoPor,situacao_equipamento:situacaoEquipamento,turno:turno.value,setor:setor.value,maquina:maquinaOS,maquina_id:maquinaSelecionada?Number(maquinaSelecionada.id):null,tipo:tipo.value,prioridade:prioridade.value,descricao:descricao.value,status:'Aberta',tecnico:null};
     const fi=foto.files[0];
-    if(fi){const b=await redimensionar(fi),pt=Date.now()+'_'+Math.random().toString(36).slice(2)+'.jpg';
+    nova.chave_idempotencia_abertura=erimaxChaveTentativaAbertura(nova,fi);
+    if(fi){const b=await redimensionar(fi),pt=nova.chave_idempotencia_abertura+'.jpg';
       const up=await _supabase.storage.from('fotos-os').upload(pt,b,{contentType:'image/jpeg'});
-      if(up.error)return alert('Erro ao enviar a foto: '+up.error.message);
+      if(up.error&&!/already exists|duplicate|409/i.test(String(up.error.message||'')+' '+String(up.error.statusCode||'')))
+        return alert('Erro ao enviar a foto: '+up.error.message);
       nova.foto_url=_supabase.storage.from('fotos-os').getPublicUrl(pt).data.publicUrl}
-    const {data:criada,error}=await _supabase.from('os').insert([nova]).select();
+    let {data:criada,error}=await _supabase.from('os').insert([nova]).select();
+    let aberturaRepetida=false;
+    if(error&&erimaxEhConflitoChaveAbertura(error)){
+      const existente=await _supabase.from('os').select('*')
+        .eq('chave_idempotencia_abertura',nova.chave_idempotencia_abertura).maybeSingle();
+      if(!existente.error&&existente.data){criada=[existente.data];error=null;aberturaRepetida=true}
+    }
     if(error){alert('Erro ao abrir OS no Supabase: '+error.message);return}
+    erimaxLimparTentativaAbertura(nova.chave_idempotencia_abertura);
     if(criada&&criada[0])mostrarToastOS('✅ O.S. aberta com sucesso!');
-    if(criada&&criada[0]){
+    if(criada&&criada[0]&&!aberturaRepetida){
       const idOS=criada[0].id;
       Promise.allSettled([avisarNovaOS(idOS),avisarNovaOSWeb(idOS)]).then(resultados=>{
         const nativo=resultados[0].status==='fulfilled'?resultados[0].value:null;
@@ -11249,7 +11308,7 @@ async function __renderizarChamadosOriginal(destino='listaOS',apenasAbertas=fals
     const podeRegistrarPreventiva=os.tipo==='Preventiva'&&!!PERFIL&&ehTecnicoAtual();
     const podeConcluir=os.tipo==='Preventiva'?tecnicoPreventivaPodeFinalizar:(gestor||tecnicoAtual);
     const adicionarOpcao=html=>{menuAcoes+=html};
-    if(statusNormalizado==='aberta'&&PERFIL&&['tecnico','gestor'].includes(String(PERFIL.perfil||'').trim().toLocaleLowerCase('pt-BR'))){
+    if(statusNormalizado==='aberta'&&PERFIL&&['tecnico','gestor'].includes(String(PERFIL.perfil||'').trim().toLocaleLowerCase('pt-BR'))&&(!String(os.tecnico||'').trim()||/^(null|-|sem t[ée]cnico|n[ãa]o atribu[íi]do|aguardando( t[ée]cnico)?|nenhum( t[ée]cnico)?)$/i.test(String(os.tecnico).trim())||os.tecnico===PERFIL.nome)){
       b+='<button type="button" class="btn-action btn-assumir os-action-primary" onclick="assumirOS('+id+')">Assumir</button>';
       if(ehTecnicoAtual())adicionarOpcao('<button type="button" class="btn-action btn-transferir" role="menuitem" onclick="silenciarAlarmeNativo();mostrarToastOS(\'🔕 Alerta sonoro e vibração silenciados.\')">Silenciar alerta</button>');
     }else if(statusNormalizado==='concluída'&&PERFIL&&String(PERFIL.perfil||'').trim().toLocaleLowerCase('pt-BR')==='gestor'){
@@ -11268,6 +11327,10 @@ async function __renderizarChamadosOriginal(destino='listaOS',apenasAbertas=fals
       const pausaAtiva=pausasAtivasPorOS.get(id)||null;
       const tecnicoQuePausou=PERFIL&&ehTecnicoAtual()&&pausaAtiva&&pausaAtiva.tecnico===PERFIL.nome;
       if(gestor||tecnicoAtual||tecnicoQuePausou)adicionarOpcao('<button type="button" class="btn-action btn-assumir" role="menuitem" onclick="event.preventDefault();event.stopPropagation();retomarOS('+id+',event)">▶️ Retomar</button>');
+      if(PERFIL&&ehTecnicoAtual()&&os.transferencia_para===PERFIL.nome){
+        adicionarOpcao('<button type="button" class="btn-action btn-assumir" role="menuitem" onclick="aceitarTransferenciaOS('+id+')">🤝 Aceitar transferência</button>');
+        adicionarOpcao('<button type="button" class="btn-action btn-transferir" role="menuitem" onclick="recusarTransferenciaOS('+id+')">✖️ Recusar transferência</button>');
+      }
     }
 
     if(gestor&&['Aberta','Em Atendimento','Pausada'].includes(status))adicionarOpcao('<button type="button" class="btn-action btn-transferir" role="menuitem" onclick="cancelarOS('+id+')">🚫 Cancelar</button>');
@@ -11430,8 +11493,11 @@ async function assumirOS(id,tecnicoPreferido=null){
     if(osAtendimentoError)return alert('Não foi possível verificar suas O.S. em atendimento: '+osAtendimentoError.message);
     if(osEmAtendimento&&osEmAtendimento.length)return alert('Você já tem uma O.S. em atendimento. Conclua ou pause a ordem atual antes de assumir outra.');
   }
-  // Atualização condicional: impede dois usuários de assumirem a mesma O.S. simultaneamente.
-  const {data:assumida,error}=await _supabase.from('os').update({status:'Em Atendimento',tecnico:t,data_atendimento:new Date().toISOString()}).eq('id',id).eq('status','Aberta').select('id').maybeSingle();
+  // Atualização condicional completa: só assume O.S. Aberta e sem responsável
+  // (ou já atribuída ao próprio técnico, ex.: preventiva dele). Outro técnico
+  // nunca sobrescreve o responsável; dois ao mesmo tempo: o primeiro ganha.
+  const filtroSemResponsavel=['tecnico.is.null','tecnico.eq.""','tecnico.eq."null"','tecnico.eq."-"','tecnico.eq."Sem técnico"','tecnico.eq."sem técnico"','tecnico.eq."sem tecnico"','tecnico.eq."Não atribuído"','tecnico.eq."não atribuído"','tecnico.eq."nao atribuido"','tecnico.eq."Aguardando"','tecnico.eq."aguardando"','tecnico.eq."aguardando técnico"','tecnico.eq."aguardando tecnico"','tecnico.eq."Nenhum"','tecnico.eq."nenhum"','tecnico.eq."nenhum técnico"','tecnico.eq."nenhum tecnico"','tecnico.eq."'+String(t).replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"'].join(',');
+  const {data:assumida,error}=await _supabase.from('os').update({status:'Em Atendimento',tecnico:t,data_atendimento:new Date().toISOString()}).eq('id',id).eq('status','Aberta').or(filtroSemResponsavel).select('id').maybeSingle();
   if(error)return alert('Erro ao assumir OS: '+error.message);
   if(!assumida){await carregarDadosSupabase();return alert('Esta O.S. já foi assumida ou alterada por outra pessoa. A lista foi atualizada.');}
   if(atuaComoTecnico)await recalcularStatusTecnico(MEU_ID);
@@ -11933,7 +11999,7 @@ async function verHistorico(id){
   }catch(e){console.warn('Não foi possível carregar histórico de reaberturas:',e?.message||e)}
   const fmtData=v=>{if(!v)return '—';const d=new Date(v);return Number.isNaN(d.getTime())?'—':d.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})};
   const safe=v=>escaparHtml(v==null||v===''?'—':String(v));
-  const minutosFmt=ms=>{const total=Math.max(0,Math.floor(ms/60000)),dias=Math.floor(total/1440),horas=Math.floor((total%1440)/60),min=total%60;return dias?dias+'d '+horas+'h '+min+'min':horas?horas+'h '+min+'min':min+' min'};
+  const minutosFmt=ms=>{const total=Math.max(0,Math.floor(ms/60000)),dias=Math.floor(total/1440),horas=Math.floor((total%1440)/60),min=total%60;return dias?(dias===1?'1 dia':dias+' dias')+(horas?' e '+horas+'h':min?' e '+min+' min':''):horas?horas+'h'+String(min).padStart(2,'0'):min+' min'};
   const eventos=[];
   const add=(data,titulo,descricao,tipo='normal')=>{const ts=data?new Date(data).getTime():NaN;if(Number.isFinite(ts))eventos.push({ts,titulo,descricao,tipo})};
   add(os.created_at,'O.S. aberta','Aberta por '+(os.aberto_por||'—')+' • Equipamento: '+(os.situacao_equipamento||'—'),'abertura');
@@ -12402,7 +12468,8 @@ let OS_PARADA_PARETO=[];
 const COR=['#0e4a5f','#1f9d6b','#f97316','#22666a','#d97706','#2e7d96','#7a8b99','#65a30d'];
 const diaLocal=(()=>{const cache=new Map();return d=>{const chave=d instanceof Date?d.getTime():String(d);let r=cache.get(chave);if(r===undefined){r=new Date(d).toLocaleDateString('sv-SE');if(cache.size>8000)cache.clear();cache.set(chave,r)}return r}})(); // AAAA-MM-DD no fuso local
 const min=(a,b)=>(new Date(b)-new Date(a))/60000;
-const fmt=m=>{m=Math.round(m);return m<60?m+' min':Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')};
+/* tempo-dias-20261222: 1 dia ou mais vira "5 dias e 14h" */
+const fmt=m=>{m=Math.round(m);if(!(m>=60))return m+' min';if(m<1440)return Math.floor(m/60)+'h'+String(m%60).padStart(2,'0');const d=Math.floor(m/1440),r=m%1440,h=Math.floor(r/60),mi=r%60;return (d===1?'1 dia':d+' dias')+(h?' e '+h+'h':mi?' e '+mi+' min':'')};
 const media=(s,n)=>n?s/n:0;
 
 /* ===== Polimento de qualidade dos gráficos das Métricas (só visual) =====
@@ -13793,7 +13860,7 @@ async function iniciarPush(){
     PN.addListener('registrationError',e=>console.error('Erro no push:',e));
     PN.addListener('pushNotificationReceived',e=>{
       const dados=e?.data||e?.notification?.data||{};
-      if(String(dados.acao||dados.action||'')==='transferencia_os'){
+      if(String(dados.acao||dados.action||'')==='transferencia_os'&&document.visibilityState==='hidden'){
         mostrarToastOS('🔄 '+(e?.title||e?.notification?.title||'Você recebeu uma transferência de O.S.'));
         const audio=document.getElementById('audioSirene');
         if(audio){audio.pause();audio.currentTime=0;audio.loop=false;audio.play().catch(()=>{});audio.onended=()=>{audio.loop=true}}
@@ -31972,8 +32039,95 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
   var fila = [];            // itens aguardando: {os, demo, origem}
   var atual = null;         // item em tela
   var resolvidas = new Set(); // ids silenciadas/aceitas nesta sessão (não reabre)
+
+  /* pv-silenciadas-inicio: silenciar sobrevive a recarregar/relogar.
+     Só as silenciadas persistem, no aparelho e por usuário: recarregar em
+     menos de 30 min não reabre a tela da mesma O.S. Nada é gravado no
+     banco, então outro técnico continua recebendo o alerta normalmente.
+     Retenção de 7 dias e teto de 200, com limpeza das antigas ao ler e
+     ao gravar. Aceitar/outro assumir não entra aqui: o status muda e a
+     O.S. não volta a alertar de qualquer forma. */
+  var SILENCIADAS_RETENCAO_MS = 7 * 24 * 60 * 60 * 1000;
+  var SILENCIADAS_MAX = 200;
+  var silenciadasCache = { chave: null, mapa: {} };
+
+  function chaveUsuarioSilenciadas() {
+    var p = perfilAtual();
+    if (!p) return null;
+    var id = seguro(function () {
+      return typeof MEU_ID !== 'undefined' && MEU_ID ? String(MEU_ID) : null;
+    }, null);
+    if (id) return id;
+    if (p.id) return String(p.id);
+    var nome = normalizarTexto(p.nome);
+    return nome ? nome + '|' + normalizarTexto(p.perfil) : null;
+  }
+
+  function limparSilenciadas(mapa) {
+    var agora = Date.now();
+    var entradas = Object.keys(mapa || {}).map(function (id) {
+      return [id, Number(mapa[id])];
+    }).filter(function (par) {
+      return Number.isFinite(par[1]) &&
+        par[1] > agora - SILENCIADAS_RETENCAO_MS && par[1] <= agora + 60000;
+    }).sort(function (a, b) {
+      return b[1] - a[1] || (Number(b[0]) || 0) - (Number(a[0]) || 0);
+    })
+      .slice(0, SILENCIADAS_MAX);
+    var limpo = {};
+    entradas.forEach(function (par) { limpo[par[0]] = par[1]; });
+    return limpo;
+  }
+
+  function salvarSilenciadas(chave, mapa) {
+    try {
+      localStorage.setItem('erimax_alertas_silenciados_v1:' + chave,
+        JSON.stringify(mapa));
+    } catch (e) { /* sem armazenamento: vale a sessão (resolvidas/cache) */ }
+  }
+
+  function carregarSilenciadas() {
+    var chave = chaveUsuarioSilenciadas();
+    if (!chave) return {};
+    if (silenciadasCache.chave === chave) return silenciadasCache.mapa;
+    var mapa = {}, sujo = false;
+    try {
+      var bruto = localStorage.getItem('erimax_alertas_silenciados_v1:' + chave);
+      if (bruto) {
+        var lido = JSON.parse(bruto);
+        if (lido && typeof lido === 'object' && !Array.isArray(lido)) mapa = lido;
+        else sujo = true;
+      }
+    } catch (e) { sujo = true; }
+    var limpo = limparSilenciadas(mapa);
+    if (sujo || Object.keys(limpo).length !== Object.keys(mapa).length)
+      salvarSilenciadas(chave, limpo);
+    silenciadasCache = { chave: chave, mapa: limpo };
+    return limpo;
+  }
+
+  function estaSilenciada(id) {
+    if (id == null) return false;
+    return Object.prototype.hasOwnProperty.call(carregarSilenciadas(), String(id));
+  }
+
+  function marcarSilenciada(id) {
+    if (id == null) return;
+    resolvidas.add(String(id));
+    var chave = chaveUsuarioSilenciadas();
+    if (!chave) return;
+    var mapa = carregarSilenciadas();
+    mapa[String(id)] = Date.now();
+    mapa = limparSilenciadas(mapa);
+    silenciadasCache = { chave: chave, mapa: mapa };
+    salvarSilenciadas(chave, mapa);
+  }
+  /* pv-silenciadas-fim */
   var aceitando = false;
-  var pendentesAndroid = {}; // id -> {os, timer} aguardando a tela nativa
+  var pendentesAndroid = {}; // chave -> {os, timer, tipo} aguardando a tela nativa
+  var conhecidasTransf = new Set(); // chaves de transferência já vistas (scan local)
+  var baselineTransfFeito = false;
+  var perfilTransfAnterior = null;
   var suprimirResolucao = false; // desligar alarme sem fechar a tela (aceite/outro assumiu)
   var focoAnterior = null;
 
@@ -32030,9 +32184,147 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
     // Já tem responsável definido (inclusive eu): não abre a tela cheia;
     // fica o aviso discreto/lista. Só O.S. sem responsável abre de uma vez.
     if (responsavelDe(os)) return false;
-    if (resolvidas.has(String(os.id))) return false;
+    if (resolvidas.has(String(os.id)) || estaSilenciada(os.id)) return false;
     return true;
   }
+  /* pv-transferencia-inicio: tela de aceitar/silenciar transferência.
+     Chave própria por pedido: silenciar persiste (etapa 3) sem bloquear
+     alerta de O.S. nova da mesma O.S. e um pedido novo volta a alertar. */
+  function chaveTransferencia(os) {
+    return 'transf:' + os.id + ':' + (os.transferencia_solicitada_em ||
+      ((os.transferencia_para || '') + '|' + (os.transferencia_motivo || '')));
+  }
+  function chaveItem(item) {
+    return item && item.chave ? item.chave : String(item && item.os && item.os.id);
+  }
+  function ehDestinoTransferencia(os) {
+    var p = perfilAtual();
+    return !!(p && os && os.transferencia_para &&
+      normalizarTexto(os.transferencia_para) === normalizarTexto(p.nome) &&
+      seguro(function () { return typeof ehTecnicoAtual === 'function' && ehTecnicoAtual(); }, false));
+  }
+  function elegivelTransferencia(os) {
+    if (!os || os.id == null || !ehDestinoTransferencia(os)) return false;
+    var recente = listaChamados().find(function (c) { return String(c.id) === String(os.id); });
+    // Payload realtime é mais novo que a lista: pedido novo não herda a
+    // chave/silêncio do pedido antigo; lista só confirma aceite/recusa.
+    var mesmoPedido = recente && (!os.transferencia_solicitada_em ||
+      !recente.transferencia_solicitada_em ||
+      String(recente.transferencia_solicitada_em) >= String(os.transferencia_solicitada_em));
+    if (recente && mesmoPedido) os = Object.assign({}, os, {
+      tecnico: recente.tecnico,
+      transferencia_para: recente.transferencia_para,
+      transferencia_motivo: recente.transferencia_motivo || os.transferencia_motivo,
+      transferencia_solicitada_em: recente.transferencia_solicitada_em || os.transferencia_solicitada_em
+    });
+    var st = normalizarTexto(os.status);
+    if (st !== 'em atendimento' && st !== 'pausada') return false;
+    var chave = chaveTransferencia(os);
+    if (resolvidas.has(chave) || estaSilenciada(chave)) return false;
+    return true;
+  }
+  /* pv-transferencia-fim */
+
+  /* pv-preventiva-inicio: tela de preventiva no iPhone/site, igual a
+     nativa do Android. Lembrete (Comecar/Adiar) nos horarios de disparo
+     da preventiva pra tecnico+Fii+Guilherme (ehTecnicoAtual) com o
+     sistema aberto; atrasada (Abrir O.S.) pros gestores. Adiar persiste
+     por horario (etapa 3): recarregar nao reabre, proximo horario volta. */
+  var PREV_HORARIOS_PADRAO = ['08:00', '12:00', '16:00'];
+  var PREV_JANELA_MS = 30 * 60 * 1000; // catch-up apos o disparo
+  var prevUltimoScan = null;
+
+  function configPreventivaDe(os) {
+    var lista = seguro(function () { return PREV || []; }, []);
+    if (!os || os.preventiva_id == null) return null;
+    return lista.find(function (p) {
+      return String(p.id) === String(os.preventiva_id);
+    }) || null;
+  }
+  function horariosPreventiva(cfg) {
+    var hs = cfg && Array.isArray(cfg.horarios_disparo) && cfg.horarios_disparo.length
+      ? cfg.horarios_disparo : PREV_HORARIOS_PADRAO;
+    return hs.filter(function (h) { return /^\d{1,2}:\d{2}$/.test(String(h)); })
+      .map(function (h) {
+        var p = String(h).split(':');
+        return ('0' + p[0]).slice(-2) + ':' + p[1];
+      }).sort();
+  }
+  function dataISODe(d) {
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) +
+      '-' + ('0' + d.getDate()).slice(-2);
+  }
+  /* Disparo vigente: dia util (seg-sex) e agora dentro de [horario,
+     horario+30min). Com forcar (toque na notificacao), vale o ultimo
+     horario de hoje mesmo fora da janela, pra chave do Adiar casar. */
+  function disparoPreventiva(cfg, agora, forcar) {
+    var dia = agora.getDay();
+    if (dia < 1 || dia > 5) return null;
+    var candidatos = horariosPreventiva(cfg).map(function (h) {
+      var p = h.split(':');
+      var em = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate(),
+        Number(p[0]), Number(p[1]), 0, 0).getTime();
+      return { horario: h, em: em, data: dataISODe(agora) };
+    });
+    var t = agora.getTime();
+    var vigentes = candidatos.filter(function (c) {
+      return t >= c.em && t < c.em + PREV_JANELA_MS;
+    });
+    if (vigentes.length) return vigentes[vigentes.length - 1];
+    if (!forcar) return null;
+    var passados = candidatos.filter(function (c) { return t >= c.em; });
+    return passados.length ? passados[passados.length - 1] : candidatos[0] || null;
+  }
+  function prazoPreventiva(cfg) {
+    return cfg && cfg.data_prevista ? String(cfg.data_prevista).slice(0, 10) : '';
+  }
+  function chavePreventiva(os, tipo, disparo) {
+    return (tipo === 'preventiva_atrasada' ? 'prev-atrasada:' : 'prev:') +
+      os.id + ':' + disparo.data + ':' + disparo.horario;
+  }
+  function elegivelPreventiva(os, agora, forcar) {
+    if (!os || os.id == null) return null;
+    var recente = listaChamados().find(function (c) { return String(c.id) === String(os.id); });
+    // Fechamento na lista vence payload antigo; status fechado no payload
+    // nunca volta a Aberta pelo merge.
+    if (recente && normalizarTexto(recente.status || 'Aberta') !== 'aberta')
+      os = Object.assign({}, os, { status: recente.status });
+    if (normalizarTexto(os.tipo) !== 'preventiva') return null;
+    if (normalizarTexto(os.status || 'Aberta') !== 'aberta') return null;
+    var cfg = configPreventivaDe(os);
+    if (os.preventiva_id != null && !cfg) return null; // config ainda nao carregou/apagada
+    if (cfg && cfg.alarme_ativo === false) return null;
+    agora = agora || new Date();
+    var disparo = disparoPreventiva(cfg, agora, forcar);
+    if (!disparo) return null;
+    var p = perfilAtual();
+    if (!p) return null;
+    var atrasada = !!prazoPreventiva(cfg) && prazoPreventiva(cfg) < dataISODe(agora);
+    var tipo = null;
+    if (atrasada && normalizarTexto(p.perfil) === 'gestor') tipo = 'preventiva_atrasada';
+    else if (seguro(function () {
+      return typeof ehTecnicoAtual === 'function' && ehTecnicoAtual();
+    }, false)) tipo = 'preventiva';
+    if (!tipo) return null;
+    var chave = chavePreventiva(os, tipo, disparo);
+    if (resolvidas.has(chave) || estaSilenciada(chave)) return null;
+    return { tipo: tipo, chave: chave, disparo: disparo, cfg: cfg, atrasada: atrasada };
+  }
+  function maquinasPreventivaOS(os, cfg) {
+    var exec = Array.isArray(os && os.maquinas_execucao) ? os.maquinas_execucao : [];
+    var nomes = exec.map(function (m) {
+      return typeof m === 'string' ? m : (m && m.nome) || '';
+    }).filter(Boolean);
+    if (nomes.length) return nomes;
+    if (cfg && Array.isArray(cfg.maquinas) && cfg.maquinas.length) return cfg.maquinas;
+    return os && os.maquina ? [os.maquina] : [];
+  }
+  function servicoPreventiva(os, cfg) {
+    if (cfg && cfg.descricao) return cfg.descricao;
+    return String((os && (os.descricao || os.problema)) || 'Manutenção programada')
+      .replace(/^Preventiva:\s*/i, '').split('\n')[0];
+  }
+  /* pv-preventiva-fim */
   function urgencia(os) {
     var prioridade = { 'Alta': 0, 'Média': 1, 'Baixa': 2 }[os.prioridade];
     if (prioridade == null) prioridade = 1;
@@ -32064,8 +32356,18 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
     var prioridade = ['Alta', 'Média', 'Baixa'].indexOf(os.prioridade) >= 0 ? os.prioridade : 'Média';
     var situacao = normalizarTexto(os.situacao_equipamento);
     var foto = fotoValida(os);
-    var horario = os.created_at
-      ? new Date(os.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+    var transferencia = atual.tipo === 'transferencia';
+    var preventiva = atual.tipo === 'preventiva' || atual.tipo === 'preventiva_atrasada';
+    var prevAtrasada = atual.tipo === 'preventiva_atrasada';
+    var cfgPrev = preventiva ? configPreventivaDe(os) : null;
+    var maquinasPrev = preventiva ? maquinasPreventivaOS(os, cfgPrev) : [];
+    var prazoPrev = preventiva ? prazoPreventiva(cfgPrev) : '';
+    var prazoPrevTxt = prazoPrev
+      ? prazoPrev.split('-').reverse().join('/') : '';
+    var quando = transferencia
+      ? (os.transferencia_solicitada_em || os.created_at) : os.created_at;
+    var horario = quando
+      ? new Date(quando).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
       : '';
     // Número como no Android: só o número, sem "OS #".
     var numero = String(seguro(function () { return nOS(os); }, os.id))
@@ -32076,7 +32378,16 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
     else meta.push('Prioridade ' + esc(prioridade));
     if (situacao === 'parado') meta.push('<span class="pv-alerta-urgente">Equipamento parado</span>');
     else if (situacao === 'rodando') meta.push('Equipamento rodando');
-    if (os.aberto_por) meta.push('Aberta por ' + esc(os.aberto_por));
+    if (transferencia) {
+      meta.push(esc(os.status || 'Em Atendimento'));
+      var quemPediu = os.transferencia_solicitada_por || os.tecnico;
+      if (quemPediu) meta.push('Pedido por ' + esc(quemPediu));
+    } else if (preventiva) {
+      meta.push(prevAtrasada ? '<span class="pv-alerta-urgente">Preventiva atrasada</span>'
+        : 'Manutenção preventiva');
+      if (prazoPrevTxt) meta.push('Prazo ' + esc(prazoPrevTxt));
+      if (os.tecnico) meta.push('Responsável ' + esc(os.tecnico));
+    } else if (os.aberto_por) meta.push('Aberta por ' + esc(os.aberto_por));
     if (horario) meta.push(esc(horario));
 
     var nota = '';
@@ -32096,9 +32407,16 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
           (atual.demo ? '<span class="pv-alerta-fila">DEMONSTRAÇÃO</span>'
             : (fila.length ? '<span class="pv-alerta-fila">+' + fila.length + ' aguardando</span>' : '')) +
         '</div>' +
-        '<div class="pv-alerta-kicker">ALERTA DE MANUTENÇÃO</div>' +
-        '<div class="pv-alerta-titulo" id="pvAlertaOSNum">Nova ordem de serviço</div>' +
-        '<div class="pv-alerta-sub">Uma nova ocorrência precisa da sua atenção.</div>' +
+        '<div class="pv-alerta-kicker">' + (transferencia ? 'TRANSFERÊNCIA DE O.S.'
+          : preventiva ? 'MANUTENÇÃO PREVENTIVA' : 'ALERTA DE MANUTENÇÃO') + '</div>' +
+        '<div class="pv-alerta-titulo" id="pvAlertaOSNum">' + (transferencia ? 'Transferência de O.S.'
+          : prevAtrasada ? 'Preventiva atrasada'
+          : preventiva ? 'Manutenção preventiva' : 'Nova ordem de serviço') + '</div>' +
+        '<div class="pv-alerta-sub">' + (transferencia
+          ? esc((os.transferencia_solicitada_por || os.tecnico || 'Um técnico') + ' quer transferir esta O.S. para você.')
+          : prevAtrasada ? 'O prazo desta preventiva já passou e ela continua aberta.'
+          : preventiva ? 'Chegou o horário de começar esta preventiva.'
+          : 'Uma nova ocorrência precisa da sua atenção.') + '</div>' +
         '<div class="pv-alerta-dados">' +
           '<div class="pv-alerta-rotulo">Ordem de serviço</div>' +
           '<div class="pv-alerta-num">' + esc(numero) + '</div>' +
@@ -32106,33 +32424,58 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
             '<div class="pv-alerta-texto"><div class="pv-alerta-rotulo">Setor</div>' +
             '<div class="pv-alerta-valor">' + esc(seguro(function () { return normSetor(os.setor); }, os.setor || 'Setor não informado')) + '</div></div></div>' +
           '<div class="pv-alerta-linha"><span class="pv-alerta-icone">' + iconeMaquina + '</span>' +
-            '<div class="pv-alerta-texto"><div class="pv-alerta-rotulo">Máquina</div>' +
-            '<div class="pv-alerta-valor">' + esc(os.maquina || 'Máquina não informada') + '</div></div></div>' +
+            '<div class="pv-alerta-texto"><div class="pv-alerta-rotulo">' + (preventiva && maquinasPrev.length > 1 ? 'Máquinas' : 'Máquina') + '</div>' +
+            '<div class="pv-alerta-valor">' + esc(preventiva
+              ? (maquinasPrev.join(', ') || os.maquina || 'Máquina não informada')
+              : (os.maquina || 'Máquina não informada')) + '</div></div></div>' +
+          (transferencia || preventiva
+            ? '<div class="pv-alerta-linha"><span class="pv-alerta-icone">' + iconeSetor + '</span>' +
+              '<div class="pv-alerta-texto"><div class="pv-alerta-rotulo">Responsável' + (transferencia ? ' atual' : '') + '</div>' +
+              '<div class="pv-alerta-valor">' + esc(os.tecnico || 'Não informado') + '</div></div></div>'
+            : '') +
+          (preventiva && prazoPrevTxt
+            ? '<div class="pv-alerta-linha"><span class="pv-alerta-icone">' + iconeSetor + '</span>' +
+              '<div class="pv-alerta-texto"><div class="pv-alerta-rotulo">Prazo</div>' +
+              '<div class="pv-alerta-valor">' + esc(prazoPrevTxt) + (prevAtrasada ? ' — atrasada' : '') + '</div></div></div>'
+            : '') +
           '<div class="pv-alerta-linha pv-alerta-linha-problema"><span class="pv-alerta-icone"><span class="pv-alerta-excl" aria-hidden="true">!</span></span>' +
-            '<div class="pv-alerta-texto"><div class="pv-alerta-rotulo">Problema informado</div>' +
-            '<div class="pv-alerta-valor pv-alerta-problema-valor" tabindex="0" aria-label="Problema informado (role para ler tudo)">' + esc(os.problema || os.descricao || os.defeito || 'Problema não informado') + '</div></div></div>' +
+            '<div class="pv-alerta-texto"><div class="pv-alerta-rotulo">' + (transferencia ? 'Motivo da transferência' : preventiva ? 'Serviço' : 'Problema informado') + '</div>' +
+            '<div class="pv-alerta-valor pv-alerta-problema-valor" tabindex="0" aria-label="' + (transferencia ? 'Motivo da transferência' : preventiva ? 'Serviço da preventiva' : 'Problema informado') + ' (role para ler tudo)">' + esc(transferencia
+              ? (os.transferencia_motivo || 'Motivo não informado')
+              : preventiva ? servicoPreventiva(os, cfgPrev)
+              : (os.problema || os.descricao || os.defeito || 'Problema não informado')) + '</div></div></div>' +
           (foto ? '<a class="pv-alerta-foto" href="' + esc(foto) + '" target="_blank" rel="noopener noreferrer"><img src="' + esc(foto) + '" alt="Foto do defeito da ordem de serviço"></a>' : '') +
         '</div>' +
         '<div class="pv-alerta-meta">' + meta.join(' · ') + '</div>' +
         '<div class="pv-alerta-escolha">ESCOLHA UMA AÇÃO</div>' +
         '<div class="pv-alerta-acoes">' +
-          '<div class="pv-acao pv-acao-silenciar" id="pvAlertaSilenciar" role="button" tabindex="0" aria-label="Silenciar o alerta da O.S. ' + esc(numero) + '. Puxe o controle para cima ou toque para confirmar."' + (aceitando ? ' aria-disabled="true"' : '') + '>' +
-            '<div class="pv-acao-titulo">SILENCIAR</div>' +
+          '<div class="pv-acao pv-acao-silenciar" id="pvAlertaSilenciar" role="button" tabindex="0" aria-label="' + (preventiva ? 'Adiar o alerta da preventiva da O.S. ' : 'Silenciar o alerta da O.S. ') + esc(numero) + '. Puxe o controle para cima ou toque para confirmar."' + (aceitando ? ' aria-disabled="true"' : '') + '>' +
+            '<div class="pv-acao-titulo">' + (preventiva ? 'ADIAR' : 'SILENCIAR') + '</div>' +
             '<div class="pv-acao-trilho"><span class="pv-acao-seta" aria-hidden="true">↑</span>' +
             '<span class="pv-acao-circulo" aria-hidden="true">−</span></div>' +
             '<div class="pv-acao-puxe">PUXE PARA ATIVAR</div></div>' +
-          '<div class="pv-acao pv-acao-assumir" id="pvAlertaAceitar" role="button" tabindex="0" aria-label="Assumir a O.S. ' + esc(numero) + '. Puxe o controle para cima ou toque para confirmar."' + (aceitando ? ' aria-disabled="true"' : '') + '>' +
-            '<div class="pv-acao-titulo">' + (aceitando ? 'ASSUMINDO…' : 'ASSUMIR O.S.') + '</div>' +
+          '<div class="pv-acao pv-acao-assumir" id="pvAlertaAceitar" role="button" tabindex="0" aria-label="' + (transferencia ? 'Aceitar a transferência da O.S. ' : prevAtrasada ? 'Abrir a O.S. ' : preventiva ? 'Começar a preventiva da O.S. ' : 'Assumir a O.S. ') + esc(numero) + '. Puxe o controle para cima ou toque para confirmar."' + (aceitando ? ' aria-disabled="true"' : '') + '>' +
+            '<div class="pv-acao-titulo">' + (transferencia
+              ? (aceitando ? 'ACEITANDO…' : 'ACEITAR')
+              : prevAtrasada ? 'ABRIR O.S.'
+              : preventiva ? (aceitando ? 'COMEÇANDO…' : 'COMEÇAR')
+              : (aceitando ? 'ASSUMINDO…' : 'ASSUMIR O.S.')) + '</div>' +
             '<div class="pv-acao-trilho"><span class="pv-acao-seta" aria-hidden="true">↑</span>' +
             '<span class="pv-acao-circulo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></span></div>' +
             '<div class="pv-acao-puxe">PUXE PARA ATIVAR</div></div>' +
         '</div>' +
         '<div class="pv-alerta-dica">Deslize o controle para cima para confirmar.</div>' +
+        (transferencia && !atual.demo
+          ? '<button type="button" id="pvAlertaRecusar" ' + (aceitando ? 'disabled ' : '') +
+            'style="align-self:center;margin-top:8px;padding:8px 16px;border:1px solid rgba(248,113,113,.45);border-radius:999px;background:rgba(248,113,113,.12);color:#fecaca;font:700 13px inherit;cursor:pointer">Recusar transferência</button>'
+          : '') +
         (nota ? '<p class="pv-alerta-nota">' + esc(nota) + '</p>' : '') +
       '</div>';
 
     ligarAcao(document.getElementById('pvAlertaSilenciar'), silenciarAtual);
     ligarAcao(document.getElementById('pvAlertaAceitar'), aceitarAtual);
+    var btnRecusar = document.getElementById('pvAlertaRecusar');
+    if (btnRecusar) btnRecusar.addEventListener('click', recusarAtual);
   }
 
   /* Controle igual ao Android: puxar o círculo para cima confirma ao passar
@@ -32217,7 +32560,7 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
   function resolverAtual() {
     if (!atual) return null;
     var item = atual;
-    if (!item.demo) resolvidas.add(String(item.os.id));
+    if (!item.demo) resolvidas.add(chaveItem(item));
     atual = null;
     mostrarProxima();
     return item;
@@ -32226,11 +32569,14 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
   function enfileirar(os, opcoes) {
     opcoes = opcoes || {};
     if (!os || os.id == null) return false;
-    var id = String(os.id);
-    if (atual && String(atual.os.id) === id) { renderizar(); return true; }
-    if (fila.some(function (item) { return String(item.os.id) === id; })) return true;
-    if (!opcoes.demo && resolvidas.has(id)) return false;
-    fila.push({ os: os, demo: !!opcoes.demo, origem: opcoes.origem || 'realtime' });
+    var tipo = opcoes.tipo || 'nova';
+    var chave = opcoes.chave || (tipo === 'transferencia' ? chaveTransferencia(os) : String(os.id));
+    if (atual && chaveItem(atual) === chave) {
+      atual.os = Object.assign({}, atual.os, os); renderizar(); return true;
+    }
+    if (fila.some(function (item) { return chaveItem(item) === chave; })) return true;
+    if (!opcoes.demo && (resolvidas.has(chave) || estaSilenciada(chave))) return false;
+    fila.push({ os: os, demo: !!opcoes.demo, origem: opcoes.origem || 'realtime', tipo: tipo, chave: chave });
     fila.sort(function (a, b) {
       if (a.demo !== b.demo) return a.demo ? 1 : -1;
       return urgencia(a.os) - urgencia(b.os) || (Number(a.os.id) || 0) - (Number(b.os.id) || 0);
@@ -32241,6 +32587,7 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
 
   function silenciarAtual() {
     if (!atual || aceitando) return;
+    if (!atual.demo) marcarSilenciada(chaveItem(atual));
     // silenciarAlarmeNativo para sirene/vibração web e o alarme nativo do
     // Android; o desligarAlarme envolvido abaixo fecha a tela e avança a fila.
     if (typeof silenciarAlarmeNativo === 'function') silenciarAlarmeNativo();
@@ -32256,6 +32603,10 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
     suprimirResolucao = true;
     if (typeof silenciarAlarmeNativo === 'function') silenciarAlarmeNativo();
     suprimirResolucao = false;
+
+    if (item.tipo === 'transferencia') return aceitarTransferenciaAtual(item);
+    if (item.tipo === 'preventiva' || item.tipo === 'preventiva_atrasada')
+      return aceitarPreventivaAtual(item);
 
     if (somenteLeitura()) {
       var temProxima = fila.length > 0;
@@ -32284,10 +32635,137 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
       resolverAtual();
       if (typeof mostrarToastOS === 'function')
         mostrarToastOS('Esta O.S. já foi assumida ou alterada por outra pessoa.');
+    } else if (depois && responsavelDe(depois) &&
+        responsavelDe(depois) !== normalizarTexto(esperado) &&
+        !(p && responsavelDe(depois) === normalizarTexto(p.nome))) {
+      // Definiram responsável com a tela aberta: fecha sem gravar nada.
+      resolverAtual();
+      if (typeof mostrarToastOS === 'function')
+        mostrarToastOS('Esta O.S. já foi assumida ou alterada por outra pessoa.');
     } else {
       // assumirOS já avisou o motivo (expediente, outra O.S. em atendimento…):
       // a O.S. continua aberta, então a tela fica e o toque/vibração voltam
       // até silenciar ou assumir de verdade.
+      aceitando = false;
+      renderizar();
+      if (typeof dispararSireneEVibracao === 'function') dispararSireneEVibracao();
+    }
+  }
+
+  async function garantirChamadoTransferencia(id) {
+    var os = listaChamados().find(function (c) { return Number(c.id) === id; });
+    if (os && ehDestinoTransferencia(os)) return os;
+    if (typeof carregarDadosSupabase === 'function') {
+      try { await carregarDadosSupabase(); } catch (e) {}
+    }
+    return listaChamados().find(function (c) { return Number(c.id) === id; }) || null;
+  }
+
+  async function aceitarTransferenciaAtual(item) {
+    var id = Number(item.os.id);
+    if (somenteLeitura()) {
+      var temProxima = fila.length > 0;
+      resolverAtual();
+      if (typeof mostrarToastOS === 'function')
+        mostrarToastOS('Preview somente leitura: no sistema real, Aceitar recebe a transferência da ' +
+          seguro(function () { return nOS(item.os); }, 'O.S.') + '.');
+      if (!temProxima && typeof abrirOSNoPainel === 'function') abrirOSNoPainel(id);
+      return;
+    }
+    await garantirChamadoTransferencia(id);
+    // RPC existente; a trava `aceitando` impede duplo toque gravar 2x.
+    try { await aceitarTransferenciaOS(id); } catch (e) { console.error('Aceite de transferência pela tela falhou:', e); }
+    if (!atual || chaveItem(atual) !== chaveItem(item)) return;
+    var depois = listaChamados().find(function (c) { return Number(c.id) === id; });
+    var p = perfilAtual();
+    if (depois && p && normalizarTexto(depois.tecnico) === normalizarTexto(p.nome) &&
+        normalizarTexto(depois.transferencia_para) !== normalizarTexto(p.nome)) {
+      var temProxima2 = fila.length > 0;
+      resolverAtual();
+      if (!temProxima2 && typeof abrirOSNoPainel === 'function') abrirOSNoPainel(id);
+    } else if (depois && !ehDestinoTransferencia(depois)) {
+      resolverAtual();
+      if (typeof mostrarToastOS === 'function')
+        mostrarToastOS('Esta transferência não está mais pendente para você.');
+    } else {
+      aceitando = false;
+      renderizar();
+      if (typeof dispararSireneEVibracao === 'function') dispararSireneEVibracao();
+    }
+  }
+
+  async function aceitarPreventivaAtual(item) {
+    var id = Number(item.os.id);
+    var atrasada = item.tipo === 'preventiva_atrasada';
+    if (somenteLeitura()) {
+      var temProxima = fila.length > 0;
+      resolverAtual();
+      if (typeof mostrarToastOS === 'function')
+        mostrarToastOS('Preview somente leitura: no sistema real, ' +
+          (atrasada ? 'Abrir O.S. abre a preventiva ' : 'Começar inicia a preventiva ') +
+          seguro(function () { return nOS(item.os); }, 'O.S.') + '.');
+      if (!temProxima && typeof abrirOSNoPainel === 'function') abrirOSNoPainel(id);
+      return;
+    }
+    if (atrasada) {
+      // Igual ao abrir_preventiva nativo: abre sem assumir nem trocar o
+      // responsavel ja definido.
+      var temProximaA = fila.length > 0;
+      resolverAtual();
+      if (!temProximaA && typeof abrirOSNoPainel === 'function') abrirOSNoPainel(id);
+      return;
+    }
+    // Mesmo caminho do iniciar_preventiva nativo.
+    try {
+      await assumirOS(id, seguro(function () {
+        return typeof ehTecnicoAtual === 'function' && ehTecnicoAtual();
+      }, false) ? perfilAtual().nome : null);
+    } catch (e) { console.error('Começar preventiva pela tela falhou:', e); }
+    if (!atual || chaveItem(atual) !== chaveItem(item)) return;
+    var depois = listaChamados().find(function (c) { return Number(c.id) === id; });
+    if (depois && depois.status === 'Em Atendimento') {
+      var temProxima2 = fila.length > 0;
+      resolverAtual();
+      if (typeof mostrarToastOS === 'function')
+        mostrarToastOS('✅ Preventiva ' + seguro(function () { return nOS(item.os); }, 'O.S.') + ' iniciada.');
+      if (!temProxima2 && typeof abrirOSNoPainel === 'function') abrirOSNoPainel(id);
+    } else if (depois && depois.status !== 'Aberta') {
+      resolverAtual();
+      if (typeof mostrarToastOS === 'function')
+        mostrarToastOS('Esta preventiva já foi iniciada ou alterada por outra pessoa.');
+    } else {
+      // assumirOS ja avisou o motivo (expediente, outra O.S. em
+      // atendimento, responsavel de outro tecnico): tela fica ate
+      // comecar de verdade ou adiar.
+      aceitando = false;
+      renderizar();
+      if (typeof dispararSireneEVibracao === 'function') dispararSireneEVibracao();
+    }
+  }
+
+  async function recusarAtual() {
+    if (!atual || atual.tipo !== 'transferencia' || aceitando) return;
+    var item = atual;
+    var id = Number(item.os.id);
+    aceitando = true;
+    renderizar();
+    suprimirResolucao = true;
+    if (typeof silenciarAlarmeNativo === 'function') silenciarAlarmeNativo();
+    suprimirResolucao = false;
+    if (somenteLeitura()) {
+      resolverAtual();
+      if (typeof mostrarToastOS === 'function')
+        mostrarToastOS('Preview somente leitura: no sistema real, Recusar devolve a transferência da ' +
+          seguro(function () { return nOS(item.os); }, 'O.S.') + '.');
+      return;
+    }
+    await garantirChamadoTransferencia(id);
+    try { await recusarTransferenciaOS(id); } catch (e) { console.error('Recusa de transferência pela tela falhou:', e); }
+    if (!atual || chaveItem(atual) !== chaveItem(item)) return;
+    var depois = listaChamados().find(function (c) { return Number(c.id) === id; });
+    if (depois && !ehDestinoTransferencia(depois)) {
+      resolverAtual();
+    } else {
       aceitando = false;
       renderizar();
       if (typeof dispararSireneEVibracao === 'function') dispararSireneEVibracao();
@@ -32339,7 +32817,7 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
       '<button type="button" id="pvAlertaDiscretoSilenciar">Silenciar</button>';
     discreto.hidden = false;
     document.getElementById('pvAlertaDiscretoSilenciar').addEventListener('click', function () {
-      resolvidas.add(discretoId);
+      marcarSilenciada(discretoId);
       esconderDiscreto();
       if (typeof silenciarAlarmeNativo === 'function') silenciarAlarmeNativo();
       else if (typeof desligarAlarme === 'function') desligarAlarme();
@@ -32362,7 +32840,7 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
     // Baseline só avança no polling, depois de processar tudo que voltou:
     // avançar aqui pularia O.S. anterior ainda não consumida (ex.: chegou
     // durante o login/sem perfil).
-    if (vistos.has(id) || resolvidas.has(id)) return false;
+    if (vistos.has(id) || resolvidas.has(id) || estaSilenciada(id)) return false;
     if (atual && String(atual.os.id) === id) { vistos.add(id); return true; }
     if (fila.some(function (item) { return String(item.os.id) === id; })) {
       vistos.add(id); return true;
@@ -32378,7 +32856,7 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
         // hidden e o listener de push cancela esta abertura. Com o app
         // aberto e so heads-up, a tela web de aceitar/silenciar abre.
         if (!pendentesAndroid[id]) {
-          pendentesAndroid[id] = { os: os, timer: setTimeout(function () {
+          pendentesAndroid[id] = { os: os, tipo: 'nova', chave: id, timer: setTimeout(function () {
             var pendente = pendentesAndroid[id];
             if (!pendente) return;
             pendente.timer = null;
@@ -32402,13 +32880,173 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
     return false;
   }
 
+  /* Gatilho da transferência: realtime UPDATE, scan local dos chamados
+     (1,2s no vigia, cobre Android app aberto), polling e login recente.
+     Android: carência de 3,5s igual O.S. nova — se a tela nativa abrir
+     por cima (documento hidden + push), a abertura web é cancelada. */
+  function tratarTransferencia(os, origem) {
+    if (!os || os.id == null) return false;
+    if (ehAndroidNativo() && origem === 'login') return false;
+    if (!ehDestinoTransferencia(os)) return false;
+    var chave = chaveTransferencia(os);
+    conhecidasTransf.add(chave);
+    if (resolvidas.has(chave) || estaSilenciada(chave)) return false;
+    if (atual && chaveItem(atual) === chave) {
+      atual.os = Object.assign({}, atual.os, os); renderizar(); return true;
+    }
+    if (fila.some(function (item) { return chaveItem(item) === chave; })) return true;
+    if (!elegivelTransferencia(os)) return false;
+    if (ehAndroidNativo() && origem !== 'notificacao') {
+      if (!pendentesAndroid[chave]) {
+        pendentesAndroid[chave] = { os: os, tipo: 'transferencia', chave: chave,
+          timer: setTimeout(function () {
+            var pendente = pendentesAndroid[chave];
+            if (!pendente) return;
+            pendente.timer = null;
+            if (document.visibilityState === 'hidden') return; // flush ao voltar
+            delete pendentesAndroid[chave];
+            if (elegivelTransferencia(pendente.os))
+              enfileirar(pendente.os, { origem: origem || 'realtime', tipo: 'transferencia', chave: chave });
+          }, 3500) };
+      }
+      return true;
+    }
+    enfileirar(os, { origem: origem || 'realtime', tipo: 'transferencia', chave: chave });
+    if (document.visibilityState === 'hidden') mostrarNotificacaoSistema(os, 'transferencia');
+    return true;
+  }
+
+  function verificarTransferenciasLocais() {
+    var p = perfilAtual();
+    if (!p || !seguro(function () { return typeof ehTecnicoAtual === 'function' && ehTecnicoAtual(); }, false)) return;
+    var lista = listaChamados();
+    if (!lista.length) return;
+    var pendentes = lista.filter(function (os) {
+      var st = normalizarTexto(os && os.status);
+      return ehDestinoTransferencia(os) && (st === 'em atendimento' || st === 'pausada');
+    });
+    var limite = Date.now() - JANELA_RECENTES_MS;
+    if (!baselineTransfFeito) {
+      baselineTransfFeito = true;
+      pendentes.forEach(function (os) {
+        conhecidasTransf.add(chaveTransferencia(os));
+        var t = os.transferencia_solicitada_em
+          ? new Date(os.transferencia_solicitada_em).getTime() : NaN;
+        // Ao logar/recarregar só reabre pedido recente não silenciado;
+        // pendente antigo continua no card, sem estourar a tela.
+        if (Number.isFinite(t) && t >= limite) tratarTransferencia(os, 'login');
+      });
+      return;
+    }
+    pendentes.forEach(function (os) {
+      var chave = chaveTransferencia(os);
+      if (conhecidasTransf.has(chave)) return;
+      conhecidasTransf.add(chave);
+      var t = os.transferencia_solicitada_em
+        ? new Date(os.transferencia_solicitada_em).getTime() : NaN;
+      if (!Number.isFinite(t) || t >= limite) tratarTransferencia(os, 'realtime');
+    });
+  }
+
+  function fecharTransferenciaSeResolveu(registro) {
+    if (!registro || registro.id == null || !perfilAtual()) return;
+    var id = String(registro.id);
+    var st = normalizarTexto(registro.status);
+    var pendente = ehDestinoTransferencia(registro) &&
+      (st === 'em atendimento' || st === 'pausada');
+    if (pendente) return;
+    fila = fila.filter(function (item) {
+      return !(item.tipo === 'transferencia' && String(item.os.id) === id);
+    });
+    if (atual && atual.tipo === 'transferencia' && String(atual.os.id) === id && !aceitando) {
+      suprimirResolucao = true;
+      if (typeof desligarAlarme === 'function') desligarAlarme();
+      suprimirResolucao = false;
+      resolverAtual();
+      if (typeof mostrarToastOS === 'function')
+        mostrarToastOS('Esta transferência não está mais pendente para você.');
+    }
+  }
+
+  /* Gatilho da preventiva: scan local dos chamados no vigia (1,2s),
+     push nativo com app aberto e toque na notificacao/deep link.
+     Android: reserva web so quando o disparo cruza com o app aberto
+     (scan) ou o push chega visivel (heads-up); carencia de 3,5s igual
+     O.S. nova — tela nativa por cima (hidden+push) cancela a web. */
+  function tratarPreventiva(os, origem, forcar) {
+    if (!os || os.id == null) return false;
+    var info = elegivelPreventiva(os, new Date(), forcar);
+    if (!info) return false;
+    var chave = info.chave;
+    if (atual && chaveItem(atual) === chave) {
+      atual.os = Object.assign({}, atual.os, os); renderizar(); return true;
+    }
+    if (fila.some(function (item) { return chaveItem(item) === chave; })) return true;
+    if (ehAndroidNativo() && origem !== 'notificacao') {
+      if (!pendentesAndroid[chave]) {
+        pendentesAndroid[chave] = { os: os, tipo: info.tipo, chave: chave,
+          timer: setTimeout(function () {
+            var pendente = pendentesAndroid[chave];
+            if (!pendente) return;
+            pendente.timer = null;
+            if (document.visibilityState === 'hidden') return; // flush ao voltar
+            delete pendentesAndroid[chave];
+            if (elegivelPreventiva(pendente.os))
+              enfileirar(pendente.os, { origem: origem || 'realtime', tipo: pendente.tipo, chave: chave });
+          }, 3500) };
+      }
+      return true;
+    }
+    enfileirar(os, { origem: origem || 'realtime', tipo: info.tipo, chave: chave });
+    if (document.visibilityState === 'hidden') mostrarNotificacaoSistema(os, info.tipo);
+    return true;
+  }
+
+  function verificarPreventivasLocais() {
+    var agora = new Date();
+    var anterior = prevUltimoScan;
+    prevUltimoScan = agora.getTime();
+    if (!perfilAtual()) return;
+    listaChamados().forEach(function (os) {
+      if (!os || normalizarTexto(os.tipo) !== 'preventiva') return;
+      var info = elegivelPreventiva(os, agora);
+      if (!info) return;
+      // Android: disparo que ja tinha passado quando o app abriu quem
+      // alertou foi a tela nativa; a reserva web e so pro disparo que
+      // cruza com o app aberto. iPhone/site: catch-up de 30 min abre.
+      if (ehAndroidNativo() &&
+          (anterior === null || info.disparo.em <= anterior)) return;
+      tratarPreventiva(os, 'realtime');
+    });
+  }
+
+  function fecharPreventivaSeResolveu(registro) {
+    if (!registro || registro.id == null || !perfilAtual()) return;
+    if (normalizarTexto(registro.tipo) !== 'preventiva') return;
+    if (normalizarTexto(registro.status || 'Aberta') === 'aberta') return;
+    var id = String(registro.id);
+    fila = fila.filter(function (item) {
+      return !((item.tipo === 'preventiva' || item.tipo === 'preventiva_atrasada') &&
+        String(item.os.id) === id);
+    });
+    if (atual && (atual.tipo === 'preventiva' || atual.tipo === 'preventiva_atrasada') &&
+        String(atual.os.id) === id && !aceitando) {
+      suprimirResolucao = true;
+      if (typeof desligarAlarme === 'function') desligarAlarme();
+      suprimirResolucao = false;
+      resolverAtual();
+      if (typeof mostrarToastOS === 'function')
+        mostrarToastOS('Esta preventiva já foi iniciada ou alterada por outra pessoa.');
+    }
+  }
+
   /* Notificação do sistema como contingência local. Só quando NÃO há
      assinatura web push ativa neste aparelho: com assinatura, o envio é
      do servidor (Edge Function webpush/OneSignal) e duplicar aqui
      geraria dois avisos. O clique é tratado pelo service worker do
      sistema real, que abre/foca o EriMax em ?os=<id> ou posta
      ERIMAX_OPEN_OS — os dois caminhos caem nesta tela. */
-  async function mostrarNotificacaoSistema(os) {
+  async function mostrarNotificacaoSistema(os, tipo) {
     try {
       if (!('Notification' in window) || Notification.permission !== 'granted') return;
       if (!navigator.serviceWorker || !navigator.serviceWorker.getRegistration) return;
@@ -32420,10 +33058,18 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
       }
       var numero = seguro(function () { return nOS(os); }, 'O.S. ' + os.id);
       var problema = String(os.problema || os.descricao || os.defeito || '').slice(0, 120);
-      await registro.showNotification('🚨 Nova ' + numero + ' — EriMax', {
-        body: [os.maquina, seguro(function () { return normSetor(os.setor); }, os.setor), problema]
+      var ehTransf = tipo === 'transferencia';
+      var ehPrev = tipo === 'preventiva' || tipo === 'preventiva_atrasada';
+      await registro.showNotification(ehTransf
+          ? '🔄 Transferência da ' + numero + ' — EriMax'
+          : tipo === 'preventiva_atrasada' ? '⚠️ Preventiva atrasada ' + numero + ' — EriMax'
+          : ehPrev ? '🗓️ Manutenção preventiva ' + numero + ' — EriMax'
+          : '🚨 Nova ' + numero + ' — EriMax', {
+        body: [os.maquina, seguro(function () { return normSetor(os.setor); }, os.setor),
+          ehTransf ? (os.transferencia_motivo || problema)
+            : ehPrev ? servicoPreventiva(os, configPreventivaDe(os)) : problema]
           .filter(Boolean).join(' · '),
-        tag: 'erimax-os-' + os.id,
+        tag: (ehTransf ? 'erimax-transf-' : ehPrev ? 'erimax-prev-' : 'erimax-os-') + os.id,
         renotify: true,
         requireInteraction: true,
         vibrate: [500, 250, 500, 250, 500],
@@ -32445,7 +33091,14 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
     try {
       var canal = cliente.channel('pv-alerta-os-' + canalProprioTentativa)
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'os' },
-          function (payload) { tratarNovaOS(payload && payload.new, 'realtime'); });
+          function (payload) { tratarNovaOS(payload && payload.new, 'realtime'); })
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'os' },
+          function (payload) {
+            var registro = payload && payload.new;
+            tratarTransferencia(registro, 'realtime');
+            fecharTransferenciaSeResolveu(registro);
+            fecharPreventivaSeResolveu(registro);
+          });
       canalProprio = canal;
       canal.subscribe(function (status) {
         if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
@@ -32475,6 +33128,21 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
       if (resposta && resposta.error) throw resposta.error;
       var novas = (resposta && resposta.data) || [];
       novas.forEach(function (os) { tratarNovaOS(os, 'polling'); });
+      try {
+        var pAtual = perfilAtual();
+        if (pAtual) {
+          var respT = await cliente.from('os').select('*')
+            .eq('transferencia_para', pAtual.nome)
+            .in('status', ['Em Atendimento', 'Pausada'])
+            .order('id', { ascending: false }).limit(5);
+          ((respT && respT.data) || []).forEach(function (os) {
+            var t = os.transferencia_solicitada_em
+              ? new Date(os.transferencia_solicitada_em).getTime() : NaN;
+            if (!Number.isFinite(t) || t >= Date.now() - JANELA_RECENTES_MS)
+              tratarTransferencia(os, 'polling');
+          });
+        }
+      } catch (e) {}
       novas.forEach(function (os) {
         var numeroId = Number(os.id);
         if (Number.isFinite(numeroId) && baselineId !== null && numeroId > baselineId)
@@ -32531,6 +33199,20 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
       })
       .slice(0, 5)
       .forEach(function (os) { tratarNovaOS(os, 'login'); });
+    try {
+      var pLogin = perfilAtual();
+      if (pLogin) {
+        var respTransf = await cliente.from('os').select('*')
+          .eq('transferencia_para', pLogin.nome)
+          .in('status', ['Em Atendimento', 'Pausada'])
+          .order('id', { ascending: false }).limit(5);
+        ((respTransf && respTransf.data) || []).forEach(function (os) {
+          var t = os.transferencia_solicitada_em
+            ? new Date(os.transferencia_solicitada_em).getTime() : NaN;
+          if (Number.isFinite(t) && t >= limite) tratarTransferencia(os, 'login');
+        });
+      }
+    } catch (e) {}
   }
 
   /* --- Integração com o alerta atual: tela cheia no lugar do banner.
@@ -32589,12 +33271,34 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
       var id = dados.os_id || dados.osId;
       if (!id) return;
       id = String(id);
+      var acaoPush = String(dados.acao || dados.action || dados.tipo || dados.type || '');
+      var ehTransfPush = acaoPush === 'transferencia_os';
+      var ehPrevPush = acaoPush === 'preventiva_lembrete' || acaoPush === 'preventiva_atrasada' ||
+        acaoPush === 'iniciar_preventiva' || acaoPush === 'abrir_preventiva';
       // App aberto e visivel: a tela web e o aceitar/silenciar (o nativo
       // virou heads-up); nao cancela. Oculto/bloqueado: a tela nativa
       // assumiu, cancela a abertura web pra nao duplicar.
-      if (document.visibilityState !== 'hidden') return;
-      var pendente = pendentesAndroid[id];
-      if (pendente) { if (pendente.timer) clearTimeout(pendente.timer); delete pendentesAndroid[id]; }
+      if (document.visibilityState !== 'hidden') {
+        if (ehTransfPush || ehPrevPush) {
+          var osPush = listaChamados().find(function (c) { return String(c.id) === id; });
+          var tratarPush = ehTransfPush ? tratarTransferencia : tratarPreventiva;
+          if (osPush) tratarPush(osPush, 'notificacao', true);
+          else {
+            var clientePush = clienteSupabase();
+            if (clientePush) clientePush.from('os').select('*').eq('id', id).maybeSingle()
+              .then(function (r) { if (r && r.data) tratarPush(r.data, 'notificacao', true); })
+              .catch(function () {});
+          }
+        }
+        return;
+      }
+      Object.keys(pendentesAndroid).forEach(function (chaveP) {
+        var pendente = pendentesAndroid[chaveP];
+        if (pendente && String(pendente.os.id) === id) {
+          if (pendente.timer) clearTimeout(pendente.timer);
+          delete pendentesAndroid[chaveP];
+        }
+      });
       resolvidas.add(id);
       if (atual && String(atual.os.id) === id) {
         suprimirResolucao = true;
@@ -32609,7 +33313,14 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
         var pendente = pendentesAndroid[id];
         if (!pendente || pendente.timer) return;
         delete pendentesAndroid[id];
-        if (!resolvidas.has(id) && elegivel(pendente.os))
+        if (pendente.tipo === 'transferencia') {
+          if (!resolvidas.has(pendente.chave) && elegivelTransferencia(pendente.os))
+            enfileirar(pendente.os, { origem: 'realtime', tipo: 'transferencia', chave: pendente.chave });
+        } else if (pendente.tipo === 'preventiva' || pendente.tipo === 'preventiva_atrasada') {
+          if (!resolvidas.has(pendente.chave) && !estaSilenciada(pendente.chave) &&
+              elegivelPreventiva(pendente.os, new Date(), true))
+            enfileirar(pendente.os, { origem: 'realtime', tipo: pendente.tipo, chave: pendente.chave });
+        } else if (!resolvidas.has(id) && elegivel(pendente.os))
           enfileirar(pendente.os, { origem: 'realtime' });
       });
     });
@@ -32654,6 +33365,7 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
       desligarOriginal();
       esconderDiscreto();
       if (atual && !suprimirResolucao && !aceitando) {
+        if (!atual.demo) marcarSilenciada(chaveItem(atual));
         var item = resolverAtual();
         if (item && typeof mostrarToastOS === 'function')
           mostrarToastOS('🔕 Alerta da ' + seguro(function () { return nOS(item.os); }, 'O.S.') + ' silenciado.');
@@ -32669,16 +33381,21 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
       aplicarOriginal(payload);
       var registro = payload && (payload.eventType === 'DELETE' ? payload.old : payload.new);
       if (!registro || registro.id == null) return;
+      if (payload.eventType !== 'DELETE') {
+        tratarTransferencia(registro, 'realtime');
+        fecharTransferenciaSeResolveu(registro);
+        fecharPreventivaSeResolveu(registro);
+      }
       var id = String(registro.id);
-      var saiuDeAberta = payload.eventType === 'DELETE' || String(registro.status || '') !== 'Aberta';
+      var saiuDeAberta = payload.eventType === 'DELETE' || String(registro.status || '') !== 'Aberta' || !!responsavelDe(registro);
       if (!saiuDeAberta) return;
       if (discretoId === id) {
         esconderDiscreto();
         if (!atual && typeof desligarAlarme === 'function') desligarAlarme();
       }
       var antes = fila.length;
-      fila = fila.filter(function (item) { return String(item.os.id) !== id || item.demo; });
-      if (atual && String(atual.os.id) === id && !atual.demo && !aceitando) {
+      fila = fila.filter(function (item) { return String(item.os.id) !== id || item.demo || item.tipo === 'transferencia' || item.tipo === 'preventiva' || item.tipo === 'preventiva_atrasada'; });
+      if (atual && atual.tipo !== 'transferencia' && atual.tipo !== 'preventiva' && atual.tipo !== 'preventiva_atrasada' && String(atual.os.id) === id && !atual.demo && !aceitando) {
         suprimirResolucao = true;
         if (typeof desligarAlarme === 'function') desligarAlarme();
         suprimirResolucao = false;
@@ -32715,6 +33432,15 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
           var resposta = await _supabase.from('os').select('*').eq('id', id).maybeSingle();
           if (resposta && resposta.data) os = resposta.data;
         } catch (e) {}
+      }
+      if (os && elegivelTransferencia(os)) {
+        enfileirar(os, { origem: 'notificacao', tipo: 'transferencia', chave: chaveTransferencia(os) });
+        return;
+      }
+      var infoPrevLink = os ? elegivelPreventiva(os, new Date(), true) : null;
+      if (infoPrevLink) {
+        enfileirar(os, { origem: 'notificacao', tipo: infoPrevLink.tipo, chave: infoPrevLink.chave });
+        return;
       }
       if (os && elegivel(os)) { enfileirar(os, { origem: 'notificacao' }); return; }
       if (typeof abrirOSNoPainel === 'function') return abrirOSNoPainel(id);
@@ -32755,6 +33481,17 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
     instalarIntegracoes();
     atualizarBotaoNotificacoes();
     tratarHash();
+    var pTransf = perfilAtual();
+    var chaveTransfPerfil = pTransf
+      ? normalizarTexto(pTransf.nome) + '|' + normalizarTexto(pTransf.perfil) : null;
+    if (chaveTransfPerfil !== perfilTransfAnterior) {
+      perfilTransfAnterior = chaveTransfPerfil;
+      conhecidasTransf.clear();
+      baselineTransfFeito = false;
+      prevUltimoScan = null;
+    }
+    verificarTransferenciasLocais();
+    verificarPreventivasLocais();
     if (ehAndroidNativo()) return;
     var p = perfilAtual();
     var chave = p ? normalizarTexto(p.nome) + '|' + normalizarTexto(p.perfil) : null;
@@ -32764,6 +33501,7 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
         // Login (ou troca de usuário sem recarregar): recomeça a detecção.
         baselineId = null;
         vistos.clear();
+        resolvidas.clear();
         estabelecerBaseline(true);
       }
     }
