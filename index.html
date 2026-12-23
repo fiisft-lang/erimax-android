@@ -10145,12 +10145,12 @@ async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
       if(gestor)menu.push('<button type="button" class="btn-action btn-excluir" role="menuitem" onclick="excluirOS('+id+')">🗑️ Excluir definitivamente</button>');
       botoes+='<button type="button" class="btn-action btn-historico os-action-history" onclick="abrirDetalheHistoricoPaginado('+id+')">Histórico</button>';
       botoes+='<details class="os-actions-menu"><summary class="os-actions-more" aria-label="Mais opções da ordem de serviço" title="Mais opções" aria-haspopup="menu"><span aria-hidden="true">⋮</span></summary><div class="os-actions-menu-panel" role="menu">'+(menu.length?menu.join(''):'<span class="os-actions-empty">Nenhuma outra ação disponível</span>')+'</div></details>';
-      return '<article class="os-card" style="margin:8px 0"><div class="os-header"><span class="os-id">'+escaparHtml(nOS(os))+' — '+escaparHtml(os.maquina||'Máquina não informada')+'</span><span class="os-badge status-'+escaparHtml(statusClasse)+'">'+escaparHtml(os.status||'')+'</span></div><p style="font-size:.78rem;color:#64748b">'+escaparHtml(os.setor||'')+' • '+escaparHtml(os.turno||'')+' • '+escaparHtml(dataTexto)+'</p><p style="font-size:.82rem;margin:6px 0"><b>Problema:</b> '+escaparHtml(os.descricao||'Não informado')+'</p><p style="font-size:.78rem;color:#64748b"><b>Responsável:</b> '+escaparHtml(os.tecnico||'Não informado')+' • <b>Prioridade:</b> '+escaparHtml(os.prioridade||'Não informada')+'</p>'+indicadorSituacaoAberturaOS(os)+'<div class="os-actions">'+botoes+'</div></article>';
+      return '<article class="os-card" style="margin:8px 0"><div class="os-header"><span class="os-id">'+escaparHtml(nOS(os))+' — '+escaparHtml(os.maquina||'Máquina não informada')+'</span><span class="os-badge status-'+escaparHtml(statusClasse)+'">'+escaparHtml(os.status||'')+'</span></div><p style="font-size:.78rem;color:#64748b">'+escaparHtml(os.setor||'')+' • '+escaparHtml(os.turno||'')+' • '+escaparHtml(dataTexto)+'</p><p style="font-size:.82rem;margin:6px 0"><b>Problema:</b> '+escaparHtml(os.descricao||'Não informado')+'</p><p style="font-size:.78rem;color:#64748b"><b>Responsável:</b> '+escaparHtml(os.tecnico||'Não informado')+' • <b>Aberta por:</b> '+escaparHtml(pvNomeAbertaPor(os))+' • <b>Prioridade:</b> '+escaparHtml(os.prioridade||'Não informada')+'</p>'+indicadorSituacaoAberturaOS(os)+'<div class="os-actions">'+botoes+'</div></article>';
     }).join('');
     concluirRolagemBuscaHistoricoOS();
     // Em "Todas as O.S.", ao avançar, posiciona a nova página no início da lista.
     // A navegação para páginas anteriores e os filtros permanecem sem alteração.
-    if(modoAtual==='todas'&&avancandoPagina){
+    if(modoAtual==='todas'&&avancandoPagina&&!window.__pvHistSemRolar){
       requestAnimationFrame(()=>box.scrollIntoView({behavior:'smooth',block:'start'}));
     }
   }catch(e){
@@ -17090,7 +17090,7 @@ async function gerarOSPrev(id){
     const maquinasExecucao=maquinas.length>1?registros.map(m=>({maquina_id:Number(m.id),nome:m.nome,prefixo:m.prefixo||null,concluida:false,concluida_em:null})):[];
     const descricaoOS='Preventiva: '+p.descricao+(maquinas.length>1?'\nMáquinas: '+maquinas.join(', '):'');
     const equipeOS=[...new Set((Array.isArray(p.tecnicos_participantes)?p.tecnicos_participantes:[]).filter(x=>typeof x==='string'&&x.trim()).concat(p.tecnico_responsavel||[]))];
-    const {error}=await _supabase.from('os').insert([{preventiva_id:p.id,maquina_id:registros.length===1?Number(registros[0].id):null,turno:h<14?'Turno 1':h<22?'Turno 2':'Turno 3',setor:p.setor,maquina:maquinaLabel,maquinas_execucao:maquinasExecucao,tecnicos_participantes:equipeOS,tipo:'Preventiva',prioridade:'Média',descricao:descricaoOS,status:'Aberta',tecnico:p.tecnico_responsavel||null}]);
+    const {error}=await _supabase.from('os').insert([{preventiva_id:p.id,maquina_id:registros.length===1?Number(registros[0].id):null,turno:h<14?'Turno 1':h<22?'Turno 2':'Turno 3',setor:p.setor,maquina:maquinaLabel,maquinas_execucao:maquinasExecucao,tecnicos_participantes:equipeOS,aberto_por:(typeof PERFIL!=='undefined'&&PERFIL&&PERFIL.nome)?PERFIL.nome:'Automação de preventivas',tipo:'Preventiva',prioridade:'Média',descricao:descricaoOS,status:'Aberta',tecnico:p.tecnico_responsavel||null}]);
     if(error){alert('Não foi possível gerar a O.S.: '+error.message);return}
     await Promise.all([carregarPreventivas(),carregarDadosSupabase()]);
     alert('O.S. preventiva criada para '+maquinas.length+' máquina(s) em uma única ordem e atribuída a '+(p.tecnico_responsavel||'nenhum técnico')+'. A próxima data será atualizada somente quando a O.S. for concluída.');
@@ -38628,5 +38628,339 @@ html body.pv-logado :is(#tab-abrir#tab-abrir,#tab-ordens-servico#tab-ordens-serv
   border-radius:10px!important}
 }
 </style>
+
+<!-- pv-tres-correcoes-20261223-inicio -->
+<style id="pv-tres-correcoes-20261223-css">
+#tab-ordens-servico #osHistoricoPaginado,
+#tab-ordens-servico #listaOS{scroll-margin-top:calc(96px + env(safe-area-inset-top,0px))}
+#descricao.pv-campo-invalido{border-color:#b42318!important;box-shadow:0 0 0 2px rgba(180,35,24,.18)!important}
+#pvErroDescricao{display:none;margin-top:6px;font-size:.8rem;font-weight:650;color:#b42318}
+body.pv-dark #pvErroDescricao{color:#f2a49c}
+</style>
+<script id="pv-tres-correcoes-20261223-js">
+(function(){
+  'use strict';
+  if(window.__pvTresCorrecoesInstalado)return;
+  window.__pvTresCorrecoesInstalado=true;
+
+  function seguro(fn,fallback){try{return fn()}catch(e){return fallback}}
+  function reduzMovimento(){return seguro(function(){return window.matchMedia('(prefers-reduced-motion: reduce)').matches},false)}
+  function rolarPara(el){
+    if(!el)return;
+    requestAnimationFrame(function(){
+      el.scrollIntoView({behavior:reduzMovimento()?'auto':'smooth',block:'start'});
+    });
+  }
+  function painelHistorico(){return document.getElementById('osHistoricoPaginado')}
+  function historicoAberto(){
+    var p=painelHistorico();
+    return !!p&&p.style.display!=='none'&&!!p.offsetParent!==false&&getComputedStyle(p).display!=='none';
+  }
+
+  /* ---------- 3a. Quem abriu (exibição) ---------- */
+  window.pvNomeAbertaPor=function(os){
+    var nome=String((os&&os.aberto_por)||'').trim();
+    if(nome)return nome;
+    if(os&&String(os.tipo||'')==='Preventiva')return 'Automação de preventivas';
+    return 'Não informado';
+  };
+
+  /* ---------- 1. Rolagem unificada ---------- */
+  var filtrarOriginal=window.filtrarOSRapido;
+  if(typeof filtrarOriginal==='function'){
+    window.filtrarOSRapido=async function(status){
+      var r=await filtrarOriginal.apply(this,arguments);
+      if(['Todas','Concluída','Cancelada'].includes(status))rolarPara(painelHistorico());
+      else rolarPara(document.getElementById('listaOS'));
+      return r;
+    };
+  }
+  var carregarPaginaOriginal=window.carregarPaginaHistoricoOS;
+  if(typeof carregarPaginaOriginal==='function'){
+    window.carregarPaginaHistoricoOS=async function(){
+      var semRolar=Number(window.__pvHistSemRolar||0)>0;
+      var r=await carregarPaginaOriginal.apply(this,arguments);
+      if(!semRolar)rolarPara(painelHistorico());
+      return r;
+    };
+  }
+
+  /* Recarrega a página atual do histórico sem rolar e sem perder filtros.
+     carregarPaginaHistoricoOS trata número positivo como "+1 página",
+     por isso volta uma página no estado e avança de volta pra mesma. */
+  var recarregandoHistorico=false;
+  async function recarregarHistoricoAtual(){
+    var estado=window.__erimaxHistoricoOSConsulta;
+    if(!estado||!historicoAberto()||recarregandoHistorico)return false;
+    if(typeof carregarPaginaOriginal!=='function')return false;
+    recarregandoHistorico=true;
+    try{
+      var paginaAlvo=Math.max(0,Number(estado.pagina)||0);
+      window.__pvHistSemRolar=Number(window.__pvHistSemRolar||0)+1;
+      try{
+        estado.pagina=paginaAlvo-1;
+        await window.carregarPaginaHistoricoOS(1);
+      }finally{
+        window.__pvHistSemRolar=Math.max(0,Number(window.__pvHistSemRolar||0)-1);
+      }
+      /* Excluiu o último item da página: volta uma página em vez de vazio. */
+      var tamanho=Number(estado.tamanho)||30,total=Number(estado.total)||0;
+      if(total>0&&paginaAlvo>0&&paginaAlvo*tamanho>=total){
+        window.__pvHistSemRolar=Number(window.__pvHistSemRolar||0)+1;
+        try{
+          estado.pagina=paginaAlvo-2;
+          await window.carregarPaginaHistoricoOS(1);
+        }finally{
+          window.__pvHistSemRolar=Math.max(0,Number(window.__pvHistSemRolar||0)-1);
+        }
+      }
+      return true;
+    }finally{recarregandoHistorico=false}
+  }
+  window.__pvRecarregarHistoricoAtual=recarregarHistoricoAtual;
+
+  /* ---------- 2. Exclusão some na hora ---------- */
+  window.excluirOS=async function(id){
+    if(!seguro(function(){return PERFIL},null)||PERFIL.perfil!=='gestor')
+      return alert('Acesso negado! Apenas o administrador autorizado pode apagar ordens de serviço.');
+    if(!await erimaxConfirm('ATENÇÃO: excluir definitivamente a O.S. #'+String(id).padStart(4,'0')+'? O registro será removido do banco de dados e não aparecerá mais no histórico. Prefira Cancelar quando quiser apenas encerrar sem apagar.'))return;
+    var busca=await _supabase.from('os').select('id,tecnico').eq('id',id).maybeSingle();
+    if(busca.error)return alert('Não foi possível verificar o técnico da O.S.: '+busca.error.message);
+    var resp=await _supabase.from('os').delete().eq('id',id).select('id');
+    if(resp.error)return alert('Erro ao apagar O.S.: '+resp.error.message);
+    if(!resp.data||!resp.data.length)
+      return alert('A O.S. não foi excluída: o banco não confirmou a exclusão. Ela continua no sistema.');
+    if(busca.data&&busca.data.tecnico){
+      var tecnico=seguro(function(){return TECNICOS.find(function(t){return t.nome===busca.data.tecnico})},null);
+      if(tecnico&&typeof recalcularStatusTecnico==='function')await recalcularStatusTecnico(tecnico.id);
+    }
+    seguro(function(){chamados=(chamados||[]).filter(function(os){return Number(os.id)!==Number(id)})});
+    if(typeof carregarDadosSupabase==='function')await carregarDadosSupabase();
+    await recarregarHistoricoAtual();
+    if(typeof mostrarToastOS==='function')mostrarToastOS('O.S. excluída.');
+  };
+
+  var realtimeOriginal=window.aplicarMudancaOSRealtime;
+  if(typeof realtimeOriginal==='function'){
+    var timerExclusao=null;
+    window.aplicarMudancaOSRealtime=function(payload){
+      var r=realtimeOriginal.apply(this,arguments);
+      if(payload&&String(payload.eventType||'').toUpperCase()==='DELETE'&&historicoAberto()){
+        clearTimeout(timerExclusao);
+        timerExclusao=setTimeout(function(){recarregarHistoricoAtual()},300);
+      }
+      return r;
+    };
+  }
+
+  /* ---------- 3b. Descrição obrigatória de verdade; foto opcional ---------- */
+  function campoDescricao(){return document.getElementById('descricao')}
+  function mostrarErroDescricao(mostrar){
+    var campo=campoDescricao();if(!campo)return;
+    var erro=document.getElementById('pvErroDescricao');
+    if(!erro){
+      erro=document.createElement('p');
+      erro.id='pvErroDescricao';
+      erro.setAttribute('role','alert');
+      erro.textContent='Descreva o defeito com pelo menos algumas palavras para abrir a O.S.';
+      campo.insertAdjacentElement('afterend',erro);
+    }
+    erro.style.display=mostrar?'block':'none';
+    campo.classList.toggle('pv-campo-invalido',!!mostrar);
+    campo.setAttribute('aria-invalid',mostrar?'true':'false');
+  }
+  function descricaoValida(){
+    var campo=campoDescricao();
+    var texto=String((campo&&campo.value)||'').trim();
+    return texto.replace(/\s+/g,' ').length>=3;
+  }
+
+  /* ---------- 3c. Turno calculado pela hora (regra da preventiva) ---------- */
+  var turnoManual=false;
+  function turnoPelaHora(hora){
+    var h=(hora==null?new Date().getHours():Number(hora));
+    return h<14?'Turno 1':h<22?'Turno 2':'Turno 3';
+  }
+  function aplicarTurnoPelaHora(forcar){
+    var sel=document.getElementById('turno');
+    if(!sel||(turnoManual&&!forcar))return;
+    sel.value=turnoPelaHora();
+  }
+  var selTurno=document.getElementById('turno');
+  if(selTurno)selTurno.addEventListener('change',function(){turnoManual=true});
+  var campoDesc=campoDescricao();
+  if(campoDesc)campoDesc.addEventListener('input',function(){if(descricaoValida())mostrarErroDescricao(false)});
+  aplicarTurnoPelaHora(false);
+
+  var mudarAbaOriginal=window.mudarAba;
+  if(typeof mudarAbaOriginal==='function'){
+    window.mudarAba=function(aba){
+      var r=mudarAbaOriginal.apply(this,arguments);
+      if(aba==='abrir')aplicarTurnoPelaHora(false);
+      return r;
+    };
+  }
+
+  var salvarOriginal=window.salvarOS;
+  if(typeof salvarOriginal==='function'){
+    window.salvarOS=async function(e){
+      var campo=campoDescricao();
+      if(campo&&!descricaoValida()){
+        if(e&&e.preventDefault)e.preventDefault();
+        mostrarErroDescricao(true);
+        campo.focus();
+        campo.scrollIntoView({behavior:reduzMovimento()?'auto':'smooth',block:'center'});
+        return;
+      }
+      if(campo)campo.value=String(campo.value||'').trim();
+      mostrarErroDescricao(false);
+      var r=await salvarOriginal.apply(this,arguments);
+      /* Formulário limpo = abertura concluída: turno volta a vir da hora. */
+      var abertoPor=document.getElementById('abertoPor');
+      if(abertoPor&&!abertoPor.value&&campo&&!campo.value){
+        turnoManual=false;
+        aplicarTurnoPelaHora(true);
+      }
+      return r;
+    };
+  }
+
+  window.__pvTres={turnoPelaHora:turnoPelaHora,nomeAbertaPor:window.pvNomeAbertaPor,
+    descricaoValida:descricaoValida,recarregarHistoricoAtual:recarregarHistoricoAtual};
+})();
+</script>
+<!-- pv-tres-correcoes-20261223-fim -->
+<!-- pv-rolagem-final-20261223-inicio -->
+<style id="pv-rolagem-final-20261223-css">
+/* Faixa do preview e cabeçalho são sticky no topo: sem isto a faixa
+   (z-index altíssimo) cobre o topo do cabeçalho/logo. Cabeçalho gruda
+   logo abaixo da faixa e a barra do usuário abaixo do cabeçalho.
+   Fora do preview --pv-faixa-h é 0 e nada muda. */
+body>header{top:var(--pv-faixa-h,0px)!important}
+.user-bar{top:calc(var(--pv-faixa-h,0px) + var(--pv-header-h,64px))!important}
+</style>
+<script id="pv-rolagem-final-20261223-js">
+/* Rolagem final conferida (print do Fii, 23/12): apertar Todas rolava
+   e parava no meio dos cartões, sem mostrar o painel "Histórico e
+   todas as O.S.". Causa: três scrollIntoView suaves concorrentes
+   (carregarPagina, filtrarOSRapido original e o bloco anterior) com a
+   altura mudando no meio do caminho — a lista colapsa em "Consultando
+   o banco...", os cartões ganham painéis depois de renderizar e o
+   zoom em duas colunas muda a altura — então o destino calculado no
+   início já não era o topo do painel no fim.
+   Agora: depois que a lista carrega, mede a pilha fixa real (faixa do
+   preview + cabeçalho + barra do usuário), posiciona o painel logo
+   abaixo dela e confere/corrige a posição final algumas vezes em
+   janela curta, enquanto o conteúdo assenta. Toque/rodinha/tecla do
+   usuário cancela a correção — nunca puxa a tela de volta contra ele. */
+(function(){
+  'use strict';
+  if(window.__pvRolagemFinalInstalado)return;
+  window.__pvRolagemFinalInstalado=true;
+
+  function seguro(fn,fallback){try{return fn()}catch(e){return fallback}}
+
+  /* Altura do cabeçalho pra barra do usuário grudar abaixo dele. */
+  function medirCabecalho(){
+    var h=document.querySelector('body>header');
+    var altura=h?Math.ceil(h.getBoundingClientRect().height):0;
+    if(altura>0)document.documentElement.style.setProperty('--pv-header-h',altura+'px');
+    return altura;
+  }
+  medirCabecalho();
+  window.addEventListener('resize',medirCabecalho);
+  window.addEventListener('orientationchange',medirCabecalho);
+  window.addEventListener('load',medirCabecalho);
+
+  /* Fundo da pilha fixa no topo: faixa do preview, cabeçalho e barra
+     do usuário, só os visíveis e grudados (sticky/fixed) encostados
+     uns nos outros a partir do topo. */
+  function fundoPilhaFixa(){
+    var fundo=0;
+    var seletores=['body>header','.user-bar'];
+    for(var i=0;i<seletores.length;i++){
+      var el=document.querySelector(seletores[i]);
+      if(!el)continue;
+      var estilo=seguro(function(){return getComputedStyle(el)},null);
+      if(!estilo||estilo.display==='none'||estilo.visibility==='hidden')continue;
+      if(estilo.position!=='sticky'&&estilo.position!=='fixed')continue;
+      var r=el.getBoundingClientRect();
+      if(r.height<=0||r.bottom<=0)continue;
+      if(r.top<=fundo+2&&r.bottom>fundo)fundo=r.bottom;
+    }
+    return fundo;
+  }
+
+  var FOLGA=10;
+  function posicionar(el){
+    if(!el||!el.getBoundingClientRect)return false;
+    var r=el.getBoundingClientRect();
+    if(r.height<=0&&r.top===0)return false;
+    var alvo=fundoPilhaFixa()+FOLGA;
+    var delta=r.top-alvo;
+    if(Math.abs(delta)<=2)return true;
+    try{window.scrollBy({top:delta,left:0,behavior:'instant'})}
+    catch(e){window.scrollBy(0,delta)}
+    return Math.abs(el.getBoundingClientRect().top-alvo)<=2;
+  }
+
+  var tokenAtual=0;
+  function agendarPosicao(el){
+    if(!el)return;
+    var token=++tokenAtual;
+    var cancelado=false;
+    function cancelar(){if(token===tokenAtual)cancelado=true;limpar()}
+    function limpar(){
+      window.removeEventListener('touchstart',cancelar,true);
+      window.removeEventListener('wheel',cancelar,true);
+      window.removeEventListener('keydown',cancelar,true);
+    }
+    window.addEventListener('touchstart',cancelar,{capture:true,passive:true});
+    window.addEventListener('wheel',cancelar,{capture:true,passive:true});
+    window.addEventListener('keydown',cancelar,true);
+    var tempos=[0,80,200,450,800];
+    tempos.forEach(function(ms,i){
+      setTimeout(function(){
+        if(cancelado||token!==tokenAtual)return;
+        requestAnimationFrame(function(){
+          if(cancelado||token!==tokenAtual)return;
+          posicionar(el);
+          if(i===tempos.length-1)limpar();
+        });
+      },ms);
+    });
+    if(document.fonts&&document.fonts.ready){
+      document.fonts.ready.then(function(){
+        if(!cancelado&&token===tokenAtual)posicionar(el);
+      });
+    }
+  }
+
+  function painelHistorico(){return document.getElementById('osHistoricoPaginado')}
+
+  var filtrarAnterior=window.filtrarOSRapido;
+  if(typeof filtrarAnterior==='function'){
+    window.filtrarOSRapido=async function(status){
+      var r=await filtrarAnterior.apply(this,arguments);
+      if(['Todas','Concluída','Cancelada'].includes(status))agendarPosicao(painelHistorico());
+      else agendarPosicao(document.getElementById('listaOS'));
+      return r;
+    };
+  }
+  var carregarAnterior=window.carregarPaginaHistoricoOS;
+  if(typeof carregarAnterior==='function'){
+    window.carregarPaginaHistoricoOS=async function(){
+      var semRolar=Number(window.__pvHistSemRolar||0)>0;
+      var r=await carregarAnterior.apply(this,arguments);
+      if(!semRolar)agendarPosicao(painelHistorico());
+      return r;
+    };
+  }
+
+  window.__pvRolagemFinal={fundoPilhaFixa:fundoPilhaFixa,posicionar:posicionar,
+    agendarPosicao:agendarPosicao,medirCabecalho:medirCabecalho};
+})();
+</script>
+<!-- pv-rolagem-final-20261223-fim -->
 </body>
 </html>
