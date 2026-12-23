@@ -31850,9 +31850,13 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
      para a aba/foco/online) como contingência, com deduplicação entre os
      caminhos. Ao logar/recarregar, abre a fila das O.S. elegíveis criadas
      nos últimos 30 minutos (limite de recência: O.S. antigas do backlog
-     não estouram na tela a cada login; ficam no selo/lista). Turno e
-     permissão de áudio NÃO seguram a tela: logado como técnico/gestor com
-     o site/PWA aberto, O.S. nova elegível abre de uma vez, com toque e
+     não estouram na tela a cada login; ficam no selo/lista). Expediente
+     encerrado/offline NÃO abre tela cheia em nenhum caminho (login,
+     realtime, polling, transferência, preventiva, deep link): fica só
+     na lista/selo, sem marcar vista/silenciada; iniciar o expediente
+     reabre o que ainda estiver elegível na janela, e encerrar com a
+     tela aberta fecha e limpa a fila. Com expediente iniciado, O.S.
+     nova elegível abre de uma vez, com toque e
      vibração (se o navegador bloquear o áudio até o primeiro toque, a
      tela abre mesmo assim e o toque entra no primeiro contato).
      No app Android nativo o módulo é inerte (a tela nativa já abre,
@@ -32142,6 +32146,287 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
   var perfilTransfAnterior = null;
   var suprimirResolucao = false; // desligar alarme sem fechar a tela (aceite/outro assumiu)
   var focoAnterior = null;
+
+  /* pv-expediente-inicio: expediente encerrado = nenhuma tela cheia
+     tocando, em nenhum caminho. A fonte e o MEU EXPEDIENTE
+     (status_tecnicos.turno_ativo do proprio usuario), o mesmo que o
+     servidor usa pro push (ONLINE + turno ativo). Offline/desconhecido
+     nao consome nem marca vista/silenciada: iniciar o expediente
+     reabre o que ainda estiver elegivel dentro das janelas de 30 min.
+     Encerrar com a tela aberta fecha e limpa a fila sem silenciar.
+     Sem expiracao de turno: expediente esquecido aberto continua
+     recebendo, como definido. Demo do preview e manual, nao alerta. */
+  var expedienteEstado = { usuario: null, conhecido: false, ativo: false };
+  var expedienteConsulta = null;
+  var expedienteUltimaConsulta = 0;
+  var expedienteConfirmado = false;
+  var expedienteSimulado = null; // preview: null=sem simulacao, true/false=simulado
+  var EXPEDIENTE_RECONSULTA_MS = 15000;
+  var recentesPendentesExpediente = false;
+  var fechandoPorExpediente = 0;
+  var fechandoAlertasExpediente = false;
+  var travaExpedienteInstalada = false;
+
+  function idUsuarioExpediente() {
+    return seguro(function () {
+      return typeof MEU_ID !== 'undefined' && MEU_ID ? String(MEU_ID) : null;
+    }, null);
+  }
+
+  function fecharAlertasPorExpediente() {
+    Object.keys(pendentesAndroid || {}).forEach(function (chave) {
+      var pendente = pendentesAndroid[chave];
+      if (pendente && pendente.timer) clearTimeout(pendente.timer);
+      delete pendentesAndroid[chave];
+    });
+    fila = [];
+    atual = null;
+    aceitando = false;
+    if (typeof esconderDiscreto === 'function') esconderDiscreto();
+    if (typeof overlay !== 'undefined' && overlay) {
+      overlay.hidden = true;
+      overlay.innerHTML = '';
+    }
+    if (document.body) document.body.style.overflow = '';
+    if (focoAnterior && document.contains(focoAnterior)) {
+      try { focoAnterior.focus(); } catch (e) {}
+    }
+    focoAnterior = null;
+    if (fechandoAlertasExpediente) return;
+    fechandoAlertasExpediente = true;
+    fechandoPorExpediente++;
+    suprimirResolucao = true;
+    try {
+      if (typeof desligarAlarme === 'function') desligarAlarme();
+    } finally {
+      suprimirResolucao = false;
+      fechandoPorExpediente--;
+      fechandoAlertasExpediente = false;
+    }
+  }
+
+  function reabrirAlertasElegiveis() {
+    recentesPendentesExpediente = false;
+    vistos.clear(); // silenciada/assumida continua barrada na elegibilidade
+    conhecidasTransf.clear();
+    baselineTransfFeito = false;
+    prevUltimoScan = Date.now() - PREV_JANELA_MS;
+    verificarTransferenciasLocais('realtime');
+    verificarPreventivasLocais();
+    var cliente = clienteSupabase();
+    if (cliente) abrirRecentesAoLogar(cliente, 'realtime');
+  }
+
+  function definirExpediente(ativo, conhecido) {
+    var usuario = idUsuarioExpediente();
+    if (expedienteEstado.usuario !== usuario) {
+      var trocaReal = !!expedienteEstado.usuario;
+      expedienteEstado = { usuario: usuario, conhecido: false, ativo: false };
+      if (trocaReal) {
+        expedienteConfirmado = false;
+        expedienteSimulado = null;
+        recentesPendentesExpediente = false;
+      }
+    }
+    var anterior = expedienteEstado.conhecido ? expedienteEstado.ativo : null;
+    expedienteEstado.conhecido = !!conhecido;
+    expedienteEstado.ativo = !!(conhecido && ativo);
+    if (!conhecido) return false;
+    if (!expedienteEstado.ativo) {
+      if (anterior !== false) fecharAlertasPorExpediente();
+      return false;
+    }
+    if (anterior === false ||
+        (anterior === null && recentesPendentesExpediente))
+      reabrirAlertasElegiveis();
+    return true;
+  }
+
+  function sincronizarExpedienteDaMemoria() {
+    var usuario = idUsuarioExpediente();
+    if (!usuario || !perfilAtual()) return false;
+    if (expedienteEstado.usuario !== usuario) definirExpediente(false, false);
+    if (somenteLeitura() && expedienteSimulado !== null) {
+      /* Preview: a simulacao e a fonte local. A recarga de dados
+         sobrescreve STATUS_TECNICOS com o banco (offline de verdade)
+         e nao pode desfazer o online simulado no meio da varredura. */
+      var listaSim = seguro(function () { return STATUS_TECNICOS || []; }, []);
+      var regSim = listaSim.find(function (x) {
+        return String(x.user_id) === usuario;
+      });
+      if (!regSim || !!regSim.turno_ativo !== expedienteSimulado) {
+        var corrigido = Object.assign({}, regSim || {}, {
+          user_id: usuario,
+          status: expedienteSimulado ? 'ONLINE' : 'OFFLINE',
+          turno_ativo: expedienteSimulado
+        });
+        var iSim = listaSim.findIndex(function (x) {
+          return String(x.user_id) === usuario;
+        });
+        if (iSim >= 0) listaSim[iSim] = corrigido;
+        else listaSim.push(corrigido);
+        seguro(function () {
+          STATUS_TECNICOS = listaSim;
+          window.__erimaxStatusTurnoInicialCarregado = true;
+          if (typeof renderStatusTurno === 'function') renderStatusTurno();
+        }, null);
+      }
+      return definirExpediente(expedienteSimulado, true);
+    }
+    if (!seguro(function () {
+      return !!window.__erimaxStatusTurnoInicialCarregado;
+    }, false))
+      return !!(expedienteEstado.conhecido && expedienteEstado.ativo);
+    var lista = seguro(function () { return STATUS_TECNICOS || []; }, []);
+    var registro = lista.find(function (x) {
+      return String(x.user_id) === usuario;
+    });
+    return definirExpediente(!!(registro && registro.turno_ativo), true);
+  }
+
+  function expedienteAtivoAgora() {
+    if (!perfilAtual()) return false;
+    sincronizarExpedienteDaMemoria();
+    return !!(expedienteEstado.conhecido && expedienteEstado.ativo);
+  }
+
+  /* Consulta propria do expediente: a varredura de recentes ao logar
+     espera ela. Falhou e nao ha status conhecido: nao abre (fica na
+     lista) e o vigia tenta de novo; quando confirmar ativo, reabre. */
+  async function garantirExpediente() {
+    var usuario = idUsuarioExpediente();
+    if (!usuario || !perfilAtual()) return false;
+    sincronizarExpedienteDaMemoria();
+    if (somenteLeitura() && expedienteSimulado !== null)
+      return expedienteSimulado;
+    if (expedienteEstado.usuario === usuario && expedienteEstado.conhecido &&
+        Date.now() - expedienteUltimaConsulta < EXPEDIENTE_RECONSULTA_MS)
+      return expedienteEstado.ativo;
+    if (expedienteConsulta) return expedienteConsulta;
+    var cliente = clienteSupabase();
+    if (!cliente)
+      return !!(expedienteEstado.conhecido && expedienteEstado.ativo);
+    expedienteUltimaConsulta = Date.now();
+    expedienteConsulta = (async function () {
+      try {
+        var resposta = await cliente.from('status_tecnicos')
+          .select('user_id,status,turno_ativo')
+          .eq('user_id', usuario).maybeSingle();
+        if (resposta && resposta.error) throw resposta.error;
+        if (idUsuarioExpediente() !== usuario) return false;
+        if (somenteLeitura() && expedienteSimulado !== null)
+          return sincronizarExpedienteDaMemoria();
+        expedienteConfirmado = true;
+        var registro = resposta && resposta.data;
+        seguro(function () {
+          var lista = STATUS_TECNICOS || [];
+          var i = lista.findIndex(function (x) {
+            return String(x.user_id) === usuario;
+          });
+          if (registro) {
+            if (i >= 0) lista[i] = Object.assign({}, lista[i], registro);
+            else lista.push(registro);
+          } else if (i >= 0) lista.splice(i, 1);
+          STATUS_TECNICOS = lista;
+          window.__erimaxStatusTurnoInicialCarregado = true;
+        }, null);
+        return definirExpediente(!!(registro && registro.turno_ativo), true);
+      } catch (e) {
+        console.warn('EriMax: nao foi possivel conferir o expediente; ' +
+          'alerta nao abre ate confirmar.', e && e.message || e);
+        return !!(expedienteEstado.conhecido && expedienteEstado.ativo);
+      } finally { expedienteConsulta = null; }
+    })();
+    return expedienteConsulta;
+  }
+
+  function vigiarExpediente() {
+    if (!perfilAtual() || !ehTecnicoOuGestor()) return;
+    sincronizarExpedienteDaMemoria();
+    if (somenteLeitura() && expedienteSimulado !== null) return;
+    /* Reconsulta periodica: iniciar/encerrar o expediente no sistema
+       real ou no app e percebido nesta aba e reabre/fecha o elegivel. */
+    if (Date.now() - expedienteUltimaConsulta >= EXPEDIENTE_RECONSULTA_MS)
+      garantirExpediente();
+  }
+
+  /* Encerrar o expediente chama silenciarAlarmeNativo por dentro do
+     alternarTurno: esse desligar nao pode marcar silenciada nem
+     avancar a fila, tem que fechar tudo. */
+  function aoDesligarAlarmeExpediente() {
+    if (!fechandoPorExpediente) return false;
+    fecharAlertasPorExpediente();
+    return true;
+  }
+
+  function instalarTravaExpediente() {
+    if (travaExpedienteInstalada || typeof alternarTurno !== 'function')
+      return;
+    travaExpedienteInstalada = true;
+    var alternarOriginal = alternarTurno;
+    window.alternarTurno = async function () {
+      var usuario = idUsuarioExpediente();
+      var lista = seguro(function () { return STATUS_TECNICOS || []; }, []);
+      var registro = lista.find(function (x) {
+        return String(x.user_id) === usuario;
+      });
+      var encerrando = somenteLeitura() && expedienteSimulado !== null
+        ? expedienteSimulado
+        : !!(registro && registro.turno_ativo);
+      if (somenteLeitura()) {
+        expedienteSimulado = !encerrando;
+        /* Preview somente leitura: simula o expediente neste aparelho
+           pra testar offline/online sem gravar nada no banco. No site
+           oficial/app somenteLeitura() e falso e vale o caminho real. */
+        if (encerrando) fechandoPorExpediente++;
+        try {
+          if (encerrando && typeof desligarAlarme === 'function')
+            desligarAlarme();
+          var agoraSim = new Date().toISOString();
+          var simulado = Object.assign({}, registro || {}, {
+            user_id: usuario,
+            status: encerrando ? 'OFFLINE' : 'ONLINE',
+            turno_ativo: !encerrando,
+            turno_inicio: encerrando
+              ? (registro && registro.turno_inicio) : agoraSim,
+            turno_fim: encerrando ? agoraSim : null,
+            atualizado_em: agoraSim
+          });
+          var indiceSim = lista.findIndex(function (x) {
+            return String(x.user_id) === usuario;
+          });
+          if (indiceSim >= 0) lista[indiceSim] = simulado;
+          else lista.push(simulado);
+          seguro(function () {
+            STATUS_TECNICOS = lista;
+            window.__erimaxStatusTurnoInicialCarregado = true;
+            if (typeof renderStatusTurno === 'function') renderStatusTurno();
+            if (typeof renderTecnicos === 'function') renderTecnicos();
+          }, null);
+          if (typeof mostrarToastOS === 'function')
+            mostrarToastOS(encerrando
+              ? 'Preview: expediente encerrado (simulado, nada gravado).'
+              : 'Preview: expediente iniciado (simulado, nada gravado).');
+        } finally {
+          if (encerrando) fechandoPorExpediente--;
+          sincronizarExpedienteDaMemoria();
+          if (!expedienteAtivoAgora() && expedienteEstado.conhecido)
+            fecharAlertasPorExpediente();
+        }
+        return;
+      }
+      if (encerrando) fechandoPorExpediente++;
+      try {
+        return await alternarOriginal();
+      } finally {
+        if (encerrando) fechandoPorExpediente--;
+        sincronizarExpedienteDaMemoria();
+        if (!expedienteAtivoAgora() && expedienteEstado.conhecido)
+          fecharAlertasPorExpediente();
+      }
+    };
+  }
+  /* pv-expediente-fim */
 
   /* Detecção própria de O.S. nova (não depende do caminho antigo). */
   var vistos = new Set();       // ids já tratados nesta sessão (dedupe entre caminhos)
@@ -32543,6 +32828,11 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
   }
 
   function mostrarProxima() {
+    if (fila.length && !fila[0].demo && !expedienteAtivoAgora()) {
+      recentesPendentesExpediente = true;
+      fecharAlertasPorExpediente();
+      return;
+    }
     atual = fila.shift() || null;
     aceitando = false;
     if (!atual) {
@@ -32587,6 +32877,11 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
       atual.os = Object.assign({}, atual.os, os); renderizar(); return true;
     }
     if (fila.some(function (item) { return chaveItem(item) === chave; })) return true;
+    if (!opcoes.demo && !expedienteAtivoAgora()) {
+      recentesPendentesExpediente = true;
+      garantirExpediente();
+      return false;
+    }
     if (!opcoes.demo && (resolvidas.has(chave) || estaSilenciada(chave))) return false;
     fila.push({ os: os, demo: !!opcoes.demo, origem: opcoes.origem || 'realtime', tipo: tipo, chave: chave });
     fila.sort(function (a, b) {
@@ -32848,6 +33143,11 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
     // o app fechado; silenciar la nao pode ressuscitar a tela aqui).
     if (ehAndroidNativo() && origem === 'login') return false;
     if (!ehTecnicoOuGestor()) return false; // sem perfil/operador: não consome
+    if (!expedienteAtivoAgora()) {
+      recentesPendentesExpediente = true;
+      garantirExpediente();
+      return false; // offline/desconhecido: nao consome, fica na lista
+    }
     var id = String(os.id);
     // Baseline só avança no polling, depois de processar tudo que voltou:
     // avançar aqui pularia O.S. anterior ainda não consumida (ex.: chegou
@@ -32900,6 +33200,11 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
     if (!os || os.id == null) return false;
     if (ehAndroidNativo() && origem === 'login') return false;
     if (!ehDestinoTransferencia(os)) return false;
+    if (!expedienteAtivoAgora()) {
+      recentesPendentesExpediente = true;
+      garantirExpediente();
+      return false;
+    }
     var chave = chaveTransferencia(os);
     conhecidasTransf.add(chave);
     if (resolvidas.has(chave) || estaSilenciada(chave)) return false;
@@ -32928,7 +33233,8 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
     return true;
   }
 
-  function verificarTransferenciasLocais() {
+  function verificarTransferenciasLocais(origemBaseline) {
+    if (!expedienteAtivoAgora()) return;
     var p = perfilAtual();
     if (!p || !seguro(function () { return typeof ehTecnicoAtual === 'function' && ehTecnicoAtual(); }, false)) return;
     var lista = listaChamados();
@@ -32946,7 +33252,7 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
           ? new Date(os.transferencia_solicitada_em).getTime() : NaN;
         // Ao logar/recarregar só reabre pedido recente não silenciado;
         // pendente antigo continua no card, sem estourar a tela.
-        if (Number.isFinite(t) && t >= limite) tratarTransferencia(os, 'login');
+        if (Number.isFinite(t) && t >= limite) tratarTransferencia(os, origemBaseline || 'login');
       });
       return;
     }
@@ -32987,6 +33293,11 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
      O.S. nova — tela nativa por cima (hidden+push) cancela a web. */
   function tratarPreventiva(os, origem, forcar) {
     if (!os || os.id == null) return false;
+    if (!expedienteAtivoAgora()) {
+      recentesPendentesExpediente = true;
+      garantirExpediente();
+      return false;
+    }
     var info = elegivelPreventiva(os, new Date(), forcar);
     if (!info) return false;
     var chave = info.chave;
@@ -33015,6 +33326,7 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
   }
 
   function verificarPreventivasLocais() {
+    if (!expedienteAtivoAgora()) return;
     var agora = new Date();
     var anterior = prevUltimoScan;
     prevUltimoScan = agora.getTime();
@@ -33059,6 +33371,7 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
      sistema real, que abre/foca o EriMax em ?os=<id> ou posta
      ERIMAX_OPEN_OS — os dois caminhos caem nesta tela. */
   async function mostrarNotificacaoSistema(os, tipo) {
+    if (!expedienteAtivoAgora()) return;
     try {
       if (!('Notification' in window) || Notification.permission !== 'granted') return;
       if (!navigator.serviceWorker || !navigator.serviceWorker.getRegistration) return;
@@ -33191,7 +33504,11 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
     } finally { baselineEmCurso = false; }
   }
 
-  async function abrirRecentesAoLogar(cliente) {
+  async function abrirRecentesAoLogar(cliente, origem) {
+    if (!(await garantirExpediente())) {
+      recentesPendentesExpediente = true;
+      return;
+    }
     var candidatas = [];
     try {
       var resposta = await cliente.from('os').select('*')
@@ -33210,7 +33527,7 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
         return urgencia(a) - urgencia(b) || (Number(b.id) || 0) - (Number(a.id) || 0);
       })
       .slice(0, 5)
-      .forEach(function (os) { tratarNovaOS(os, 'login'); });
+      .forEach(function (os) { tratarNovaOS(os, origem || 'login'); });
     try {
       var pLogin = perfilAtual();
       if (pLogin) {
@@ -33221,7 +33538,7 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
         ((respTransf && respTransf.data) || []).forEach(function (os) {
           var t = os.transferencia_solicitada_em
             ? new Date(os.transferencia_solicitada_em).getTime() : NaN;
-          if (Number.isFinite(t) && t >= limite) tratarTransferencia(os, 'login');
+          if (Number.isFinite(t) && t >= limite) tratarTransferencia(os, origem || 'login');
         });
       }
     } catch (e) {}
@@ -33340,6 +33657,7 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
 
   function instalarIntegracoes() {
     instalarListenerPushNativo();
+    instalarTravaExpediente();
   if (!integracoes.ativar && typeof ativarWebPush === 'function') {
     integracoes.ativar = true;
     var ativarOriginal = ativarWebPush;
@@ -33375,6 +33693,7 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
     var desligarOriginal = desligarAlarme;
     window.desligarAlarme = function () {
       desligarOriginal();
+      if (aoDesligarAlarmeExpediente()) return;
       esconderDiscreto();
       if (atual && !suprimirResolucao && !aceitando) {
         if (!atual.demo) marcarSilenciada(chaveItem(atual));
@@ -33445,16 +33764,21 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
           if (resposta && resposta.data) os = resposta.data;
         } catch (e) {}
       }
-      if (os && elegivelTransferencia(os)) {
+      var podeAlertar = expedienteAtivoAgora();
+      if (!podeAlertar) {
+        recentesPendentesExpediente = true;
+        garantirExpediente();
+      }
+      if (podeAlertar && os && elegivelTransferencia(os)) {
         enfileirar(os, { origem: 'notificacao', tipo: 'transferencia', chave: chaveTransferencia(os) });
         return;
       }
-      var infoPrevLink = os ? elegivelPreventiva(os, new Date(), true) : null;
+      var infoPrevLink = podeAlertar && os ? elegivelPreventiva(os, new Date(), true) : null;
       if (infoPrevLink) {
         enfileirar(os, { origem: 'notificacao', tipo: infoPrevLink.tipo, chave: infoPrevLink.chave });
         return;
       }
-      if (os && elegivel(os)) { enfileirar(os, { origem: 'notificacao' }); return; }
+      if (podeAlertar && os && elegivel(os)) { enfileirar(os, { origem: 'notificacao' }); return; }
       if (typeof abrirOSNoPainel === 'function') return abrirOSNoPainel(id);
       return executarOriginal(id, action);
     };
@@ -33491,6 +33815,7 @@ body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#
 
   function vigia() {
     instalarIntegracoes();
+    vigiarExpediente();
     atualizarBotaoNotificacoes();
     tratarHash();
     var pTransf = perfilAtual();
