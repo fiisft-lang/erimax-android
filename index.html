@@ -37626,5 +37626,42 @@ html body.pv-logado.pv-dark .erimax-os-history-warning{
 html body.pv-logado.pv-dark .erimax-os-history-panel>footer{
   background:#1c576e!important;border-top-color:#558aa0!important}
 </style>
+
+<style id="pv-menu-topo-compacto-20261223">
+/* Menu lateral: sem faixa vazia acima da logo (print do Fii, marca verde).
+   Antes a gaveta nascia abaixo da safe-area
+   (top:max(faixa,32px) no app Android) e ainda somava 16px de respiro,
+   deixando uma faixa exposta do sistema acima do menu e a logo longe
+   do topo. Agora a gaveta cola no topo (o fundo dela passa atras da
+   barra de status) e o respiro entra uma vez so no cabecalho: logo
+   logo abaixo da barra de status, sem cortar nem invadir. */
+#pvDrawer,#pvDrawerBackdrop{top:0!important}
+#pvDrawer{width:min(312px,80vw)!important;border-radius:0 22px 22px 0}
+#pvDrawer .pv-drawer-head{
+  padding:calc(var(--pv-safe-top,0px) + 10px) 16px 12px!important}
+#pvDrawer .pv-drawer-brand{margin:0 0 10px!important;padding:0 0 10px!important}
+#pvDrawer .pv-profile{gap:10px!important}
+#pvDrawer .pv-avatar{flex:0 0 48px!important;width:48px!important;height:48px!important}
+#pvDrawer .pv-profile-text{min-width:0!important}
+#pvDrawer .pv-profile-text b{font-size:16px!important}
+#pvDrawer .pv-head-btn{flex:0 0 36px!important}
+/* Itens compactos, proporcao de app de banco, toque confortavel */
+#pvDrawer .pv-drawer-scroll{padding:4px 10px 14px!important}
+#pvDrawer .pv-drawer-group{margin:14px 8px 4px!important}
+#pvDrawer .pv-drawer-scroll>.pv-drawer-group:first-child{margin-top:6px!important}
+#pvDrawer .pv-drawer-item{
+  min-height:48px!important;padding:6px 8px!important;gap:10px!important;border-radius:14px!important}
+#pvDrawer .pv-drawer-item .pv-d-circle{
+  flex:0 0 36px!important;width:36px!important;height:36px!important}
+#pvDrawer .pv-drawer-item .pv-d-circle svg{width:18px!important;height:18px!important}
+#pvDrawer .pv-drawer-item .pv-d-label{
+  flex:1 1 auto!important;min-width:0!important;font-size:14px!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#pvDrawer .pv-drawer-item::after{flex:0 0 auto!important;font-size:17px!important}
+#pvDrawer .pv-drawer-item.pv-sair{margin-top:8px!important;padding-top:6px!important}
+@media(min-width:1024px){
+  #pvDrawer{width:min(320px,80vw)!important}
+}
+</style>
 </body>
 </html>
