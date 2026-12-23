@@ -1,6 +1,7 @@
 // Atualização remota limitada ao canal nativo compatível do EriMax.
 (function(){
   const RAW_BASE = 'https://raw.githubusercontent.com/fiisft-lang/erimax-android/';
+  const API_MANIFEST_BASE = 'https://api.github.com/repos/fiisft-lang/erimax-android/contents/ota/manifest.json?ref=';
   const PENDING_KEY = 'erimax_ota_pending_bundle';
   const PLUGIN = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LiveUpdate;
   const isAndroid = () => !!(window.Capacitor && typeof window.Capacitor.getPlatform === 'function' && window.Capacitor.getPlatform() === 'android');
@@ -15,6 +16,60 @@
   }
   function storageRemove(key){
     try { localStorage.removeItem(key); } catch (_) {}
+  }
+
+  function validateManifest(manifest, branch, channel){
+    if(!manifest || typeof manifest.bundleId !== 'string' || !/^[a-zA-Z0-9._-]{1,80}$/.test(manifest.bundleId)) throw new Error('Identificador do pacote de atualização inválido.');
+    if(typeof manifest.checksum !== 'string' || !/^[a-f0-9]{64}$/i.test(manifest.checksum)) throw new Error('Verificação de integridade do pacote inválida.');
+    if(manifest.channel && manifest.channel !== channel) throw new Error('Canal do pacote de atualização inválido.');
+    let bundleUrl;
+    try { bundleUrl = new URL(manifest.url); } catch (_) { throw new Error('Endereço do pacote de atualização inválido.'); }
+    const allowedPath = '/fiisft-lang/erimax-android/' + branch + '/ota/';
+    if(bundleUrl.origin !== 'https://raw.githubusercontent.com' || !bundleUrl.pathname.startsWith(allowedPath)) throw new Error('Endereço do pacote não corresponde ao canal '+channel+'.');
+    return bundleUrl;
+  }
+
+  async function fetchManifestFrom(url, options, branch, channel){
+    let controller = null;
+    let timeout = null;
+    const requestOptions = Object.assign({}, options || {});
+    if(typeof AbortController === 'function'){
+      controller = new AbortController();
+      requestOptions.signal = controller.signal;
+      timeout = setTimeout(()=>controller.abort(), 4000);
+    }
+    try{
+      const response = await fetch(url, requestOptions);
+      if(!response.ok) throw new Error('Manifesto de atualização indisponível (' + response.status + '). Canal detectado: ' + channel + '.');
+      const manifest = await response.json();
+      const bundleUrl = validateManifest(manifest, branch, channel);
+      return {manifest, bundleUrl};
+    }finally{
+      if(timeout) clearTimeout(timeout);
+    }
+  }
+
+  async function fetchManifest(branch, channel){
+    // A API de conteúdos enxerga o manifesto recém-publicado sem a janela
+    // de cache de borda do raw por branch (que já respondeu “atualizado”
+    // lendo o manifesto anterior). Se a API falhar, limitar ou devolver
+    // algo inválido, cai para o raw, que era o caminho anterior.
+    try{
+      return await fetchManifestFrom(
+        API_MANIFEST_BASE + encodeURIComponent(branch),
+        {cache:'no-store', headers:{'Accept':'application/vnd.github.raw+json'}},
+        branch,
+        channel
+      );
+    }catch(apiError){
+      console.warn('[EriMax OTA] Manifesto pela API indisponível; usando endereço reserva:', apiError);
+      return fetchManifestFrom(
+        RAW_BASE + branch + '/ota/manifest.json?ts=' + Date.now(),
+        {cache:'no-store'},
+        branch,
+        channel
+      );
+    }
   }
 
   async function ready(){
@@ -70,15 +125,7 @@
       const channelInfo = typeof live.getChannel === 'function' ? await live.getChannel().catch(()=>null) : null;
       const channel = channelInfo && channelInfo.channel === 'staging' ? 'staging' : 'production';
       const branch = channel === 'staging' ? 'ota-atualizacao-android-staging-20261109' : 'versaooficialerimax';
-      const manifestUrl = RAW_BASE + branch + '/ota/manifest.json?ts=' + Date.now();
-      const response = await fetch(manifestUrl, {cache:'no-store'});
-      if(!response.ok) throw new Error('Manifesto de atualização indisponível (' + response.status + '). Canal detectado: ' + channel + '.');
-      const manifest = await response.json();
-      if(!manifest || typeof manifest.bundleId !== 'string' || !/^[a-zA-Z0-9._-]{1,80}$/.test(manifest.bundleId)) throw new Error('Identificador do pacote de atualização inválido.');
-      if(typeof manifest.checksum !== 'string' || !/^[a-f0-9]{64}$/i.test(manifest.checksum)) throw new Error('Verificação de integridade do pacote inválida.');
-      const bundleUrl = new URL(manifest.url);
-      const allowedPath = '/fiisft-lang/erimax-android/' + branch + '/ota/';
-      if(bundleUrl.origin !== 'https://raw.githubusercontent.com' || !bundleUrl.pathname.startsWith(allowedPath)) throw new Error('Endereço do pacote não corresponde ao canal '+channel+'.');
+      const {manifest, bundleUrl} = await fetchManifest(branch, channel);
       // Compara o pacote ativo com o conteúdo embarcado no APK.
       // Se o APK instalado já contém exatamente o build publicado, mas o
       // Android ainda serve um bundle OTA antigo, volta ao pacote nativo.
