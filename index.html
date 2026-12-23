@@ -8459,7 +8459,7 @@ html body #login .box {
 <header><button id="btnVoltarSistema" type="button" onclick="voltarSistema()" aria-label="Voltar para a tela anterior" style="display:none;align-items:center;gap:7px;min-height:40px;padding:8px 12px;border:1px solid #d6e0e8;border-radius:9px;background:#fff;color:#244e68;font-size:.82rem;font-weight:750;white-space:nowrap">← <span>Voltar</span></button><div class="menu-control"><button id="btnMenuLateral" class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" onclick="alternarMenuLateral()"><span></span><span></span><span></span></button><span class="menu-caption" aria-hidden="true">Menu</span></div><img class="logo" alt="ERIMAX"></header><div id="menuBackdrop" onclick="fecharMenuLateral()" aria-hidden="true"></div>
 <div class="user-bar"><span id="ubNome"></span><button id="btnWebPush" type="button" onclick="ativarWebPush()" aria-label="Ativar alarme e notificações" title="Ativar alarme, vibração e notificações de O.S. nova neste aparelho" style="display:none;color:#0056b3">🔔 Alarme</button><button onclick="sair()">Sair</button></div>
 
-<button id="alertaPreventivaApp" type="button" onclick="dispensarAlertaPreventiva()" aria-label="Dispensar aviso de manutenção preventiva"></button>
+<section id="alertaPreventivaApp" aria-label="Aviso de manutenção preventiva"></section>
 <div id="barraAtivacaoAudio" onclick="ativarAudioManual()">🔊 CLIQUE AQUI PARA ATIVAR O ALARME E VIBRAÇÃO DO CELULAR</div>
 <div id="toastOS" role="status" aria-live="polite"></div>
 
@@ -16722,20 +16722,40 @@ function renderAlertaPreventivas(){
     const dias=Math.round((vencimento.getTime()-hoje.getTime())/86400000);
     if(dias<0||dias>7)return null;
     const maquinas=maquinasDaPreventiva(p);
-    return {setor:p.setor||'Setor não informado',maquinas:maquinas.length?maquinas.join(', '):(p.maquina||'Máquina não informada'),descricao:p.descricao||'Manutenção programada',dias,data:vencimento};
+    return {setor:p.setor||'Setor não informado',maquinas:maquinas.length?maquinas:[p.maquina||'Máquina não informada'],descricao:p.descricao||'Manutenção programada',dias,data:vencimento};
   }).filter(Boolean).sort((a,b)=>a.dias-b.dias);
   if(!avisos.length){
     box.style.display='none';
     box.innerHTML='';
     return;
   }
-  const linhas=avisos.slice(0,3).map(a=>{
+  const totalMaquinas=avisos.reduce((total,a)=>total+a.maquinas.length,0);
+  const linha=(a,completa)=>{
     const prazo=a.dias===0?'Manutenção prevista para hoje':a.dias===1?'Falta 1 dia':'Faltam '+a.dias+' dias';
-    return '<div class="prev-alerta-linha"><b>'+escaparHtml(prazo)+'</b> • '+escaparHtml(a.setor)+' • '+escaparHtml(a.maquinas)+'<small>'+escaparHtml(a.descricao)+' • '+a.data.toLocaleDateString('pt-BR')+'</small></div>';
-  }).join('');
-  const mais=avisos.length>3?'<small class="prev-alerta-mais">+ '+(avisos.length-3)+' outra(s) preventiva(s)</small>':'';
-  box.innerHTML='<span class="prev-alerta-icone" aria-hidden="true">⚠️</span><span class="prev-alerta-conteudo"><b>Manutenção preventiva</b>'+linhas+mais+'</span><span class="prev-alerta-fechar" aria-hidden="true">×</span>';
-  box.style.display='flex';
+    const exibidas=completa?a.maquinas:a.maquinas.slice(0,3);
+    const restantes=a.maquinas.length-exibidas.length;
+    const quantidade=a.maquinas.length+(a.maquinas.length===1?' máquina':' máquinas');
+    return '<article class="prev-compacta-item"><div class="prev-compacta-topo"><span class="prev-compacta-prazo">'+escaparHtml(prazo)+'</span><span class="prev-compacta-data">'+a.data.toLocaleDateString('pt-BR')+'</span></div><div class="prev-compacta-servico"><strong>'+escaparHtml(a.descricao)+'</strong> <span>• '+escaparHtml(a.setor)+' • '+quantidade+'</span></div><p class="prev-compacta-maquinas">'+escaparHtml(exibidas.join(', '))+(restantes?' <span class="prev-compacta-restantes">+ '+restantes+' máquina(s)</span>':'')+'</p></article>';
+  };
+  const resumo=avisos.slice(0,2).map(a=>linha(a,false)).join('');
+  const detalhesPartes=[];
+  avisos.slice(0,2).forEach(a=>{
+    if(a.maquinas.length>3)detalhesPartes.push('<div class="prev-compacta-detalhe"><strong>Todas as máquinas • '+escaparHtml(a.descricao)+'</strong><p>'+escaparHtml(a.maquinas.join(', '))+'</p></div>');
+  });
+  avisos.slice(2).forEach(a=>detalhesPartes.push(linha(a,true)));
+  const rotuloExpandir=avisos.length>2?'Ver todas as preventivas':'Ver todas as máquinas';
+  const detalhes=detalhesPartes.length?'<div class="prev-compacta-detalhes" id="prevCompactaDetalhes" hidden>'+detalhesPartes.join('')+'</div><button type="button" class="prev-compacta-toggle" data-label="'+rotuloExpandir+'" aria-expanded="false" aria-controls="prevCompactaDetalhes" onclick="alternarPreventivaCompacta(this)">'+rotuloExpandir+'</button>':'';
+  const quantidadeTotal=avisos.length+(avisos.length===1?' preventiva':' preventivas')+' • '+totalMaquinas+(totalMaquinas===1?' máquina':' máquinas')+' • próximos 7 dias';
+  box.innerHTML='<div class="prev-compacta-cabecalho"><span class="prev-compacta-icone" aria-hidden="true">⚠️</span><div class="prev-compacta-titulo"><strong>Manutenção preventiva</strong><small>'+quantidadeTotal+'</small></div><button type="button" class="prev-compacta-fechar" onclick="dispensarAlertaPreventiva()" aria-label="Dispensar aviso de manutenção preventiva">×</button></div><div class="prev-compacta-corpo">'+resumo+detalhes+'</div>';
+  box.style.display='block';
+}
+function alternarPreventivaCompacta(botao){
+  const detalhes=document.getElementById('prevCompactaDetalhes');
+  if(!detalhes||!botao)return;
+  const abrir=detalhes.hidden;
+  detalhes.hidden=!abrir;
+  botao.setAttribute('aria-expanded',abrir?'true':'false');
+  botao.textContent=abrir?'Recolher':(botao.dataset.label||'Ver todas as máquinas');
 }
 function dispensarAlertaPreventiva(){
   localStorage.setItem('erimax_prev_alerta_dispensa',dataISOlocal(new Date()));
@@ -36446,6 +36466,214 @@ body.pv-dark #tab-almoxarifado .almox-replenish-row{
   background:#1d5870!important;border:1px solid #42788f!important}
 body.pv-dark #tab-almoxarifado .almox-replenish-name{color:#fff!important}
 body.pv-dark #tab-almoxarifado .almox-replenish-qty b{color:#fde68a!important}
+</style>
+<style id="pv-preventiva-compacta">
+/* Painel de manutencao preventiva compacto: cabecalho no degrade
+   oficial azul petroleo -> verde, resumo com quantidade, servico,
+   data/prazo e primeiras maquinas, expandir/recolher para ver
+   todas. Tipografia aprovada pelo Fii: titulo 16/600, corpo
+   14.5/400, selo de prazo 12.5/600, servico/data 13/400.
+   Ambar so no alerta (icone e selo de prazo). Sem animacao. */
+#alertaPreventivaApp{
+  padding:0!important;overflow:hidden!important;cursor:default!important;
+  text-align:left!important;background:#fffdf7!important;
+  border:1px solid #e4dcc4!important;border-radius:14px!important;
+  color:#334e5f!important}
+#alertaPreventivaApp .prev-compacta-cabecalho{
+  display:flex;align-items:center;gap:10px;padding:11px 14px;
+  background-color:#17485e;
+  background-image:linear-gradient(112deg,#102f45 0%,#17485e 58%,#22666a 100%);
+  color:#fff}
+#alertaPreventivaApp .prev-compacta-icone{
+  flex:0 0 auto;display:grid;place-items:center;width:36px;height:36px;
+  border-radius:11px;background:rgba(232,169,28,.18);font-size:18px;line-height:1}
+#alertaPreventivaApp .prev-compacta-titulo{flex:1;min-width:0}
+#alertaPreventivaApp .prev-compacta-titulo strong{
+  display:block;font-size:16px;font-weight:600;line-height:1.3;color:#fff}
+#alertaPreventivaApp .prev-compacta-titulo small{
+  display:block;margin-top:1px;font-size:13px;font-weight:400;
+  line-height:1.4;color:rgba(255,255,255,.86)}
+#alertaPreventivaApp .prev-compacta-fechar{
+  flex:0 0 auto;display:grid;place-items:center;width:34px;height:34px;
+  border-radius:50%;border:1px solid rgba(255,255,255,.32);
+  background:rgba(255,255,255,.14);color:#fff;font-size:20px;line-height:1;
+  cursor:pointer}
+#alertaPreventivaApp .prev-compacta-corpo{
+  display:grid;gap:8px;padding:10px 12px 12px}
+#alertaPreventivaApp .prev-compacta-item{
+  padding:10px 12px;border:1px solid #dfe8ed;border-radius:12px;background:#fff}
+#alertaPreventivaApp .prev-compacta-topo{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;
+  justify-content:space-between}
+#alertaPreventivaApp .prev-compacta-prazo{
+  display:inline-block;padding:2px 9px;border-radius:999px;
+  background:#fbf0cd;color:#8a6208;font-size:12.5px;font-weight:600;
+  line-height:1.55}
+#alertaPreventivaApp .prev-compacta-data{
+  font-size:13px;font-weight:400;color:#687d8c}
+#alertaPreventivaApp .prev-compacta-servico{
+  margin-top:7px;font-size:14.5px;font-weight:400;line-height:1.45;
+  color:#5d7484;overflow-wrap:anywhere}
+#alertaPreventivaApp .prev-compacta-servico strong{
+  font-weight:600;color:#17485e}
+#alertaPreventivaApp .prev-compacta-maquinas{
+  margin:5px 0 0;font-size:14.5px;font-weight:400;line-height:1.5;
+  color:#405a6a;overflow-wrap:anywhere}
+#alertaPreventivaApp .prev-compacta-restantes{
+  font-weight:600;color:#8a6208;white-space:nowrap}
+#alertaPreventivaApp .prev-compacta-detalhes{display:grid;gap:8px}
+#alertaPreventivaApp .prev-compacta-detalhes[hidden]{display:none!important}
+#alertaPreventivaApp .prev-compacta-detalhe{
+  padding:10px 12px;border:1px dashed #e0d3ab;border-radius:12px;
+  background:#fff8e8}
+#alertaPreventivaApp .prev-compacta-detalhe strong{
+  display:block;font-size:13px;font-weight:600;line-height:1.45;color:#8a6208}
+#alertaPreventivaApp .prev-compacta-detalhe p{
+  margin:4px 0 0;font-size:14.5px;font-weight:400;line-height:1.5;
+  color:#405a6a;overflow-wrap:anywhere}
+#alertaPreventivaApp .prev-compacta-toggle{
+  justify-self:start;min-height:36px;padding:7px 13px;border-radius:999px;
+  border:1px solid rgba(23,72,94,.30);background:rgba(23,72,94,.08);
+  color:#17485e;font-size:13px;font-weight:600;line-height:1.3;cursor:pointer}
+#alertaPreventivaApp .prev-compacta-toggle:focus-visible,
+#alertaPreventivaApp .prev-compacta-fechar:focus-visible{
+  outline:3px solid rgba(34,102,106,.35);outline-offset:2px}
+body.pv-dark #alertaPreventivaApp{
+  background:#15495f!important;border-color:#42788f!important;color:#dceaf2!important}
+body.pv-dark #alertaPreventivaApp .prev-compacta-item{
+  background:#1d5870;border-color:#42788f}
+body.pv-dark #alertaPreventivaApp .prev-compacta-prazo{
+  background:rgba(232,169,28,.16);color:#f2cd72}
+body.pv-dark #alertaPreventivaApp .prev-compacta-data{color:#b9cdd6}
+body.pv-dark #alertaPreventivaApp .prev-compacta-servico{color:#c3d9e4}
+body.pv-dark #alertaPreventivaApp .prev-compacta-servico strong{color:#fff}
+body.pv-dark #alertaPreventivaApp .prev-compacta-maquinas{color:#dceaf2}
+body.pv-dark #alertaPreventivaApp .prev-compacta-restantes{color:#f2cd72}
+body.pv-dark #alertaPreventivaApp .prev-compacta-detalhe{
+  background:rgba(232,169,28,.10);border-color:rgba(242,205,114,.38)}
+body.pv-dark #alertaPreventivaApp .prev-compacta-detalhe strong{color:#f2cd72}
+body.pv-dark #alertaPreventivaApp .prev-compacta-detalhe p{color:#dceaf2}
+body.pv-dark #alertaPreventivaApp .prev-compacta-toggle{
+  background:rgba(255,255,255,.10);border-color:rgba(215,230,238,.35);color:#fff}
+@media(min-width:1024px) and (hover:hover) and (pointer:fine){
+  #alertaPreventivaApp .prev-compacta-cabecalho{padding:13px 18px}
+  #alertaPreventivaApp .prev-compacta-corpo{padding:12px 18px 14px}
+  #alertaPreventivaApp .prev-compacta-item,
+  #alertaPreventivaApp .prev-compacta-detalhe{padding:12px 14px}
+}
+</style>
+<style id="pv-metricas-rotulo-legivel">
+/* Metricas: rotulo dos cartoes (10.5px palido) um passo maior e, no
+   claro, um passo mais escuro. Escuro mantem a cor aprovada. */
+body.pv-logado #tab-metricas .metric-card .title{font-size:11.5px!important}
+body.pv-logado:not(.pv-dark) #tab-metricas .metric-card .title{color:#4d6575!important}
+</style>
+<style id="pv-almox-cartoes-compactos">
+/* Cartoes do Almoxarifado compactos, sem respiro vazio embaixo.
+   Icone, texto e seta alinhados pelo topo; selos logo abaixo da
+   descricao (sem margin-top:auto nem divisoria herdados); altura
+   minima antiga removida e coluna de texto mais larga, pra descricao
+   quebrar em menos linhas. Grade sem buraco, alturas iguais por
+   linha, terceiro cartao em largura cheia no celular, seta no fluxo
+   sem cobrir texto e cores aprovadas intactas. Dois temas. */
+#tab-almoxarifado .almox-hub-group{align-items:stretch}
+#tab-almoxarifado .almox-hub-card{
+  align-items:flex-start!important;align-self:stretch;
+  min-height:0!important;height:auto;gap:9px;
+  padding:13px 14px!important}
+#tab-almoxarifado .almox-hub-icon{
+  flex:0 0 38px;width:38px;height:38px;margin-top:1px}
+#tab-almoxarifado .almox-hub-copy{
+  flex:1 1 auto;min-width:0;gap:2px;padding-top:1px}
+#tab-almoxarifado .almox-hub-copy>small{
+  max-width:none;line-height:1.35}
+#tab-almoxarifado .almox-hub-meta{
+  flex:0 1 auto;margin-top:3px;padding-top:0;border-top:0;gap:5px}
+#tab-almoxarifado .almox-hub-count{
+  min-height:21px;padding:2px 8px;line-height:1.2}
+#tab-almoxarifado .almox-hub-card .almox-hub-arrow{
+  flex:0 0 24px;width:24px;height:24px;align-self:flex-start;margin-top:2px}
+@media(max-width:900px){
+  #tab-almoxarifado .almox-hub-card{
+    gap:6px;padding:11px 10px!important}
+  #tab-almoxarifado .almox-hub-icon{
+    flex-basis:30px;width:30px;height:30px;border-radius:10px!important;
+    font-size:1rem!important}
+  #tab-almoxarifado .almox-hub-copy>strong{font-size:.82rem!important}
+  #tab-almoxarifado .almox-hub-copy>small{line-height:1.32}
+  #tab-almoxarifado .almox-hub-meta{margin-top:2px;gap:4px}
+  #tab-almoxarifado .almox-hub-count{
+    min-height:20px;padding:2px 6px;font-size:.60rem!important}
+  #tab-almoxarifado .almox-hub-card .almox-hub-arrow{
+    flex-basis:20px;width:20px;height:20px;font-size:1rem!important}
+  #tab-almoxarifado .almox-hub-group>.almox-hub-card:last-child{
+    grid-column:1/-1}
+}
+</style>
+<style id="pv-paineis-limpeza">
+/* Limpeza de paineis dentro de paineis: Supervisao e Metricas.
+   Dois raios principais (16 secao externa, 12 bloco interno),
+   sombra fora dos blocos internos, borda de divisao mantida
+   (divisoes reforcadas do claro desktop aprovadas: nao enfraquece).
+   Sem mudar cor, hierarquia nem tamanho de texto. So tela. */
+@media screen{
+/* --- Supervisao: secoes externas --- */
+html body.pv-logado.pv-logado.pv-logado.pv-logado #painelMaquinasSupervisor#painelMaquinasSupervisor :is(.sv-hero,.sv-attention,.sv-movements,.sv-audit,.sv-workspace,.sv-metric-detail,.sv-metric){
+  border-radius:16px!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado #painelMaquinasSupervisor#painelMaquinasSupervisor :is(.sv-attention,.sv-movements,.sv-audit,.sv-workspace,.sv-metric-detail,.sv-metric){
+  box-shadow:none!important}
+/* --- Supervisao: blocos internos --- */
+html body.pv-logado.pv-logado.pv-logado.pv-logado #painelMaquinasSupervisor#painelMaquinasSupervisor :is(.sv-sector,.sv-machine,.sv-metric-detail-item,.sv-metric-machine,.sv-metric-detail-os,.sv-attention-clear,.sv-movement-empty,.sv-audit-empty,.sv-metric-detail-empty,.sv-empty,.sv-search){
+  border-radius:12px!important;box-shadow:none!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado #painelMaquinasSupervisor#painelMaquinasSupervisor :is(.sv-os-card,.sv-machine-count){
+  border:0!important;border-radius:12px!important;box-shadow:none!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado #painelMaquinasSupervisor#painelMaquinasSupervisor :is(.sv-filter,.sv-machine-main small,.sv-sector-side em){
+  box-shadow:none!important}
+/* Painel de preventivas (topo da Supervisao) no mesmo padrao */
+html body.pv-logado.pv-logado.pv-logado.pv-logado #alertaPreventivaApp{
+  border-radius:16px!important;box-shadow:none!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado #alertaPreventivaApp :is(.prev-compacta-item,.prev-compacta-detalhe){
+  border-radius:12px!important;box-shadow:none!important}
+/* --- Metricas: secoes externas --- */
+html body.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas :is(.metrics-hero,.metrics-filter-card,.metrics-compare-panel,.metrics-executive-panel,.metrics-action-center,.metrics-preventive-panel,.metrics-schedule-panel){
+  border-radius:16px!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas :is(.metrics-filter-card,.metrics-compare-panel,.metrics-executive-panel,.metrics-action-center,.metrics-preventive-panel,.metrics-schedule-panel){
+  box-shadow:none!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas #metricsDataContent>:is(.card,.metrics-ranking-card){
+  border-radius:16px!important;box-shadow:none!important}
+/* KPI principal da grade: raio da secao, sem sombra */
+html body.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas .metric-card{
+  border-radius:16px!important;box-shadow:none!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas .metric-card:hover{
+  box-shadow:none!important}
+/* --- Metricas: blocos internos --- */
+html body.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas :is(.metrics-insight-card,.metrics-preventive-card,.metrics-action-card,.metrics-schedule-kpi,.metrics-compare-machine,.metrics-compare-charts>div,.metrics-recurrence-machine,.metrics-recurrence-problem,.chart-wrapper,.metrics-custom-period,.metrics-hero-side,.metrics-hero-icon,.metrics-technician-wrap){
+  border-radius:12px!important;box-shadow:none!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas :is(.metrics-filter-card,.metrics-compare-controls) :is(input,select,textarea){
+  border-radius:12px!important}
+}
+</style>
+<style id="pv-supervisao-desktop-lado">
+/* Supervisao desktop largo: atencao e movimentacoes lado a lado (7fr/5fr),
+   reforcando a grade de areas existente e incluindo a auditoria em largura
+   cheia. So layout em tela larga; celular, dados e funcoes intactos. */
+@media (min-width:1100px){
+html body.pv-logado.pv-logado.pv-logado.pv-logado #tab-painel#painelMaquinasSupervisor .sv-page,
+html body.pv-logado.pv-logado.pv-logado.pv-logado #painelMaquinasSupervisor#painelMaquinasSupervisor .sv-page{
+  display:grid!important;grid-template-columns:minmax(0,7fr) minmax(0,5fr)!important;
+  grid-template-areas:"hero hero" "attention movements" "metrics metrics" "detail detail" "workspace workspace" "audit audit"!important;
+  gap:16px!important;align-items:stretch!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado #painelMaquinasSupervisor#painelMaquinasSupervisor .sv-page>*{
+  min-width:0!important;margin-top:0!important;margin-bottom:0!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado #painelMaquinasSupervisor#painelMaquinasSupervisor .sv-page>.sv-hero{grid-area:hero!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado #painelMaquinasSupervisor#painelMaquinasSupervisor .sv-page>.sv-attention{grid-area:attention!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado #painelMaquinasSupervisor#painelMaquinasSupervisor .sv-page>.sv-movements{grid-area:movements!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado #painelMaquinasSupervisor#painelMaquinasSupervisor .sv-page>.sv-metrics{grid-area:metrics!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado #painelMaquinasSupervisor#painelMaquinasSupervisor .sv-page>#svMetricDetail{grid-area:detail!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado #painelMaquinasSupervisor#painelMaquinasSupervisor .sv-page>.sv-workspace{grid-area:workspace!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado #painelMaquinasSupervisor#painelMaquinasSupervisor .sv-page>.sv-audit{grid-area:audit!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado #painelMaquinasSupervisor#painelMaquinasSupervisor #svMetricDetail[hidden]{display:none!important}
+}
 </style>
 </body>
 </html>

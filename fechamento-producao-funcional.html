@@ -373,6 +373,43 @@ html.pv-fech-escuro #p-reuniao textarea{background:#fff!important;border-color:#
 html.pv-fech-escuro footer.small{color:#8aa3ae!important}
 }
 </style>
+<style id="pv-fechamento-claro-rotulos">
+/* Fechamento: aba ativa no claro sem borda/brilho laranja (selecionado =
+   degrade azul petroleo, igual ao escuro) e rotulos secundarios legiveis
+   (minimo ~11px; no claro, um passo mais escuros). So tela: impressao,
+   PDF e Excel ficam como estavam. */
+@media screen{
+  .tab.active{
+    border-color:rgba(255,255,255,.16)!important;
+    box-shadow:0 4px 12px rgba(16,47,69,.22)!important}
+  .field label,.kpi small,.hero small,
+  .sector-audit-top small,.sector-audit-kpis small,.sector-audit-total small,
+  .sector-overview small,.sector-kpis small,.sector-summary-main small,
+  .sector-summary-time small,.machine-row-head small,
+  .machine-list-title{font-size:11px!important}
+  th{font-size:11px!important}
+  .sector-audit-total span,.sector-audit-coverage>div:first-child,
+  .sector-audit-coverage small,.sector-summary-main span,
+  .sector-summary-time span,.sector-subline,.machine-facts span,
+  .machine-extra,.var{font-size:11.5px!important}
+  td:before{font-size:11px!important}
+  html:not(.pv-fech-escuro){--muted:#4d6575;--faint:#5d7484}
+  html:not(.pv-fech-escuro) .sector-audit-top small,
+  html:not(.pv-fech-escuro) .sector-audit-kpis small,
+  html:not(.pv-fech-escuro) .sector-audit-total small,
+  html:not(.pv-fech-escuro) .sector-overview small,
+  html:not(.pv-fech-escuro) .sector-kpis small,
+  html:not(.pv-fech-escuro) .sector-summary-main small,
+  html:not(.pv-fech-escuro) .sector-summary-time small,
+  html:not(.pv-fech-escuro) .machine-row-head small{color:#4d6575!important}
+  html:not(.pv-fech-escuro) .sector-audit-total span,
+  html:not(.pv-fech-escuro) .sector-audit-coverage small,
+  html:not(.pv-fech-escuro) .sector-summary-main span,
+  html:not(.pv-fech-escuro) .sector-summary-time span,
+  html:not(.pv-fech-escuro) .machine-extra{color:#4d6575!important}
+  html:not(.pv-fech-escuro) .machine-facts span{color:#3d5766!important}
+}
+</style>
 <script id="pv-fechamento-tema-js">
 /* Recebe o tema do sistema (pai) por postMessage e pede o tema atual
    ao abrir. So alterna a classe do tema; nenhum dado e tocado. */
@@ -566,4 +603,21 @@ async function exportarPDF(){
 }
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('active',x.id==='p-'+b.dataset.id))});
 (async()=>{let{data:{session}}=await sb.auth.getSession();if(session)await init();else $('login').classList.remove('hidden')})();
-</script></body></html>
+</script>
+<style id="pv-fechamento-paineis-limpeza">
+/* Limpeza de paineis dentro de paineis no Fechamento: dois raios
+   (16 secao externa, 12 bloco interno), sombra fora dos internos,
+   borda de divisao mantida. So tela: impressao/PDF sem mudanca. */
+@media screen{
+.hero,.panel,.pane>.panel,.pane>.two>.panel,.sector-audit-card{
+  border-radius:16px!important}
+.panel,.pane>.panel,.pane>.two>.panel,.sector-audit-card{
+  box-shadow:none!important}
+.kpi,.pane .kpi,.note,.empty,.sector-group,.detail-machine,
+.sector-overview>div,.sector-kpis>div,.sector-audit-kpis>div,
+.pane details:not(.sector-group),.table{
+  border-radius:12px!important;box-shadow:none!important}
+.tab:not(.active),.btn.alt{box-shadow:none!important}
+}
+</style>
+</body></html>
