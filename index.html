@@ -11060,7 +11060,15 @@ async function verHistorico(id){
   window.__erimaxHistoricoOverflow=document.body.style.overflow;
   const os=chamados.find(c=>Number(c.id)===Number(id));
   if(!os)return;
-  const historicosOS=await consultarHistoricosOS([Number(id)],false);
+  // Pausas/transferencias/situacao, auditoria e reaberturas sao buscas
+  // independentes da mesma O.S.: descem juntas (antes uma esperava a outra),
+  // com as mesmas consultas, ordem e tratamento de erro de antes.
+  const promessaHistoricosOS=consultarHistoricosOS([Number(id)],false);
+  const promessaAuditoriaOS=(PERFIL&&PERFIL.perfil==='gestor')
+    ?(async()=>{try{const resposta=await _supabase.from('historico_edicoes_os').select('*').eq('os_id',id).order('alterado_em',{ascending:true});if(resposta.error)throw resposta.error;return resposta.data||[];}catch(e){console.warn('Não foi possível carregar auditoria da O.S.:',e?.message||e);return[]}})()
+    :Promise.resolve([]);
+  const promessaReaberturasOS=(async()=>{try{const resposta=await _supabase.from('historico_reaberturas_os').select('*').eq('os_id',id).order('reaberta_em',{ascending:true});if(resposta.error)throw resposta.error;return resposta.data||[];}catch(e){console.warn('Não foi possível carregar histórico de reaberturas:',e?.message||e);return[]}})();
+  const [historicosOS,auditoriaOS,reaberturas]=await Promise.all([promessaHistoricosOS,promessaAuditoriaOS,promessaReaberturasOS]);
   if(historicosOS.erros?.length){
     console.error('Não foi possível carregar o histórico completo da O.S.:',historicosOS.erros[0]);
     mostrarToastOS('Não foi possível carregar o histórico desta O.S. Tente novamente.');
@@ -11073,16 +11081,6 @@ async function verHistorico(id){
   const pausas=HISTORICO_PAUSAS.filter(p=>Number(p.os_id)===Number(id)).sort((a,b)=>new Date(a.pausada_em)-new Date(b.pausada_em));
   const transferencias=HISTORICO_TRANSFERENCIAS.filter(t=>Number(t.os_id)===Number(id)).sort((a,b)=>new Date(a.solicitada_em)-new Date(b.solicitada_em));
   const mudancasSituacao=HISTORICO_SITUACAO_OS.filter(t=>Number(t.os_id)===Number(id)).sort((a,b)=>new Date(a.registrado_em)-new Date(b.registrado_em));
-  let auditoriaOS=[];
-  if(PERFIL&&PERFIL.perfil==='gestor'){
-    try{const resposta=await _supabase.from('historico_edicoes_os').select('*').eq('os_id',id).order('alterado_em',{ascending:true});if(resposta.error)throw resposta.error;auditoriaOS=resposta.data||[];}catch(e){console.warn('Não foi possível carregar auditoria da O.S.:',e?.message||e)}
-  }
-  let reaberturas=[];
-  try{
-    const resposta=await _supabase.from('historico_reaberturas_os').select('*').eq('os_id',id).order('reaberta_em',{ascending:true});
-    if(resposta.error)throw resposta.error;
-    reaberturas=resposta.data||[];
-  }catch(e){console.warn('Não foi possível carregar histórico de reaberturas:',e?.message||e)}
   const fmtData=v=>{if(!v)return '—';const d=new Date(v);return Number.isNaN(d.getTime())?'—':d.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})};
   const safe=v=>escaparHtml(v==null||v===''?'—':String(v));
   const minutosFmt=ms=>{const total=Math.max(0,Math.floor(ms/60000)),dias=Math.floor(total/1440),horas=Math.floor((total%1440)/60),min=total%60;return dias?(dias===1?'1 dia':dias+' dias')+(horas?' e '+horas+'h':min?' e '+min+' min':''):horas?horas+'h'+String(min).padStart(2,'0'):min+' min'};
