@@ -13500,8 +13500,12 @@ async function iniciarApp(user){
      redesenha com a lista completa (mesmo estado final de antes). */
   SETORES=[...new Set([...SETORES,...MAQUINAS.map(m=>m.setor)])].filter(Boolean).sort((x,y)=>x.localeCompare(y,'pt-BR'));
   popularSetores();if(document.getElementById('listaCfg'))renderCfg();if(document.getElementById('listaMaquinas'))renderMaquinasAgrupadas();
-  await carregarPreventivas();if(p==='gestor')carregarUsuarios();
-  await carregarDadosSupabase();
+  // Preventivas e dados operacionais sao cargas independentes: descem
+  // juntas na abertura (antes uma esperava a outra). O restante segue
+  // esperando as duas, na mesma ordem de antes.
+  const promessaPreventivasAbertura=carregarPreventivas();
+  if(p==='gestor')carregarUsuarios();
+  await Promise.all([promessaPreventivasAbertura,carregarDadosSupabase()]);
   carregarSugestoesPecasAlmox();
   // Usa o último ID já carregado como ponto inicial antes de conectar o Realtime;
   // evita perder uma O.S. criada na janela entre o login e a primeira consulta de polling.
