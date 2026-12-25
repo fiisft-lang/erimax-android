@@ -16683,6 +16683,30 @@ box-shadow:0 10px 32px rgba(26,54,93,.17)!important
 window.__erimaxUnico = (function () {
   var iconeCbs = [], iconeObs = null, iconePeriodicas = [], iconeTimer = null;
   var temaCbs = [], temaObs = null;
+  var visuais = [], visualTimer = null;
+  function agendarVisuais() {
+    if (visualTimer) window.clearTimeout(visualTimer);
+    if (!visuais.length) { visualTimer = null; return; }
+    var proxima = Math.min.apply(null, visuais.map(function (t) { return t.quando; }));
+    visualTimer = window.setTimeout(executarVisuais, Math.max(0, proxima - Date.now()));
+  }
+  function executarVisuais() {
+    visualTimer = null;
+    var agora = Date.now(), vencidas = [];
+    visuais.forEach(function (t) {
+      if (t.quando > agora) return;
+      vencidas.push(t);
+      do { t.quando += 8000; } while (t.quando <= agora);
+    });
+    agendarVisuais();
+    if (document.hidden) return;
+    vencidas.forEach(function (t) {
+      var rodar = function () { try { t.fn(); } catch (e) {} };
+      if (!t.direto && window.requestIdleCallback)
+        requestIdleCallback(rodar, t.timeout ? { timeout: t.timeout } : undefined);
+      else rodar();
+    });
+  }
   function disparar(cbs, records, obs) {
     cbs.slice().forEach(function (cb) { try { cb(records, obs); } catch (e) {} });
   }
@@ -16705,6 +16729,12 @@ window.__erimaxUnico = (function () {
           else { try { tarefa(); } catch (e) {} }
         });
       }, 60000);
+    },
+    periodicaVisual: function (fn, atraso, opcoes) {
+      opcoes = opcoes || {};
+      visuais.push({ fn: fn, quando: Date.now() + atraso,
+        direto: !!opcoes.direto, timeout: opcoes.timeout || 0 });
+      agendarVisuais();
     },
     observarTema: function (cb) {
       temaCbs.push(cb);
@@ -19596,7 +19626,7 @@ body.pv-logado .box h2{color:var(--pv-deep)!important}
   }
 
   sincronizar();
-  window.setTimeout(function(){window.setInterval(function(){if(document.hidden)return;if(window.requestIdleCallback)requestIdleCallback(function(){sincronizar();});else sincronizar();},8000);},910);
+  window.__erimaxUnico.periodicaVisual(sincronizar,910);
 })();
 </script>
 
@@ -21232,8 +21262,7 @@ body.pv-dark .metric-card .value{color:#000!important}
   }, true);
   /* Rede de segurança leve: gráfico/iframe novos no escuro e troca de tema
      perdida. Não varre mais o DOM inteiro a cada 2,6s. */
-  window.setTimeout(function () { window.setInterval(function () {
-    if (document.hidden) return;
+  window.__erimaxUnico.periodicaVisual(function () {
     var escuro = document.body.classList.contains('pv-dark');
     if ((escuro && ultimoEstadoTema !== 'escuro') || (!escuro && ultimoEstadoTema !== 'claro')) {
       agendar();
@@ -21241,7 +21270,7 @@ body.pv-dark .metric-card .value{color:#000!important}
       temaGraficos(true);
       temaFechamento(true);
     }
-  }, 8000); }, 4310);
+  }, 4310, { direto: true });
   var timerResizeTema = null;
   window.addEventListener('resize', function () {
     if (!document.body.classList.contains('pv-dark')) return;
@@ -27771,7 +27800,7 @@ background:#3a1f1c;border-color:#5c3530;color:#f2a3a3;
   }
 
   sincronizarAvatares();
-  window.setTimeout(function(){window.setInterval(function(){if(document.hidden)return;if(window.requestIdleCallback)requestIdleCallback(function(){sincronizarAvatares();});else sincronizarAvatares();},8000);},6170);
+  window.__erimaxUnico.periodicaVisual(sincronizarAvatares,6170);
 })();
 </script>
 
@@ -30732,7 +30761,7 @@ html.pv-android-nativo #btnWebPush{display:none!important}
   ligarBotao();
   aplicar();
   /* Capacitor/perfil podem aparecer depois: reavalia sem custo. */
-  window.setTimeout(function(){window.setInterval(function(){if(document.hidden)return;if(window.requestIdleCallback)requestIdleCallback(function(){ligarBotao();aplicar();},{timeout:2500});else{ligarBotao();aplicar();}},8000);},1730);
+  window.__erimaxUnico.periodicaVisual(function(){ligarBotao();aplicar();},1730,{timeout:2500});
 })();
 </script>
 
@@ -32818,12 +32847,14 @@ body.pv-dark #pvFotoViewer .pv-viewer-atividade-meta{color:#c9dae2}
       if (acoes && acoes.parentNode) acoes.parentNode.insertBefore(secao, acoes);
       else viewer.querySelector('.pv-viewer-card').appendChild(secao);
     }
-    secao.className = 'pv-viewer-atividade ' + atividade.classe;
-    secao.querySelector('.pv-viewer-atividade-principal').textContent =
-      atividade.principal;
+    var classeSecao = 'pv-viewer-atividade ' + atividade.classe;
+    if (secao.className !== classeSecao) secao.className = classeSecao;
+    var principalEl = secao.querySelector('.pv-viewer-atividade-principal');
+    if (principalEl.textContent !== atividade.principal)
+      principalEl.textContent = atividade.principal;
     var metaEl = secao.querySelector('.pv-viewer-atividade-meta');
-    metaEl.textContent = atividade.meta;
-    metaEl.hidden = !atividade.meta;
+    if (metaEl.textContent !== atividade.meta) metaEl.textContent = atividade.meta;
+    if (metaEl.hidden !== !atividade.meta) metaEl.hidden = !atividade.meta;
     /* O detalhe antigo repetia "O.S. atual: ..." sem setor/problema;
        a secao nova assume essa informacao. Ranking/visto ficam. */
     var detalheEl = document.getElementById('pvViewerDetalhe');
@@ -32831,8 +32862,10 @@ body.pv-dark #pvFotoViewer .pv-viewer-atividade-meta{color:#c9dae2}
       var linhas = detalheEl.textContent.split('\n').filter(function (linha) {
         return !/^\s*O\.S\. atual:/i.test(linha);
       });
-      detalheEl.textContent = linhas.join('\n');
-      detalheEl.hidden = !detalheEl.textContent.trim();
+      var detalheNovo = linhas.join('\n');
+      if (detalheEl.textContent !== detalheNovo) detalheEl.textContent = detalheNovo;
+      var detalheOculto = !detalheNovo.trim();
+      if (detalheEl.hidden !== detalheOculto) detalheEl.hidden = detalheOculto;
     }
   }
 
@@ -37905,7 +37938,7 @@ html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado.pv-log
     }catch(e){}
   }
   [0,400,1200,2500].forEach(function(a){window.setTimeout(aplicar,a);});
-  window.setTimeout(function(){window.setInterval(function(){if(document.hidden)return;if(window.requestIdleCallback)requestIdleCallback(function(){aplicar();});else aplicar();},8000);},3410);
+  window.__erimaxUnico.periodicaVisual(aplicar,3410);
 })();
 </script>
 <style id="pv-recolher-fora-metricas-20261224">
@@ -38175,9 +38208,14 @@ content:"\1F465"!important;font-size:20px!important;line-height:1!important;opac
   if(icoP&&!icoP.dataset.pvEtapa2){icoP.dataset.pvEtapa2='1';
    icoP.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg>';}
   var ub=document.querySelector('.user-bar');
-  if(ub)ub.style.setProperty('background-color',document.body.classList.contains('pv-dark')?'#215e76':'rgba(233,241,246,.80)','important');
+  var corUb=document.body.classList.contains('pv-dark')?'rgb(33, 94, 118)':'rgba(233, 241, 246, 0.8)';
+  if(ub&&(ub.style.getPropertyValue('background-color')!==corUb||ub.style.getPropertyPriority('background-color')!=='important'))ub.style.setProperty('background-color',corUb,'important');
   var fx=document.getElementById('erimax-preview-readonly');
-  if(fx){fx.style.setProperty('background-color',document.body.classList.contains('pv-dark')?'rgba(13,50,68,.94)':'rgba(23,72,94,.94)','important');fx.style.setProperty('color','#eaf5f8','important');}
+  var corFx=document.body.classList.contains('pv-dark')?'rgba(13, 50, 68, 0.94)':'rgba(23, 72, 94, 0.94)';
+  if(fx){
+   if(fx.style.getPropertyValue('background-color')!==corFx||fx.style.getPropertyPriority('background-color')!=='important')fx.style.setProperty('background-color',corFx,'important');
+   if(fx.style.getPropertyValue('color')!=='rgb(234, 245, 248)'||fx.style.getPropertyPriority('color')!=='important')fx.style.setProperty('color','#eaf5f8','important');
+  }
   var tab=document.getElementById('tab-metricas');if(!tab)return;
   var porCanvas={};
   if(typeof Chart!=='undefined'){
@@ -38223,7 +38261,7 @@ content:"\1F465"!important;font-size:20px!important;line-height:1!important;opac
   });
  }
  [0,600,1500,4500].forEach(function(a){window.setTimeout(aplicar,a);});
- window.setTimeout(function(){window.setInterval(function(){if(document.hidden)return;if(window.requestIdleCallback)requestIdleCallback(function(){aplicar();});else aplicar();},8000);},5230);
+ window.__erimaxUnico.periodicaVisual(aplicar,5230);
 })();
 </script>
 <style id="pv-auditoria-etapa3-20261224">
@@ -38265,9 +38303,9 @@ color:#ffffff!important;-webkit-text-fill-color:#ffffff!important}
  /* 13 mes em portugues: idioma pt-BR nos campos de data/mes
     (o seletor nativo segue o idioma do aparelho/navegador) */
  function idioma(){
-  document.documentElement.setAttribute('lang','pt-BR');
+  if(document.documentElement.getAttribute('lang')!=='pt-BR')document.documentElement.setAttribute('lang','pt-BR');
   document.querySelectorAll('input[type="month"],input[type="date"],input[type="datetime-local"]')
-   .forEach(function(el){el.setAttribute('lang','pt-BR');});
+   .forEach(function(el){if(el.getAttribute('lang')!=='pt-BR')el.setAttribute('lang','pt-BR');});
  }
  /* 15 subpagina do Almoxarifado abre no topo: zera tambem o
     conteudo interno que rola (.almox-page-content), nao so a pagina */
@@ -38296,7 +38334,7 @@ color:#ffffff!important;-webkit-text-fill-color:#ffffff!important}
  }
  function aplicar(){idioma();envolver();}
  [0,600,1500,4500].forEach(function(a){window.setTimeout(aplicar,a);});
- window.setTimeout(function(){window.setInterval(function(){if(document.hidden)return;if(window.requestIdleCallback)requestIdleCallback(function(){aplicar();});else aplicar();},8000);},7190);
+ window.__erimaxUnico.periodicaVisual(aplicar,7190);
 })();
 </script>
 <style id="pv-preventivas-chip-laranja-20261224">
