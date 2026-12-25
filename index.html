@@ -7032,8 +7032,12 @@ box-shadow:0 14px 34px rgba(16,45,67,.16);align-items:center
   const searchRefresh=()=>renderPesquisaAlmox();
   searchIds.forEach(id=>{const el=$(id);if(el)el.addEventListener('input',searchRefresh);});
   initialized=true;
+  let assinaturaStats='';
   const observer=new MutationObserver(()=>{
    const total=$('almoxTotal')?.textContent||'0',pend=$('almoxPendentes')?.textContent||'0',low=$('almoxBaixo')?.textContent||'0',zero=$('almoxZerado')?.textContent||'0';
+   const assinatura=[total,pend,low,zero].join('|');
+   if(assinatura===assinaturaStats)return;
+   assinaturaStats=assinatura;
    const card=root.querySelector('[data-page="estoque"]');
    if(card){
     let meta=card.querySelector('.almox-hub-meta');if(!meta){meta=document.createElement('span');meta.className='almox-hub-meta';card.querySelector('.almox-hub-copy').appendChild(meta)}
@@ -7418,11 +7422,9 @@ function atualizarNavegacaoMobileEriMax(id){
   if(badge&&original){const n=Number(original.textContent)||0;badge.textContent=n>99?'99+':(n>0?String(n):'');badge.hidden=n<=0;}
 }
 (function instalarNavegacaoMobileEriMax(){
-  const menu=document.getElementById('erimaxMobileMenu');
-  if(menu){
-    const observer=new MutationObserver(()=>{const aberto=document.body.classList.contains('menu-lateral-aberto');menu.setAttribute('aria-expanded',aberto?'true':'false');menu.setAttribute('aria-label',aberto?'Fechar menu':'Abrir menu')});
-    observer.observe(document.body,{attributes:true,attributeFilter:['class']});
-  }
+  /* Observador do menu removido na consolidação: o controlador
+     erimax-mobile-navigation-refinement-controller-2026 já sincroniza
+     aria-expanded/aria-label/is-active do mesmo botão. */
   const atual=document.querySelector('.tab-content.active');
   atualizarNavegacaoMobileEriMax(atual?atual.id.replace(/^tab-/,''):'abrir');
 })();
@@ -8475,8 +8477,14 @@ function instalarHistoricoSubpaginas(){
   if(!document.body||window.__erimaxHistoricoSubpaginasInstalado)return;
   window.__erimaxHistoricoSubpaginasInstalado=true;
   let historicoAgendado=false;
-  const observer=new MutationObserver(()=>{
-    if(historicoAgendado)return;
+  const seletorCamada='[aria-modal="true"],.erimax-os-history-modal,.almox-trace-modal,#modal,#modalHor,#modalEfOS,#modalDetalheMetrica,#modalEditarEquipamentoOS,#modalEditarOSCompleta,#modalReabrirOS';
+  const relevante=no=>no&&no.nodeType===1&&(no.matches(seletorCamada)||!!no.querySelector(seletorCamada));
+  const observer=new MutationObserver(records=>{
+    const importa=records.some(rec=>{
+      if(rec.type==='attributes')return relevante(rec.target)||!!(rec.target.closest&&rec.target.closest(seletorCamada));
+      return [...rec.addedNodes,...rec.removedNodes].some(relevante);
+    });
+    if(!importa||historicoAgendado)return;
     historicoAgendado=true;
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       historicoAgendado=false;
@@ -16537,7 +16545,7 @@ display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap
       for(const record of records){
         record.addedNodes.forEach(node=>{
           if(node.nodeType!==1)return;
-          filaScan.add(node);
+          if(node.matches(selector)||node.querySelector(selector)||node.closest(selector)||node.matches(headers)||node.querySelector(headers))filaScan.add(node);
         });
       }
       if(filaScan.size&&!scanAgendado){scanAgendado=true;requestAnimationFrame(processarScan);}
@@ -19744,13 +19752,21 @@ body.pv-logado button:active{transform:none!important}
   function agendarVarreduraIcones(records) {
     records.forEach(function (rec) {
       if (rec.type === 'characterData') {
-        if (rec.target.parentElement) raizesIcones.add(rec.target.parentElement);
+        var pai = rec.target.parentElement;
+        var texto = String(rec.target.nodeValue || '').replace(/^\s+/, '');
+        if (pai && pai.matches('button, h2, h3') &&
+            (CHAVES.some(function (k) { return texto.indexOf(k) === 0; }) ||
+             texto === '\u00D7' || texto === '\u2715' || texto === '\u2716'))
+          raizesIcones.add(pai);
       } else {
         for (var i = 0; i < rec.addedNodes.length; i++) {
-          if (rec.addedNodes[i].nodeType === 1) raizesIcones.add(rec.addedNodes[i]);
+          var no = rec.addedNodes[i];
+          if (no.nodeType === 1 && (no.matches('button, h2, h3') || no.querySelector('button, h2, h3')))
+            raizesIcones.add(no);
         }
       }
     });
+    if (!raizesIcones.size) return;
     if (timerIcones) return;
     timerIcones = window.setTimeout(function () {
       timerIcones = null;
@@ -20468,13 +20484,24 @@ body.pv-dark .pv-olho:hover{background:#16323e;}
   function agendarVarreduraFundacao(records) {
     records.forEach(function (rec) {
       if (rec.type === 'characterData') {
-        if (rec.target.parentElement) raizesFundacao.add(rec.target.parentElement);
+        var pai = rec.target.parentElement;
+        var texto = String(rec.target.nodeValue || '').replace(/^\s+/, '');
+        if (pai && (pai.id === 'ubNome' ||
+            (pai.matches('label') && caixaDeFrase(texto.trim())) ||
+            (pai.matches('button, h2, h3, span') &&
+             CHAVES_EXTRA.some(function (k) { return texto.indexOf(k) === 0; }))))
+          raizesFundacao.add(pai);
       } else {
         for (var i = 0; i < rec.addedNodes.length; i++) {
-          if (rec.addedNodes[i].nodeType === 1) raizesFundacao.add(rec.addedNodes[i]);
+          var no = rec.addedNodes[i];
+          if (no.nodeType === 1 && (no.id === 'ubNome' ||
+              no.matches('label, button, h2, h3, span') ||
+              no.querySelector('label, button, h2, h3, span, #ubNome')))
+            raizesFundacao.add(no);
         }
       }
     });
+    if (!raizesFundacao.size) return;
     if (timerFundacao) return;
     timerFundacao = window.setTimeout(function () {
       timerFundacao = null;
@@ -21151,6 +21178,16 @@ body.pv-dark .metric-card .value{color:#000!important}
     if (raizes.length) varrer(raizes);
   }
   function agendar(records) {
+    if (records && records.length && ultimoEstadoTema === 'claro' &&
+        !document.body.classList.contains('pv-dark')) {
+      /* Claro já assentado: conteúdo novo não precisa conversão; só uma
+         troca para escuro (classe no body/html) interessa. */
+      var trocaTema = records.some(function (rec) {
+        return rec.type === 'attributes' &&
+          (rec.target === document.body || rec.target === document.documentElement);
+      });
+      if (!trocaTema) return;
+    }
     if (records && records.length) {
       for (var i = 0; i < records.length; i++) {
         var rec = records[i];
@@ -22738,8 +22775,14 @@ try{
     }
   });
   var historicoAgendado=false;
-  new MutationObserver(function(){
-    if(historicoAgendado)return;historicoAgendado=true;
+  new MutationObserver(function(records){
+    var importa=records.some(function(rec){
+      return Array.prototype.some.call(rec.addedNodes,function(no){
+        return no.nodeType===1&&(no.classList.contains('erimax-os-timeline')||
+          !!no.querySelector('.erimax-os-timeline'));
+      });
+    });
+    if(!importa||historicoAgendado)return;historicoAgendado=true;
     requestAnimationFrame(function(){historicoAgendado=false;aprimorarHistorico()});
   }).observe(document.body,{childList:true});
   aprimorarHistorico();
@@ -30919,7 +30962,13 @@ body.pv-logado:not(.pv-dark) .os-card{box-shadow:none!important}
   var iframe = document.querySelector('#tab-fechamento-producao iframe');
   if (iframe) iframe.addEventListener('load', aplicar);
   try {
-    new MutationObserver(aplicar).observe(document.body,
+    var ultimoEscuroFechamento = document.body.classList.contains('pv-dark');
+    new MutationObserver(function () {
+      var escuro = document.body.classList.contains('pv-dark');
+      if (escuro === ultimoEscuroFechamento) return;
+      ultimoEscuroFechamento = escuro;
+      aplicar();
+    }).observe(document.body,
       { attributes: true, attributeFilter: ['class'] });
   } catch (e) {}
 })();
@@ -34116,8 +34165,19 @@ h4 .pv-ico-linha svg{width:16px;height:16px;vertical-align:-2px}
     varrer(document.body);
     new MutationObserver(function(muts){
       muts.forEach(function(m){
-        if(m.type==='characterData'){agendar(m.target.parentElement);return;}
-        m.addedNodes.forEach(function(n){agendar(n)});
+        if(m.type==='characterData'){
+          var pai=m.target.parentElement;
+          var texto=String(m.target.nodeValue||'').replace(/^\s+/,'');
+          if(pai&&(pai.matches(SEL)||pai.closest('#listaCfg,#resultadoConsulta,#tab-presenca'))&&
+             (CHAVES.some(function(k){return texto.indexOf(k)===0;})||
+              /^(Horário semanal|Exceção \/ hora extra em uma data|Salvar grade semanal|Mostrar histórico da O\.S\.|Usuários no sistema|\uFF0B\s*Salvar data especial)/.test(texto)))
+            agendar(pai);
+          return;
+        }
+        m.addedNodes.forEach(function(n){
+          if(n.nodeType===1&&(n.matches(SEL)||n.querySelector(SEL)||
+             n.querySelector('#listaCfg,#resultadoConsulta,#tab-presenca')))agendar(n);
+        });
       });
     }).observe(document.body,{childList:true,subtree:true,characterData:true});
   }
