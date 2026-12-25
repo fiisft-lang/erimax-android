@@ -13496,6 +13496,11 @@ async function carregarPresencas(){
 async function iniciarApp(user){
   const {data}=await _supabase.from('perfis').select('*').eq('id',user.id).maybeSingle();
   PERFIL=data||{nome:user.email,perfil:'operador'};MEU_ID=user.id;
+  // Carga operacional comeca ja, em paralelo com maquinas/configuracoes/
+  // preventivas, e a mesma promessa e aguardada no fim da abertura.
+  // Antes um vigia de 50ms numa camada posterior disparava essa carga e
+  // a chamada do fim da abertura recarregava tudo de novo.
+  const promessaDadosAbertura=carregarDadosSupabase();
   // Gestor abre direto na Supervisão: ativa a aba já aqui, antes de esconder o
   // login e das cargas demoradas abaixo. Sem isso, a aba padrão (Abrir O.S.)
   // aparecia durante o carregamento e só no fim trocava pra Supervisão — a
@@ -13542,7 +13547,7 @@ async function iniciarApp(user){
   // esperando as duas, na mesma ordem de antes.
   const promessaPreventivasAbertura=carregarPreventivas();
   if(p==='gestor')carregarUsuarios();
-  await Promise.all([promessaPreventivasAbertura,carregarDadosSupabase()]);
+  await Promise.all([promessaPreventivasAbertura,promessaDadosAbertura]);
   carregarSugestoesPecasAlmox();
   // Usa o último ID já carregado como ponto inicial antes de conectar o Realtime;
   // evita perder uma O.S. criada na janela entre o login e a primeira consulta de polling.
@@ -31156,32 +31161,9 @@ body.pv-logado:not(.pv-dark) .os-card{box-shadow:none!important}
     };
   }
 
-  /* Abertura do app: iniciarApp() carrega máquinas, configurações e
-     preventivas em sequência antes dos dados operacionais. Assim que o
-     usuário é conhecido (MEU_ID), começa a carga operacional em paralelo
-     — a chamada posterior de iniciarApp() reaproveita a mesma promessa
-     (deduplicação existente), sem consulta duplicada. */
-  if (typeof iniciarApp === 'function') {
-    var iniciarOriginal = iniciarApp;
-    window.iniciarApp = function () {
-      var resultado = iniciarOriginal.apply(this, arguments);
-      var tentativas = 0;
-      var vigia = setInterval(function () {
-        tentativas++;
-        var conhecido = false;
-        try { conhecido = !!MEU_ID; } catch (e) {}
-        if (conhecido) {
-          clearInterval(vigia);
-          if (!temEquipe() && typeof carregarDadosSupabase === 'function') {
-            try { carregarDadosSupabase(); } catch (e) {}
-          }
-        } else if (tentativas > 200) {
-          clearInterval(vigia);
-        }
-      }, 50);
-      return resultado;
-    };
-  }
+  /* Abertura do app: a carga operacional comeca dentro de iniciarApp(),
+     assim que o perfil e conhecido, em paralelo com maquinas,
+     configuracoes e preventivas — uma vez so, sem vigia de 50ms. */
 })();
 </script>
 
