@@ -8234,9 +8234,13 @@ function iniciarAtualizacaoAutomaticaStatusTecnicos(){
     if(document.visibilityState==='hidden'||atualizacaoStatusEmCurso)return;
     atualizacaoStatusEmCurso=true;
     try{
-      const {data:status,error:statusError}=await _supabase.from('status_tecnicos').select('user_id,status,turno_ativo,turno_inicio,turno_fim,os_atual_id,atualizado_em');
+      // Status dos tecnicos e O.S. em atendimento sao consultas
+      // independentes: descem juntas na conferencia periodica.
+      const [{data:status,error:statusError},{data:ativas,error:ativasError}]=await Promise.all([
+        _supabase.from('status_tecnicos').select('user_id,status,turno_ativo,turno_inicio,turno_fim,os_atual_id,atualizado_em'),
+        _supabase.from('os').select('*').eq('status','Em Atendimento')
+      ]);
       if(statusError)throw statusError;
-      const {data:ativas,error:ativasError}=await _supabase.from('os').select('*').eq('status','Em Atendimento');
       if(ativasError)throw ativasError;
       const ativasPorId=new Map((ativas||[]).map(o=>[Number(o.id),o]));
       const idsConhecidos=chamados.filter(o=>o.status==='Em Atendimento').map(o=>Number(o.id)).filter(Number.isFinite);
@@ -19401,7 +19405,7 @@ body.pv-logado .box h2{color:var(--pv-deep)!important}
 <div id="pvDrawerBackdrop" aria-hidden="true"></div>
 <aside id="pvDrawer" aria-label="Menu (preview)" aria-hidden="true">
   <div class="pv-drawer-head">
-    <div class="pv-drawer-brand"><img class="pv-drawer-logo" alt="ERIMAX"><script>document.querySelector('.pv-drawer-logo').src=LOGO_HEADER</script> alt="ERIMAX"><span class="pv-drawer-preview-tag">PREVIEW</span></div>
+    <div class="pv-drawer-brand"><img class="pv-drawer-logo" alt="ERIMAX"><script>document.querySelector('.pv-drawer-logo').src=LOGO_HEADER</script><span class="pv-drawer-preview-tag">PREVIEW</span></div>
     <div class="pv-profile">
       <span class="pv-avatar" id="pvAvatar" aria-hidden="true">E</span>
       <div class="pv-profile-text">
