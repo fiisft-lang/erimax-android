@@ -14613,9 +14613,10 @@ async function solicitarRetiradaAvulsaAlmox(e){
  if(error)throw error;document.getElementById("almoxFormRetiradaAvulsa").reset();ALMOX_AVULSA_ITENS=[];renderItensRetiradaAvulsa();alert("Retirada registrada e estoque baixado com sucesso.");await carregarAlmoxarifado();await carregarRetiradasAvulsasAlmox();
  }catch(err){console.error("Erro ao registrar retirada avulsa:",err);alert("Não foi possível registrar a retirada: "+(err?.message||"verifique a conexão."))}finally{if(btn){btn.disabled=false;btn.textContent="Confirmar retirada e dar baixa"}}
 }
-async function carregarRetiradasAvulsasAlmox(){
+function consultarRetiradasAvulsasAlmox(){return _supabase.from("almox_retiradas_avulsas").select("*").order("criado_em",{ascending:false}).limit(100)}
+async function carregarRetiradasAvulsasAlmox(consultaIniciada=null){
  const box=document.getElementById("almoxListaRetiradasAvulsas");if(!box||!MEU_ID)return;
- const {data,error}=await _supabase.from("almox_retiradas_avulsas").select("*").order("criado_em",{ascending:false}).limit(100);
+ const {data,error}=await (consultaIniciada||consultarRetiradasAvulsasAlmox());
  if(error){console.warn("Erro ao carregar histórico de retiradas avulsas:",error);box.innerHTML='<p class="almox-empty">Não foi possível carregar o histórico de retiradas.</p>';return}
  if(!data?.length){box.innerHTML='<p class="almox-empty">Nenhuma retirada registrada.</p>';return}
  box.innerHTML=data.map(r=>{const itens=Array.isArray(r.itens)?r.itens:[];const linhas=itens.map(x=>htmlAlmox(x.nome)+" — "+Number(x.quantidade).toLocaleString("pt-BR")+" "+htmlAlmox(x.unidade)).join("<br>");
@@ -14670,6 +14671,7 @@ async function carregarAlmoxarifado(){
  if(!MEU_ID||!PERFIL||!['gestor','tecnico','operador'].includes(PERFIL.perfil))return;
  const isGestor=gestorAlmox();
  const box=document.getElementById('almoxListaMateriais');if(box)box.innerHTML='<p class="almox-empty">Carregando estoque...</p>';
+ const consultaRetiradas=document.getElementById('almoxListaRetiradasAvulsas')?Promise.resolve(consultarRetiradasAvulsasAlmox()).catch(e=>({data:null,error:e})):null;
  const consultaMov=isGestor?_supabase.from('almox_movimentacoes').select('*,almox_materiais(nome,unidade)').order('criado_em',{ascending:false}).limit(40):Promise.resolve({data:[],error:null});
  const [m,mv,s]=await Promise.all([
   _supabase.from('almox_materiais').select('*').order('nome'),
@@ -14687,7 +14689,7 @@ async function carregarAlmoxarifado(){
  const datalist=document.getElementById('almoxSugestoesPecas');if(datalist)datalist.innerHTML=a.flatMap(x=>['<option value="'+htmlAlmox(x.nome)+'">',x.codigo?'<option value="'+htmlAlmox(x.codigo)+'">':'']).join('');
  ['almoxAdminCadastro','almoxAdminMov','almoxAdminHistory'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=isGestor?'':'none'});
  const aviso=document.getElementById('almoxReadOnlyNotice');if(aviso)aviso.style.display=isGestor?'none':'';const traceCard=document.getElementById('almoxRastreabilidadeCard');if(traceCard)traceCard.style.display=isGestor?'':'none';
- renderMateriaisAlmox();renderAlertasReposicaoAlmox();renderSolicitacoesAlmox();renderHistoricoAlmox();carregarRetiradasAvulsasAlmox();
+ renderMateriaisAlmox();renderAlertasReposicaoAlmox();renderSolicitacoesAlmox();renderHistoricoAlmox();carregarRetiradasAvulsasAlmox(consultaRetiradas);
  const av=document.getElementById('almoxAvulsaMaterial');if(av){const old=av.value;av.innerHTML='<option value="">Selecione um material</option>'+a.map(x=>'<option value="'+x.id+'">'+htmlAlmox(x.nome)+' — saldo: '+Number(x.quantidade_atual).toLocaleString('pt-BR')+' '+htmlAlmox(x.unidade)+'</option>').join('');if(a.some(x=>x.id===old))av.value=old;atualizarSaldoRetiradaAvulsa()}
 }
 function renderMateriaisAlmox(){
