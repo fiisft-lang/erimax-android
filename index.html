@@ -14354,12 +14354,33 @@ async function executarConsultaHistorico(){
     box.innerHTML='<p style="text-align:center;color:#64748b">Pesquisando em todo o histórico de ordens de serviço...</p>';
     try{
       const todos=[],tamanho=500;
-      for(let inicio=0;;inicio+=tamanho){
-        const {data,error}=await _supabase.from('os').select('*').order('id',{ascending:true}).range(inicio,inicio+tamanho-1);
-        if(error)throw error;
-        const lote=data||[];
-        todos.push(...lote);
-        if(lote.length<tamanho)break;
+      const consultarTermo=(inicio,comContagem)=>_supabase.from('os').select('*',comContagem?{count:'exact'}:undefined).order('id',{ascending:true}).range(inicio,inicio+tamanho-1);
+      const primeiraTermo=await consultarTermo(0,true);
+      if(primeiraTermo.error)throw primeiraTermo.error;
+      const loteInicialTermo=Array.isArray(primeiraTermo.data)?primeiraTermo.data:[];
+      todos.push(...loteInicialTermo);
+      const totalTermo=primeiraTermo.count==null?NaN:Number(primeiraTermo.count);
+      if(Number.isFinite(totalTermo)&&totalTermo>tamanho){
+        // Páginas restantes em paralelo (antes uma espera por página),
+        // montadas na mesma ordem de sempre.
+        const concorrenciaTermo=4;
+        for(let inicio=tamanho;inicio<totalTermo;inicio+=tamanho*concorrenciaTermo){
+          const offsetsTermo=Array.from({length:Math.min(concorrenciaTermo,Math.ceil((totalTermo-inicio)/tamanho))},(_,i)=>inicio+i*tamanho);
+          const lotesTermo=await Promise.all(offsetsTermo.map(o=>consultarTermo(o,false)));
+          lotesTermo.forEach(resultadoTermo=>{
+            if(resultadoTermo.error)throw resultadoTermo.error;
+            todos.push(...(Array.isArray(resultadoTermo.data)?resultadoTermo.data:[]));
+          });
+        }
+      }else if(!Number.isFinite(totalTermo)&&loteInicialTermo.length===tamanho){
+        // Compatibilidade com clientes que não retornem count.
+        for(let inicio=tamanho;;inicio+=tamanho){
+          const {data,error}=await consultarTermo(inicio,false);
+          if(error)throw error;
+          const lote=data||[];
+          todos.push(...lote);
+          if(lote.length<tamanho)break;
+        }
       }
       base=todos;
     }catch(erro){
