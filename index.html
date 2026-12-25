@@ -13866,7 +13866,7 @@ function renderPainelExcecoesGeral(){
       const turnos=(r.horarios||[]).map(x=>'T'+x.numero_turno+' '+x.hora_inicio+'–'+x.hora_fim).join(' · ');
       const semProducao=!(r.horarios||[]).length;
       const descricao=(r.observacao||turnos||'Dia sem produção')+(turnos&&r.observacao?' · '+turnos:'');
-      return '<article class="excecao-data-card"><div class="excecao-data-main"><span class="excecao-data-icon" aria-hidden="true">'+(semProducao?'⛔':'🕒')+'</span><div class="excecao-data-copy"><strong>'+data+'</strong><small>'+escaparHtml(descricao)+'</small><span class="excecao-data-status '+(semProducao?'is-closed':'is-special')+'">'+(semProducao?'Sem produção':'Horário especial')+'</span></div></div><div class="excecao-data-actions"><button type="button" class="btn-action excecao-btn-edit" onclick="editarExcecaoHorario('+setorIndex+',\''+dataRaw+'\')">Editar</button><button type="button" class="btn-action excecao-btn-delete" onclick="excluirExcecaoHorario('+setorIndex+',\''+dataRaw+'\')" aria-label="Apagar exceção de '+escaparHtml(setor)+' em '+data+'" title="Apagar exceção">Apagar</button></div></article>';
+      return '<article class="excecao-data-card"><div class="excecao-data-main"><span class="excecao-data-icon" aria-hidden="true">'+(semProducao?'⛔':'🕒')+'</span><div class="excecao-data-copy"><strong>'+data+'</strong><small>'+escaparHtml(descricao)+'</small><span class="excecao-data-status '+(semProducao?'is-closed':'is-special')+'">'+(semProducao?'Sem produção':'Horário especial')+'</span></div></div><div class="excecao-data-actions"><button type="button" class="btn-action excecao-btn-edit" onclick="editarExcecaoHorario('+setorIndex+',\''+dataRaw+'\')">✏️ Editar</button><button type="button" class="btn-action excecao-btn-delete" onclick="excluirExcecaoHorario('+setorIndex+',\''+dataRaw+'\')" aria-label="Apagar exceção de '+escaparHtml(setor)+' em '+data+'" title="Apagar exceção">Apagar</button></div></article>';
     }).join('');
     return '<section class="excecao-setor-group"><header class="excecao-setor-group-head"><span class="excecao-setor-group-icon" aria-hidden="true">▦</span><div class="excecao-setor-group-copy"><strong>'+escaparHtml(setor)+'</strong><small>'+itens.length+' '+(itens.length===1?'data especial':'datas especiais')+'</small></div><span class="excecao-setor-group-count">'+itens.length+'</span></header><div class="excecao-setor-group-records">'+cards+'</div></section>';
   }).join('');
@@ -14706,7 +14706,7 @@ function renderMateriaisAlmox(){
  if(!list.length){box.innerHTML='<p class="almox-empty">Nenhum material encontrado para este filtro.</p>';return}
  box.innerHTML=list.map(x=>{
   const n=Number(x.quantidade_atual)||0,min=Number(x.estoque_minimo)||0,zero=n<=0,baixo=!zero&&min>0&&n<=min,cl=zero?'almox-stock-zero':baixo?'almox-stock-low':'',status=zero?'EM FALTA':baixo?'ESTOQUE BAIXO':'DISPONÍVEL',statusClass=zero?'zero':baixo?'low':'ok';
-  return '<article class="almox-material '+cl+'"><div class="almox-material-info"><strong>'+htmlAlmox(x.nome)+'</strong><small>'+(x.codigo?'Código: '+htmlAlmox(x.codigo)+' • ':'')+htmlAlmox(normalizarCategoriaAlmox(x.categoria)||'Sem categoria')+(x.localizacao?' • '+htmlAlmox(x.localizacao):'')+'</small><small>Estoque mínimo: '+min.toLocaleString('pt-BR')+' '+htmlAlmox(x.unidade)+'</small><span class="almox-stock-status '+statusClass+'">'+status+'</span>'+'</div><div class="almox-material-qty"><strong>'+n.toLocaleString('pt-BR')+'</strong><small>'+htmlAlmox(x.unidade)+'</small>'+(gestorAlmox()?'<details class="almox-more-menu almox-material-more"><summary aria-label="Mais opções do material" title="Mais opções">⋮</summary><div class="almox-more-menu-pop"><button type="button" onclick="ajustarQuantidadeAlmox(\''+x.id+'\');this.closest(\'details\').open=false">Ajustar quantidade</button><button type="button" onclick="editarMaterialAlmox(\''+x.id+'\');this.closest(\'details\').open=false">Editar</button><button type="button" class="danger" onclick="excluirMaterialAlmox(\''+x.id+'\');this.closest(\'details\').open=false">Excluir</button></div></details>':'')+'</div></article>';
+  return '<article class="almox-material '+cl+'"><div class="almox-material-info"><strong>'+htmlAlmox(x.nome)+'</strong><small>'+(x.codigo?'Código: '+htmlAlmox(x.codigo)+' • ':'')+htmlAlmox(normalizarCategoriaAlmox(x.categoria)||'Sem categoria')+(x.localizacao?' • '+htmlAlmox(x.localizacao):'')+'</small><small>Estoque mínimo: '+min.toLocaleString('pt-BR')+' '+htmlAlmox(x.unidade)+'</small><span class="almox-stock-status '+statusClass+'">'+status+'</span>'+'</div><div class="almox-material-qty"><strong>'+n.toLocaleString('pt-BR')+'</strong><small>'+htmlAlmox(x.unidade)+'</small>'+(gestorAlmox()?'<details class="almox-more-menu almox-material-more"><summary aria-label="Mais opções do material" title="Mais opções">⋮</summary><div class="almox-more-menu-pop"><button type="button" onclick="ajustarQuantidadeAlmox(\''+x.id+'\');this.closest(\'details\').open=false">🔧 Ajustar quantidade</button><button type="button" onclick="editarMaterialAlmox(\''+x.id+'\');this.closest(\'details\').open=false">✏️ Editar</button><button type="button" class="danger" onclick="excluirMaterialAlmox(\''+x.id+'\');this.closest(\'details\').open=false">🗑️ Excluir</button></div></details>':'')+'</div></article>';
  }).join('');
 }
 
@@ -14753,9 +14753,9 @@ function renderSolicitacoesAlmox(){
   const status=s.status==='nao_cadastrado'?'NÃO CADASTRADO':s.status==='estoque_insuficiente'?'ESTOQUE INSUFICIENTE':match?'CADASTRADO • AGUARDANDO REGULARIZAÇÃO':'NÃO CADASTRADO • AGUARDANDO VÍNCULO';
   const classe=s.status==='nao_cadastrado'?'almox-request-unregistered':'almox-request-registered';
   const sid=JSON.stringify(s.id);
-  const menu=gestorAlmox()?'<details class="almox-more-menu"><summary aria-label="Mais opções" title="Mais opções">⋮</summary><div class="almox-more-menu-pop"><button type="button" data-almox-pending-action="edit" data-id="'+htmlAlmox(s.id)+'">Editar</button><button type="button" class="danger" data-almox-pending-action="delete" data-id="'+htmlAlmox(s.id)+'">Excluir</button></div></details>':'';
+  const menu=gestorAlmox()?'<details class="almox-more-menu"><summary aria-label="Mais opções" title="Mais opções">⋮</summary><div class="almox-more-menu-pop"><button type="button" data-almox-pending-action="edit" data-id="'+htmlAlmox(s.id)+'">✏️ Editar</button><button type="button" class="danger" data-almox-pending-action="delete" data-id="'+htmlAlmox(s.id)+'">🗑️ Excluir</button></div></details>':'';
   const controls=gestorAlmox()
-   ?'<div class="almox-request-controls"><select id="almoxReqMat-list-'+s.id+'"><option value="">Vincular ao material cadastrado...</option>'+opts+'</select>'+(!match?'<button class="almox-register" type="button" data-almox-pending-action="register" data-id="'+htmlAlmox(s.id)+'">Cadastrar material</button>':'')+'<button class="almox-approve" type="button" data-almox-pending-action="approve" data-id="'+htmlAlmox(s.id)+'">Registrar baixa</button><button class="almox-reject" type="button" data-almox-pending-action="reject" data-id="'+htmlAlmox(s.id)+'">Recusar</button></div>'
+   ?'<div class="almox-request-controls"><select id="almoxReqMat-list-'+s.id+'"><option value="">Vincular ao material cadastrado...</option>'+opts+'</select>'+(!match?'<button class="almox-register" type="button" data-almox-pending-action="register" data-id="'+htmlAlmox(s.id)+'">➕ Cadastrar material</button>':'')+'<button class="almox-approve" type="button" data-almox-pending-action="approve" data-id="'+htmlAlmox(s.id)+'">✅ Registrar baixa</button><button class="almox-reject" type="button" data-almox-pending-action="reject" data-id="'+htmlAlmox(s.id)+'">Recusar</button></div>'
    :'<small class="almox-request-readonly">Informação enviada pela manutenção. O gestor fará o cadastro ou a regularização do estoque.</small>';
   return '<article class="almox-request"><div class="almox-request-top"><div><strong>'+htmlAlmox(s.nome_material)+'</strong><span class="'+classe+'">'+status+'</span><small>O.S. #'+s.os_id+' • Quantidade: '+Number(s.quantidade).toLocaleString('pt-BR')+' '+htmlAlmox(s.unidade)+' • '+new Date(s.criado_em).toLocaleString('pt-BR')+'</small>'+(s.observacao?'<small>'+htmlAlmox(s.observacao)+'</small>':'')+'</div>'+menu+'</div>'+controls+'</article>';
  }).join('');
@@ -15203,13 +15203,13 @@ async function excluirSolicitacaoAlmox(id){
     const escolhido=s.material_id||match?.id||'';
     const opts=ALMOX_MATERIAIS.filter(m=>m.ativo!==false).map(m=>'<option value="'+htmlAlmox(m.id)+'" '+(String(escolhido)===String(m.id)?'selected':'')+'>'+htmlAlmox(m.nome)+' ('+Number(m.quantidade_atual||0).toLocaleString('pt-BR')+' '+htmlAlmox(m.unidade||'un')+')</option>').join('');
     const sid=JSON.stringify(s.id);
-    const menu=gestorAlmox()?'<details class="almox-more-menu almox-pending-menu"><summary aria-label="Ações da pendência" title="Ações da pendência">⋮</summary><div class="almox-more-menu-pop almox-pending-menu-pop"><label class="almox-pending-link-label">Vincular material cadastrado<select id="almoxReqMat-kpi-'+htmlAlmox(s.id)+'"><option value="">Selecione um material...</option>'+opts+'</select></label>'+(!match?'<button type="button" class="almox-register" data-almox-pending-action="register" data-id="'+htmlAlmox(s.id)+'">Cadastrar material</button>':'')+'<button type="button" class="almox-approve" data-almox-pending-action="approve" data-id="'+htmlAlmox(s.id)+'">Registrar baixa</button><button type="button" class="almox-reject" data-almox-pending-action="reject" data-id="'+htmlAlmox(s.id)+'">Recusar pendência</button><div class="almox-menu-separator"></div><button type="button" data-almox-pending-action="edit" data-id="'+htmlAlmox(s.id)+'">Editar</button><button type="button" class="danger" data-almox-pending-action="delete" data-id="'+htmlAlmox(s.id)+'">Excluir</button></div></details>':'';
+    const menu=gestorAlmox()?'<details class="almox-more-menu almox-pending-menu"><summary aria-label="Ações da pendência" title="Ações da pendência">⋮</summary><div class="almox-more-menu-pop almox-pending-menu-pop"><label class="almox-pending-link-label">Vincular material cadastrado<select id="almoxReqMat-kpi-'+htmlAlmox(s.id)+'"><option value="">Selecione um material...</option>'+opts+'</select></label>'+(!match?'<button type="button" class="almox-register" data-almox-pending-action="register" data-id="'+htmlAlmox(s.id)+'">➕ Cadastrar material</button>':'')+'<button type="button" class="almox-approve" data-almox-pending-action="approve" data-id="'+htmlAlmox(s.id)+'">✅ Registrar baixa</button><button type="button" class="almox-reject" data-almox-pending-action="reject" data-id="'+htmlAlmox(s.id)+'">✖️ Recusar pendência</button><div class="almox-menu-separator"></div><button type="button" data-almox-pending-action="edit" data-id="'+htmlAlmox(s.id)+'">✏️ Editar</button><button type="button" class="danger" data-almox-pending-action="delete" data-id="'+htmlAlmox(s.id)+'">🗑️ Excluir</button></div></details>':'';
     return '<article class="almox-kpi-row almox-kpi-pending-row"><div><strong>'+htmlAlmox(s.nome_material||'Peça não identificada')+'</strong><small>O.S. #'+htmlAlmox(s.os_id)+' • '+htmlAlmox(s.status==='nao_cadastrado'?'Não cadastrada':'Estoque insuficiente')+' • '+new Date(s.criado_em).toLocaleString('pt-BR')+'</small></div><b>'+Number(s.quantidade||0).toLocaleString('pt-BR')+' '+htmlAlmox(s.unidade||'un')+'</b>'+menu+'</article>';
    }).join(''):'<p class="almox-empty">Nenhuma pendência no momento.</p>';
   }else{
    const materiais=ALMOX_MATERIAIS.filter(x=>x.ativo!==false);
    const lista=materiais.filter(x=>{const n=Number(x.quantidade_atual)||0,min=Number(x.estoque_minimo)||0;return tipo==='total'||(tipo==='disponivel'&&n>0&&(min<=0||n>min))||(tipo==='baixo'&&n>0&&min>0&&n<=min)||(tipo==='zerado'&&n<=0)}).sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR'));
-   html=lista.length?lista.map(x=>{const n=Number(x.quantidade_atual)||0,min=Number(x.estoque_minimo)||0,sid=htmlAlmox(x.id);return '<article class="almox-kpi-row"><div><strong>'+htmlAlmox(x.nome)+'</strong><small>'+(x.codigo?'Código: '+htmlAlmox(x.codigo)+' • ':'')+htmlAlmox(normalizarCategoriaAlmox(x.categoria)||'Sem categoria')+' • Mínimo: '+min.toLocaleString('pt-BR')+'</small></div><b>'+n.toLocaleString('pt-BR')+' '+htmlAlmox(x.unidade||'un')+'</b>'+(gestorAlmox()?'<details class="almox-more-menu almox-kpi-more"><summary aria-label="Mais opções do material" title="Mais opções">⋮</summary><div class="almox-more-menu-pop"><button type="button" data-almox-action="edit" data-id="'+sid+'">Editar</button><button type="button" data-almox-action="entrada" data-id="'+sid+'">Alimentar</button><button type="button" data-almox-action="saida" data-id="'+sid+'">Saída</button><button type="button" class="danger" data-almox-action="delete" data-id="'+sid+'">Excluir</button></div></details>':'')+'</article>'}).join(''):'<p class="almox-empty">Nenhum material nesta situação.</p>';
+   html=lista.length?lista.map(x=>{const n=Number(x.quantidade_atual)||0,min=Number(x.estoque_minimo)||0,sid=htmlAlmox(x.id);return '<article class="almox-kpi-row"><div><strong>'+htmlAlmox(x.nome)+'</strong><small>'+(x.codigo?'Código: '+htmlAlmox(x.codigo)+' • ':'')+htmlAlmox(normalizarCategoriaAlmox(x.categoria)||'Sem categoria')+' • Mínimo: '+min.toLocaleString('pt-BR')+'</small></div><b>'+n.toLocaleString('pt-BR')+' '+htmlAlmox(x.unidade||'un')+'</b>'+(gestorAlmox()?'<details class="almox-more-menu almox-kpi-more"><summary aria-label="Mais opções do material" title="Mais opções">⋮</summary><div class="almox-more-menu-pop"><button type="button" data-almox-action="edit" data-id="'+sid+'">✏️ Editar</button><button type="button" data-almox-action="entrada" data-id="'+sid+'">➕ Alimentar</button><button type="button" data-almox-action="saida" data-id="'+sid+'">➖ Saída</button><button type="button" class="danger" data-almox-action="delete" data-id="'+sid+'">🗑️ Excluir</button></div></details>':'')+'</article>'}).join(''):'<p class="almox-empty">Nenhum material nesta situação.</p>';
   }
   box.dataset.tipo=tipo;box.innerHTML='<div class="almox-kpi-detail-head"><strong>'+labels[tipo]+'</strong><button type="button" aria-label="Fechar detalhes" class="almox-kpi-close">Fechar ×</button></div><div class="almox-kpi-detail-list">'+html+'</div>';box.dataset.tipo=tipo;box.hidden=false;
   document.querySelectorAll('[data-almox-kpi]').forEach(x=>{const active=x.dataset.almoxKpi===tipo;x.classList.toggle('is-selected',active);x.setAttribute('aria-expanded',String(active))});
@@ -19883,7 +19883,10 @@ body.pv-logado button:active{transform:none!important}
     '\u{1F4CB}': '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/>',
     '\u{1F465}': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/>',
     '\u21A9\uFE0F': '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
-    '\u21A9': '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'
+    '\u21A9': '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+    '\u{1F550}': '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    '\u{1F527}': '<path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4l-3 3-3-3 3-3Z"/>',
+    '\u2796': '<path d="M5 12h14"/>'
   };
   var CHAVES = Object.keys(ICONES).sort(function (a, b) { return b.length - a.length; });
 
@@ -22404,11 +22407,11 @@ padding:8px!important;border:1px solid var(--r4-line)!important;border-radius:16
 background:var(--r4-card)!important;box-shadow:0 18px 44px rgba(11,46,58,.22)!important}
 body.pv-dark .os-actions-menu-panel{box-shadow:0 18px 44px rgba(0,0,0,.5)!important}
 .os-actions-menu-panel .btn-action{
-min-height:44px!important;border:0!important;border-radius:11px!important;
-background:transparent!important;color:var(--r4-ink)!important;
+min-height:44px!important;border:1px solid rgba(49,86,106,.30)!important;border-radius:12px!important;
+background:rgba(228,239,245,.66)!important;color:var(--r4-ink)!important;
 font-size:.86rem!important;font-weight:700!important;text-align:left!important;cursor:pointer}
 .os-actions-menu-panel .btn-action:active{background:var(--r4-soft)!important}
-.os-actions-menu-panel .btn-excluir{color:var(--r4-open-ink)!important}
+.os-actions-menu-panel .btn-excluir{background:rgba(220,80,80,.10)!important;border-color:rgba(180,35,24,.32)!important;color:var(--r4-open-ink)!important}
 .os-actions-empty{display:block;padding:10px 11px;color:var(--r4-muted);font-size:.82rem}
 #tab-ordens-servico .os-card .btn-action:focus-visible,
 #tab-ordens-abertas .os-card .btn-action:focus-visible,
@@ -22762,9 +22765,6 @@ function aprimorarCard(card){
   if(meta)meta.classList.add('pv-r4-meta');
   card.querySelectorAll('.os-problema-titulo').forEach(function(el){
     el.textContent=semEmoji(el.textContent)||'Problema relatado pelo operador';
-  });
-  card.querySelectorAll('.os-actions-menu-panel .btn-action').forEach(function(b){
-    var limpo=semEmoji(b.textContent);if(limpo)b.textContent=limpo;
   });
   /* Operador (e quem não tem outra ação) vê só o card e o Histórico */
   card.querySelectorAll('.os-actions-menu').forEach(function(menu){
@@ -23338,10 +23338,10 @@ font-size:18px;font-weight:800;line-height:1;cursor:pointer}
 :where(body:not(.pv-dark)) #tab-almoxarifado .almox-more-menu-pop{border:1px solid var(--r5-line)!important;border-radius:13px!important;
 background:rgba(244,248,251,.98)!important;box-shadow:0 16px 38px rgba(11,46,58,.18)!important;padding:6px}
 :where(body.pv-dark) #tab-almoxarifado .almox-more-menu-pop{border:1px solid var(--r5-line)!important;border-radius:13px!important;background:var(--r5-card)!important;box-shadow:0 16px 38px rgba(11,46,58,.18)!important;padding:6px}
-#tab-almoxarifado .almox-more-menu-pop button{width:100%;padding:9px 11px;border:0;border-radius:9px;
-background:transparent;color:var(--r5-ink)!important;text-align:left;font:inherit;
+#tab-almoxarifado .almox-more-menu-pop button{width:100%;padding:9px 11px;border:1px solid rgba(49,86,106,.30);border-radius:12px;
+background:rgba(228,239,245,.66);color:var(--r5-ink)!important;text-align:left;font:inherit;
 font-size:.78rem!important;font-weight:750!important;cursor:pointer}
-#tab-almoxarifado .almox-more-menu-pop button.danger{color:var(--r5-red-ink)!important}
+#tab-almoxarifado .almox-more-menu-pop button.danger{background:rgba(220,80,80,.10);border-color:rgba(180,35,24,.32);color:var(--r5-red-ink)!important}
 #tab-almoxarifado .almox-menu-separator{height:1px;margin:4px 2px;background:var(--r5-line)}
 #tab-almoxarifado .almox-replenish-alert{padding:15px;border:1px solid var(--r5-amber-line)!important;
 border-radius:16px!important;background:var(--r5-amber-bg)!important;color:var(--r5-amber-ink)!important}
@@ -33153,12 +33153,19 @@ visibility:visible!important;
 }
 .os-actions-menu-panel.pv-menu-portal .btn-action,
 .almox-more-menu-pop.pv-menu-portal button{
+display:flex!important;align-items:center!important;justify-content:flex-start!important;
+gap:9px!important;box-sizing:border-box!important;padding:10px 12px!important;
 white-space:normal!important;
 overflow:visible!important;
 text-overflow:clip!important;
 min-height:46px!important;
 border-radius:12px!important;
 }
+.pv-menu-portal .pv-btn-ico,.pv-menu-portal .pv-ico-linha{
+display:inline-flex!important;flex:0 0 auto!important;margin-right:0!important;color:inherit!important}
+.pv-menu-portal .pv-btn-ico svg,.pv-menu-portal .pv-ico-linha svg{
+width:18px!important;height:18px!important;fill:none!important;stroke:currentColor!important;
+stroke-width:2!important;stroke-linecap:round!important;stroke-linejoin:round!important}
 body.pv-dark .os-actions-menu-panel.pv-menu-portal,
 body.pv-dark .almox-more-menu-pop.pv-menu-portal{
 background:#1c576e!important;
@@ -33183,6 +33190,49 @@ background:rgba(220,80,80,.16)!important;
 border-color:rgba(240,120,120,.45)!important;
 color:#ffb4b4!important;
 }
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-menu-portal.pv-menu-portal button{
+background:rgba(228,239,245,.66)!important;background-image:none!important;
+border:1px solid rgba(49,86,106,.30)!important;border-radius:12px!important;
+color:#0d2836!important;-webkit-text-fill-color:#0d2836!important;box-shadow:none!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-menu-portal.pv-menu-portal button:hover,
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-menu-portal.pv-menu-portal button:active{
+background:rgba(221,234,242,.82)!important;color:#0d2836!important;-webkit-text-fill-color:#0d2836!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-menu-portal.pv-menu-portal button.btn-excluir,
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-menu-portal.pv-menu-portal button.danger,
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-menu-portal.pv-menu-portal button.almox-reject{
+background:rgba(220,80,80,.10)!important;border-color:rgba(180,35,24,.32)!important;
+color:#b42318!important;-webkit-text-fill-color:#b42318!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-menu-portal.pv-menu-portal button.almox-register{
+background:rgba(221,234,242,.92)!important;border-color:rgba(49,86,106,.34)!important;
+color:#17485e!important;-webkit-text-fill-color:#17485e!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-menu-portal.pv-menu-portal button.almox-approve{
+background:rgba(220,247,232,.78)!important;border-color:rgba(23,98,59,.30)!important;
+color:#17623b!important;-webkit-text-fill-color:#17623b!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-menu-portal.pv-menu-portal button.btn-assumir,
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-menu-portal.pv-menu-portal button.btn-concluir,
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-menu-portal.pv-menu-portal button.os-action-primary{
+background:linear-gradient(112deg,#102f45,#17485e 58%,#22666a)!important;
+border-color:rgba(16,47,69,.55)!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-menu-portal.pv-menu-portal .almox-pending-link-label{
+display:grid!important;gap:6px!important;padding:10px 12px!important;
+background:rgba(228,239,245,.66)!important;border:1px solid rgba(49,86,106,.30)!important;
+border-radius:12px!important;color:#31566d!important;font-size:.72rem!important;font-weight:800!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark:has(#pvWrap) .pv-menu-portal.pv-menu-portal button{
+border:1px solid #558aa0!important;border-radius:12px!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark:has(#pvWrap) .pv-menu-portal.pv-menu-portal button.btn-excluir,
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark:has(#pvWrap) .pv-menu-portal.pv-menu-portal button.danger{
+border-color:rgba(240,120,120,.45)!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark:has(#pvWrap) .pv-menu-portal.pv-menu-portal button.btn-assumir,
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark:has(#pvWrap) .pv-menu-portal.pv-menu-portal button.btn-concluir,
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark:has(#pvWrap) .pv-menu-portal.pv-menu-portal button.os-action-primary{
+background:linear-gradient(112deg,#102f45,#17485e 58%,#22666a)!important;
+border-color:#2c6a74!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark:has(#pvWrap) .pv-menu-portal.pv-menu-portal button.btn-excluir{
+background:rgba(220,80,80,.16)!important;color:#ffb4b4!important;-webkit-text-fill-color:#ffb4b4!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark:has(#pvWrap) .pv-menu-portal.pv-menu-portal .almox-pending-link-label{
+display:grid!important;gap:6px!important;padding:10px 12px!important;
+background:#236278!important;border:1px solid #558aa0!important;
+border-radius:12px!important;color:#d7e7ed!important;font-size:.72rem!important;font-weight:800!important}
 </style>
 <script id="pv-etapa-menu-pontinhos-v5-js">
 /* Menu de tres pontinhos v5: abre centralizado na tela, inteiro,
@@ -34409,7 +34459,7 @@ border-radius:12px!important;box-shadow:none!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado :is(
 .btn-submit,.btn-action,.erimax-card-toggle,.pv-drawer-item,
 .pv-bar-item,.pv-bar-center,.pv-seg-btn,.almox-refresh,
-.os-actions-menu-panel .btn-action,.tab-content button:not(
+.tab-content button:not(
 [class*="badge"],[class*="chip"],[class*="pill"],[class*="tag"],
 [class*="icon"],[class*="avatar"],[class*="foto"],[class*="status"],
 [class*="count"],.pv-olho,.user-bar button)){
@@ -39756,8 +39806,7 @@ html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.
 .os-modern-search,.sv-search,.almox-search-grid,
 #pvListaMaquinas,#pvEquipeTecnicos,.box>h2,.box>div:last-child,
 summary,.pv-drawer-item:not(.active):not(.is-active),
-.erimax-mobile-nav-item:not(.is-active):not(.active),
-.almox-more-menu-pop button:not(.almox-register):not(.almox-approve),.os-actions-menu-panel button){
+.erimax-mobile-nav-item:not(.is-active):not(.active)){
 background-color:transparent!important;background-image:none!important;
 border:0!important;box-shadow:none!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #boxPrev#boxPrev#boxPrev#boxPrev>.card.card.card>.erimax-card-collapse-head.erimax-card-collapse-head .pv-ico-linha{
