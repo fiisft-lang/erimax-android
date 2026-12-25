@@ -22730,9 +22730,9 @@ try{
     if(pendente)return;pendente=true;
     requestAnimationFrame(function(){pendente=false;aprimorarListas()});
   }
+  var observadorListas=new MutationObserver(agendarListas);
   ['listaOS','listaOSAbertas','osHistoricoResultado'].forEach(function(id){
-    var el=$(id);if(!el)return;
-    new MutationObserver(agendarListas).observe(el,{childList:true});
+    var el=$(id);if(el)observadorListas.observe(el,{childList:true});
   });
   aprimorarListas();
 }catch(e){console.warn('Rodada 4 (cards):',e)}
@@ -25637,10 +25637,11 @@ function renderPresencas(){
     if(agendado)return;agendado=true;
     setTimeout(aplicar,60);
   }
+  var observadorListas7=new MutationObserver(agendar);
   ['listaCfg','listaMaquinas','listaPrev','listaUsuarios','listaExcecoesGeral',
    'resultadoConsulta','auditoriaOrdensResultados'].forEach(function(id){
     var el=document.getElementById(id);
-    if(el)new MutationObserver(agendar).observe(el,{childList:true,subtree:true});
+    if(el)observadorListas7.observe(el,{childList:true,subtree:true});
   });
   aplicar();
 })();
@@ -30653,9 +30654,9 @@ body.pv-dark .os-card .os-painel-tempo.neutro>b{color:#f0fbfe!important}
     requestAnimationFrame(function(){pendente=false;aplicar()});
   }
   try{
+    var observadorPainelInfo=new MutationObserver(agendar);
     ['listaOS','listaOSAbertas','osHistoricoResultado'].forEach(function(id){
-      var el=document.getElementById(id);if(!el)return;
-      new MutationObserver(agendar).observe(el,{childList:true,subtree:true});
+      var el=document.getElementById(id);if(el)observadorPainelInfo.observe(el,{childList:true,subtree:true});
     });
     aplicar();
   }catch(e){console.warn('Painel de informações dos cards:',e)}
