@@ -8282,6 +8282,13 @@ function iniciarSincronizacaoFallback(){
       // O histórico concluído permanece no cache local para indicadores e relatórios,
       // mas não precisa ser baixado novamente a cada ciclo de segurança.
       const statusAtivos=['Aberta','Em Atendimento','Pausada'];
+      // Status dos tecnicos desce junto com o resumo das O.S. (antes so
+      // comecava depois das O.S. completas). A aplicacao e o erro seguem
+      // no mesmo ponto de antes; a promessa embrulhada nao gera rejeicao
+      // solta se o resumo falhar antes.
+      const promessaStatusTecnicos=_supabase.from('status_tecnicos')
+        .select('user_id,status,turno_ativo,turno_inicio,turno_fim,os_atual_id,atualizado_em')
+        .then(resposta=>resposta,erro=>({data:null,error:erro}));
       const {data:resumo,error:resumoError}=await _supabase.from('os')
         .select('id,status,tecnico,maquina,setor,prioridade,descricao')
         .in('status',statusAtivos);
@@ -8325,8 +8332,7 @@ function iniciarSincronizacaoFallback(){
           listaOSMudou=true;
         });
       }
-      const {data:status,error:statusError}=await _supabase.from('status_tecnicos')
-        .select('user_id,status,turno_ativo,turno_inicio,turno_fim,os_atual_id,atualizado_em');
+      const {data:status,error:statusError}=await promessaStatusTecnicos;
       if(statusError)throw statusError;
       const assinatura=lista=>(lista||[]).map(x=>[x.user_id,x.status,x.turno_ativo,x.turno_inicio,x.turno_fim,x.os_atual_id].join('|')).sort().join(';');
       if(assinatura(status)!==assinatura(STATUS_TECNICOS)){
@@ -41336,6 +41342,42 @@ body.pv-logado::after{transform:translateZ(0);will-change:transform}
   backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 #modalEfOS .os-card,#modalDetalheMetrica .os-card{transition:none!important}
 @media print{#modalEfOS .os-card,#modalDetalheMetrica .os-card{content-visibility:visible}}
+
+/* Detalhes/historico: cada informacao no seu painelzinho. */
+:is(#modalHistoricoOS,#almoxSaidaHistoricoModal):is(#modalHistoricoOS,#almoxSaidaHistoricoModal) .erimax-os-detail-grid{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:8px!important;background:transparent!important;background-image:none!important;
+  border:0!important;border-radius:0!important;overflow:visible!important;
+  padding:0!important;box-shadow:none!important}
+:is(#modalHistoricoOS,#almoxSaidaHistoricoModal):is(#modalHistoricoOS,#almoxSaidaHistoricoModal) :is(.erimax-os-detail-cell,.erimax-os-history-section>p,.erimax-os-event>div:last-child){
+  min-width:0!important;padding:10px 11px!important;border-radius:12px!important;
+  border:1px solid rgba(49,86,106,.28)!important;
+  background-color:rgba(228,239,245,.66)!important;background-image:none!important;
+  box-shadow:none!important}
+:is(#modalHistoricoOS,#almoxSaidaHistoricoModal):is(#modalHistoricoOS,#almoxSaidaHistoricoModal) .erimax-os-detail-cell small{
+  display:block!important;margin:0 0 3px!important;font-size:.62rem!important;
+  font-weight:830!important;letter-spacing:.06em!important;text-transform:uppercase!important;
+  color:#5b7a8c!important;-webkit-text-fill-color:#5b7a8c!important}
+:is(#modalHistoricoOS,#almoxSaidaHistoricoModal):is(#modalHistoricoOS,#almoxSaidaHistoricoModal) .erimax-os-detail-cell b{
+  display:block!important;font-size:.82rem!important;font-weight:760!important;
+  line-height:1.4!important;overflow-wrap:anywhere!important;color:#1e4358!important;
+  -webkit-text-fill-color:#1e4358!important}
+:is(#modalHistoricoOS,#almoxSaidaHistoricoModal):is(#modalHistoricoOS,#almoxSaidaHistoricoModal) .erimax-os-history-section>p{
+  margin:0!important;font-size:.82rem!important;line-height:1.55!important;
+  overflow-wrap:anywhere!important;color:#24465d!important;-webkit-text-fill-color:#24465d!important}
+body.pv-dark :is(#modalHistoricoOS,#almoxSaidaHistoricoModal):is(#modalHistoricoOS,#almoxSaidaHistoricoModal) :is(.erimax-os-detail-cell,.erimax-os-history-section>p,.erimax-os-event>div:last-child){
+  border-color:rgba(207,230,238,.20)!important;
+  background-color:rgba(48,116,140,.50)!important;color:#eaf6fa!important;
+  -webkit-text-fill-color:#eaf6fa!important}
+body.pv-dark :is(#modalHistoricoOS,#almoxSaidaHistoricoModal):is(#modalHistoricoOS,#almoxSaidaHistoricoModal) .erimax-os-detail-cell small{
+  color:rgba(207,230,238,.78)!important;-webkit-text-fill-color:rgba(207,230,238,.78)!important}
+body.pv-dark :is(#modalHistoricoOS,#almoxSaidaHistoricoModal):is(#modalHistoricoOS,#almoxSaidaHistoricoModal) :is(.erimax-os-detail-cell b,.erimax-os-history-section>p){
+  color:#eaf6fa!important;-webkit-text-fill-color:#eaf6fa!important}
+@media(max-width:380px){
+:is(#modalHistoricoOS,#almoxSaidaHistoricoModal):is(#modalHistoricoOS,#almoxSaidaHistoricoModal) .erimax-os-detail-grid{gap:7px!important}
+:is(#modalHistoricoOS,#almoxSaidaHistoricoModal):is(#modalHistoricoOS,#almoxSaidaHistoricoModal) :is(.erimax-os-detail-cell,.erimax-os-history-section>p,.erimax-os-event>div:last-child){padding:8px 9px!important}
+:is(#modalHistoricoOS,#almoxSaidaHistoricoModal):is(#modalHistoricoOS,#almoxSaidaHistoricoModal) .erimax-os-detail-cell b{font-size:.76rem!important}
+}
 </style>
 </body>
 </html>
