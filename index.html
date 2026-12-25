@@ -613,7 +613,7 @@ transform:translateY(1px);filter:brightness(.97);
 }
 .btn-concluir{background:#bd8137;color:#fff}
 .btn-transferir{background:#f5e9d5;color:#80571e}
-.btn-historico{background:#eaf0f4;color:#3e5b70}
+.btn-historico:where(:not(.pv-fechar-petroleo)){background:#eaf0f4;color:#3e5b70}
 .btn-excluir{background:#fae9e8;color:#a43d3d}
 .os-card{margin-bottom:12px;
 }
@@ -947,7 +947,7 @@ background:#fff;
 color:#315d83;
 font-size:.72rem;
 }
-.user-bar button:last-child{
+.user-bar button:where(:not(.pv-fechar-petroleo)):last-child{
 border-color:#f4d5d2;
 background:#fff8f7;
 color:#b83e38;
@@ -3000,7 +3000,7 @@ box-shadow:0 4px 16px rgba(20,48,75,.05);
 #tab-cadastro .cadastro-setor-name strong{color:#23445a;}
 #tab-cadastro .cadastro-setor-name small{color:#8292a0;}
 #tab-cadastro .cadastro-setor-actions{flex:0 0 auto}
-#tab-cadastro .cadastro-setor-actions .btn-action{display:grid;place-items:center;width:39px;min-width:39px;height:39px;padding:0;border:1px solid #dce7ee;border-radius:11px;background:#f6fafc;color:#287b85;font-size:1.2rem;font-weight:800}
+#tab-cadastro .cadastro-setor-actions .btn-action:where(:not(.pv-fechar-petroleo)){display:grid;place-items:center;width:39px;min-width:39px;height:39px;padding:0;border:1px solid #dce7ee;border-radius:11px;background:#f6fafc;color:#287b85;font-size:1.2rem;font-weight:800}
 #tab-cadastro .cadastro-setor-actions .cadastro-setor-delete{border-color:#f0dede;background:#fff8f7;color:#bd5555;font-size:1.45rem}
 #tab-cadastro .cadastro-setor-protected{margin:12px 0 0;color:#607889;}
 #tab-cadastro .cadastro-setor-protected>span:nth-child(2){font-weight:800;color:#526f80}
@@ -3497,7 +3497,7 @@ box-shadow:inset 0 1px 2px rgba(20,48,65,.025)!important
 #tab-abrir #formOS input[type=file]{
 width:100%;max-width:100%;color:#567181;font-size:.78rem
 }
-#tab-abrir #formOS button[type=submit]{
+#tab-abrir #formOS button:where(:not(.pv-fechar-petroleo))[type=submit]{
 width:100%;
 border:0!important;
 color:#fff!important;font-weight:850!important;transition:transform .16s ease,box-shadow .16s ease
@@ -3565,7 +3565,7 @@ border:1px dashed #a9c4cb!important;background:#f5faf9!important
 margin-right:10px;padding:8px 12px;border:0;border-radius:8px;
 background:#e1efec;color:#24675f;font-size:.76rem;font-weight:800
 }
-#tab-abrir #formOS button[type=submit]{margin-top:5px!important;
+#tab-abrir #formOS button:where(:not(.pv-fechar-petroleo))[type=submit]{margin-top:5px!important;
 background:linear-gradient(105deg,#153f56 0%,#1d6570 58%,#278574 100%)!important;
 box-shadow:0 9px 20px rgba(27,100,105,.2),inset 0 1px 0 rgba(255,255,255,.14)!important;letter-spacing:.015em!important
 }
@@ -4696,14 +4696,14 @@ header{padding-left:22px!important;padding-right:22px!important}
 #tab-almoxarifado .almox-more-menu>summary{border:1px solid #dce5eb;background:#fff;color:#31566f;}
 #tab-almoxarifado .almox-more-menu-pop{position:absolute;z-index:30;right:0;top:calc(100% + 5px);display:grid;min-width:118px;border:1px solid rgba(49,86,106,.30);background:rgba(221,234,242,.94);}
 #tab-almoxarifado .almox-more-menu-pop button{color:#31566f;}
-#tab-almoxarifado .almox-more-menu-pop button:hover{background:#f1f6f9}
-#tab-almoxarifado .almox-more-menu-pop button.danger{color:#a64b43}
+#tab-almoxarifado .almox-more-menu-pop button:where(:not(.pv-fechar-petroleo)):hover{background:#f1f6f9}
+#tab-almoxarifado .almox-more-menu-pop button:where(:not(.pv-fechar-petroleo)).danger{color:#a64b43}
 #tab-almoxarifado .almox-pending-menu-pop{min-width:230px;max-width:min(290px,calc(100vw - 42px));gap:3px;padding:7px}
 #tab-almoxarifado .almox-pending-menu-pop .almox-pending-link-label{display:grid;gap:6px;padding:5px 5px 8px;color:#64798a;font-size:.68rem;font-weight:800}
 #tab-almoxarifado .almox-pending-menu-pop select{width:100%;min-width:0;max-width:100%;padding:9px 8px;border:1px solid #d7e2ea;border-radius:8px;background:#fbfdff;color:#294a61;font:inherit;font-size:.73rem}
 #tab-almoxarifado .almox-pending-menu-pop button.almox-register,#tab-almoxarifado .almox-pending-menu-pop button.almox-approve{padding:9px 10px;border-radius:7px;text-align:left;font-size:.74rem}
-#tab-almoxarifado .almox-pending-menu-pop button.almox-register{background:rgba(221,234,242,.92);color:#17485e}
-#tab-almoxarifado .almox-pending-menu-pop button.almox-approve{background:#edf8f1;color:#17623b}
+#tab-almoxarifado .almox-pending-menu-pop button:where(:not(.pv-fechar-petroleo)).almox-register{background:rgba(221,234,242,.92);color:#17485e}
+#tab-almoxarifado .almox-pending-menu-pop button:where(:not(.pv-fechar-petroleo)).almox-approve{background:#edf8f1;color:#17623b}
 #tab-almoxarifado .almox-menu-separator{background:#e8eef2}
 
 
@@ -5740,8 +5740,8 @@ body>header{background:var(--erimax-gradient-blue);box-shadow:0 2px 10px rgba(24
 body .card:not(.os-card){border-color:var(--erimax-surface-border);border-radius:var(--erimax-radius-lg);background:var(--erimax-gradient-card);box-shadow:var(--erimax-surface-shadow)}
 body .os-card{border-radius:var(--erimax-radius-lg);background:var(--erimax-gradient-card);box-shadow:var(--erimax-surface-shadow);transition:box-shadow var(--erimax-motion-standard),border-color var(--erimax-motion-standard),transform var(--erimax-motion-standard)}
 body .metric-card{border-color:var(--erimax-surface-border);border-radius:var(--erimax-radius-md);background:var(--erimax-gradient-card)}
-body button.btn-submit,body button.btn-assumir{background:var(--erimax-gradient-blue);border-radius:var(--erimax-radius-md);box-shadow:0 2px 5px rgba(35,104,153,.12);transition:filter var(--erimax-motion-fast),box-shadow var(--erimax-motion-fast),transform var(--erimax-motion-fast)}
-body button.btn-concluir{background:var(--erimax-gradient-orange);border-radius:var(--erimax-radius-md);box-shadow:0 2px 5px rgba(206,119,49,.12);transition:filter var(--erimax-motion-fast),box-shadow var(--erimax-motion-fast),transform var(--erimax-motion-fast)}
+body button:where(:not(.pv-fechar-petroleo)).btn-submit,body button:where(:not(.pv-fechar-petroleo)).btn-assumir{background:var(--erimax-gradient-blue);border-radius:var(--erimax-radius-md);box-shadow:0 2px 5px rgba(35,104,153,.12);transition:filter var(--erimax-motion-fast),box-shadow var(--erimax-motion-fast),transform var(--erimax-motion-fast)}
+body button:where(:not(.pv-fechar-petroleo)).btn-concluir{background:var(--erimax-gradient-orange);border-radius:var(--erimax-radius-md);box-shadow:0 2px 5px rgba(206,119,49,.12);transition:filter var(--erimax-motion-fast),box-shadow var(--erimax-motion-fast),transform var(--erimax-motion-fast)}
 body button.btn-action,body button.btn-transferir,body button.btn-historico,body button.btn-excluir{min-height:36px;border-radius:var(--erimax-radius-sm);transition:filter var(--erimax-motion-fast),box-shadow var(--erimax-motion-fast),transform var(--erimax-motion-fast)}
 body input:not([type="checkbox"]):not([type="radio"]),body select,body textarea{border-radius:var(--erimax-radius-sm);border-color:#dce5ec;transition:border-color var(--erimax-motion-fast),box-shadow var(--erimax-motion-fast),background-color var(--erimax-motion-fast)}
 body label{letter-spacing:.012em}
@@ -5882,7 +5882,7 @@ box-shadow:0 10px 30px rgba(24,55,74,.07)
 #formOS input:focus,#formOS select:focus,#formOS textarea:focus{outline:0;border-color:#4c91ad;background:#fff;box-shadow:0 0 0 3px rgba(49,119,151,.11)}
 #formOS input[type=file]{width:100%;min-height:44px;padding:8px;border:1px dashed #b9cbd5;border-radius:9px;background:#f7fafb;color:#526d7d;font-size:.78rem}
 #formOS .form-group:has(#descricao),#formOS .form-group:has(#foto){grid-column:1/-1}
-#formOS button[type=submit]{min-height:52px;margin-top:2px;border:0;border-radius:12px;background:linear-gradient(105deg,#174b69,#236f82);box-shadow:0 7px 16px rgba(23,75,105,.18);font-size:.91rem;font-weight:800;letter-spacing:.01em;transition:transform .18s ease,box-shadow .18s ease}
+#formOS button:where(:not(.pv-fechar-petroleo))[type=submit]{min-height:52px;margin-top:2px;border:0;border-radius:12px;background:linear-gradient(105deg,#174b69,#236f82);box-shadow:0 7px 16px rgba(23,75,105,.18);font-size:.91rem;font-weight:800;letter-spacing:.01em;transition:transform .18s ease,box-shadow .18s ease}
 #formOS button[type=submit]:hover{transform:translateY(-1px);box-shadow:0 10px 20px rgba(23,75,105,.22)}
 #tab-ordens-servico .os-modern-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
 #tab-ordens-servico .os-card{margin:0;border-left:4px solid #5d8da4;}
@@ -6403,7 +6403,7 @@ color:#fff!important;-webkit-text-fill-color:#fff!important;
 
 
 #tab-cadastro .excecao-data-actions{flex-flow:row nowrap!important;align-items:center!important;justify-content:flex-end!important;flex:0 0 auto!important;white-space:nowrap!important}
-#tab-cadastro .excecao-data-actions .btn-action{
+#tab-cadastro .excecao-data-actions .btn-action:where(:not(.pv-fechar-petroleo)){
 display:inline-flex!important;align-items:center!important;justify-content:center!important;
 box-sizing:border-box!important;width:auto!important;min-width:0!important;max-width:max-content!important;
 min-height:29px!important;height:29px!important;padding:0 7px!important;
@@ -6598,7 +6598,7 @@ outline:0!important;
 #modal .md-peca-sugestoes{position:absolute;z-index:2200;top:calc(100% + 4px);left:0;right:0;max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:0;background:#fff;border:1px solid #cbd9e2;border-radius:10px;box-shadow:0 8px 22px rgba(15,23,42,.18);padding:4px}
 #modal .md-peca-sugestoes button{display:block;flex:0 0 auto;width:100%;min-height:42px;text-align:left;white-space:normal;background:#fff;color:#18394d;border:0;border-bottom:1px solid #e7edf1;border-radius:0;padding:10px 12px;font-size:.88rem;font-weight:500}
 #modal .md-peca-sugestoes button:last-child{border-bottom:0}
-#modal .md-peca-sugestoes button:active,#modal .md-peca-sugestoes button:focus{background:#eaf3f6;color:#18394d;outline:0}
+#modal .md-peca-sugestoes button:where(:not(.pv-fechar-petroleo)):active,#modal .md-peca-sugestoes button:where(:not(.pv-fechar-petroleo)):focus{background:#eaf3f6;color:#18394d;outline:0}
 
 /* bloco fundido: erimax-almox-card-actions-menu-20261127 */
 
@@ -11163,7 +11163,7 @@ async function verHistorico(id){
   if(!modal){
     modal=document.createElement('div');modal.id='modalHistoricoOS';modal.className='erimax-os-history-modal';
     modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','tituloHistoricoOS');
-    modal.innerHTML='<section class="erimax-os-history-panel"><header class="erimax-os-history-head"><div><small>DETALHES DA ORDEM DE SERVIÇO</small><h2 id="tituloHistoricoOS"></h2></div><button type="button" class="erimax-os-history-close" aria-label="Fechar" onclick="fecharHistoricoOS()">×</button></header><div id="conteudoHistoricoOS" class="erimax-os-history-content"></div><footer><button type="button" class="btn-action btn-historico" onclick="fecharHistoricoOS()">Fechar</button></footer></section>';
+    modal.innerHTML='<section class="erimax-os-history-panel"><header class="erimax-os-history-head"><div><small>DETALHES DA ORDEM DE SERVIÇO</small><h2 id="tituloHistoricoOS"></h2></div><button type="button" class="erimax-os-history-close" aria-label="Fechar" onclick="fecharHistoricoOS()">×</button></header><div id="conteudoHistoricoOS" class="erimax-os-history-content"></div><footer><button type="button" class="btn-action btn-historico pv-fechar-petroleo" onclick="fecharHistoricoOS()">Fechar</button></footer></section>';
     document.body.appendChild(modal);
     modal.addEventListener('click',e=>{if(e.target===modal)fecharHistoricoOS()});
     modal.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();fecharHistoricoOS()}});
@@ -14833,7 +14833,7 @@ async function abrirDetalheSaidaAlmox(movimentoId){
  if(!modal){
   modal=document.createElement('div');modal.id=modalId;modal.className='erimax-os-history-modal';
   modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','tituloHistoricoSaidaAlmox');
-  modal.innerHTML='<section class="erimax-os-history-panel"><header class="erimax-os-history-head"><div><small>DETALHES DA MOVIMENTAÇÃO DE ESTOQUE</small><h2 id="tituloHistoricoSaidaAlmox">Histórico da saída</h2></div><button type="button" class="erimax-os-history-close" aria-label="Voltar" onclick="fecharHistoricoSaidaAlmox()">← Voltar</button></header><div id="conteudoHistoricoSaidaAlmox" class="erimax-os-history-content"><p class="erimax-os-empty">Carregando histórico da saída...</p></div><footer><button type="button" class="btn-action btn-historico" onclick="fecharHistoricoSaidaAlmox()">← Voltar para as saídas</button></footer></section>';
+  modal.innerHTML='<section class="erimax-os-history-panel"><header class="erimax-os-history-head"><div><small>DETALHES DA MOVIMENTAÇÃO DE ESTOQUE</small><h2 id="tituloHistoricoSaidaAlmox">Histórico da saída</h2></div><button type="button" class="erimax-os-history-close" aria-label="Voltar" onclick="fecharHistoricoSaidaAlmox()">← Voltar</button></header><div id="conteudoHistoricoSaidaAlmox" class="erimax-os-history-content"><p class="erimax-os-empty">Carregando histórico da saída...</p></div><footer><button type="button" class="btn-action btn-historico pv-fechar-petroleo" onclick="fecharHistoricoSaidaAlmox()">← Voltar para as saídas</button></footer></section>';
   document.body.appendChild(modal);
   modal.addEventListener('click',e=>{if(e.target===modal)fecharRastreabilidadeMaterialAlmox()});
   modal.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();fecharRastreabilidadeMaterialAlmox()}});
@@ -17074,7 +17074,7 @@ margin:0!important;padding:8px 7px!important;border-radius:10px!important;
 font-size:.68rem!important;line-height:1.25!important;text-align:center;
 white-space:normal;overflow-wrap:anywhere;
 }
-#tab-ordens-servico .os-card .os-actions .btn-historico{
+#tab-ordens-servico .os-card .os-actions .btn-historico:where(:not(.pv-fechar-petroleo)){
 border:1px solid var(--border)!important;background:var(--surface,#f1f5f9)!important;
 }
 #tab-ordens-servico #listaOS>.card{
@@ -17944,7 +17944,7 @@ color:#fff!important;
 color:#e2edf5!important;
 -webkit-text-fill-color:#e2edf5!important;
 }
-#modalDetalheMetrica .erimax-metric-history-head button,
+#modalDetalheMetrica .erimax-metric-history-head button:where(:not(.pv-fechar-petroleo)),
 #modalDetalheMetrica .erimax-os-history-head button{
 color:#fff!important;
 -webkit-text-fill-color:#fff!important;
@@ -18513,9 +18513,9 @@ scroll-margin-top:calc(120px + env(safe-area-inset-top,0px))
 #tab-cadastro .cadastro-machine-item.is-open>.cadastro-machine-head small,
 #tab-cadastro .cadastro-record-item.is-open>.cadastro-record-head small{color:#c6e0e2!important;font-size:.69rem!important;line-height:1.35}
 #tab-cadastro .cadastro-setor-item.is-open>.cadastro-setor-item-head .cadastro-setor-item-icon{width:39px;height:39px;flex-basis:39px;border:1px solid rgba(255,255,255,.2);border-radius:11px;background:rgba(255,255,255,.13);color:#fff}
-#tab-cadastro .cadastro-setor-item.is-open>.cadastro-setor-item-head .btn-action,
-#tab-cadastro .cadastro-machine-item.is-open>.cadastro-machine-head .btn-action,
-#tab-cadastro .cadastro-record-item.is-open>.cadastro-record-head .btn-action{
+#tab-cadastro .cadastro-setor-item.is-open>.cadastro-setor-item-head .btn-action:where(:not(.pv-fechar-petroleo)),
+#tab-cadastro .cadastro-machine-item.is-open>.cadastro-machine-head .btn-action:where(:not(.pv-fechar-petroleo)),
+#tab-cadastro .cadastro-record-item.is-open>.cadastro-record-head .btn-action:where(:not(.pv-fechar-petroleo)){
 display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;
 min-width:62px!important;width:auto!important;height:34px!important;min-height:34px!important;padding:0 11px!important;
 border:1px solid rgba(255,255,255,.3)!important;border-radius:9px!important;background:rgba(255,255,255,.13)!important;
@@ -18585,8 +18585,8 @@ padding:0 12px!important;border-radius:10px!important;white-space:nowrap!importa
 font-size:.73rem!important;font-weight:800!important;line-height:1!important;flex:0 0 auto!important
 }
 #tab-cadastro .cadastro-setor-item:not(.is-open) .cadastro-setor-edit,
-#tab-cadastro .cadastro-machine-sector-head>button,
-#tab-cadastro .cadastro-machine-head>button,
+#tab-cadastro .cadastro-machine-sector-head>button:where(:not(.pv-fechar-petroleo)),
+#tab-cadastro .cadastro-machine-head>button:where(:not(.pv-fechar-petroleo)),
 #tab-cadastro .cadastro-record-head>button{
 color:#176675!important;background:#e5f2f2!important;border:1px solid #c8e1e0!important;
 box-shadow:0 2px 5px rgba(22,91,99,.07)!important
@@ -18706,8 +18706,8 @@ min-width:0!important;margin:0!important;border:1px solid #dfe8ed!important;back
 #tab-almoxarifado .almox-material-qty strong{color:#1e536f!important;font-size:1.05rem!important;font-weight:900!important;line-height:1.15!important}
 #tab-almoxarifado .almox-material-qty small{color:#788d9a!important;font-size:.64rem!important}
 #tab-almoxarifado .almox-material-qty .almox-edit-btn,
-#tab-almoxarifado .almox-material .almox-material-qty button.almox-edit-btn,
-#tab-almoxarifado button.almox-edit-btn{
+#tab-almoxarifado .almox-material .almox-material-qty button:where(:not(.pv-fechar-petroleo)).almox-edit-btn,
+#tab-almoxarifado button:where(:not(.pv-fechar-petroleo)).almox-edit-btn{
 display:inline-flex!important;align-items:center!important;justify-content:center!important;
 box-sizing:border-box!important;flex:0 0 auto!important;width:auto!important;min-width:64px!important;max-width:none!important;
 min-height:32px!important;height:32px!important;margin:6px 0 0!important;padding:0 11px!important;
@@ -18760,8 +18760,8 @@ display:flex!important;flex-direction:row!important;align-items:center!important
 flex-wrap:nowrap!important;gap:6px!important;width:auto!important;min-width:0!important;
 margin:6px 0 0!important;padding:0!important
 }
-#tab-almoxarifado .almox-material-qty .almox-material-actions>button.almox-edit-btn,
-#tab-almoxarifado .almox-material-qty .almox-material-actions>button.almox-delete-btn{
+#tab-almoxarifado .almox-material-qty .almox-material-actions>button:where(:not(.pv-fechar-petroleo)).almox-edit-btn,
+#tab-almoxarifado .almox-material-qty .almox-material-actions>button:where(:not(.pv-fechar-petroleo)).almox-delete-btn{
 display:inline-flex!important;align-items:center!important;justify-content:center!important;
 box-sizing:border-box!important;flex:0 0 64px!important;width:64px!important;min-width:64px!important;max-width:64px!important;
 height:32px!important;min-height:32px!important;margin:0!important;padding:0 8px!important;
@@ -18771,16 +18771,16 @@ line-height:1!important;letter-spacing:0!important;text-align:center!important;t
 text-transform:none!important;white-space:nowrap!important;word-break:keep-all!important;
 box-shadow:none!important;opacity:1!important;visibility:visible!important;cursor:pointer!important
 }
-#tab-almoxarifado .almox-material-qty .almox-material-actions>button.almox-edit-btn{
+#tab-almoxarifado .almox-material-qty .almox-material-actions>button:where(:not(.pv-fechar-petroleo)).almox-edit-btn{
 border-color:#c8e1e0!important;background:#e5f2f2!important;color:#176675!important
 }
-#tab-almoxarifado .almox-material-qty .almox-material-actions>button.almox-edit-btn:hover{
+#tab-almoxarifado .almox-material-qty .almox-material-actions>button:where(:not(.pv-fechar-petroleo)).almox-edit-btn:hover{
 border-color:#b8d8d7!important;background:#d9ebeb!important;color:#145765!important
 }
-#tab-almoxarifado .almox-material-qty .almox-material-actions>button.almox-delete-btn{
+#tab-almoxarifado .almox-material-qty .almox-material-actions>button:where(:not(.pv-fechar-petroleo)).almox-delete-btn{
 border-color:#f1d8d5!important;background:#fff0ef!important;color:#a64d4d!important
 }
-#tab-almoxarifado .almox-material-qty .almox-material-actions>button.almox-delete-btn:hover{
+#tab-almoxarifado .almox-material-qty .almox-material-actions>button:where(:not(.pv-fechar-petroleo)).almox-delete-btn:hover{
 border-color:#e9c8c4!important;background:#fbe5e3!important;color:#913f3f!important
 }
 @media(max-width:420px){
@@ -19326,7 +19326,7 @@ body.pv-logado>header #btnVoltarSistema{background:rgba(255,255,255,.12)!importa
 body.pv-logado .user-bar #ubNome{font-weight:650!important;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pv-user-avatar{flex:0 0 32px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,var(--pv-petrol),var(--pv-deep));color:#fff;font-size:12px;font-weight:750;letter-spacing:.02em}
 body.pv-logado .user-bar button{min-height:34px!important;padding:7px 13px!important;border:1px solid var(--pv-line)!important;border-radius:999px!important;background:#fff!important;color:var(--pv-petrol)!important;font-size:12.5px!important;font-weight:650!important;box-shadow:none!important}
-body.pv-logado .user-bar button:active{background:#f0f5f6!important}
+body.pv-logado .user-bar button:where(:not(.pv-fechar-petroleo)):active{background:#f0f5f6!important}
 #pvDrawer{background:#fbfcfc}
 .pv-drawer-head{padding:calc(18px + env(safe-area-inset-top,0px)) 16px 16px!important;border-bottom:0!important;color:#fff}
 .pv-profile{display:flex;align-items:center;gap:12px}
@@ -19763,21 +19763,21 @@ body.pv-logado .btn-action:active{transform:scale(.97)}
 body.pv-logado .btn-assumir{background:linear-gradient(180deg,#14586e,#0e4a5f)!important;color:#fff!important;box-shadow:0 4px 12px rgba(14,74,95,.22),inset 0 1px 0 rgba(255,255,255,.18)!important}
 body.pv-logado .btn-concluir{background:linear-gradient(180deg,#fb8c2c,#ea580c)!important;color:#fff!important;box-shadow:0 4px 12px rgba(234,88,12,.26),inset 0 1px 0 rgba(255,255,255,.25)!important}
 body.pv-logado .btn-transferir:not(.os-actions-menu-panel .btn-transferir){background:#fdf4e3!important;border-color:#f3ddae!important;color:#8a5608!important}
-body.pv-logado .btn-historico{background:#fff!important;border-color:var(--pv-line)!important;color:#3d5766!important}
+body.pv-logado .btn-historico:where(:not(.pv-fechar-petroleo)){background:#fff!important;border-color:var(--pv-line)!important;color:#3d5766!important}
 body.pv-logado .btn-excluir{background:#fdf0f0!important;border-color:#f5d2d2!important;color:#b42318!important}
 @media(hover:hover){
 body.pv-logado .btn-transferir:not(.os-actions-menu-panel .btn-transferir):hover{background:#fbeccd!important}
-body.pv-logado .btn-historico:hover{background:#f2f7f8!important;border-color:#cfdde3!important}
+body.pv-logado .btn-historico:where(:not(.pv-fechar-petroleo)):hover{background:#f2f7f8!important;border-color:#cfdde3!important}
 body.pv-logado .btn-excluir:hover{background:#fbe3e3!important}
 body.pv-logado .btn-assumir:hover,body.pv-logado .btn-concluir:hover{filter:brightness(1.06)}
 }
-body.pv-logado .btn-historico:not(.btn-action){min-height:42px;padding:9px 16px!important;border:1px solid var(--pv-line)!important;border-radius:12px!important;background:#fff!important;color:#3d5766!important;font-size:13px!important;font-weight:680!important;box-shadow:0 1px 3px rgba(11,46,58,.05)!important}
-body.pv-logado .btn-historico:not(.btn-action):active{transform:scale(.97);background:#f2f7f8!important}
+body.pv-logado .btn-historico:where(:not(.pv-fechar-petroleo)):not(.btn-action){min-height:42px;padding:9px 16px!important;border:1px solid var(--pv-line)!important;border-radius:12px!important;background:#fff!important;color:#3d5766!important;font-size:13px!important;font-weight:680!important;box-shadow:0 1px 3px rgba(11,46,58,.05)!important}
+body.pv-logado .btn-historico:where(:not(.pv-fechar-petroleo)):not(.btn-action):active{transform:scale(.97);background:#f2f7f8!important}
 body.pv-logado .os-historico-buscar-btn,body.pv-logado .oa-clear-filter,body.pv-logado .excecao-btn-edit,body.pv-logado .almox-edit-btn,body.pv-logado .almox-edit-cancel,body.pv-logado .almox-kpi-close{min-height:40px;padding:8px 14px!important;border:1px solid var(--pv-line)!important;border-radius:12px!important;background:#fff!important;color:var(--pv-petrol)!important;font-size:13px!important;font-weight:680!important;box-shadow:0 1px 3px rgba(11,46,58,.05)!important}
 body.pv-logado .excecao-btn-delete{min-height:40px;padding:8px 14px!important;border:1px solid #f5d2d2!important;border-radius:12px!important;background:#fdf0f0!important;color:#b42318!important;font-size:13px!important;font-weight:680!important}
 body.pv-logado .os-historico-buscar-btn:active,body.pv-logado .oa-clear-filter:active,body.pv-logado .excecao-btn-edit:active,body.pv-logado .excecao-btn-delete:active,body.pv-logado .almox-edit-btn:active,body.pv-logado .almox-edit-cancel:active{transform:scale(.97)}
-body.pv-logado .box button:not(.btn-submit):not(.btn-action):not(.btn-historico):not(.pv-btn-close){min-height:44px;padding:10px 16px;border:1px solid var(--pv-line);border-radius:12px;background:#fff;color:#3d5766;font-size:13.5px;font-weight:680;box-shadow:0 1px 3px rgba(11,46,58,.05)}
-body.pv-logado .box button:not(.btn-submit):not(.btn-action):not(.pv-btn-close):active{transform:scale(.97);background:#f2f7f8}
+body.pv-logado .box button:where(:not(.pv-fechar-petroleo)):not(.btn-submit):not(.btn-action):not(.btn-historico):not(.pv-btn-close){min-height:44px;padding:10px 16px;border:1px solid var(--pv-line);border-radius:12px;background:#fff;color:#3d5766;font-size:13.5px;font-weight:680;box-shadow:0 1px 3px rgba(11,46,58,.05)}
+body.pv-logado .box button:where(:not(.pv-fechar-petroleo)):not(.btn-submit):not(.btn-action):not(.pv-btn-close):active{transform:scale(.97);background:#f2f7f8}
 body.pv-logado .pv-btn-close,body.pv-logado .almox-trace-close{width:36px!important;height:36px!important;min-height:36px!important;padding:0!important;display:inline-grid!important;place-items:center;border:1px solid var(--pv-line)!important;border-radius:50%!important;background:#fff!important;color:#5a7180!important;font-size:16px!important;font-weight:600!important;line-height:1;box-shadow:0 1px 3px rgba(11,46,58,.06)!important}
 body.pv-logado .pv-btn-close:active,body.pv-logado .almox-trace-close:active{transform:scale(.93);background:#f2f7f8!important}
 body.pv-logado .os-quick{min-height:38px;padding:8px 14px!important;border:1px solid var(--pv-line)!important;border-radius:999px!important;background:#fff!important;color:#3d5766!important;font-size:12.5px!important;font-weight:650!important;letter-spacing:-.005em;box-shadow:0 1px 3px rgba(11,46,58,.04)!important}
@@ -19803,7 +19803,7 @@ body.pv-logado .cadastro-hub-tile.active{border-color:var(--pv-petrol)!important
 body.pv-logado .cadastro-hub-tile.active .cadastro-hub-icon{background:linear-gradient(160deg,#14586e,#0b2e3a);color:#fff}
 body.pv-logado [class*="metrics-"] button:not(.btn-submit):not(.btn-action),body.pv-logado [class*="sv-"] button:not(.btn-submit):not(.btn-action){border-radius:12px!important;font-weight:660;letter-spacing:-.005em}
 body.pv-logado [class*="metrics-"] button:not(.btn-submit):not(.btn-action):active,body.pv-logado [class*="sv-"] button:not(.btn-submit):not(.btn-action):active{transform:scale(.97)}
-body.pv-logado .metrics-compare-toggle,body.pv-logado .metrics-export-actions button,body.pv-logado .metrics-compare-actions button{min-height:40px;padding:8px 14px!important;border:1px solid var(--pv-line)!important;background:#fff!important;color:var(--pv-petrol)!important;font-size:13px!important;box-shadow:0 1px 3px rgba(11,46,58,.05)!important}
+body.pv-logado .metrics-compare-toggle,body.pv-logado .metrics-export-actions button:where(:not(.pv-fechar-petroleo)),body.pv-logado .metrics-compare-actions button{min-height:40px;padding:8px 14px!important;border:1px solid var(--pv-line)!important;background:#fff!important;color:var(--pv-petrol)!important;font-size:13px!important;box-shadow:0 1px 3px rgba(11,46,58,.05)!important}
 body.pv-logado .tab-content .card,body.pv-logado .os-card,body.pv-logado .metric-card,body.pv-logado .almox-panel,body.pv-logado .report-item{border:1px solid var(--pv-line)!important;border-radius:18px!important;background:#fff!important;box-shadow:var(--pv-shadow)!important}
 body.pv-logado .tab-content .card{padding:18px!important;margin-bottom:14px!important}
 body.pv-logado .os-card{padding:16px!important;margin-bottom:12px!important}
@@ -20160,7 +20160,7 @@ border-radius:50%;background:#d64545;color:#fff;font-size:12px;font-weight:800;l
 
 
 body.pv-dark .user-bar button{background:#16323e!important;}
-body.pv-dark .user-bar button:active{background:#1c3f4e!important}
+body.pv-dark .user-bar button:where(:not(.pv-fechar-petroleo)):active{background:#1c3f4e!important}
 
 
 @media(min-width:1024px){}
@@ -20187,11 +20187,11 @@ border-color:#6fc3d8!important;box-shadow:var(--pv-ring)!important}
 
 body.pv-dark select option{background:#10262f;}
 body.pv-dark input[type="file"]::file-selector-button{background:#16323e;}
-body.pv-dark .btn-historico,body.pv-dark .os-quick,body.pv-dark .os-historico-buscar-btn,
+body.pv-dark .btn-historico:where(:not(.pv-fechar-petroleo)),body.pv-dark .os-quick,body.pv-dark .os-historico-buscar-btn,
 body.pv-dark .oa-clear-filter,body.pv-dark .excecao-btn-edit,body.pv-dark .almox-edit-btn,
 body.pv-dark .almox-edit-cancel,body.pv-dark .almox-kpi-close,body.pv-dark .metrics-compare-toggle,
-body.pv-dark .metrics-export-actions button,body.pv-dark .metrics-compare-actions button,
-body.pv-dark .box button:not(.btn-submit):not(.btn-action):not(.btn-historico):not(.pv-btn-close){
+body.pv-dark .metrics-export-actions button:where(:not(.pv-fechar-petroleo)),body.pv-dark .metrics-compare-actions button:where(:not(.pv-fechar-petroleo)),
+body.pv-dark .box button:where(:not(.pv-fechar-petroleo)):not(.btn-submit):not(.btn-action):not(.btn-historico):not(.pv-btn-close){
 background:#16323e!important;}
 
 body.pv-dark .os-quick b{color:var(--pv-faint)}
@@ -20684,12 +20684,12 @@ body.pv-dark .ranking-os-person strong{color:var(--pv-ink)!important}
 body.pv-dark .ranking-os-person small,body.pv-dark .downtime-stats{color:var(--pv-muted)!important;border-top-color:var(--pv-line)!important}
 body.pv-dark .metrics-heat-track,body.pv-dark .downtime-progress,
 body.pv-dark .ranking-os-progress,body.pv-dark [class*="-progress"]:not([class*="fill"]){background:var(--pv-chip)!important}
-body.pv-dark .btn-historico,body.pv-dark .os-quick,body.pv-dark .os-historico-buscar-btn,
+body.pv-dark .btn-historico:where(:not(.pv-fechar-petroleo)),body.pv-dark .os-quick,body.pv-dark .os-historico-buscar-btn,
 body.pv-dark .oa-clear-filter,body.pv-dark .excecao-btn-edit,body.pv-dark .almox-edit-btn,
 body.pv-dark .almox-edit-cancel,body.pv-dark .almox-kpi-close,body.pv-dark .metrics-compare-toggle,
-body.pv-dark .metrics-export-actions button,body.pv-dark .metrics-compare-actions button,
+body.pv-dark .metrics-export-actions button:where(:not(.pv-fechar-petroleo)),body.pv-dark .metrics-compare-actions button:where(:not(.pv-fechar-petroleo)),
 body.pv-dark .erimax-card-toggle,body.pv-dark .sv-filter,
-body.pv-dark .box button:not(.btn-submit):not(.btn-action):not(.btn-historico):not(.pv-btn-close){
+body.pv-dark .box button:where(:not(.pv-fechar-petroleo)):not(.btn-submit):not(.btn-action):not(.btn-historico):not(.pv-btn-close){
 background:var(--pv-chip)!important;border-color:var(--pv-line)!important;color:#d7e7ed!important}
 body.pv-dark .erimax-card-collapsed .erimax-card-toggle{background:#15424f!important;color:#c9dae2!important}
 body.pv-dark #tab-metricas #metricsDataContent .metrics-grid>.metric-card>.title>.erimax-card-toggle{
@@ -21775,9 +21775,9 @@ box-shadow:0 26px 70px rgba(7,27,40,.34)!important;padding:22px!important}
 #erimaxCompatDialog>section>div:last-child{display:flex!important;gap:10px!important}
 #erimaxCompatDialog>section>div:last-child button{flex:1;min-height:50px!important;
 border-radius:14px!important;font-size:.93rem!important}
-#erimaxCompatDialog>section>div:last-child button:first-child{
+#erimaxCompatDialog>section>div:last-child button:where(:not(.pv-fechar-petroleo)):first-child{
 background:var(--r3-chip)!important;border:1px solid var(--r3-line2)!important;color:var(--r3-ink)!important}
-#erimaxCompatDialog>section>div:last-child button:last-child{
+#erimaxCompatDialog>section>div:last-child button:where(:not(.pv-fechar-petroleo)):last-child{
 background:linear-gradient(110deg,#174b63,#278574)!important;border:0!important;color:#fff!important;
 box-shadow:0 8px 18px rgba(27,100,105,.24)}
 #erimaxCompatDialog>section>div:last-child button:active{transform:scale(.98)}
@@ -22408,11 +22408,11 @@ background:var(--r4-inner)!important;border-color:var(--r4-teal)!important}
 padding:8px!important;border:1px solid var(--r4-line)!important;border-radius:16px!important;
 background:var(--r4-card)!important;box-shadow:0 18px 44px rgba(11,46,58,.22)!important}
 body.pv-dark .os-actions-menu-panel{box-shadow:0 18px 44px rgba(0,0,0,.5)!important}
-.os-actions-menu-panel .btn-action{
+.os-actions-menu-panel .btn-action:where(:not(.pv-fechar-petroleo)){
 min-height:44px!important;border:1px solid rgba(49,86,106,.30)!important;border-radius:12px!important;
 background:rgba(228,239,245,.66)!important;color:var(--r4-ink)!important;
 font-size:.86rem!important;font-weight:700!important;text-align:left!important;cursor:pointer}
-.os-actions-menu-panel .btn-action:active{background:var(--r4-soft)!important}
+.os-actions-menu-panel .btn-action:where(:not(.pv-fechar-petroleo)):active{background:var(--r4-soft)!important}
 .os-actions-menu-panel .btn-excluir{background:rgba(220,80,80,.10)!important;border-color:rgba(180,35,24,.32)!important;color:var(--r4-open-ink)!important}
 .os-actions-empty{display:block;padding:10px 11px;color:var(--r4-muted);font-size:.82rem}
 #tab-ordens-servico .os-card .btn-action:focus-visible,
@@ -22440,7 +22440,7 @@ color:var(--r4-ink)!important;font-variant-numeric:tabular-nums}
 #tab-ordens-servico #boxTec .erimax-tec-pending small{color:var(--r4-muted)!important}
 #tab-ordens-servico #boxPrev .maq-row{
 border-top:1px solid var(--r4-line)!important;color:var(--r4-ink)!important}
-#tab-ordens-servico #boxPrev .maq-row .btn-action{
+#tab-ordens-servico #boxPrev .maq-row .btn-action:where(:not(.pv-fechar-petroleo)){
 min-height:42px;border:0!important;border-radius:12px!important;color:#fff!important;
 background:linear-gradient(110deg,#174b63,#278574)!important;font-weight:800!important}
 .pv-r4-empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:7px;
@@ -22528,9 +22528,9 @@ background:var(--r4-pause-bg)!important;border:1px solid var(--r4-pause-line)!im
 color:var(--r4-pause-ink)!important;border-radius:13px!important}
 .erimax-os-history-panel>footer{
 background:var(--r4-card)!important;border-top:1px solid var(--r4-line)!important}
-.erimax-os-history-panel>footer .btn-historico{
-min-height:46px;padding:9px 20px!important;border:1px solid var(--r4-line2)!important;
-border-radius:13px!important;background:var(--r4-soft)!important;color:var(--r4-ink)!important;
+.erimax-os-history-panel>footer .pv-fechar-petroleo{
+min-height:46px;padding:9px 20px!important;border:1px solid transparent!important;
+border-radius:10px!important;background:linear-gradient(112deg,#102f45 0%,#17485e 58%,#22666a 100%)!important;color:#fff!important;
 font-weight:800!important}
 .erimax-os-timeline{position:relative;margin:6px 0 0 7px!important;padding-left:26px!important}
 .erimax-os-timeline::before{
@@ -23343,7 +23343,7 @@ background:rgba(221,234,242,.94)!important;box-shadow:0 16px 38px rgba(11,46,58,
 #tab-almoxarifado .almox-more-menu-pop button{width:100%;padding:9px 11px;border:1px solid rgba(49,86,106,.30);border-radius:12px;
 background:rgba(228,239,245,.66);color:var(--r5-ink)!important;text-align:left;font:inherit;
 font-size:.78rem!important;font-weight:750!important;cursor:pointer}
-#tab-almoxarifado .almox-more-menu-pop button.danger{background:rgba(220,80,80,.10);border-color:rgba(180,35,24,.32);color:var(--r5-red-ink)!important}
+#tab-almoxarifado .almox-more-menu-pop button:where(:not(.pv-fechar-petroleo)).danger{background:rgba(220,80,80,.10);border-color:rgba(180,35,24,.32);color:var(--r5-red-ink)!important}
 #tab-almoxarifado .almox-menu-separator{height:1px;margin:4px 2px;background:var(--r5-line)}
 #tab-almoxarifado .almox-replenish-alert{padding:15px;border:1px solid var(--r5-amber-line)!important;
 border-radius:16px!important;background:var(--r5-amber-bg)!important;color:var(--r5-amber-ink)!important}
@@ -24740,21 +24740,21 @@ border-color:var(--r7-teal)!important;outline:3px solid var(--r7-teal-bg)!import
 background:var(--r7-card)!important}
 #tab-cadastro .form-group,#tab-ia .form-group{margin:0 0 11px!important}
 #tab-cadastro .btn-submit,#tab-ia .btn-submit,
-#tab-auditoria-ordens .audit-ordens-actions .btn-action{
+#tab-auditoria-ordens .audit-ordens-actions .btn-action:where(:not(.pv-fechar-petroleo)){
 display:inline-flex!important;align-items:center!important;justify-content:center!important;
 gap:8px;min-height:42px!important;padding:9px 16px!important;border:0!important;
 border-radius:12px!important;background:var(--r7-petrol)!important;color:#fff!important;
 font-size:.84rem!important;font-weight:800!important;box-shadow:none!important;cursor:pointer}
 body.pv-dark #tab-cadastro .btn-submit,body.pv-dark #tab-ia .btn-submit,
-body.pv-dark #tab-auditoria-ordens .audit-ordens-actions .btn-action{
+body.pv-dark #tab-auditoria-ordens .audit-ordens-actions .btn-action:where(:not(.pv-fechar-petroleo)){
 background:#1d5a5e!important;color:#fff!important}
 #tab-cadastro .btn-submit svg.r7-ic,#tab-ia .btn-submit svg.r7-ic{width:17px;height:17px}
-#tab-cadastro .btn-action,#tab-auditoria-ordens .btn-historico{
+#tab-cadastro .btn-action:where(:not(.pv-fechar-petroleo)),#tab-auditoria-ordens .btn-historico:where(:not(.pv-fechar-petroleo)){
 min-height:36px!important;padding:7px 13px!important;border-radius:10px!important;
 border:1px solid var(--r7-line2)!important;background:var(--r7-card)!important;
 color:var(--r7-petrol)!important;font-size:.78rem!important;font-weight:780!important;
 box-shadow:none!important;cursor:pointer}
-#tab-cadastro .btn-action.btn-excluir{
+#tab-cadastro .btn-action:where(:not(.pv-fechar-petroleo)).btn-excluir{
 border-color:var(--r7-red-line)!important;background:var(--r7-red-bg)!important;
 color:var(--r7-red-ink)!important}
 #tab-cadastro .btn-action:disabled,#tab-auditoria-ordens .btn-historico:disabled{
@@ -25779,7 +25779,7 @@ box-shadow:0 0 0 2px var(--pv-sel-ring),0 6px 14px rgba(16,47,69,.24)!important}
 
 #tab-ordens-servico .os-quick.active,
 #painelMaquinasSupervisor .sv-filter.active,
-.audit-ordens-pagination button.active,
+.audit-ordens-pagination button:where(:not(.pv-fechar-petroleo)).active,
 #osHistoricoPaginado .os-quick.active{
 background:var(--pv-sel-grad)!important;
 color:#fff!important;box-shadow:inset 0 0 0 1px rgba(249,115,22,.55),var(--pv-sel-shadow)!important}
@@ -27961,7 +27961,7 @@ box-shadow:0 6px 14px rgba(16,47,69,.24)!important}
 
 #tab-ordens-servico .os-quick.active,
 #painelMaquinasSupervisor .sv-filter.active,
-.audit-ordens-pagination button.active,
+.audit-ordens-pagination button:where(:not(.pv-fechar-petroleo)).active,
 #osHistoricoPaginado .os-quick.active{
 border-color:transparent!important;box-shadow:var(--pv-sel-shadow)!important}
 #painelMaquinasSupervisor .sv-filter.active>span{
@@ -28126,13 +28126,13 @@ body.pv-dark.pv-logado .user-bar .pv-ub-papel{
 background:rgba(63,191,169,.16);
 box-shadow:inset 0 0 0 1px rgba(100,222,198,.35);color:#a9e8d8}
 body.pv-dark.pv-logado .user-bar .pv-ub-papel::before{background:#34d399}
-body.pv-logado .user-bar button:not(.pv-user-avatar){
+body.pv-logado .user-bar button:where(:not(.pv-fechar-petroleo)):not(.pv-user-avatar){
 flex:0 0 auto;min-height:38px!important;padding:8px 16px!important;
 border:1px solid var(--pv-line)!important;border-radius:999px!important;
 background:#fff!important;color:var(--pv-petrol)!important;
 font-size:12.5px!important;font-weight:700!important;box-shadow:none!important}
-body.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#f0f5f6!important}
-body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar){
+body.pv-logado .user-bar button:where(:not(.pv-fechar-petroleo)):not(.pv-user-avatar):active{background:#f0f5f6!important}
+body.pv-dark.pv-logado .user-bar button:where(:not(.pv-fechar-petroleo)):not(.pv-user-avatar){
 background:var(--pv-chip,#1a3745)!important;}
 
 @media(min-width:760px){
@@ -30286,11 +30286,11 @@ body.pv-logado{padding-bottom:0!important}
 body.pv-logado .container{padding-bottom:44px!important}
 body.pv-logado .pv-topnav{display:flex;align-items:center;gap:9px;margin-left:auto}
 .pv-topnav button{display:inline-flex;align-items:center;gap:9px;min-height:50px;padding:11px 22px;border:1.5px solid rgba(255,255,255,.42);border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-size:15.5px;font-weight:750;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.14)}
-.pv-topnav button:hover{background:rgba(255,255,255,.22)}
+.pv-topnav button:where(:not(.pv-fechar-petroleo)):hover{background:rgba(255,255,255,.22)}
 .pv-topnav button:focus-visible{outline:3px solid rgba(255,255,255,.75);outline-offset:2px}
 .pv-topnav button svg{width:21px;height:21px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.pv-topnav button.pv-active{background:#fff;border-color:#fff;color:#0e4a5f;box-shadow:0 6px 18px rgba(0,0,0,.2)}
-.pv-topnav button.pv-active svg{color:#ea580c}
+.pv-topnav button:where(:not(.pv-fechar-petroleo)).pv-active{background:#fff;border-color:#fff;color:#0e4a5f;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.pv-topnav button:where(:not(.pv-fechar-petroleo)).pv-active svg{color:#ea580c}
 .pv-top-count{display:inline-grid;place-items:center;min-width:23px;height:23px;padding:0 6px;border-radius:999px;background:#f97316;color:#fff;font-size:12.5px;font-weight:850;line-height:1}
 .pv-top-count[hidden]{display:none!important}
 }
@@ -30409,17 +30409,17 @@ box-shadow:0 8px 24px rgba(0,0,0,.45)!important}
 body.pv-dark #barraAtivacaoAudio{background:var(--pv-grad)!important;color:#eaf6f4!important}
 body.pv-dark .pv-topnav button{background:rgba(255,255,255,.1)!important;
 border-color:rgba(255,255,255,.35)!important;color:#fff!important}
-body.pv-dark .pv-topnav button:hover{background:rgba(255,255,255,.2)!important}
-body.pv-dark .pv-topnav button.pv-active{background:var(--pv-sel-grad)!important;
+body.pv-dark .pv-topnav button:where(:not(.pv-fechar-petroleo)):hover{background:rgba(255,255,255,.2)!important}
+body.pv-dark .pv-topnav button:where(:not(.pv-fechar-petroleo)).pv-active{background:var(--pv-sel-grad)!important;
 border-color:rgba(255,255,255,.45)!important;color:#fff!important;
 box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 6px 18px rgba(0,0,0,.35)!important}
-body.pv-dark .pv-topnav button.pv-active svg{color:#fff!important}
+body.pv-dark .pv-topnav button:where(:not(.pv-fechar-petroleo)).pv-active svg{color:#fff!important}
 body.pv-dark.pv-logado .user-bar{background:#1c576e!important;
 border-bottom:1px solid var(--pv-line)!important;box-shadow:none!important}
 body.pv-dark .user-bar #ubNome{color:var(--pv-ink)!important}
-body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar){
+body.pv-dark.pv-logado .user-bar button:where(:not(.pv-fechar-petroleo)):not(.pv-user-avatar){
 background:var(--pv-chip)!important;border-color:var(--pv-line)!important;color:#d9ece8!important}
-body.pv-dark.pv-logado .user-bar button:not(.pv-user-avatar):active{background:#1a4d5e!important}
+body.pv-dark.pv-logado .user-bar button:where(:not(.pv-fechar-petroleo)):not(.pv-user-avatar):active{background:#1a4d5e!important}
 body.pv-dark #painelMaquinasSupervisor .sv-hero,
 body.pv-dark #tab-almoxarifado .almox-hero,
 body.pv-dark #tab-ordens-servico .os-modern-hero,
@@ -30477,17 +30477,17 @@ body.pv-dark input[type="file"]::file-selector-button{
 background:var(--pv-chip);border-color:var(--pv-line);color:#d9ece8}
 body.pv-dark .btn-submit,body.pv-dark .btn-assumir{
 background:var(--pv-sel-grad)!important;border-color:transparent!important;color:#fff!important}
-body.pv-dark .btn-historico,body.pv-dark .os-quick,body.pv-dark .os-historico-buscar-btn,
+body.pv-dark .btn-historico:where(:not(.pv-fechar-petroleo)),body.pv-dark .os-quick,body.pv-dark .os-historico-buscar-btn,
 body.pv-dark .oa-clear-filter,body.pv-dark .excecao-btn-edit,body.pv-dark .almox-edit-btn,
 body.pv-dark .almox-edit-cancel,body.pv-dark .almox-kpi-close,
-body.pv-dark .metrics-compare-toggle,body.pv-dark .metrics-export-actions button,
-body.pv-dark .metrics-compare-actions button,
-body.pv-dark .box button:not(.btn-submit):not(.btn-action):not(.btn-historico):not(.pv-btn-close){
+body.pv-dark .metrics-compare-toggle,body.pv-dark .metrics-export-actions button:where(:not(.pv-fechar-petroleo)),
+body.pv-dark .metrics-compare-actions button:where(:not(.pv-fechar-petroleo)),
+body.pv-dark .box button:where(:not(.pv-fechar-petroleo)):not(.btn-submit):not(.btn-action):not(.btn-historico):not(.pv-btn-close){
 background:var(--pv-chip)!important;border-color:var(--pv-line)!important;color:#d9ece8!important}
-body.pv-dark .btn-historico:active,body.pv-dark .os-quick:active{background:#1a4d5e!important}
+body.pv-dark .btn-historico:where(:not(.pv-fechar-petroleo)):active,body.pv-dark .os-quick:active{background:#1a4d5e!important}
 body.pv-dark #tab-ordens-servico .os-quick.active,
 body.pv-dark #painelMaquinasSupervisor .sv-filter.active,
-body.pv-dark .audit-ordens-pagination button.active,
+body.pv-dark .audit-ordens-pagination button:where(:not(.pv-fechar-petroleo)).active,
 body.pv-dark #osHistoricoPaginado .os-quick.active,
 body.pv-dark .pv-seg-btn[aria-pressed="true"]:not([data-tom="alta"]),
 body.pv-dark #tab-cadastro .cadastro-hub-tile.active,
@@ -31222,7 +31222,7 @@ background:rgba(255,255,255,.2)!important;color:#fff!important}
 body.pv-logado #tab-ordens-servico .os-quick.active,
 body.pv-logado #osHistoricoPaginado .os-quick.active,
 body.pv-logado #painelMaquinasSupervisor .sv-filter.active,
-body.pv-logado .audit-ordens-pagination button.active{
+body.pv-logado .audit-ordens-pagination button:where(:not(.pv-fechar-petroleo)).active{
 background:var(--pv-sel-grad)!important;border-color:transparent!important;
 color:#fff!important;box-shadow:var(--pv-sel-shadow)!important}
 body.pv-logado #tab-ordens-servico .os-quick.active b,
@@ -33174,7 +33174,7 @@ background:#1c576e!important;
 border-color:#558aa0!important;
 box-shadow:0 18px 44px rgba(0,0,0,.5)!important;
 }
-body.pv-dark .pv-menu-portal .btn-action,
+body.pv-dark .pv-menu-portal .btn-action:where(:not(.pv-fechar-petroleo)),
 body.pv-dark .pv-menu-portal button{
 background:#236278!important;
 border:1px solid #558aa0!important;
@@ -33196,23 +33196,23 @@ html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-me
 background:rgba(228,239,245,.66)!important;background-image:none!important;
 border:1px solid rgba(49,86,106,.30)!important;border-radius:12px!important;
 color:#0d2836!important;-webkit-text-fill-color:#0d2836!important;box-shadow:none!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-menu-portal.pv-menu-portal button:hover,
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-menu-portal.pv-menu-portal button:active{
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-menu-portal.pv-menu-portal button:where(:not(.pv-fechar-petroleo)):hover,
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-menu-portal.pv-menu-portal button:where(:not(.pv-fechar-petroleo)):active{
 background:rgba(221,234,242,.82)!important;color:#0d2836!important;-webkit-text-fill-color:#0d2836!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-menu-portal.pv-menu-portal button.btn-excluir,
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-menu-portal.pv-menu-portal button.danger,
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-menu-portal.pv-menu-portal button.almox-reject{
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-menu-portal.pv-menu-portal button:where(:not(.pv-fechar-petroleo)).btn-excluir,
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-menu-portal.pv-menu-portal button:where(:not(.pv-fechar-petroleo)).danger,
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-menu-portal.pv-menu-portal button:where(:not(.pv-fechar-petroleo)).almox-reject{
 background:rgba(220,80,80,.10)!important;border-color:rgba(180,35,24,.32)!important;
 color:#b42318!important;-webkit-text-fill-color:#b42318!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-menu-portal.pv-menu-portal button.almox-register{
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-menu-portal.pv-menu-portal button:where(:not(.pv-fechar-petroleo)).almox-register{
 background:rgba(221,234,242,.92)!important;border-color:rgba(49,86,106,.34)!important;
 color:#17485e!important;-webkit-text-fill-color:#17485e!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-menu-portal.pv-menu-portal button.almox-approve{
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-menu-portal.pv-menu-portal button:where(:not(.pv-fechar-petroleo)).almox-approve{
 background:rgba(220,247,232,.78)!important;border-color:rgba(23,98,59,.30)!important;
 color:#17623b!important;-webkit-text-fill-color:#17623b!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-menu-portal.pv-menu-portal button.btn-assumir,
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-menu-portal.pv-menu-portal button.btn-concluir,
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-menu-portal.pv-menu-portal button.os-action-primary{
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-menu-portal.pv-menu-portal button:where(:not(.pv-fechar-petroleo)).btn-assumir,
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-menu-portal.pv-menu-portal button:where(:not(.pv-fechar-petroleo)).btn-concluir,
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-menu-portal.pv-menu-portal button:where(:not(.pv-fechar-petroleo)).os-action-primary{
 background:linear-gradient(112deg,#102f45,#17485e 58%,#22666a)!important;
 border-color:rgba(16,47,69,.55)!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-menu-portal.pv-menu-portal .almox-pending-link-label{
@@ -33221,15 +33221,15 @@ background:rgba(228,239,245,.66)!important;border:1px solid rgba(49,86,106,.30)!
 border-radius:12px!important;color:#31566d!important;font-size:.72rem!important;font-weight:800!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark:has(#pvWrap) .pv-menu-portal.pv-menu-portal button{
 border:1px solid #558aa0!important;border-radius:12px!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark:has(#pvWrap) .pv-menu-portal.pv-menu-portal button.btn-excluir,
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark:has(#pvWrap) .pv-menu-portal.pv-menu-portal button.danger{
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark:has(#pvWrap) .pv-menu-portal.pv-menu-portal button:where(:not(.pv-fechar-petroleo)).btn-excluir,
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark:has(#pvWrap) .pv-menu-portal.pv-menu-portal button:where(:not(.pv-fechar-petroleo)).danger{
 border-color:rgba(240,120,120,.45)!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark:has(#pvWrap) .pv-menu-portal.pv-menu-portal button.btn-assumir,
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark:has(#pvWrap) .pv-menu-portal.pv-menu-portal button.btn-concluir,
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark:has(#pvWrap) .pv-menu-portal.pv-menu-portal button.os-action-primary{
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark:has(#pvWrap) .pv-menu-portal.pv-menu-portal button:where(:not(.pv-fechar-petroleo)).btn-assumir,
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark:has(#pvWrap) .pv-menu-portal.pv-menu-portal button:where(:not(.pv-fechar-petroleo)).btn-concluir,
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark:has(#pvWrap) .pv-menu-portal.pv-menu-portal button:where(:not(.pv-fechar-petroleo)).os-action-primary{
 background:linear-gradient(112deg,#102f45,#17485e 58%,#22666a)!important;
 border-color:#2c6a74!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark:has(#pvWrap) .pv-menu-portal.pv-menu-portal button.btn-excluir{
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark:has(#pvWrap) .pv-menu-portal.pv-menu-portal button:where(:not(.pv-fechar-petroleo)).btn-excluir{
 background:rgba(220,80,80,.16)!important;color:#ffb4b4!important;-webkit-text-fill-color:#ffb4b4!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark:has(#pvWrap) .pv-menu-portal.pv-menu-portal .almox-pending-link-label{
 display:grid!important;gap:6px!important;padding:10px 12px!important;
@@ -33512,7 +33512,7 @@ body.pv-dark #tab-almoxarifado .almox-avulsa-add{
 background:rgba(167,243,208,.17)!important;
 border:1px solid rgba(167,243,208,.42)!important;color:#bbf7d0!important}
 body.pv-dark #tab-almoxarifado .almox-reject,
-body.pv-dark #tab-almoxarifado .almox-avulsa-item button,
+body.pv-dark #tab-almoxarifado .almox-avulsa-item button:where(:not(.pv-fechar-petroleo)),
 body.pv-dark #tab-almoxarifado .almox-delete-btn{
 background:rgba(254,202,202,.15)!important;
 border:1px solid rgba(254,202,202,.40)!important;color:#fecaca!important}
@@ -33791,7 +33791,7 @@ html body.pv-logado.pv-dark tbody tr:hover td{background:#2c6e84!important;color
 html body.pv-logado.pv-dark .almox-history-row:hover,
 html body.pv-logado.pv-dark .almox-global-trace-row:hover{background:#2c6e84!important}
 html body.pv-logado.pv-dark .pv-drawer-item:active{background:#2c6e84!important}
-html body.pv-logado.pv-dark :is(.btn-historico,.os-quick,.pv-btn-close,.almox-trace-close):active{
+html body.pv-logado.pv-dark :is(.btn-historico:where(:not(.pv-fechar-petroleo)),.os-quick,.pv-btn-close,.almox-trace-close):active{
 background:#357a90!important}
 html body.pv-logado.pv-dark :is(#tab-ranking-os .ranking-os-hero,
 #tab-ordens-servico .os-modern-hero,#tab-ordens-abertas .oa-hero,
@@ -33808,7 +33808,7 @@ html body.pv-logado.pv-dark #tab-cadastro .cadastro-hub-tile.active{background:#
 html body.pv-logado.pv-dark #tab-cadastro .cadastro-hub-tile.active .cadastro-hub-icon{
 border-color:rgba(255,255,255,.38)!important}
 html body.pv-logado.pv-dark #tab-cadastro .btn-submit,
-html body.pv-logado.pv-dark #tab-auditoria-ordens .audit-ordens-actions .btn-action{
+html body.pv-logado.pv-dark #tab-auditoria-ordens .audit-ordens-actions .btn-action:where(:not(.pv-fechar-petroleo)){
 background:linear-gradient(112deg,#102f45 0%,#17485e 58%,#22666a 100%)!important;color:#fff!important}
 html body.pv-logado.pv-dark .status-Aberta{
 background:rgba(254,202,202,.15)!important;border-color:rgba(254,202,202,.40)!important;color:#fecaca!important}
@@ -35089,7 +35089,7 @@ html body.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark)
 input:not([type=file]):not(.pv-seg-select),select,textarea){
 border-color:rgba(23,72,94,.16)!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado :is(
-button,.btn,[class*="chip"],[class*="badge"],[class*="-tab"],
+button:where(:not(.pv-fechar-petroleo)),.btn,[class*="chip"],[class*="badge"],[class*="-tab"],
 .pv-seg-btn,.pv-modal-close,.pv-foto-remover){
 border-color:transparent!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado
@@ -35238,7 +35238,7 @@ background-color:var(--pv-campo)!important;
 box-shadow:var(--pv-sombra-campo)!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado :is(
 .pv-seg-btn:not([aria-pressed="true"]),.os-quick:not(.active),
-.btn-historico){
+.btn-historico:where(:not(.pv-fechar-petroleo))){
 background-color:var(--pv-cartao)!important;
 box-shadow:var(--pv-sombra-campo)!important;
 border-color:transparent!important}
@@ -35468,7 +35468,7 @@ html body.pv-logado.pv-logado.pv-logado.pv-logado :is(
 #painelMaquinasSupervisor#painelMaquinasSupervisor)
 .form-group :is(input,select,textarea):focus,
 html body.pv-logado.pv-logado.pv-logado.pv-logado :is(
-button,input,select,textarea,a,[tabindex]):focus-visible{
+button:where(:not(.pv-fechar-petroleo)),input,select,textarea,a,[tabindex]):focus-visible{
 border-color:#2b8a7d!important;
 box-shadow:0 0 0 3px rgba(43,138,125,.22)!important;outline:none!important}
 }
@@ -35594,7 +35594,7 @@ color:var(--pv-texto-balao)!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado :is(
 .almox-panel-head,.sv-section-head,.metrics-section-heading,
 .erimax-os-history-head,.oa-list-heading,.prev-compacta-cabecalho,
-.prev-compacta-topo) button:not(.btn-action):not([class*="primary"]){
+.prev-compacta-topo) button:where(:not(.pv-fechar-petroleo)):not(.btn-action):not([class*="primary"]){
 background-color:var(--pv-campo-balao)!important;
 background-image:none!important;border-color:transparent!important;
 box-shadow:none!important;color:var(--pv-texto-balao)!important}
@@ -35649,7 +35649,7 @@ background:transparent!important;background-image:none!important;
 border-color:transparent!important;box-shadow:none!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado :is(
 .sv-filter:not(.active),.os-quick:not(.active),
-.pv-seg-btn:not([aria-pressed="true"]),.btn-historico){
+.pv-seg-btn:not([aria-pressed="true"]),.btn-historico:where(:not(.pv-fechar-petroleo))){
 background-color:var(--pv-balao)!important;
 background-image:none!important;border-color:transparent!important;
 color:var(--pv-texto-balao)!important}
@@ -35955,7 +35955,7 @@ html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado
 :is(.sv-section-head,.almox-panel-head,.metrics-section-heading,
 .erimax-os-history-head,.oa-list-heading,.prev-compacta-cabecalho,
 .prev-compacta-topo,.metrics-report-toolbar)
-button:not(.btn-action):not(.btn-submit):not([class*="primary"]){
+button:where(:not(.pv-fechar-petroleo)):not(.btn-action):not(.btn-submit):not([class*="primary"]){
 background-color:var(--pv-campo-balao)!important;
 background-image:none!important;border-color:transparent!important;
 box-shadow:none!important;color:#17485e!important;
@@ -36127,7 +36127,7 @@ html body.pv-logado.pv-logado.pv-logado.pv-logado :is(
 .os-resumo-info>span,.os-info-painel>span,.os-info-panel>span,
 .oa-card-facts>span,.erimax-tec-kpis>div,.metrics-heat-track,
 .os-quick:not(.active) span,.sv-filter:not(.active) span,
-.btn-historico span){
+.btn-historico:where(:not(.pv-fechar-petroleo)) span){
 background-color:var(--pv-campo-balao)!important;
 background-image:none!important;border-color:transparent!important;
 color:var(--pv-texto-balao)!important}
@@ -36382,15 +36382,15 @@ background-image:none!important;border-color:transparent!important}
 @media screen{
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado :is(
 #painelMaquinasSupervisor#painelMaquinasSupervisor .sv-filter:not(.active),
-.os-quick:not(.active),.btn-historico:not(.active),
+.os-quick:not(.active),.btn-historico:where(:not(.pv-fechar-petroleo)):not(.active),
 .chip:not(.active),.pv-r4-chip:not(.pv-r4-chip-limpar),
-.audit-ordens-pagination button:not(.active),
+.audit-ordens-pagination button:where(:not(.pv-fechar-petroleo)):not(.active),
 .os-advanced-filters>summary,
 .oa-stat:not(.is-selected),
 .cadastro-hub-tile:not(.active),
-.almox-stock-filters :is(button:not(.active),select),
-.metrics-filter-card :is(button:not(.active),.chip:not(.active)),
-.rk-filters button:not(.active),.ranking-filters button:not(.active)){
+.almox-stock-filters :is(button:where(:not(.pv-fechar-petroleo)):not(.active),select),
+.metrics-filter-card :is(button:where(:not(.pv-fechar-petroleo)):not(.active),.chip:not(.active)),
+.rk-filters button:where(:not(.pv-fechar-petroleo)):not(.active),.ranking-filters button:where(:not(.pv-fechar-petroleo)):not(.active)){
 background-color:var(--pv-balao)!important;
 background-image:none!important;
 border-color:transparent!important;
@@ -36399,8 +36399,8 @@ color:var(--pv-texto-balao)!important;
 opacity:1!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado :is(
 .sv-filter:not(.active),.os-quick:not(.active),
-.btn-historico:not(.active),.chip:not(.active),
-.audit-ordens-pagination button:not(.active),
+.btn-historico:where(:not(.pv-fechar-petroleo)):not(.active),.chip:not(.active),
+.audit-ordens-pagination button:where(:not(.pv-fechar-petroleo)):not(.active),
 .oa-stat:not(.is-selected)) :is(b,strong,small,i){
 background-color:var(--pv-campo-balao)!important;
 background-image:none!important;border-color:transparent!important;
@@ -36412,9 +36412,9 @@ background-color:var(--sv-dot,#748494)!important;
 background-image:none!important;opacity:1!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado :is(
 .sv-filter:not(.active),.os-quick:not(.active),
-.btn-historico:not(.active),.chip:not(.active),
+.btn-historico:where(:not(.pv-fechar-petroleo)):not(.active),.chip:not(.active),
 .pv-r4-chip:not(.pv-r4-chip-limpar),
-.audit-ordens-pagination button:not(.active),
+.audit-ordens-pagination button:where(:not(.pv-fechar-petroleo)):not(.active),
 .oa-stat:not(.is-selected),.cadastro-hub-tile:not(.active)):hover{
 background-color:var(--pv-campo-balao)!important;
 background-image:none!important;
@@ -36426,29 +36426,29 @@ html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado :is(
 outline:3px solid rgba(54,112,143,.35)!important;
 outline-offset:2px!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado :is(
-.sv-filter.active,.os-quick.active,.btn-historico.active,
-.chip.active,.audit-ordens-pagination button.active,
+.sv-filter.active,.os-quick.active,.btn-historico:where(:not(.pv-fechar-petroleo)).active,
+.chip.active,.audit-ordens-pagination button:where(:not(.pv-fechar-petroleo)).active,
 .oa-stat.is-selected,.cadastro-hub-tile.active){
 background-image:linear-gradient(112deg,#102f45 0%,#17485e 58%,#22666a 100%)!important;
 border-color:transparent!important;color:#ffffff!important;
 opacity:1!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado :is(
-.sv-filter.active,.os-quick.active,.btn-historico.active,
-.chip.active,.audit-ordens-pagination button.active,
+.sv-filter.active,.os-quick.active,.btn-historico:where(:not(.pv-fechar-petroleo)).active,
+.chip.active,.audit-ordens-pagination button:where(:not(.pv-fechar-petroleo)).active,
 .oa-stat.is-selected,.cadastro-hub-tile.active) :is(b,strong,small,i,span){
 color:#ffffff!important;opacity:1!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark :is(
 #painelMaquinasSupervisor#painelMaquinasSupervisor .sv-filter:not(.active),
-.os-quick:not(.active),.btn-historico:not(.active),
+.os-quick:not(.active),.btn-historico:where(:not(.pv-fechar-petroleo)):not(.active),
 .chip:not(.active),.pv-r4-chip:not(.pv-r4-chip-limpar),
-.audit-ordens-pagination button:not(.active),
+.audit-ordens-pagination button:where(:not(.pv-fechar-petroleo)):not(.active),
 .os-advanced-filters>summary,.oa-stat:not(.is-selected),
 .cadastro-hub-tile:not(.active)){
 background-color:var(--pv-campo-balao)!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark :is(
 .sv-filter:not(.active),.os-quick:not(.active),
-.btn-historico:not(.active),.chip:not(.active),
-.audit-ordens-pagination button:not(.active),
+.btn-historico:where(:not(.pv-fechar-petroleo)):not(.active),.chip:not(.active),
+.audit-ordens-pagination button:where(:not(.pv-fechar-petroleo)):not(.active),
 .oa-stat:not(.is-selected)) :is(b,strong,small,i){
 background-color:var(--pv-balao)!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado :is(
@@ -36458,7 +36458,7 @@ html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado :is(
 #alertaPreventivaApp) :is(
 .chip:not(.active),.tab-btn:not(.active),
 .erimax-card-toggle,.prev-compacta-toggle,
-.metrics-compare-toggle,.btn-historico:not(.active)){
+.metrics-compare-toggle,.btn-historico:where(:not(.pv-fechar-petroleo)):not(.active)){
 background-color:var(--pv-campo-balao)!important;
 background-image:none!important;border-color:transparent!important;
 box-shadow:none!important;color:var(--pv-texto-balao)!important;
@@ -36500,15 +36500,15 @@ html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado
 #tab-metricas#tab-metricas .erimax-card-toggle:is(:hover,:focus-visible)
 span{color:#0f3a4f!important;-webkit-text-fill-color:#0f3a4f!important}
 html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado :is(
-.btn-historico:not(.active),.os-quick:not(.active),
-.sv-filter:not(.active),.audit-ordens-pagination button,
-.erimax-history-report-head button,.oa-list-heading button,
-.prev-compacta-cabecalho button,.prev-compacta-topo button){
+.btn-historico:where(:not(.pv-fechar-petroleo)):not(.active),.os-quick:not(.active),
+.sv-filter:not(.active),.audit-ordens-pagination button:where(:not(.pv-fechar-petroleo)),
+.erimax-history-report-head button:where(:not(.pv-fechar-petroleo)),.oa-list-heading button:where(:not(.pv-fechar-petroleo)),
+.prev-compacta-cabecalho button:where(:not(.pv-fechar-petroleo)),.prev-compacta-topo button:where(:not(.pv-fechar-petroleo))){
 background-color:#e9f1f5!important;background-image:none!important;
 border-color:transparent!important;color:#17485e!important;
 -webkit-text-fill-color:#17485e!important;opacity:1!important}
 html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado :is(
-.btn-historico:not(.active),.os-quick:not(.active),
+.btn-historico:where(:not(.pv-fechar-petroleo)):not(.active),.os-quick:not(.active),
 .sv-filter:not(.active)) span{
 background-color:#d7e6ee!important;color:#17485e!important;
 -webkit-text-fill-color:#17485e!important;opacity:1!important}
@@ -36656,7 +36656,7 @@ html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado
 html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado
 :is(td){color:#274b61!important;-webkit-text-fill-color:#274b61!important}
 html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado
-button:disabled{color:#476577!important;
+button:where(:not(.pv-fechar-petroleo)):disabled{color:#476577!important;
 -webkit-text-fill-color:#476577!important;opacity:.75!important}
 }
 
@@ -36906,7 +36906,7 @@ html body.pv-logado.pv-dark.pv-dark.pv-dark :is(
 .almox-panel-icon,.cadastro-hub-icon,.cadastro-setores-heading-icon,
 .excecoes-hierarquia-heading-icon,.oa-clear-filter,.almox-kpi-close,
 .almox-trace-close,.almox-edit-cancel,.metrics-compare-toggle,
-.os-historico-buscar-btn,.btn-action,.almox-refresh,.menu-toggle,
+.os-historico-buscar-btn,.btn-action:where(:not(.pv-fechar-petroleo)),.almox-refresh,.menu-toggle,
 .excecoes-hierarquia-close,#btnWebPush){
 background-color:var(--pv-campo-balao)!important;
 background-image:none!important;border-color:transparent!important;
@@ -36973,7 +36973,7 @@ background-color:var(--pv-campo)!important;
 background-image:none!important;border-color:transparent!important;
 color:#eaf6fa!important;-webkit-text-fill-color:#eaf6fa!important}
 html body.pv-logado.pv-dark.pv-dark.pv-dark :is(
-.pv-d-circle,.pv-circle,.os-modern-hint,.user-bar button,
+.pv-d-circle,.pv-circle,.os-modern-hint,.user-bar button:where(:not(.pv-fechar-petroleo)),
 .os-rodando-save,#tab-metricas#tab-metricas .metrics-compare-head span,
 #tab-metricas#tab-metricas .metrics-compare-result p,
 #tab-auditoria-ordens#tab-auditoria-ordens .audit-ordens-results-card p,
@@ -37587,7 +37587,7 @@ html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado :is(
 color:#b9e9dc!important;-webkit-text-fill-color:#b9e9dc!important;opacity:1!important}
 html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado :is(
 .erimax-os-history-head,.erimax-metric-history-head,.efos-header,.pv-foto-head)
-:is(.erimax-os-history-close,.pv-foto-close,button[aria-label*="Fechar"]){
+:is(.erimax-os-history-close,.pv-foto-close,button:where(:not(.pv-fechar-petroleo))[aria-label*="Fechar"]){
 background-color:rgba(255,255,255,.16)!important;background-image:none!important;
 border-color:rgba(255,255,255,.35)!important;color:#ffffff!important;
 -webkit-text-fill-color:#ffffff!important;opacity:1!important}
@@ -37733,11 +37733,11 @@ color:#dceef5!important;-webkit-text-fill-color:#dceef5!important;opacity:1!impo
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado :is(#modalDetalheMetrica#modalDetalheMetrica#modalDetalheMetrica,#modalEfOS#modalEfOS#modalEfOS) :is(.erimax-os-history-head,.pv-modal-head) small,
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #modalDetalheMetrica#modalDetalheMetrica#modalDetalheMetrica .metrics-recurrence-detail-machine>header small{
 color:#b9e9dc!important;-webkit-text-fill-color:#b9e9dc!important;opacity:1!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado :is(#modalDetalheMetrica#modalDetalheMetrica#modalDetalheMetrica,#modalEfOS#modalEfOS#modalEfOS) :is(.erimax-os-history-head,.pv-modal-head) :is(button,.erimax-os-history-close,.erimax-recurrence-back){
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado :is(#modalDetalheMetrica#modalDetalheMetrica#modalDetalheMetrica,#modalEfOS#modalEfOS#modalEfOS) :is(.erimax-os-history-head,.pv-modal-head) :is(button:where(:not(.pv-fechar-petroleo)),.erimax-os-history-close,.erimax-recurrence-back){
 background-color:rgba(255,255,255,.16)!important;background-image:none!important;
 border:1px solid rgba(255,255,255,.35)!important;color:#ffffff!important;
 -webkit-text-fill-color:#ffffff!important;opacity:1!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado :is(#modalDetalheMetrica#modalDetalheMetrica#modalDetalheMetrica,#modalEfOS#modalEfOS#modalEfOS) :is(.erimax-os-history-head,.pv-modal-head) :is(button,.erimax-os-history-close,.erimax-recurrence-back):hover{
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado :is(#modalDetalheMetrica#modalDetalheMetrica#modalDetalheMetrica,#modalEfOS#modalEfOS#modalEfOS) :is(.erimax-os-history-head,.pv-modal-head) :is(button:where(:not(.pv-fechar-petroleo)),.erimax-os-history-close,.erimax-recurrence-back):hover{
 background-color:rgba(255,255,255,.26)!important;color:#ffffff!important;
 -webkit-text-fill-color:#ffffff!important}
 
@@ -37813,20 +37813,20 @@ html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.
 .metrics-executive-head,.metrics-action-head,
 .metrics-preventive-head,.metrics-schedule-head,
 .metrics-executive-subhead,.metrics-schedule-list-head)
-:is(button,.erimax-card-toggle,.metrics-compare-toggle){
+:is(button:where(:not(.pv-fechar-petroleo)),.erimax-card-toggle,.metrics-compare-toggle){
 background-color:rgba(255,255,255,.16)!important;background-image:none!important;
 border:1px solid rgba(255,255,255,.35)!important;box-shadow:none!important;
 color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;opacity:1!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado
 #tab-metricas#tab-metricas#tab-metricas :is(
 .erimax-card-collapse-head,.metrics-compare-head)
-:is(button,.erimax-card-toggle) :is(span,svg){
+:is(button:where(:not(.pv-fechar-petroleo)),.erimax-card-toggle) :is(span,svg){
 background:transparent!important;color:#ffffff!important;
 -webkit-text-fill-color:#ffffff!important;opacity:1!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado
 #tab-metricas#tab-metricas#tab-metricas :is(
 .erimax-card-collapse-head,.metrics-compare-head)
-:is(button,.erimax-card-toggle):is(:hover,:focus-visible,:active){
+:is(button:where(:not(.pv-fechar-petroleo)),.erimax-card-toggle):is(:hover,:focus-visible,:active){
 background-color:rgba(255,255,255,.26)!important;color:#ffffff!important;
 -webkit-text-fill-color:#ffffff!important}
 }
@@ -37849,14 +37849,14 @@ background:transparent!important;color:#17485e!important;
 html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado :is(.erimax-os-history-head,.erimax-metric-history-head,.efos-header,
 .pv-foto-head,.metrics-hero,.sv-hero,.os-modern-hero,.oa-hero,
 .almox-hero,.ranking-os-hero,.cadastro-hub-hero,.pv-consultas-hero)
-:is(button,.erimax-card-toggle){
+:is(button:where(:not(.pv-fechar-petroleo)),.erimax-card-toggle){
 background-color:rgba(255,255,255,.16)!important;background-image:none!important;
 border:1px solid rgba(255,255,255,.35)!important;
 color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;opacity:1!important}
 html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado :is(.erimax-os-history-head,.erimax-metric-history-head,.efos-header,
 .pv-foto-head,.metrics-hero,.sv-hero,.os-modern-hero,.oa-hero,
 .almox-hero,.ranking-os-hero,.cadastro-hub-hero,.pv-consultas-hero)
-:is(button,.erimax-card-toggle) :is(span,svg){
+:is(button:where(:not(.pv-fechar-petroleo)),.erimax-card-toggle) :is(span,svg){
 background:transparent!important;color:#ffffff!important;
 -webkit-text-fill-color:#ffffff!important;opacity:1!important}
 html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas :is(.erimax-card-collapse-head,.metrics-section-heading,.metrics-compare-head,.ranking-os-card-head,.metrics-executive-head,.metrics-action-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-executive-subhead,.metrics-schedule-list-head,.card>h4,.metric-card>.title,.metrics-filter-card>h3){
@@ -37885,14 +37885,14 @@ border-color:transparent!important;color:#ffffff!important;
 html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas :is(.erimax-card-collapse-head,.metrics-section-heading,.metrics-compare-head,.ranking-os-card-head,.metrics-executive-head,.metrics-action-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-executive-subhead,.metrics-schedule-list-head,.card>h4,.metric-card>.title,.metrics-filter-card>h3) svg{color:#ffffff!important;stroke:currentColor!important;opacity:1!important}
 html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas .erimax-card-collapse-head:before{
 background:linear-gradient(180deg,#b9e9dc,#7fd1c0)!important;opacity:1!important}
-html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas :is(.erimax-card-collapse-head,.metrics-section-heading,.metrics-compare-head,.ranking-os-card-head,.metrics-executive-head,.metrics-action-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-executive-subhead,.metrics-schedule-list-head,.card>h4,.metric-card>.title,.metrics-filter-card>h3) :is(button,.erimax-card-toggle,.metrics-compare-toggle){
+html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas :is(.erimax-card-collapse-head,.metrics-section-heading,.metrics-compare-head,.ranking-os-card-head,.metrics-executive-head,.metrics-action-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-executive-subhead,.metrics-schedule-list-head,.card>h4,.metric-card>.title,.metrics-filter-card>h3) :is(button:where(:not(.pv-fechar-petroleo)),.erimax-card-toggle,.metrics-compare-toggle){
 background-color:rgba(255,255,255,.16)!important;background-image:none!important;
 border:1px solid rgba(255,255,255,.35)!important;box-shadow:none!important;
 color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;opacity:1!important}
-html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas :is(.erimax-card-collapse-head,.metrics-section-heading,.metrics-compare-head,.ranking-os-card-head,.metrics-executive-head,.metrics-action-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-executive-subhead,.metrics-schedule-list-head,.card>h4,.metric-card>.title,.metrics-filter-card>h3) :is(button,.erimax-card-toggle,.metrics-compare-toggle) :is(span,svg){
+html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas :is(.erimax-card-collapse-head,.metrics-section-heading,.metrics-compare-head,.ranking-os-card-head,.metrics-executive-head,.metrics-action-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-executive-subhead,.metrics-schedule-list-head,.card>h4,.metric-card>.title,.metrics-filter-card>h3) :is(button:where(:not(.pv-fechar-petroleo)),.erimax-card-toggle,.metrics-compare-toggle) :is(span,svg){
 background:transparent!important;color:#ffffff!important;
 -webkit-text-fill-color:#ffffff!important;opacity:1!important}
-html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas :is(.erimax-card-collapse-head,.metrics-section-heading,.metrics-compare-head,.ranking-os-card-head,.metrics-executive-head,.metrics-action-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-executive-subhead,.metrics-schedule-list-head,.card>h4,.metric-card>.title,.metrics-filter-card>h3) :is(button,.erimax-card-toggle):is(:hover,:focus-visible,:active){
+html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas :is(.erimax-card-collapse-head,.metrics-section-heading,.metrics-compare-head,.ranking-os-card-head,.metrics-executive-head,.metrics-action-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-executive-subhead,.metrics-schedule-list-head,.card>h4,.metric-card>.title,.metrics-filter-card>h3) :is(button:where(:not(.pv-fechar-petroleo)),.erimax-card-toggle):is(:hover,:focus-visible,:active){
 background-color:rgba(255,255,255,.26)!important;
 color:#ffffff!important;-webkit-text-fill-color:#ffffff!important}
 html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas :is(.metrics-chart-note,.metric-card .sub,.metrics-section-heading p){
@@ -38053,14 +38053,14 @@ border-color:transparent!important;color:#ffffff!important;
 html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas#tab-metricas :is(.erimax-card-collapse-head,.metrics-section-heading,.metrics-compare-head,.ranking-os-card-head,.metrics-executive-head,.metrics-action-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-executive-subhead,.metrics-schedule-list-head,.card>h4,.metric-card>.title,.metrics-filter-card>h3) svg{color:#ffffff!important;stroke:currentColor!important;opacity:1!important}
 html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas#tab-metricas .erimax-card-collapse-head:before{
 background:linear-gradient(180deg,#b9e9dc,#7fd1c0)!important;opacity:1!important}
-html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas#tab-metricas#tab-metricas#tab-metricas :is(button.erimax-card-toggle,.metrics-compare-toggle){
+html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas#tab-metricas#tab-metricas#tab-metricas :is(button:where(:not(.pv-fechar-petroleo)).erimax-card-toggle,.metrics-compare-toggle){
 background-color:rgba(8,38,52,.45)!important;background-image:none!important;
 border:1px solid rgba(255,255,255,.35)!important;box-shadow:none!important;
 color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;opacity:1!important}
-html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas#tab-metricas :is(button.erimax-card-toggle,.metrics-compare-toggle) :is(span,svg){
+html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas#tab-metricas :is(button:where(:not(.pv-fechar-petroleo)).erimax-card-toggle,.metrics-compare-toggle) :is(span,svg){
 background:transparent!important;color:#ffffff!important;
 -webkit-text-fill-color:#ffffff!important;opacity:1!important}
-html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas#tab-metricas#tab-metricas#tab-metricas button.erimax-card-toggle:is(:hover,:focus-visible,:active){
+html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas#tab-metricas#tab-metricas#tab-metricas button:where(:not(.pv-fechar-petroleo)).erimax-card-toggle:is(:hover,:focus-visible,:active){
 background-color:rgba(8,38,52,.62)!important;
 color:#ffffff!important;-webkit-text-fill-color:#ffffff!important}
 html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado .erimax-card-toggle{
@@ -38158,14 +38158,14 @@ html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-da
 -webkit-text-fill-color:#17485e!important;opacity:1!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(.metrics-hero,.sv-hero,.os-modern-hero,.oa-hero,.almox-hero,.ranking-os-hero,
 .cadastro-hub-hero,.pv-consultas-hero,.erimax-os-history-head,.erimax-metric-history-head,.efos-header)
-:is(button,.erimax-card-toggle),
+:is(button:where(:not(.pv-fechar-petroleo)),.erimax-card-toggle),
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-metricas#tab-metricas .erimax-card-toggle{
 background-color:rgba(8,38,52,.45)!important;background-image:none!important;
 border:1px solid rgba(255,255,255,.35)!important;
 color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;opacity:1!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(.metrics-hero,.sv-hero,.os-modern-hero,.oa-hero,.almox-hero,.ranking-os-hero,
 .cadastro-hub-hero,.pv-consultas-hero,.erimax-os-history-head,.erimax-metric-history-head,.efos-header)
-:is(button,.erimax-card-toggle) :is(span,svg),
+:is(button:where(:not(.pv-fechar-petroleo)),.erimax-card-toggle) :is(span,svg),
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-metricas#tab-metricas .erimax-card-toggle :is(span,svg){
 background:transparent!important;color:#ffffff!important;
 -webkit-text-fill-color:#ffffff!important;opacity:1!important}
@@ -38742,13 +38742,13 @@ padding:18px!important}
 #modalEfOS .rk-det-filtros{display:flex;flex-wrap:wrap;gap:8px;margin:2px 8px 12px}
 #modalEfOS .rk-det-filtros button{appearance:none;border:1px solid #c8d8e2;background:#e9f1f5;color:#173f55;border-radius:999px;padding:8px 13px;font:inherit;font-size:.8rem;font-weight:750;cursor:pointer;line-height:1.2}
 #modalEfOS .rk-det-filtros button b{font-variant-numeric:tabular-nums}
-#modalEfOS .rk-det-filtros button.ativo{background:linear-gradient(135deg,#102f45,#17485e 55%,#22666a);border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(16,47,69,.25)}
+#modalEfOS .rk-det-filtros button:where(:not(.pv-fechar-petroleo)).ativo{background:linear-gradient(135deg,#102f45,#17485e 55%,#22666a);border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(16,47,69,.25)}
 #modalEfOS .rk-det-part{margin:8px 0;padding:10px 12px;border-radius:12px;background:#eef5f8;border:1px solid #d7e5ec;color:#173f55;font-size:.82rem;line-height:1.55}
 #modalEfOS .rk-det-part b{color:#102f45}
 #modalEfOS .rk-det-selo{display:inline-block;border-radius:999px;padding:2px 9px;font-size:.7rem;font-weight:800;letter-spacing:.02em;background:#d9ecdf;color:#14532d}
 #modalEfOS .rk-det-selo.com{background:#fde8cf;color:#8a4b08}
 body.pv-dark #modalEfOS .rk-det-filtros button{background:rgba(44,110,132,.55);border-color:rgba(125,205,225,.35);color:#eaf6fb}
-body.pv-dark #modalEfOS .rk-det-filtros button.ativo{background:linear-gradient(135deg,#102f45,#17485e 55%,#22666a);color:#fff}
+body.pv-dark #modalEfOS .rk-det-filtros button:where(:not(.pv-fechar-petroleo)).ativo{background:linear-gradient(135deg,#102f45,#17485e 55%,#22666a);color:#fff}
 body.pv-dark #modalEfOS .rk-det-part{background:rgba(24,80,102,.50);border-color:rgba(125,205,225,.28);color:#eaf6fb}
 body.pv-dark #modalEfOS .rk-det-part b{color:#fff}
 body.pv-dark #modalEfOS .rk-det-selo{background:rgba(74,222,128,.18);color:#bbf7d0}
@@ -39158,7 +39158,7 @@ html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.
 .metrics-schedule-kpi,.metrics-technician-wrap,
 .erimax-history-report-card,.erimax-history-report-content section,
 .ranking-os-summary>div,.ranking-os-periodo,.os-historico-filtros-painel,
-.md-auxiliar-option,.md-peca-sugestoes,.md-peca-sugestoes button,
+.md-auxiliar-option,.md-peca-sugestoes,.md-peca-sugestoes button:where(:not(.pv-fechar-petroleo)),
 .pv-foto-sheet,.pv-foto-preview-row,.pv-viewer-card){
 background-color:rgba(210,224,233,.85)!important;
 background-image:none!important}
@@ -39384,7 +39384,7 @@ html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.
 .metrics-schedule-kpi,.metrics-technician-wrap,
 .erimax-history-report-card,.erimax-history-report-content section,
 .ranking-os-summary>div,.ranking-os-periodo,.os-historico-filtros-painel,
-.md-auxiliar-option,.md-peca-sugestoes,.md-peca-sugestoes button,
+.md-auxiliar-option,.md-peca-sugestoes,.md-peca-sugestoes button:where(:not(.pv-fechar-petroleo)),
 .pv-foto-sheet,.pv-foto-preview-row,.pv-viewer-card){
 background-color:rgba(226,236,243,.78)!important;
 background-image:none!important}
@@ -39775,7 +39775,7 @@ html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.
 [class*="-count"]:not(.badge-count),[class*="-tag"]:not([class*="tags"]):not(.pv-drawer-preview-tag),
 .sv-machine-count,.sv-movement-count,.pv-count,.rk-count,
 .sv-filter:not(.active):not(.is-active),.oa-clear-filter,.os-quick,
-.tab-btn:not(.active),.nav-tabs button:not(.active),
+.tab-btn:not(.active),.nav-tabs button:where(:not(.pv-fechar-petroleo)):not(.active),
 [class*="-icon"]:not([class*="hero"]):not([class*="alert"]):not([class*="dica"]),
 .pv-ico-linha:where(:not(.pv-menu-portal .pv-ico-linha)),.erimax-tec-kpis>div,.oa-card-facts>span,
 .sv-machine-main small,.sv-os-status,
@@ -39791,10 +39791,10 @@ html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.
 time,.sv-audit-date,.prev-compacta-data,.metrics-schedule-date){
 background-color:rgba(221,234,242,.70)!important;background-image:none!important;
 border:1px solid rgba(49,86,106,.28)!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) button:not(.erimax-os-history-close):not(.almox-trace-close):not(.danger):not(.almox-approve):not(.almox-reject):not(.almox-register):not(.os-action-primary):not(.sv-metric):not(.cadastro-hub-tile):not(.sv-metric-detail-os):not(.btn-submit):not(.btn-assumir):not(.btn-concluir):not(.btn-excluir):not(.btn-transferir):not([class*="primary"]):not([class*="danger"]):not(.active):not(.is-active):not(.is-selected):not(.selected):not([aria-pressed="true"]):not(.menu-toggle):not(.pv-head-btn):not(.erimax-mobile-nav-item):not(.pv-bar-item):not(.pv-drawer-item):not(.pv-topnav *):not([class*="-item"]):not([class*="-card"]):not([class*="-row"]){
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) button:where(:not(.pv-fechar-petroleo)):not(.erimax-os-history-close):not(.almox-trace-close):not(.danger):not(.almox-approve):not(.almox-reject):not(.almox-register):not(.os-action-primary):not(.sv-metric):not(.cadastro-hub-tile):not(.sv-metric-detail-os):not(.btn-submit):not(.btn-assumir):not(.btn-concluir):not(.btn-excluir):not(.btn-transferir):not([class*="primary"]):not([class*="danger"]):not(.active):not(.is-active):not(.is-selected):not(.selected):not([aria-pressed="true"]):not(.menu-toggle):not(.pv-head-btn):not(.erimax-mobile-nav-item):not(.pv-bar-item):not(.pv-drawer-item):not(.pv-topnav *):not([class*="-item"]):not([class*="-card"]):not([class*="-row"]){
 background-color:rgba(221,234,242,.70)!important;background-image:none!important;
 border:1px solid rgba(49,86,106,.28)!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) button:not(.erimax-os-history-close):not(.almox-trace-close):not(.danger):not(.almox-approve):not(.almox-reject):not(.almox-register):not(.os-action-primary):not(.sv-metric):not(.cadastro-hub-tile):not(.sv-metric-detail-os):not(.btn-submit):not(.btn-assumir):not(.btn-concluir):not(.btn-excluir):not(.btn-transferir):not([class*="primary"]):not([class*="danger"]):not(.active):not(.is-active):not(.is-selected):not(.selected):not([aria-pressed="true"]):not(.menu-toggle):not(.pv-head-btn):not(.erimax-mobile-nav-item):not(.pv-bar-item):not(.pv-drawer-item):not(.pv-topnav *):not([class*="-item"]):not([class*="-card"]):not([class*="-row"]):hover{
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) button:where(:not(.pv-fechar-petroleo)):not(.erimax-os-history-close):not(.almox-trace-close):not(.danger):not(.almox-approve):not(.almox-reject):not(.almox-register):not(.os-action-primary):not(.sv-metric):not(.cadastro-hub-tile):not(.sv-metric-detail-os):not(.btn-submit):not(.btn-assumir):not(.btn-concluir):not(.btn-excluir):not(.btn-transferir):not([class*="primary"]):not([class*="danger"]):not(.active):not(.is-active):not(.is-selected):not(.selected):not([aria-pressed="true"]):not(.menu-toggle):not(.pv-head-btn):not(.erimax-mobile-nav-item):not(.pv-bar-item):not(.pv-drawer-item):not(.pv-topnav *):not([class*="-item"]):not([class*="-card"]):not([class*="-row"]):hover{
 background-color:rgba(221,234,242,.82)!important;background-image:none!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){
 background-color:rgba(221,234,242,.70)!important;background-image:none!important;
@@ -39895,7 +39895,7 @@ border:1px solid rgba(49,86,106,.28)!important}}
 
 @media screen{
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #painelMaquinasSupervisor#painelMaquinasSupervisor#painelMaquinasSupervisor#painelMaquinasSupervisor :is(.sv-machine-count,.sv-movement-count,.sv-filter b),
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(.btn-historico,.btn-action:not(.btn-assumir):not(.btn-concluir):not(.btn-excluir):not(.btn-transferir):not(.os-action-primary)){
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(.btn-historico:where(:not(.pv-fechar-petroleo)),.btn-action:where(:not(.pv-fechar-petroleo)):not(.btn-assumir):not(.btn-concluir):not(.btn-excluir):not(.btn-transferir):not(.os-action-primary)){
 background-color:rgba(221,234,242,.70)!important;background-image:none!important;
 border:1px solid rgba(49,86,106,.28)!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(#formOS#formOS#formOS .form-group,#tab-abrir#tab-abrir#tab-abrir .form-group,.form-group.form-group.form-group){
@@ -41306,7 +41306,7 @@ content-visibility:visible;contain-intrinsic-size:none}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-topnav button{
  background-color:rgba(255,255,255,.12)!important;background-image:none!important;
  border:1px solid rgba(255,255,255,.30)!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-topnav button:hover{
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-topnav button:where(:not(.pv-fechar-petroleo)):hover{
  background-color:rgba(255,255,255,.20)!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .pv-top-count{
  background-color:#ea580c!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
