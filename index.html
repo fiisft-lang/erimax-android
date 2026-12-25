@@ -16742,6 +16742,19 @@ window.__erimaxUnico = (function () {
         temaObs = new MutationObserver(function (r, o) { disparar(temaCbs, r, o); });
         temaObs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
       }
+    },
+    /* Aquecimento so depois do login, sem vigia acordando na tela de
+       login: reaproveita o observador de classe do body e dispara
+       uma unica vez quando pv-logado aparece (ou ja, se ja logado). */
+    aoLogar: function (fn) {
+      var feito = false;
+      function tentar() {
+        if (feito || !document.body.classList.contains('pv-logado')) return;
+        feito = true;
+        try { fn(); } catch (e) {}
+      }
+      if (document.body.classList.contains('pv-logado')) tentar();
+      else this.observarTema(tentar);
     }
   };
 })();
@@ -31844,18 +31857,37 @@ content-visibility:visible;contain-intrinsic-size:none}
         f.removeAttribute('data-pv-src'); }
     });
   }
-  var vigiaPesados = setInterval(function () {
-    if (aqueceuPesados) { clearInterval(vigiaPesados); return; }
+  /* Antes: dois intervalos acordando desde a tela de login e
+     enfileirando idle repetido. Agora: cadeia unica depois do
+     login, mesmos atrasos (5s/3s) e mesmo idle sem timeout. */
+  function tentarPesados() {
+    if (aqueceuPesados) return;
     if (typeof window.requestIdleCallback === 'function')
-      window.requestIdleCallback(aquecerPesados);
-    else aquecerPesados();
-  }, 5000);
-  var vigiaAquece = setInterval(function () {
-    if (aqueceuRanking) { clearInterval(vigiaAquece); return; }
+      window.requestIdleCallback(function () {
+        aquecerPesados();
+        if (!aqueceuPesados) setTimeout(tentarPesados, 5000);
+      });
+    else {
+      aquecerPesados();
+      if (!aqueceuPesados) setTimeout(tentarPesados, 5000);
+    }
+  }
+  function tentarRanking() {
+    if (aqueceuRanking) return;
     if (typeof window.requestIdleCallback === 'function')
-      window.requestIdleCallback(aquecerRanking);
-    else aquecerRanking();
-  }, 3000);
+      window.requestIdleCallback(function () {
+        aquecerRanking();
+        if (!aqueceuRanking) setTimeout(tentarRanking, 3000);
+      });
+    else {
+      aquecerRanking();
+      if (!aqueceuRanking) setTimeout(tentarRanking, 3000);
+    }
+  }
+  window.__erimaxUnico.aoLogar(function () {
+    setTimeout(tentarPesados, 5000);
+    setTimeout(tentarRanking, 3000);
+  });
 })();
 </script>
 
@@ -32869,9 +32901,20 @@ body.pv-dark #pvFotoViewer .pv-viewer-atividade-meta{color:#c9dae2}
     }
   }
 
+  var cadeiaAtiva = false;
+  function cadeia() {
+    var viewer = document.getElementById('pvFotoViewer');
+    if (!viewer || viewer.hidden) { cadeiaAtiva = false; return; }
+    if (!document.hidden) renderizar();
+    window.setTimeout(cadeia, 1500);
+  }
   function agendar() {
     window.setTimeout(renderizar, 0);
     window.setTimeout(renderizar, 80);
+    if (!cadeiaAtiva) {
+      cadeiaAtiva = true;
+      window.setTimeout(cadeia, 1500);
+    }
   }
 
   document.addEventListener('click', function (ev) {
@@ -32886,10 +32929,11 @@ body.pv-dark #pvFotoViewer .pv-viewer-atividade-meta{color:#c9dae2}
     if (alvo) agendar();
   }, true);
   /* Realtime ja mantem `chamados` atual; enquanto o cartao estiver
-     aberto, a atividade acompanha sem fechar/abrir. */
-  window.setInterval(function () {
-    if (!document.hidden) renderizar();
-  }, 1500);
+     aberto, a atividade acompanha sem fechar/abrir. A cadeia de
+     1,5s so existe com o cartao aberto (antes era intervalo
+     permanente acordando com o cartao fechado). */
+  if (document.getElementById('pvFotoViewer') &&
+      !document.getElementById('pvFotoViewer').hidden) agendar();
 })();
 </script>
 <style id="pv-etapa-escuro-celular">
@@ -40870,14 +40914,19 @@ html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.
   },true);
   document.addEventListener('focusin',intencaoMetricas,true);
   document.addEventListener('mouseover',intencaoMetricas,true);
-  var vigia=setInterval(function(){
-    if(aqueceu){clearInterval(vigia);return;}
-    if(!document.body.classList.contains('pv-logado')||document.hidden)return;
+  /* Antes: intervalo de 1s desde a tela de login. Agora: cadeia
+     unica depois do login, mesmo ritmo (1s + 250ms + idle 1200). */
+  function tentarAquecer(){
+    if(aqueceu)return;
+    if(document.hidden){setTimeout(tentarAquecer,1000);return;}
     setTimeout(function(){
-      if(window.requestIdleCallback)requestIdleCallback(aquecerMetricas,{timeout:1200});
-      else aquecerMetricas();
+      var depois=function(){if(!aqueceu)setTimeout(tentarAquecer,1000);};
+      if(window.requestIdleCallback)
+        requestIdleCallback(function(){aquecerMetricas();depois();},{timeout:1200});
+      else{aquecerMetricas();depois();}
     },250);
-  },1000);
+  }
+  window.__erimaxUnico.aoLogar(function(){setTimeout(tentarAquecer,1000);});
 })();
 </script>
 
