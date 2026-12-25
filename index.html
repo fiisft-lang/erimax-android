@@ -9638,31 +9638,6 @@ function formatarValorAuditoria(v){
 let ERIMAX_SUPERVISOR_AUDITORIA_PROMESSA=null;
 let ERIMAX_SUPERVISOR_AUDITORIA_CARREGADA=false;
 
-function renderListaAuditoriaSupervisor(){
-  const box=document.getElementById('svAuditResults');
-  const count=document.getElementById('svAuditCount');
-  if(!box)return;
-  const busca=(document.getElementById('svAuditSearch')?.value||'').trim().toLocaleLowerCase('pt-BR');
-  const inicio=document.getElementById('svAuditFrom')?.value||'';
-  const fim=document.getElementById('svAuditTo')?.value||'';
-  const registros=(HISTORICO_EDICOES_OS||[]).filter(r=>{
-    const ts=new Date(r.alterado_em||0).getTime();
-    if(inicio&&ts<new Date(inicio+'T00:00:00').getTime())return false;
-    if(fim&&ts>new Date(fim+'T23:59:59').getTime())return false;
-    const antes=r.valores_anteriores||{},depois=r.valores_novos||{};
-    const texto=[r.os_id,r.alterado_por,r.motivo,antes.maquina,depois.maquina,antes.tecnico,depois.tecnico,antes.setor,depois.setor,antes.status,depois.status].join(' ').toLocaleLowerCase('pt-BR');
-    return !busca||texto.includes(busca);
-  }).sort((a,b)=>new Date(b.alterado_em||0)-new Date(a.alterado_em||0));
-  if(count)count.textContent=registros.length+' registro(s)';
-  if(!registros.length){box.innerHTML='<div class="sv-audit-empty">Nenhum registro encontrado com esses filtros.</div>';return}
-  box.innerHTML=registros.slice(0,40).map(r=>{
-    const origem=Object.keys(r.valores_anteriores||{}).length?(r.valores_anteriores||{}):(r.valores_novos||{});
-    const alteracoes=camposAlteradosAuditoria(r);
-    const resumo=alteracoes.slice(0,3).map(x=>x.campo).join(' • ')||(r.motivo||'Registro de auditoria');
-    const id=Number(r.os_id)||0;
-    return '<details class="sv-audit-row"><summary><span class="sv-audit-date">'+escaparHtml(r.alterado_em?new Date(r.alterado_em).toLocaleString('pt-BR'):'Data não informada')+'</span><b>'+escaparHtml(nOS({id}))+' • '+escaparHtml(origem.maquina||'Máquina não informada')+'</b><small>'+escaparHtml(r.alterado_por||'Responsável não informado')+' • '+escaparHtml(r.motivo||'Alteração registrada')+'</small><em>'+escaparHtml(resumo)+'</em></summary><div class="sv-audit-detail">'+(alteracoes.length?alteracoes.map(x=>'<p><b>'+escaparHtml(x.campo)+':</b> <span>'+escaparHtml(formatarValorAuditoria(x.antes))+'</span> <i>→</i> <strong>'+escaparHtml(formatarValorAuditoria(x.depois))+'</strong></p>').join(''):'<p>Registro de abertura ou exclusão da ordem.</p>')+(id?'<button type="button" onclick="abrirAuditoriaOS('+id+')">Ver histórico completo da O.S. →</button>':'')+'</div></details>';
-  }).join('')+(registros.length>40?'<small class="sv-audit-more">Exibindo 40 de '+registros.length+' registros. Refine a pesquisa para localizar outros.</small>':'');
-}
 
 async function abrirAuditoriaOS(id){
   const os=chamados.find(x=>Number(x.id)===Number(id));
@@ -10472,46 +10447,7 @@ async function renderizarChamados(destino='listaOS',apenasAbertas=false,apenasPa
 
 
 
-// Controles verticais da notificação Android: aceitar ou silenciar ao arrastar para cima.
-const ARRasteAcaoOS=window.__erimaxArrasteAcaoOS||(window.__erimaxArrasteAcaoOS={});
 
-function moverArrasteAcaoOS(event,id,acao){
-  const estado=ARRasteAcaoOS[id+':'+acao];
-  if(!estado||estado.pointerId!==event.pointerId)return;
-  const limite=Math.max(0,estado.trilha.clientHeight-estado.botao.offsetHeight-8);
-  const posicao=Math.max(0,Math.min(limite,estado.inicio-event.clientY));
-  estado.progresso=limite?posicao/limite:0;
-  estado.botao.style.transform='translateY('+(-posicao)+'px)';
-  estado.trilha.style.setProperty('--os-vertical-progresso',(estado.progresso*100)+'%');
-  const dica=estado.trilha.querySelector('.os-vertical-hint');
-  if(dica)dica.textContent=estado.progresso>=0.78?'Solte':'↑';
-}
-function cancelarArrasteAcaoOS(id,acao){
-  const chave=id+':'+acao,estado=ARRasteAcaoOS[chave];
-  if(!estado)return;
-  delete ARRasteAcaoOS[chave];
-  estado.botao.style.transform='';
-  estado.trilha.style.setProperty('--os-vertical-progresso','0%');
-  const dica=estado.trilha.querySelector('.os-vertical-hint');
-  if(dica)dica.textContent='↑';
-}
-
-// Controle de arraste para aceite de O.S. (somente interface; a validação de disponibilidade continua em assumirOS).
-const ARRasteOS = window.__erimaxArrasteOS || (window.__erimaxArrasteOS = {});
-
-function moverArrasteOS(event,id){
-  const estado=ARRasteOS[id];
-  if(!estado||estado.pointerId!==event.pointerId)return;
-  const area=estado.trilha.getBoundingClientRect();
-  const largura=estado.botao.offsetWidth||48;
-  const limite=Math.max(0,area.width-largura-8);
-  const posicao=Math.max(0,Math.min(limite,event.clientX-area.left-largura/2));
-  estado.progresso=limite?posicao/limite:0;
-  estado.botao.style.transform='translateX('+posicao+'px)';
-  estado.trilha.style.setProperty('--os-swipe-progresso',(estado.progresso*100)+'%');
-  const label=estado.trilha.querySelector('.os-swipe-label');
-  if(label)label.textContent=estado.progresso>=0.88?'Solte para aceitar':'Arraste para aceitar a O.S.';
-}
 
 
 // Mesmo em serviço, o técnico recebe alertas de novas O.S.; assumir continua exigindo ONLINE.
@@ -13401,25 +13337,6 @@ async function carregarPresencas(){
   PRESENCAS=data||[];
   renderPresencas();
 }
-function renderPresencas(){
-  const box=document.getElementById('listaPresenca');
-  if(!box||MEU_ID!=='e978d5b1-9382-41de-be43-549a4e1e081e')return;
-  const agora=Date.now(),limite=300000;
-  const linhas=(TODOS_USUARIOS||[]).map(u=>{
-    const p=PRESENCAS.find(x=>x.user_id===u.id);
-    const ts=p&&new Date(p.last_seen_at).getTime();
-    const conectado=Number.isFinite(ts)&&agora-ts<=limite;
-    const st=STATUS_TECNICOS.find(x=>x.user_id===u.id);
-    const expediente=st?.status||((st&&st.turno_ativo)?'ONLINE':'OFFLINE');
-    const cor=conectado?'#16a34a':'#64748b';
-    const ultima=Number.isFinite(ts)?(conectado?'Ativo há '+Math.max(0,Math.floor((agora-ts)/60000))+' min':'Última atividade: '+new Date(ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})):'Ainda não registrado';
-    return {nome:u.nome||u.email||'Usuário',perfil:u.perfil||'—',conectado,cor,expediente,ultima};
-  }).sort((a,b)=>Number(b.conectado)-Number(a.conectado)||a.nome.localeCompare(b.nome,'pt-BR'));
-  const ativos=linhas.filter(x=>x.conectado).length;
-  box.innerHTML='<div class="card"><h4 style="color:var(--primary)">🟢 '+ativos+' conectado(s) • '+linhas.length+' usuário(s)</h4>'+
-    (linhas.length?linhas.map(x=>'<div class="maq-row" style="align-items:flex-start"><div style="flex:1"><b>'+escaparHtml(x.nome)+'</b><small style="display:block;color:#64748b">'+escaparHtml(x.perfil)+' • Expediente: '+escaparHtml(x.expediente)+'</small><small style="display:block;color:#64748b">'+escaparHtml(x.ultima)+'</small></div><strong style="font-size:.75rem;color:'+x.cor+'">'+(x.conectado?'● CONECTADO':'● FORA DO SISTEMA')+'</strong></div>').join(''):'<p style="color:#64748b">Nenhum usuário cadastrado.</p>')+
-    '<p style="font-size:.7rem;color:#64748b;margin-top:10px">A conexão é considerada ativa quando há atividade registrada nos últimos 5 minutos. A lista atualiza automaticamente.</p></div>';
-}
 async function iniciarApp(user){
   const {data}=await _supabase.from('perfis').select('*').eq('id',user.id).maybeSingle();
   PERFIL=data||{nome:user.email,perfil:'operador'};MEU_ID=user.id;
@@ -13993,15 +13910,6 @@ function dispensarAlertaPreventiva(){
 }
 
 /* ===== PREVENTIVAS ===== *//* ===== PREVENTIVAS ===== */
-function atualizarCabecalhoFormPreventiva(aberto){
- const card=document.getElementById('pvFormCard');
- const hint=document.getElementById('pvFormHint');
- const icon=card&&card.querySelector('.pv-form-heading-icon');
- const heading=card&&card.querySelector('.pv-form-heading');
- if(heading)heading.setAttribute('aria-expanded',aberto?'true':'false');
- if(hint)hint.textContent=aberto?'Toque aqui para recolher o formulário':'Toque aqui para abrir o cadastro';
- if(icon)icon.textContent=aberto?'⌃':'⌄';
-}
 
 
 
