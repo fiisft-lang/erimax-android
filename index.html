@@ -8511,7 +8511,10 @@ function instalarHistoricoSubpaginas(){
   const observer=new MutationObserver(records=>{
     const importa=records.some(rec=>{
       if(rec.type==='attributes')return relevante(rec.target)||!!(rec.target.closest&&rec.target.closest(seletorCamada));
-      return [...rec.addedNodes,...rec.removedNodes].some(relevante);
+      return [...rec.addedNodes,...rec.removedNodes].some(no=>{
+        if(relevante(no))observarCamada(no);
+        return relevante(no);
+      });
     });
     if(!importa||historicoAgendado)return;
     historicoAgendado=true;
@@ -8520,7 +8523,23 @@ function instalarHistoricoSubpaginas(){
       erimaxSincronizarHistoricoSubpagina();
     }));
   });
-  observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['style','class','aria-hidden','aria-modal']});
+  /* Camada modal abre/fecha por style/hidden/classe nela mesma (as
+     dinâmicas são anexadas ao body). Observar atributo na árvore
+     inteira gerava registro de toda renderização só para ignorar;
+     agora atributo só nas camadas, e childList na árvore para
+     descobrir camada nova. */
+  const camadasObservadas=new WeakSet();
+  function observarCamada(no){
+    if(!no||no.nodeType!==1)return;
+    const alvos=no.matches(seletorCamada)?[no]:[...no.querySelectorAll(seletorCamada)];
+    alvos.forEach(el=>{
+      if(camadasObservadas.has(el))return;
+      camadasObservadas.add(el);
+      observer.observe(el,{attributes:true,attributeFilter:['style','class','hidden','aria-hidden','aria-modal']});
+    });
+  }
+  observer.observe(document.body,{subtree:true,childList:true});
+  document.querySelectorAll(seletorCamada).forEach(el=>observarCamada(el));
   erimaxSincronizarHistoricoSubpagina();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',instalarHistoricoSubpaginas,{once:true});else instalarHistoricoSubpaginas();
@@ -16573,7 +16592,12 @@ display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap
       for(const record of records){
         record.addedNodes.forEach(node=>{
           if(node.nodeType!==1)return;
-          if(node.matches(selector)||node.querySelector(selector)||node.closest(selector)||node.matches(headers)||node.querySelector(headers))filaScan.add(node);
+          /* Cabeçalho solto não instala nada: quem instala é o card.
+             Nó com cabeçalho e card já entra pelo querySelector(selector);
+             cabeçalho dentro de card já entra pelo closest(selector).
+             Nó folha não tem descendente para o querySelector achar. */
+          if(node.matches(selector)||node.closest(selector)||
+             (node.firstElementChild&&node.querySelector(selector)))filaScan.add(node);
         });
       }
       if(filaScan.size&&!scanAgendado){scanAgendado=true;requestAnimationFrame(processarScan);}
@@ -19801,7 +19825,15 @@ body.pv-logado button:active{transform:none!important}
       } else {
         for (var i = 0; i < rec.addedNodes.length; i++) {
           var no = rec.addedNodes[i];
-          if (no.nodeType === 1 && (no.matches('button, h2, h3') || no.querySelector('button, h2, h3')))
+          if (no.nodeType !== 1) continue;
+          /* trocarIcone só age em botão/título cujo texto começa com
+             emoji do mapa (ou botão ×). Nó sem nenhum desses caracteres
+             no texto não precisa querySelector nem varredura. */
+          var textoNo = no.textContent || '';
+          var temAlvo = textoNo.indexOf('\u00D7') >= 0 || textoNo.indexOf('\u2715') >= 0 ||
+            textoNo.indexOf('\u2716') >= 0 ||
+            CHAVES.some(function (k) { return textoNo.indexOf(k) >= 0; });
+          if (temAlvo && (no.matches('button, h2, h3') || no.querySelector('button, h2, h3')))
             raizesIcones.add(no);
         }
       }
@@ -34106,7 +34138,14 @@ h4 .pv-ico-linha svg{width:16px;height:16px;vertical-align:-2px}
           return;
         }
         m.addedNodes.forEach(function(n){
-          if(n.nodeType===1&&(n.matches(SEL)||n.querySelector(SEL)||
+          if(n.nodeType!==1)return;
+          /* trocar() só age com emoji do mapa no início do texto e
+             rotulosConhecidos só nos rótulos nomeados. Nó sem nenhum
+             deles não precisa querySelector(SEL) nem varredura. */
+          var textoNo=n.textContent||'';
+          var temAlvo=CHAVES.some(function(k){return textoNo.indexOf(k)>=0;})||
+            /Horário semanal|Exceção \/ hora extra|Salvar grade semanal|Salvar data especial|Mostrar histórico da O\.S\.|Usuários no sistema/.test(textoNo);
+          if(temAlvo&&(n.matches(SEL)||n.querySelector(SEL)||
              n.querySelector('#listaCfg,#resultadoConsulta,#tab-presenca')))agendar(n);
         });
       });
