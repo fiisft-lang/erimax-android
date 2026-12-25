@@ -7886,7 +7886,7 @@ function atualizarNavegacaoMobileEriMax(id){
    <div class="form-group"><label for="ecTecnico">Responsável técnico</label><input id="ecTecnico" placeholder="Nome do técnico"></div>
    <div class="form-group"><label for="ecTipo">Tipo *</label><input id="ecTipo"></div>
    <div class="form-group"><label for="ecPrioridade">Prioridade *</label><select id="ecPrioridade"><option>Baixa</option><option>Média</option><option>Alta</option><option>Urgente</option><option>Crítica</option></select></div>
-   <div class="form-group"><label for="ecSituacao">Situação da máquina *</label><select id="ecSituacao"><option>Parado</option><option>Rodando</option></select></div>
+   <div class="form-group"><label for="ecSituacao">Situação da máquina</label><select id="ecSituacao"><option value="">Não registrada / não se aplica</option><option>Parado</option><option>Rodando</option></select></div>
    <div class="form-group"><label for="ecAbertura">Data/hora da abertura *</label><input id="ecAbertura" type="datetime-local"></div>
    <div class="form-group"><label for="ecInicio">Início do atendimento</label><input id="ecInicio" type="datetime-local"></div>
    <div class="form-group"><label for="ecConclusao">Data/hora da conclusão</label><input id="ecConclusao" type="datetime-local"></div>
@@ -9758,6 +9758,17 @@ let ERIMAX_SUPERVISOR_AUDITORIA_PROMESSA=null;
 let ERIMAX_SUPERVISOR_AUDITORIA_CARREGADA=false;
 
 
+function textoSituacaoEquipamentoOS(os){
+  const situacao=String(os?.situacao_equipamento||'').trim().toLocaleLowerCase('pt-BR');
+  if(situacao==='parado')return 'Parado';
+  if(situacao==='rodando')return 'Rodando';
+  if(situacao)return String(os.situacao_equipamento).trim();
+  if(normSetor(os?.setor)==='Manutenção Predial'||String(os?.tipo||'').trim()==='Manutenção Predial')
+    return 'Não se aplica à Manutenção Predial';
+  if(os?.preventiva_id||String(os?.tipo||'').trim()==='Preventiva')
+    return 'Preventiva programada — situação não registrada na geração';
+  return 'Situação não registrada nesta O.S.';
+}
 async function abrirAuditoriaOS(id){
   const os=chamados.find(x=>Number(x.id)===Number(id));
   if(os){await verHistorico(id);return}
@@ -9794,7 +9805,8 @@ function renderPainelMaquinasSupervisor(){
     const pausada=item.ativas.some(o=>o.status==='Pausada');
     const atendimento=item.ativas.some(o=>o.status==='Em Atendimento');
     const emObservacao=item.ativas.some(o=>o.status==='Em Atendimento'&&!!o.rodando_em&&String(o.situacao_equipamento||'').toLowerCase()==='rodando');
-    item.estado=pausada?'O.S. pausada':emObservacao?'Rodando em observação':atendimento?'Manutenção em andamento':parada?'Parada informada na O.S.':semSituacao?'Situação não informada na O.S.':rodando?'Rodando informado na O.S.':'Sem O.S. ativa • situação não confirmada';
+    const predialSemSituacao=semSituacao&&normSetor(item.setor)==='Manutenção Predial';
+    item.estado=pausada?'O.S. pausada':emObservacao?'Rodando em observação':atendimento?'Manutenção em andamento':parada?'Parada informada na O.S.':predialSemSituacao?'Manutenção Predial • situação não se aplica':semSituacao?'Situação não registrada na O.S.':rodando?'Rodando informado na O.S.':'Sem O.S. ativa • situação não confirmada';
     item.cor=pausada?'#a16207':emObservacao?'#23856d':atendimento?'#2563a6':parada?'#b54747':rodando?'#23856d':'#748494';
     return item;
   }).sort((a,b)=>a.setor.localeCompare(b.setor,'pt-BR')||a.maquina.localeCompare(b.maquina,'pt-BR'));
@@ -9808,7 +9820,8 @@ function renderPainelMaquinasSupervisor(){
     ['Rodando em observação',qtd('Rodando em observação'),'#23856d'],
     ['O.S. pausada',qtd('O.S. pausada'),'#a16207'],
     ['Sem O.S. ativa • situação não confirmada',qtd('Sem O.S. ativa • situação não confirmada'),'#748494'],
-    ['Situação não informada na O.S.',qtd('Situação não informada na O.S.'),'#748494']
+    ['Situação não registrada na O.S.',qtd('Situação não registrada na O.S.'),'#748494'],
+    ['Manutenção Predial • situação não se aplica',qtd('Manutenção Predial • situação não se aplica'),'#748494']
   ];
   const osAtivas=ativas.length;
   const osConcluidas=chamados.filter(os=>String(os.status||'')==='Concluída');
@@ -9942,7 +9955,7 @@ function renderPainelMaquinasSupervisor(){
         html+='<div class="sv-detail-title">Ordens em andamento <span>'+item.ativas.length+'</span></div>';
         item.ativas.forEach(os=>{
           const prioridade=os.prioridade||'Prioridade não informada';
-          html+='<button type="button" class="sv-os-card" onclick="abrirOSDaSupervisao('+Number(os.id)+')"><span class="sv-os-top"><b>'+escaparHtml(nOS(os))+'</b><em class="sv-os-status">'+escaparHtml(os.status)+'</em></span><span class="sv-os-description">'+escaparHtml(os.descricao||'Descrição não informada')+'</span><span class="sv-os-meta">'+escaparHtml(prioridade)+' • '+(os.created_at?escaparHtml(new Date(os.created_at).toLocaleString('pt-BR')):'Data não informada')+'</span><span class="sv-os-meta">'+(os.tecnico?'Responsável: '+escaparHtml(os.tecnico):'Aguardando técnico')+(os.situacao_equipamento?' • Equipamento: '+escaparHtml(os.situacao_equipamento):'')+'</span><span class="sv-os-link">Abrir ordem de serviço →</span></button>';
+          html+='<button type="button" class="sv-os-card" onclick="abrirOSDaSupervisao('+Number(os.id)+')"><span class="sv-os-top"><b>'+escaparHtml(nOS(os))+'</b><em class="sv-os-status">'+escaparHtml(os.status)+'</em></span><span class="sv-os-description">'+escaparHtml(os.descricao||'Descrição não informada')+'</span><span class="sv-os-meta">'+escaparHtml(prioridade)+' • '+(os.created_at?escaparHtml(new Date(os.created_at).toLocaleString('pt-BR')):'Data não informada')+'</span><span class="sv-os-meta">'+(os.tecnico?'Responsável: '+escaparHtml(os.tecnico):'Aguardando técnico')+' • Equipamento: '+escaparHtml(textoSituacaoEquipamentoOS(os))+'</span><span class="sv-os-link">Abrir ordem de serviço →</span></button>';
         });
       }else html+='<div class="sv-no-os">Nenhuma O.S. ativa para esta máquina.</div>';
       if(item.concluidas.length){
@@ -10525,9 +10538,9 @@ async function __renderizarChamadosOriginal(destino='listaOS',apenasAbertas=fals
     const duracaoOS=Number.isFinite(inicioOS)?fmt(Math.max(0,Math.floor((fimOS-inicioOS)/60000))):'—';
     const responsavelOS=os.tecnico|| (os.transferencia_para?'Aguardando aceite de '+os.transferencia_para:'Aguardando técnico');
     const duracaoHtml='<span data-duracao-os="'+id+'" data-inicio-os="'+(Number.isFinite(inicioOS)?inicioOS:'')+'" data-fim-os="'+(status==='Concluída'&&Number.isFinite(fimOS)?fimOS:'')+'" data-status-os="'+escaparHtml(status)+'">'+escaparHtml(duracaoOS)+'</span>';
-    html+=listaAbertasCompacta?'<div class="oa-card-facts"><span><small>SITUAÇÃO DA MÁQUINA</small><b class="'+(String(os.situacao_equipamento||'').toLowerCase()==='parado'?'oa-machine-stopped':'')+'">'+escaparHtml(os.situacao_equipamento||'Não informada')+'</b></span><span><small>RESPONSÁVEL</small><b>'+escaparHtml(responsavelOS)+'</b></span></div>':'<div class="os-resumo-info"><span><small>PRIORIDADE</small><b class="os-prioridade-'+prioridade.toLowerCase().replace('é','e')+'">'+escaparHtml(prioridade)+'</b></span><span><small>RESPONSÁVEL</small><b>'+escaparHtml(responsavelOS)+'</b></span></div>';
+    html+=listaAbertasCompacta?'<div class="oa-card-facts"><span><small>SITUAÇÃO DA MÁQUINA</small><b class="'+(String(os.situacao_equipamento||'').toLowerCase()==='parado'?'oa-machine-stopped':'')+'">'+escaparHtml(textoSituacaoEquipamentoOS(os))+'</b></span><span><small>RESPONSÁVEL</small><b>'+escaparHtml(responsavelOS)+'</b></span></div>':'<div class="os-resumo-info"><span><small>PRIORIDADE</small><b class="os-prioridade-'+prioridade.toLowerCase().replace('é','e')+'">'+escaparHtml(prioridade)+'</b></span><span><small>RESPONSÁVEL</small><b>'+escaparHtml(responsavelOS)+'</b></span></div>';
     if(listaAbertasCompacta)html+='<div class="oa-card-problem"><span>PROBLEMA RELATADO</span><p>'+escaparHtml(os.problema||os.descricao||os.defeito||'Problema não informado')+'</p></div><details class="oa-more"><summary>Ver detalhes da O.S.</summary><div class="oa-more-content">';if(os.ajustado_em){html+='<div class="os-zoom-extra-60" style="margin:7px 0;padding:8px;background:#fff7ed;border:1px solid #f59e0b;border-radius:6px;color:#9a3412;font-size:.78rem"><b>⚠️ HORÁRIO CORRIGIDO PELO GESTOR</b><br>Por: '+escaparHtml(os.ajustado_por||'Gestor')+' • Em: '+escaparHtml(new Date(os.ajustado_em).toLocaleString('pt-BR'))+'<br>Motivo: '+escaparHtml(os.ajuste_obs||'Não informado')+'</div>'}
-    html+='<p class="os-zoom-extra-80" style="font-size:.8rem;color:var(--primary-dark)">Aberta por: <b>'+escaparHtml(os.aberto_por||'—')+'</b> • Equipamento: <b>'+escaparHtml(os.situacao_equipamento||'—')+'</b></p>';
+    html+='<p class="os-zoom-extra-80" style="font-size:.8rem;color:var(--primary-dark)">Aberta por: <b>'+escaparHtml(os.aberto_por||'—')+'</b> • Equipamento: <b>'+escaparHtml(textoSituacaoEquipamentoOS(os))+'</b></p>';
     if(os.data_atendimento)html+='<p class="os-zoom-extra-80" style="font-size:.72rem;color:#64748b">🕐 Início do atendimento: '+escaparHtml(hm(os.data_atendimento))+(os.data_conclusao?' • Fechada: '+escaparHtml(hm(os.data_conclusao)):'')+'</p>';
     html+='<p class="os-zoom-extra-80" style="margin:4px 0;font-size:.85rem">Tipo: <b>'+escaparHtml(os.tipo)+'</b></p>';
     if(!listaAbertasCompacta)html+='<div class="os-problema"><span class="os-problema-titulo">⚠️ Problema relatado pelo operador</span><p>'+escaparHtml(os.problema||os.descricao||os.defeito||'Problema não informado')+'</p></div>';
@@ -10846,7 +10859,7 @@ async function abrirEdicaoCompletaOS(id){
  setor.value=setores.includes(setorOS)?setorOS:'';
  atualizarMaquinasEdicaoOS(false,o.maquina_id||o.maquina);
  set('ecTurno',o.turno);set('ecTecnico',o.tecnico);
- set('ecTipo',o.tipo);set('ecPrioridade',o.prioridade);set('ecSituacao',o.situacao_equipamento||'Parado');
+ set('ecTipo',o.tipo);set('ecPrioridade',o.prioridade);set('ecSituacao',['Parado','Rodando'].includes(o.situacao_equipamento)?o.situacao_equipamento:'');
  set('ecAbertura',o.created_at?loc(o.created_at):'');set('ecInicio',o.data_atendimento?loc(o.data_atendimento):'');set('ecConclusao',o.data_conclusao?loc(o.data_conclusao):'');
  set('ecDescricao',o.descricao);set('ecCausa',o.causa);set('ecServico',o.servico_executado);set('ecPeca',o.peca);set('ecObsRodando',o.observacao_rodando);set('ecMotivo','');
  const info=document.getElementById('editarOSCompletaInfo');
@@ -10869,7 +10882,7 @@ async function salvarEdicaoCompletaOS(){
  if(fim&&!inicio)return alert('Informe o início do atendimento antes da conclusão.');
  if(fim&&fim<inicio)return alert('A conclusão não pode ser anterior ao atendimento.');
  if(o.status==='Concluída'&&(!inicio||!fim))return alert('Uma O.S. concluída precisa ter início e conclusão preenchidos.');
- const dados={maquina:maquinaSelecionada.nome,maquina_id:Number(maquinaSelecionada.id),setor:val('ecSetor'),turno:val('ecTurno'),tecnico:val('ecTecnico')||null,tipo:val('ecTipo'),prioridade:val('ecPrioridade'),situacao_equipamento:val('ecSituacao'),created_at:abertura.toISOString(),data_atendimento:inicio?inicio.toISOString():null,data_conclusao:fim?fim.toISOString():null,descricao:val('ecDescricao'),causa:val('ecCausa')||null,servico_executado:val('ecServico')||null,peca:val('ecPeca')||null,rodando_em:o.rodando_em||null,observacao_rodando:val('ecObsRodando')||null};
+ const dados={maquina:maquinaSelecionada.nome,maquina_id:Number(maquinaSelecionada.id),setor:val('ecSetor'),turno:val('ecTurno'),tecnico:val('ecTecnico')||null,tipo:val('ecTipo'),prioridade:val('ecPrioridade'),situacao_equipamento:val('ecSituacao')||null,created_at:abertura.toISOString(),data_atendimento:inicio?inicio.toISOString():null,data_conclusao:fim?fim.toISOString():null,descricao:val('ecDescricao'),causa:val('ecCausa')||null,servico_executado:val('ecServico')||null,peca:val('ecPeca')||null,rodando_em:o.rodando_em||null,observacao_rodando:val('ecObsRodando')||null};
  const {error}=await _supabase.rpc('erimax_editar_os_completa',{p_os_id:o.id,p_dados:dados,p_motivo:val('ecMotivo')});
  if(error)return alert('Não foi possível salvar a O.S.: '+error.message);
  fecharEdicaoCompletaOS();await carregarDadosSupabase();alert('O.S. atualizada. A auditoria guardou os dados anteriores, os novos e a justificativa.');
@@ -11090,7 +11103,7 @@ async function verHistorico(id){
   const minutosFmt=ms=>{const total=Math.max(0,Math.floor(ms/60000)),dias=Math.floor(total/1440),horas=Math.floor((total%1440)/60),min=total%60;return dias?(dias===1?'1 dia':dias+' dias')+(horas?' e '+horas+'h':min?' e '+min+' min':''):horas?horas+'h'+String(min).padStart(2,'0'):min+' min'};
   const eventos=[];
   const add=(data,titulo,descricao,tipo='normal')=>{const ts=data?new Date(data).getTime():NaN;if(Number.isFinite(ts))eventos.push({ts,titulo,descricao,tipo})};
-  add(os.created_at,'O.S. aberta','Aberta por '+(os.aberto_por||'—')+' • Equipamento: '+(os.situacao_equipamento||'—'),'abertura');
+  add(os.created_at,'O.S. aberta','Aberta por '+(os.aberto_por||'—')+' • Equipamento: '+textoSituacaoEquipamentoOS(os),'abertura');
   add(os.data_atendimento,'Atendimento iniciado','Responsável: '+(os.tecnico||'Não informado'),'atendimento');
   pausas.forEach(p=>{
     add(p.pausada_em,'Atendimento pausado',(p.tecnico||'Responsável não informado')+' • Motivo: '+(p.motivo||'Não informado'),'pausa');
@@ -11120,7 +11133,7 @@ async function verHistorico(id){
   const prioridade=['Alta','Média','Baixa'].includes(os.prioridade)?os.prioridade:'Não definida';
   const detalhes=[
     ['Setor',os.setor],['Máquina',os.maquina],['Código da máquina',codigoMaquinaHistorico||'Não identificado'],['Turno',os.turno],['Tipo',os.tipo],
-    ['Prioridade',prioridade],['Situação do equipamento',os.situacao_equipamento],['Retomada da produção',fmtData(os.rodando_em)],['Tempo em observação',os.rodando_em?minutosFmt(new Date(os.data_conclusao||Date.now()).getTime()-new Date(os.rodando_em).getTime()):'—'],['Observação de acompanhamento',os.observacao_rodando],
+    ['Prioridade',prioridade],['Situação do equipamento',textoSituacaoEquipamentoOS(os)],['Retomada da produção',fmtData(os.rodando_em)],['Tempo em observação',os.rodando_em?minutosFmt(new Date(os.data_conclusao||Date.now()).getTime()-new Date(os.rodando_em).getTime()):'—'],['Observação de acompanhamento',os.observacao_rodando],
     ['Aberta por',os.aberto_por],['Responsável',os.tecnico],['Mecânico auxiliar',os.mecanico_auxiliar],['Abertura',fmtData(os.created_at)],
     ['Início do atendimento',fmtData(os.data_atendimento)],['Conclusão',fmtData(os.data_conclusao)]
   ];
@@ -11543,7 +11556,7 @@ function indicadorSituacaoAberturaOS(os){
     const sub=status==='Concluída'?'Desde a abertura até a conclusão':status==='Cancelada'?'Desde a abertura':'Desde a abertura, contando';
     return '<div class="os-painel-tempo parada"><small>TEMPO TOTAL DE MÁQUINA PARADA</small><b><span data-tempo-parada-os="'+id+'">'+escaparHtml(tempo)+'</span></b><span class="os-painel-tempo-sub">'+sub+'</span><small data-tempo-pausa-os="'+id+'" style="display:none"></small></div>';
   }
-  return '<div class="os-painel-tempo neutro"><small>'+rotuloDuracao.toLocaleUpperCase('pt-BR')+'</small><b>'+duracaoSpan+'</b><span class="os-painel-tempo-sub">Situação da máquina não informada na abertura</span></div>';
+  return '<div class="os-painel-tempo neutro"><small>'+rotuloDuracao.toLocaleUpperCase('pt-BR')+'</small><b>'+duracaoSpan+'</b><span class="os-painel-tempo-sub">'+escaparHtml(textoSituacaoEquipamentoOS(os))+'</span></div>';
 }
 function paradaProd(c,tn,periodoInicio,periodoFim){
   // Parada de O.S. já liberada/concluída é fixa para a mesma grade de
@@ -13719,7 +13732,7 @@ async function exportarExcel(){
   ];
   const cab=['Nº O.S.','Abertura','Quem abriu','Situação do equipamento','Atendimento','Conclusão','Status','Turno','Setor','Máquina','Tipo','Prioridade','Causa','Peça','Técnico','Resposta (min)','Reparo (min)','Tempo até fechar (min)','Parada em produção (min)','Descrição','Serviço executado'];
   const linhas=os.map(c=>[
-    nOS(c),d(c.created_at),String(c.aberto_por||''),String(c.situacao_equipamento||''),d(c.data_atendimento),d(c.data_conclusao),
+    nOS(c),d(c.created_at),String(c.aberto_por||''),textoSituacaoEquipamentoOS(c),d(c.data_atendimento),d(c.data_conclusao),
     String(c.status||''),String(c.turno||''),String(c.setor||''),String(c.maquina||''),
     String(c.tipo||''),String(c.prioridade||''),String(c.causa||''),String(c.peca||''),
     String(c.tecnico||''),m(c.created_at,c.data_atendimento),c.data_atendimento&&c.data_conclusao?Math.round(tempoAtendimentoOS(c)):'',
@@ -24262,7 +24275,8 @@ function tomEstado(estado){
     case 'Manutenção em andamento':return 'manutencao';
     case 'Rodando em observação':return 'observacao';
     case 'Rodando informado na O.S.':return 'rodando';
-    case 'Situação não informada na O.S.':return 'nao-informada';
+    case 'Situação não registrada na O.S.':
+    case 'Manutenção Predial • situação não se aplica':return 'nao-informada';
     default:return 'sem-os';
   }
 }
