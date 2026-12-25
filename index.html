@@ -20369,7 +20369,9 @@ body.pv-dark .pv-olho:hover{background:#16323e;}
       var vistosRotulos = new Set(), vistosAlvos = new Set();
       raizes.forEach(function (raiz) {
         if (!raiz || raiz.nodeType !== 1) return;
-        var candidatos = [raiz].concat(Array.prototype.slice.call(raiz.querySelectorAll('label, button, h2, h3, span')));
+        /* Só o span do cabeçalho do Ranking é alvo; varrer todo span da
+           subárvore (milhares numa lista) era trabalho jogado fora. */
+        var candidatos = [raiz].concat(Array.prototype.slice.call(raiz.querySelectorAll('label, button, h2, h3, .ranking-os-card-head > span')));
         candidatos.forEach(function (el) {
           if (!vistosRotulos.has(el) && el.matches('.tab-content label, .box label')) {
             vistosRotulos.add(el); rotulos.push(el);
@@ -20420,15 +20422,15 @@ body.pv-dark .pv-olho:hover{background:#16323e;}
         var texto = String(rec.target.nodeValue || '').replace(/^\s+/, '');
         if (pai && (pai.id === 'ubNome' ||
             (pai.matches('label') && caixaDeFrase(texto.trim())) ||
-            (pai.matches('button, h2, h3, span') &&
+            (pai.matches('button, h2, h3, .ranking-os-card-head > span') &&
              CHAVES_EXTRA.some(function (k) { return texto.indexOf(k) === 0; }))))
           raizesFundacao.add(pai);
       } else {
         for (var i = 0; i < rec.addedNodes.length; i++) {
           var no = rec.addedNodes[i];
           if (no.nodeType === 1 && (no.id === 'ubNome' ||
-              no.matches('label, button, h2, h3, span') ||
-              no.querySelector('label, button, h2, h3, span, #ubNome')))
+              no.matches('label, button, h2, h3, .ranking-os-card-head > span') ||
+              no.querySelector('label, button, h2, h3, .ranking-os-card-head > span, #ubNome')))
             raizesFundacao.add(no);
         }
       }
@@ -20992,6 +20994,8 @@ body.pv-dark .metric-card .value{color:#000!important}
       ultimoEstadoTema = 'claro';
       filaTema.length = 0;
       restaurar(); temaGraficos(false); temaFechamento(false);
+      /* Claro assentado: estreita o observador (ver observar()). */
+      if (observador) { observador.disconnect(); observar(); }
       return;
     }
     if (observador) observador.disconnect();
@@ -21173,6 +21177,15 @@ body.pv-dark .metric-card .value{color:#000!important}
     else window.setTimeout(executarAgendado, 0);
   }
   function observar() {
+    if (ultimoEstadoTema === 'claro' && !document.body.classList.contains('pv-dark')) {
+      /* Claro assentado: conversão nenhuma é necessária e só a troca
+         para escuro (classe pv-dark no body) interessa. Sem subtree,
+         renderização de lista/modal não gera registro neste vigia.
+         Ao escurecer, agendar() pede a varredura completa e o varrer()
+         religa o escopo inteiro. */
+      observador.observe(document.body, { attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+      return;
+    }
     observador.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'hidden', 'open'], attributeOldValue: true });
   }
   if (typeof MutationObserver !== 'undefined') {
@@ -34065,7 +34078,10 @@ h4 .pv-ico-linha svg{width:16px;height:16px;vertical-align:-2px}
     if(!raiz||raiz.nodeType!==1)return;
     if(raiz.matches&&raiz.matches(SEL))trocar(raiz);
     raiz.querySelectorAll(SEL).forEach(trocar);
-    rotulosConhecidos(raiz);
+    /* Rótulos conhecidos só existem nessas três áreas; fora delas eram
+       6 varreduras de lista por raiz, sem nenhum efeito possível. */
+    if(raiz.closest&&raiz.closest('#listaCfg,#resultadoConsulta,#tab-presenca'))rotulosConhecidos(raiz);
+    else if(raiz.querySelector&&raiz.querySelector('#listaCfg,#resultadoConsulta,#tab-presenca'))rotulosConhecidos(raiz);
   }
   var fila=new Set(),timer=null;
   function agendar(no){
