@@ -24328,6 +24328,18 @@ function resumoSetor(setor){
 }
 
 function aprimorar(){
+  /* Fallback (ex-rodada 5): selo/status mesmo sem .sv-page ou sem
+     data-supervisor-estado; a v2 sobrescreve com o tom preciso. */
+  painel.querySelectorAll('.sv-machine-main>small:not(.pv-r5-estado)')
+    .forEach(function(el){
+      var t=String(el.textContent||'').toLocaleLowerCase('pt-BR');
+      el.classList.add('pv-r5-estado');
+      el.dataset.tom=/parada/.test(t)?'parada':/pausada/.test(t)?'pausada':
+        /manutenção|manutencao/.test(t)?'manutencao':/rodando/.test(t)?'rodando':'neutro';
+      el.removeAttribute('style');
+    });
+  painel.querySelectorAll('.sv-os-status:not([data-tom])')
+    .forEach(function(el){el.dataset.tom=tomStatus(el.textContent)});
   var page=painel.querySelector('.sv-page');
   if(!page)return;
 
@@ -30949,13 +30961,12 @@ body.pv-logado:not(.pv-dark) .os-card{box-shadow:none!important}
   if (iframe) iframe.addEventListener('load', aplicar);
   try {
     var ultimoEscuroFechamento = document.body.classList.contains('pv-dark');
-    new MutationObserver(function () {
+    window.__erimaxUnico.observarTema(function () {
       var escuro = document.body.classList.contains('pv-dark');
       if (escuro === ultimoEscuroFechamento) return;
       ultimoEscuroFechamento = escuro;
       aplicar();
-    }).observe(document.body,
-      { attributes: true, attributeFilter: ['class'] });
+    });
   } catch (e) {}
 })();
 </script>
