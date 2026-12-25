@@ -8917,13 +8917,34 @@ async function carregarHistoricoOSSupervisor(){
       :_supabase.from('os').select('id',{count:'exact',head:true}).eq('status','Concluída');
     const buscarJanela=async coluna=>{
       const registros=[];
-      for(let inicio=0;;inicio+=500){
-        const {data,error}=await _supabase.from('os').select('*').eq('status','Concluída')
-          .gte(coluna,limite).order(coluna,{ascending:false}).order('id',{ascending:false}).range(inicio,inicio+499);
-        if(error)throw error;
-        const lote=data||[];
-        registros.push(...lote);
-        if(lote.length<500)break;
+      const consultarJanela=(inicio,comContagem)=>_supabase.from('os').select('*',comContagem?{count:'exact'}:undefined).eq('status','Concluída')
+        .gte(coluna,limite).order(coluna,{ascending:false}).order('id',{ascending:false}).range(inicio,inicio+499);
+      const primeiraJanela=await consultarJanela(0,true);
+      if(primeiraJanela.error)throw primeiraJanela.error;
+      const loteInicialJanela=Array.isArray(primeiraJanela.data)?primeiraJanela.data:[];
+      registros.push(...loteInicialJanela);
+      const totalJanela=primeiraJanela.count==null?NaN:Number(primeiraJanela.count);
+      if(Number.isFinite(totalJanela)&&totalJanela>500){
+        // Páginas restantes em paralelo (antes uma espera por página),
+        // montadas na mesma ordem de sempre.
+        const concorrenciaJanela=4;
+        for(let inicio=500;inicio<totalJanela;inicio+=500*concorrenciaJanela){
+          const offsetsJanela=Array.from({length:Math.min(concorrenciaJanela,Math.ceil((totalJanela-inicio)/500))},(_,i)=>inicio+i*500);
+          const lotesJanela=await Promise.all(offsetsJanela.map(o=>consultarJanela(o,false)));
+          lotesJanela.forEach(resultadoJanela=>{
+            if(resultadoJanela.error)throw resultadoJanela.error;
+            registros.push(...(Array.isArray(resultadoJanela.data)?resultadoJanela.data:[]));
+          });
+        }
+      }else if(!Number.isFinite(totalJanela)&&loteInicialJanela.length===500){
+        // Compatibilidade com clientes que não retornem count.
+        for(let inicio=500;;inicio+=500){
+          const {data,error}=await consultarJanela(inicio,false);
+          if(error)throw error;
+          const lote=data||[];
+          registros.push(...lote);
+          if(lote.length<500)break;
+        }
       }
       return registros;
     };
