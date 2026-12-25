@@ -15012,18 +15012,42 @@ async function excluirMaterialAlmox(id){
  };
  const normalizarNome=s=>String(s||'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').replace(/\s+/g,' ');
  const verificarMateriaisOS=async()=>{
-  let offset=0,total=0;
+  let total=0;
   const pagina=500;
-  while(true){
-   const {data,error}=await _supabase.from('os').select('id,materiais_utilizados').order('id',{ascending:true}).range(offset,offset+pagina-1);
-   if(error)return {error};
-   const linhas=Array.isArray(data)?data:[];
+  const nomeMaterial=normalizarNome(m.nome);
+  const contarLinhasMateriaisOS=linhas=>{
    for(const os of linhas){
     const itens=Array.isArray(os.materiais_utilizados)?os.materiais_utilizados:[];
-    if(itens.some(item=>normalizarNome(item?.nome||item?.material)===normalizarNome(m.nome)))total++;
+    if(itens.some(item=>normalizarNome(item?.nome||item?.material)===nomeMaterial))total++;
    }
-   if(linhas.length<pagina)break;
-   offset+=pagina;
+  };
+  const consultarMateriaisOS=(offset,comContagem)=>_supabase.from('os').select('id,materiais_utilizados',comContagem?{count:'exact'}:undefined).order('id',{ascending:true}).range(offset,offset+pagina-1);
+  const primeiraMateriaisOS=await consultarMateriaisOS(0,true);
+  if(primeiraMateriaisOS.error)return {error:primeiraMateriaisOS.error};
+  const linhasIniciaisMateriaisOS=Array.isArray(primeiraMateriaisOS.data)?primeiraMateriaisOS.data:[];
+  contarLinhasMateriaisOS(linhasIniciaisMateriaisOS);
+  const totalRegistrosMateriaisOS=primeiraMateriaisOS.count==null?NaN:Number(primeiraMateriaisOS.count);
+  if(Number.isFinite(totalRegistrosMateriaisOS)&&totalRegistrosMateriaisOS>pagina){
+   // Paginas restantes em paralelo (antes uma espera por pagina),
+   // contadas na mesma ordem de sempre.
+   const concorrenciaMateriaisOS=4;
+   for(let offset=pagina;offset<totalRegistrosMateriaisOS;offset+=pagina*concorrenciaMateriaisOS){
+    const offsetsMateriaisOS=Array.from({length:Math.min(concorrenciaMateriaisOS,Math.ceil((totalRegistrosMateriaisOS-offset)/pagina))},(_,i)=>offset+i*pagina);
+    const lotesMateriaisOS=await Promise.all(offsetsMateriaisOS.map(o=>consultarMateriaisOS(o,false)));
+    for(const resultadoMateriaisOS of lotesMateriaisOS){
+     if(resultadoMateriaisOS.error)return {error:resultadoMateriaisOS.error};
+     contarLinhasMateriaisOS(Array.isArray(resultadoMateriaisOS.data)?resultadoMateriaisOS.data:[]);
+    }
+   }
+  }else if(!Number.isFinite(totalRegistrosMateriaisOS)&&linhasIniciaisMateriaisOS.length===pagina){
+   // Compatibilidade com clientes que nao retornem count.
+   for(let offset=pagina;;offset+=pagina){
+    const {data,error}=await consultarMateriaisOS(offset,false);
+    if(error)return {error};
+    const linhas=Array.isArray(data)?data:[];
+    contarLinhasMateriaisOS(linhas);
+    if(linhas.length<pagina)break;
+   }
   }
   return {count:total};
  };
