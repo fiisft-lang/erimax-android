@@ -8884,14 +8884,36 @@ async function carregarHistoricoOSCompleto(){
   if(window.__erimaxOSHistoricoPromessa)return window.__erimaxOSHistoricoPromessa;
   const promessa=(async()=>{
     const pagina=500,registros=[];
-    for(let inicio=0;;inicio+=pagina){
-      const {data,error}=await _supabase.from('os').select('*')
-        .in('status',['Concluída','Cancelada'])
-        .order('id',{ascending:false}).range(inicio,inicio+pagina-1);
-      if(error)throw error;
-      const lote=Array.isArray(data)?data:[];
-      registros.push(...lote.map(os=>({...os,setor:normSetor(os.setor)})));
-      if(lote.length<pagina)break;
+    const consultarHistoricoCompleto=(inicio,comContagem)=>_supabase.from('os').select('*',comContagem?{count:'exact'}:undefined)
+      .in('status',['Concluída','Cancelada'])
+      .order('id',{ascending:false}).range(inicio,inicio+pagina-1);
+    const primeiraHistorico=await consultarHistoricoCompleto(0,true);
+    if(primeiraHistorico.error)throw primeiraHistorico.error;
+    const loteInicialHistorico=Array.isArray(primeiraHistorico.data)?primeiraHistorico.data:[];
+    registros.push(...loteInicialHistorico.map(os=>({...os,setor:normSetor(os.setor)})));
+    const totalHistorico=primeiraHistorico.count==null?NaN:Number(primeiraHistorico.count);
+    if(Number.isFinite(totalHistorico)&&totalHistorico>pagina){
+      // Páginas restantes em paralelo (antes uma espera por página),
+      // montadas na mesma ordem de sempre.
+      const concorrenciaHistorico=4;
+      for(let inicio=pagina;inicio<totalHistorico;inicio+=pagina*concorrenciaHistorico){
+        const offsetsHistorico=Array.from({length:Math.min(concorrenciaHistorico,Math.ceil((totalHistorico-inicio)/pagina))},(_,i)=>inicio+i*pagina);
+        const lotesHistorico=await Promise.all(offsetsHistorico.map(o=>consultarHistoricoCompleto(o,false)));
+        lotesHistorico.forEach(resultadoHistorico=>{
+          if(resultadoHistorico.error)throw resultadoHistorico.error;
+          const lote=Array.isArray(resultadoHistorico.data)?resultadoHistorico.data:[];
+          registros.push(...lote.map(os=>({...os,setor:normSetor(os.setor)})));
+        });
+      }
+    }else if(!Number.isFinite(totalHistorico)&&loteInicialHistorico.length===pagina){
+      // Compatibilidade com clientes que não retornem count.
+      for(let inicio=pagina;;inicio+=pagina){
+        const {data,error}=await consultarHistoricoCompleto(inicio,false);
+        if(error)throw error;
+        const lote=Array.isArray(data)?data:[];
+        registros.push(...lote.map(os=>({...os,setor:normSetor(os.setor)})));
+        if(lote.length<pagina)break;
+      }
     }
     window.__erimaxOSHistoricoCache=registros;
     window.__erimaxOSHistoricoCarregado=true;
