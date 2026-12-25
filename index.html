@@ -10609,10 +10609,14 @@ async function assumirOS(id,tecnicoPreferido=null){
   if(!t)return alert('Selecione o técnico responsável antes de assumir a O.S.');
   const atuaComoTecnico=ehTecnicoAtual()&&t===PERFIL.nome;
   if(atuaComoTecnico){
-    const {data:st,error:stError}=await _supabase.from('status_tecnicos').select('turno_ativo').eq('user_id',MEU_ID).maybeSingle();
+    // Expediente e O.S. em atendimento sao conferencias independentes:
+    // descem juntas; os avisos e a ordem das travas seguem os mesmos.
+    const [{data:st,error:stError},{data:osEmAtendimento,error:osAtendimentoError}]=await Promise.all([
+      _supabase.from('status_tecnicos').select('turno_ativo').eq('user_id',MEU_ID).maybeSingle(),
+      _supabase.from('os').select('id').eq('tecnico',t).eq('status','Em Atendimento').limit(1)
+    ]);
     if(stError)return alert('Não foi possível verificar seu expediente: '+stError.message);
     if(!st||!st.turno_ativo)return alert('Você precisa iniciar seu expediente para assumir uma nova ordem.');
-    const {data:osEmAtendimento,error:osAtendimentoError}=await _supabase.from('os').select('id').eq('tecnico',t).eq('status','Em Atendimento').limit(1);
     if(osAtendimentoError)return alert('Não foi possível verificar suas O.S. em atendimento: '+osAtendimentoError.message);
     if(osEmAtendimento&&osEmAtendimento.length)return alert('Você já tem uma O.S. em atendimento. Conclua ou pause a ordem atual antes de assumir outra.');
   }
