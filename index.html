@@ -9293,12 +9293,26 @@ async function consultarHistoricosOS(idsOS=[],incluirRecentes=false){
   const resultados=await Promise.all(tabelas.map(async spec=>{
     const inicioConsulta=performance.now(),linhas=[];
     try{
-      for(let inicio=0;inicio<ids.length;inicio+=100){
-        const loteIds=ids.slice(inicio,inicio+100);
+      const lotesIds=[];
+      for(let inicio=0;inicio<ids.length;inicio+=100)lotesIds.push(ids.slice(inicio,inicio+100));
+      const consultarLoteHistorico=async loteIds=>{
         let resposta=await _supabase.from(spec.tabela).select(spec.campos||'*').in('os_id',loteIds).order(spec.ordem,{ascending:false});
         if(resposta.error&&spec.campos)resposta=await _supabase.from(spec.tabela).select('*').in('os_id',loteIds).order(spec.ordem,{ascending:false});
         if(resposta.error)throw resposta.error;
-        linhas.push(...(resposta.data||[]));
+        return resposta.data||[];
+      };
+      // Dois pacotes de 100 O.S. descem juntos em cada historico (antes um
+      // esperava o outro). A montagem segue na ordem dos pacotes e, se um
+      // pacote falhar, ficam so os anteriores, como no caminho antigo.
+      for(let inicioLote=0;inicioLote<lotesIds.length;inicioLote+=2){
+        const resultadosLotes=await Promise.all(lotesIds.slice(inicioLote,inicioLote+2).map(async loteIds=>{
+          try{return {dados:await consultarLoteHistorico(loteIds),erro:null}}
+          catch(erro){return {dados:[],erro}}
+        }));
+        for(const resultadoLote of resultadosLotes){
+          if(resultadoLote.erro)throw resultadoLote.erro;
+          linhas.push(...resultadoLote.dados);
+        }
       }
       if(incluirRecentes){
         let resposta=await _supabase.from(spec.tabela).select(spec.campos||'*').order(spec.ordem,{ascending:false}).limit(30);
