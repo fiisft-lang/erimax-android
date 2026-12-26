@@ -9789,14 +9789,6 @@ function textoSituacaoEquipamentoOS(os){
     return 'Preventiva programada — situação não registrada na geração';
   return 'Situação não registrada nesta O.S.';
 }
-async function abrirAuditoriaOS(id){
-  const os=chamados.find(x=>Number(x.id)===Number(id));
-  if(os){await verHistorico(id);return}
-  const registro=HISTORICO_EDICOES_OS.find(x=>Number(x.os_id)===Number(id));
-  if(!registro)return;
-  const modal=document.getElementById('modalHistoricoOS');
-  alert('Esta O.S. foi excluída do cadastro. O registro de auditoria permanece preservado na lista, com os dados anteriores.');
-}
 function renderPainelMaquinasSupervisor(){
   const box=document.getElementById('painelMaquinasSupervisor');
   if(!box)return;
