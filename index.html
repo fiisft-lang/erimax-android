@@ -13650,7 +13650,7 @@ async function iniciarApp(user){
 }
 
 async function carregarMaquinas(){
-  const {data,error}=await _supabase.from('maquinas').select('*').order('setor').order('nome');
+  const {data,error}=await _supabase.from('maquinas').select('id,setor,nome,prefixo').order('setor').order('nome');
   if(error){console.error('Erro ao carregar máquinas:',error.message);listaMaquinas.innerHTML='<p class="alerta">Erro ao carregar máquinas: '+escaparHtml(error.message)+'</p>';return}
   // setorCadastro guarda o setor exatamente como esta no banco (ex.:
   // 'Corte atadura'); a tela mostra o nome normalizado ('Corte de
