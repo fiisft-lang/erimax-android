@@ -10708,10 +10708,15 @@ async function transferirOS(id){
     p_motivo:motivo.trim()
   });
   if(error)return alert('Não foi possível solicitar a transferência: '+error.message);
+  // Notificacao ao destinatario e recarga da lista sao independentes:
+  // descem juntas (antes a recarga so comecava depois do aviso na tela),
+  // com o mesmo aviso e o mesmo tratamento de erro de antes.
+  const promessaRecarga=Promise.resolve().then(()=>carregarDadosSupabase()).then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
   let pushConfirmado=false;
   try{const {data,error:pushError}=await _supabase.functions.invoke('notificar-transferencia',{body:{os_id:id}});if(pushError||data?.erro)throw new Error(data?.erro||pushError?.message||'Falha no envio');pushConfirmado=Number(data?.enviados||0)>0}catch(e){console.warn('Transferência registrada, mas notificação não confirmada:',e)}
+  const recarga=await promessaRecarga;
   alert('Pedido de transferência enviado para '+novoTec.nome+'. Motivo registrado. A responsabilidade continuará com '+os.tecnico+' até o destinatário aceitar.'+(pushConfirmado?'\n\nNotificação enviada ao celular do destinatário.':'\n\nNão foi possível confirmar a notificação no celular. O pedido continua aguardando aceite no EriMax.'));
-  await carregarDadosSupabase();
+  if(!recarga.ok)throw recarga.erroRecarga;
 }
 async function aceitarTransferenciaOS(id){
   if(!PERFIL||!ehTecnicoAtual())return alert('Somente o técnico destinatário pode aceitar esta transferência.');
