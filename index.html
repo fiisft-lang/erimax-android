@@ -15232,8 +15232,9 @@ async function aprovarSolicitacaoAlmox(id,materialSelecionado){
  try{
   const {error}=await _supabase.rpc('almox_aprovar_solicitacao',{p_solicitacao_id:String(id),p_material_id:material,p_justificativa:null});
   if(error){console.error('Falha ao registrar baixa da peça informada:',error);return alert('Não foi possível aprovar a saída: '+error.message)}
+  const recargaAprovacao=carregarAlmoxarifado();
   alert('Solicitação aprovada. A saída foi registrada no histórico da O.S.');
-  await carregarAlmoxarifado();
+  await recargaAprovacao;
  }catch(error){console.error('Erro inesperado ao registrar baixa:',error);alert('Não foi possível registrar a baixa. '+(error?.message||'Verifique a conexão e tente novamente.'))}
 }
 async function recusarSolicitacaoAlmox(id){if(!gestorAlmox())return alert('Acesso exclusivo do Gestor.');const motivo=await erimaxPrompt('Informe o motivo da recusa:');if(motivo===null)return;if(motivo.trim().length<3)return alert('Informe um motivo com pelo menos 3 caracteres.');const {data,error}=await _supabase.from('almox_solicitacoes').update({status:'recusada',analisado_por:MEU_ID,analisado_em:new Date().toISOString(),justificativa_analise:motivo.trim()}).eq('id',id).in('status',['pendente','estoque_insuficiente','nao_cadastrado']).select('id').maybeSingle();if(error){alert('Não foi possível recusar: '+error.message);return}if(!data)return alert('A recusa não foi confirmada. Atualize o Almoxarifado e tente novamente.');await carregarAlmoxarifado()}
