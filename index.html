@@ -14406,7 +14406,7 @@ async function carregarPreventivas(){
     .select('preventiva_id,status,data_vencimento,prazo_em,os_id')
     .in('status',['atrasada','aberta','aguardando'])
     .then(r=>r,()=>null);
-  const {data,error}=await _supabase.from('preventivas').select('*').order('id');
+  const {data,error}=await _supabase.from('preventivas').select('id,setor,maquina,maquinas,maquinas_ids,descricao,intervalo_dias,data_prevista,ultima,tecnico_responsavel,tecnicos_participantes,horarios_disparo,alarme_ativo').order('id');
   if(error){
     listaPrev.innerHTML='<p class="alerta">Erro ao carregar preventivas: '+escaparHtml(error.message)+'</p>';
     boxPrev.innerHTML='';
