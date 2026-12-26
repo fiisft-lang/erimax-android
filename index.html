@@ -8073,21 +8073,30 @@ function iniciarAtualizacaoAutomaticaStatusTecnicos(){
     try{
       // Status dos tecnicos e O.S. em atendimento sao consultas
       // independentes: descem juntas na conferencia periodica.
-      const [{data:status,error:statusError},{data:ativas,error:ativasError}]=await Promise.all([
+      const [{data:status,error:statusError},{data:resumoAtivas,error:resumoError}]=await Promise.all([
         _supabase.from('status_tecnicos').select('user_id,status,turno_ativo,turno_inicio,turno_fim,os_atual_id,atualizado_em'),
-        _supabase.from('os').select('*').eq('status','Em Atendimento')
+        _supabase.from('os').select('id,status,tecnico').eq('status','Em Atendimento')
       ]);
       if(statusError)throw statusError;
-      if(ativasError)throw ativasError;
-      const ativasPorId=new Map((ativas||[]).map(o=>[Number(o.id),o]));
+      if(resumoError)throw resumoError;
+      const resumoPorId=new Map((resumoAtivas||[]).map(o=>[Number(o.id),o]));
       const idsConhecidos=chamados.filter(o=>o.status==='Em Atendimento').map(o=>Number(o.id)).filter(Number.isFinite);
-      const idsDesatualizados=idsConhecidos.filter(id=>!ativasPorId.has(id));
-      let estadosFechados=[];
-      if(idsDesatualizados.length){
-        const {data,error}=await _supabase.from('os').select('id,status,tecnico').in('id',idsDesatualizados);
-        if(error)throw error;
-        estadosFechados=data||[];
-      }
+      const idsDesatualizados=idsConhecidos.filter(id=>!resumoPorId.has(id));
+      // A linha completa so desce para O.S. nova ou com status/tecnico
+      // alterado; as demais ja estao identicas na memoria. A conferencia
+      // das que sairam de atendimento desce junto.
+      const idsCompletas=(resumoAtivas||[]).filter(os=>{
+        const local=chamados.find(c=>Number(c.id)===Number(os.id));
+        return !local||local.status!==os.status||local.tecnico!==os.tecnico;
+      }).map(os=>Number(os.id)).filter(Number.isFinite);
+      const [respostaCompletas,respostaFechados]=await Promise.all([
+        idsCompletas.length?_supabase.from('os').select('*').in('id',idsCompletas):Promise.resolve({data:[],error:null}),
+        idsDesatualizados.length?_supabase.from('os').select('id,status,tecnico').in('id',idsDesatualizados):Promise.resolve({data:[],error:null})
+      ]);
+      if(respostaCompletas.error)throw respostaCompletas.error;
+      if(respostaFechados.error)throw respostaFechados.error;
+      const ativas=respostaCompletas.data||[];
+      const estadosFechados=respostaFechados.data||[];
       let mudou=false;
       (ativas||[]).forEach(os=>{
         const i=chamados.findIndex(c=>Number(c.id)===Number(os.id));
