@@ -34697,8 +34697,10 @@ body.pv-dark #pvErroDescricao{color:#f2a49c}
       if(tecnico&&typeof recalcularStatusTecnico==='function')await recalcularStatusTecnico(tecnico.id);
     }
     seguro(function(){chamados=(chamados||[]).filter(function(os){return Number(os.id)!==Number(id)})});
-    if(typeof carregarDadosSupabase==='function')await carregarDadosSupabase();
-    await recarregarHistoricoAtual();
+    await Promise.all([
+      typeof carregarDadosSupabase==='function'?carregarDadosSupabase():Promise.resolve(),
+      recarregarHistoricoAtual()
+    ]);
     if(typeof mostrarToastOS==='function')mostrarToastOS('O.S. excluída.');
   };
 
