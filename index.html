@@ -14349,8 +14349,8 @@ async function addPrev(){
   document.getElementById('pvHorarios').value='08:00,12:00,16:00';
   document.getElementById('pvTodasMaquinas').checked=false;
   pvMaquinas();
-  await carregarPreventivas();
-  alert('Preventiva cadastrada com sucesso para '+idsUnicos.length+' máquina(s).');
+  const promessaRecargaPrevNova=carregarPreventivas().then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
+  alert('Preventiva cadastrada com sucesso para '+idsUnicos.length+' máquina(s).');const recargaPrevNova=await promessaRecargaPrevNova;if(!recargaPrevNova.ok)throw recargaPrevNova.erroRecarga;
 }
 async function delPrev(id){
   if(!erimaxExigirGestorCadastro())return;
