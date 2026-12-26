@@ -14031,8 +14031,10 @@ async function criarUsuario(){
   let msg=data&&data.erro;
   if(error&&!msg){try{msg=(await error.context.json()).erro}catch(e){msg=error.message}}
   if(msg)return alert('Erro: '+msg);
+  nuEmail.value=nuNome.value=nuSenha.value='';
+  const promessaRecargaUsuarioNovo=carregarUsuarios().then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
   alert('Usuário criado! Passe o e-mail e a senha para a pessoa.');
-  nuEmail.value=nuNome.value=nuSenha.value='';carregarUsuarios();
+  const recargaUsuarioNovo=await promessaRecargaUsuarioNovo;if(!recargaUsuarioNovo.ok)throw recargaUsuarioNovo.erroRecarga;
 }
 async function redefinirSenha(id){
   if(!erimaxExigirGestorCadastro())return;
