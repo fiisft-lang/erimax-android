@@ -10649,7 +10649,14 @@ async function pausarOS(id){
   const pausadaEm=new Date().toISOString();
   const {data:atualizada,error}=await _supabase.from('os').update({status:'Pausada',motivo_pausa:motivo,pausada_em:pausadaEm}).eq('id',id).eq('status','Em Atendimento').select('id').maybeSingle();
   if(error)return alert('Não foi possível pausar a O.S.: '+error.message);
-  if(!atualizada)return alert('Esta O.S. já foi alterada. Atualize a lista e tente novamente.');
+  if(!atualizada){
+    // Recarga comeca antes do aviso: ao fechar, a lista ja esta atualizada.
+    const promessaRecargaPausarConflito=carregarDadosSupabase().then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
+    alert('Esta O.S. já foi alterada. A lista foi atualizada.');
+    const recargaPausarConflito=await promessaRecargaPausarConflito;
+    if(!recargaPausarConflito.ok)throw recargaPausarConflito.erroRecarga;
+    return;
+  }
   const {error:histError}=await _supabase.from('historico_pausas_os').insert([{os_id:id,tecnico:PERFIL?.nome||os.tecnico,motivo,pausada_em:pausadaEm}]);
   if(histError){
     const {error:reversaoError}=await _supabase.from('os').update({status:'Em Atendimento',motivo_pausa:null,pausada_em:null}).eq('id',id).eq('status','Pausada');
