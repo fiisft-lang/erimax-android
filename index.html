@@ -10658,8 +10658,10 @@ async function pausarOS(id){
     return alert('Não foi possível registrar o histórico da pausa: '+histError.message);
   }
   if(os.tecnico){const tecnico=TECNICOS.find(t=>t.nome===os.tecnico);if(tecnico)await recalcularStatusTecnico(tecnico.id)}
-  await carregarDadosSupabase();
+  const promessaRecargaPausa=carregarDadosSupabase().then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
   alert(nOS(os)+' pausada. Agora você pode assumir outra O.S.');
+  const recargaPausa=await promessaRecargaPausa;
+  if(!recargaPausa.ok)throw recargaPausa.erroRecarga;
 }
 
 async function retomarOS(id,evt){
