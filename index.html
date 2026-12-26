@@ -11131,7 +11131,14 @@ async function cancelarOS(id){
   if(!await erimaxConfirm('Cancelar a O.S. #'+String(id).padStart(4,'0')+'? Ela continuará no histórico e não será apagada do banco de dados.'))return;
   const {data:cancelada,error}=await _supabase.from('os').update({status:'Cancelada'}).eq('id',id).in('status',['Aberta','Em Atendimento','Pausada']).select('id').maybeSingle();
   if(error)return alert('Erro ao cancelar O.S.: '+error.message);
-  if(!cancelada){await carregarDadosSupabase();return alert('Esta O.S. já foi alterada e não pode mais ser cancelada neste estado. A lista foi atualizada.');}
+  if(!cancelada){
+    // Recarga comeca antes do aviso: ao fechar, a lista ja esta atualizada.
+    const promessaRecargaCancelar=carregarDadosSupabase().then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
+    alert('Esta O.S. já foi alterada e não pode mais ser cancelada neste estado. A lista foi atualizada.');
+    const recargaCancelar=await promessaRecargaCancelar;
+    if(!recargaCancelar.ok)throw recargaCancelar.erroRecarga;
+    return;
+  }
   await carregarDadosSupabase();
 }
 
