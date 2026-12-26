@@ -10666,13 +10666,15 @@ async function retomarOS(id,evt){
   if(evt){evt.preventDefault();evt.stopPropagation()}
   const os=chamados.find(c=>Number(c.id)===Number(id));if(!os||os.status!=='Pausada')return;
   const gestor=PERFIL&&PERFIL.perfil==='gestor';
-  const {data:registroAtivo,error:registroError}=await _supabase.from('historico_pausas_os').select('id,tecnico').eq('os_id',id).is('retomada_em',null).order('id',{ascending:false}).limit(1).maybeSingle();
+  const [{data:registroAtivo,error:registroError},{data:st,error:stError}]=await Promise.all([
+    _supabase.from('historico_pausas_os').select('id,tecnico').eq('os_id',id).is('retomada_em',null).order('id',{ascending:false}).limit(1).maybeSingle(),
+    gestor?Promise.resolve({data:null,error:null}):_supabase.from('status_tecnicos').select('status,turno_ativo').eq('user_id',MEU_ID).maybeSingle()
+  ]);
   if(registroError)return alert('Não foi possível verificar quem pausou esta O.S.: '+registroError.message);
   const tecnicoAtual=PERFIL&&ehTecnicoAtual()&&os.tecnico===PERFIL.nome;
   const tecnicoQuePausou=PERFIL&&ehTecnicoAtual()&&registroAtivo?.tecnico===PERFIL.nome;
   if(!gestor&&!tecnicoAtual&&!tecnicoQuePausou)return alert('Somente o técnico responsável, quem pausou a O.S. ou o gestor pode retomar.');
   if(!gestor){
-    const {data:st,error:stError}=await _supabase.from('status_tecnicos').select('status,turno_ativo').eq('user_id',MEU_ID).maybeSingle();
     if(stError)return alert('Não foi possível verificar seu expediente: '+stError.message);
     if(!st||!st.turno_ativo||st.status!=='ONLINE')return alert('Para retomar, você precisa estar ONLINE e sem outra O.S. em atendimento.');
   }
