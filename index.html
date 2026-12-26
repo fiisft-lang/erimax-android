@@ -4035,15 +4035,9 @@ border-radius:10px;
 transition:background .16s ease,color .16s ease,box-shadow .16s ease;
 }
 .nav-tabs .tab-btn.active{box-shadow: none}
-.tab-content.active :is(.tbl-wrap,.table-responsive,.table-wrapper) thead th{
-background:#f4f7f9;
-color:#536b7c;
-font-size:.68rem;
-font-weight:820;
-letter-spacing:.035em;
-}
-.tab-content.active :is(.tbl-wrap,.table-responsive,.table-wrapper) tbody td{color:#40596b}
-.tab-content.active :is(.tbl-wrap,.table-responsive,.table-wrapper) tbody tr:last-child td{border-bottom:0}
+
+
+
 .tab-content.active details>summary{cursor:pointer}
 .tab-content.active details>summary:focus-visible{outline-offset:3px;border-radius:8px}
 :is(#modal,#modalHor,#modalReabrirOS,#modalEfOS,#modalDetalheMetrica,#modalEditarEquipamentoOS,#modalEditarOSCompleta) .box{
@@ -4122,14 +4116,14 @@ border-color:#5d91b2;box-shadow:0 0 0 3px rgba(50,116,158,.12);outline:0;
 #tab-presenca #listaPresenca>*{border:1px solid var(--ex-line);background:#fff;box-shadow:var(--ex-shadow);padding:16px}
 #tab-ia .card{max-width:1040px;margin-inline:auto}
 #tab-ia #resultadoConsulta{overflow-wrap:anywhere}
-#tab-metricas :is(.chart-container,.grafico-container,.metric-chart,.metrics-chart){min-width:0;max-width:100%;overflow:hidden}
+
 #tab-metricas canvas{max-width:100%}
 #tab-ranking-os #rankingDataContent{margin-top:16px}
 #tab-ordens-abertas .oa-list>*{border-radius:13px}
 #tab-abrir #formOS .form-group{min-width:0}
 #tab-abrir #formOS button[type=submit],#tab-abrir #formOS .btn-submit{grid-column:1/-1}
 .tab-content.active :is(table,.table){border-collapse:separate;border-spacing:0;max-width:100%}
-.tab-content.active :is(.table-responsive,.table-wrap,.table-container){max-width:100%;overflow-x:auto;border-radius:12px}
+
 @media(hover:hover) and (pointer:fine){
 .tab-content.active :is(.card,.metrics-filter-card,.ranking-os-card,.cadastro-area-panel,.cadastro-setores-shell,.oa-list-panel,.os-modern-controls):hover{box-shadow:var(--ex-shadow-raised);border-color:#d2dfe8}
 .tab-content.active :is(button,.btn-submit,.btn-action):hover{transform:translateY(-1px)}
@@ -4213,8 +4207,8 @@ border-color:#5d91b2;box-shadow:0 0 0 3px rgba(50,116,158,.12);outline:0;
 #tab-almoxarifado :is(input,select,textarea){max-width:100%}
 #tab-cadastro :is(input,select,textarea){max-width:100%}
 #tab-metricas :is(canvas,svg){max-width:100%}
-#tab-metricas :is(.chart-container,.grafico-container){min-width:0;max-width:100%;overflow:hidden}
-#tab-ranking-os :is(.ranking-os-row){display:flex;align-items:center;gap:12px}
+
+
 #tab-ia :is(pre,code,.ia-response,.ia-result){overflow-wrap:anywhere;word-break:break-word}
 @media(hover:hover) and (pointer:fine){
 .tab-content.active button:not(:disabled):not(.btn-action):not(.tab-btn):hover{filter:brightness(.985)}
@@ -4224,7 +4218,7 @@ border-color:#5d91b2;box-shadow:0 0 0 3px rgba(50,116,158,.12);outline:0;
 .tab-content.active :is(table){display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .tab-content.active :is(td,th){padding:9px 10px!important}
 .tab-content.active :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea){font-size:16px!important}
-#tab-ranking-os :is(.ranking-os-row){gap:8px;flex-wrap:wrap}
+
 }
 @media(prefers-reduced-motion:reduce){.tab-content.active *{scroll-behavior:auto!important;transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 @media(max-width:767px){
@@ -4278,16 +4272,8 @@ border-radius:13px!important;
 font-weight:750;
 touch-action:manipulation;
 }
-html.erimax-app-android .tab-content.active :where(.table-responsive,.table-wrapper,.table-wrap,.table-container){
-max-width:100%;
-overflow-x:auto;
-overscroll-behavior-x:contain;
--webkit-overflow-scrolling:touch;
-}
-html.erimax-app-android .tab-content.active :where(.empty-state){
-border-radius:15px;
-line-height:1.5;
-}
+
+
 html.erimax-app-android :where(button,a,input,select,textarea,[role=button]):focus-visible{
 outline:3px solid color-mix(in srgb,var(--primary) 34%,transparent);
 outline-offset:2px;
@@ -14634,8 +14620,8 @@ function alternarPainelComparacaoMaquinas(){
 #tab-metricas .metric-card{border:1px solid #e0e8ee;border-radius:14px;background:linear-gradient(155deg,#fff 0%,#f7fafc 100%);box-shadow:0 4px 14px rgba(21,52,73,.05)}
 #tab-metricas .metric-card .title{color:#718696}
 #tab-metricas .metric-card .value{font-variant-numeric:tabular-nums;letter-spacing:-.035em}
-.tab-content :is(.tbl-wrap,.table-responsive) table tbody tr:nth-child(even){background:#f8fafc}
-.tab-content :is(.tbl-wrap,.table-responsive) table tbody tr:hover{background:#eef5f8}
+
+
 .erimax-os-timeline{padding-top:5px}
 @media(min-width:768px){.tab-content .card, .tab-content .os-card, .tab-content .ranking-os-card, .tab-content .metrics-ranking-card, .tab-content .cadastro-area-card, .tab-content .cadastro-area-panel, .tab-content .cadastro-setores-shell, .tab-content .metrics-filter-card, .tab-content .metrics-compare-panel, .tab-content .metrics-compare-machine{border-radius:17px}}
 @media(hover:hover) and (pointer:fine){.tab-content .card, .tab-content .os-card, .tab-content .ranking-os-card, .tab-content .metrics-compare-machine, #painelMaquinasSupervisor :is(.sv-metric,.sv-attention-item,.sv-os-card,.sv-history-item,.sv-sector,.sv-machine){transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}.tab-content .card:hover, .tab-content .os-card:hover, .tab-content .ranking-os-card:hover, .tab-content .metrics-compare-machine:hover, #painelMaquinasSupervisor :is(.sv-metric,.sv-attention-item,.sv-os-card,.sv-history-item,.sv-sector,.sv-machine):hover{border-color:#c6d7e1;box-shadow:var(--erimax-card-shadow-hover)}}
@@ -14842,25 +14828,10 @@ outline-offset:2px;
 @media(hover:hover) and (pointer:fine){
 .tab-content.active :is(.btn,.btn-action,.btn-submit):hover{filter:brightness(1.035)}
 }
-.tab-content.active :is(.tbl-wrap,.table-responsive,.table-wrapper){
-border:1px solid var(--erimax-ui-border);
-border-radius:14px;
-background:#fff;
-}
-.tab-content.active :is(.tbl-wrap,.table-responsive,.table-wrapper) table{
-border-collapse:separate;border-spacing:0;
-font-variant-numeric:tabular-nums;
-}
-.tab-content.active :is(.tbl-wrap,.table-responsive,.table-wrapper) th{
-color:#3d596b;
-font-size:.72rem;
-font-weight:780;
-letter-spacing:.025em;
-}
-.tab-content.active :is(.tbl-wrap,.table-responsive,.table-wrapper) td{
-color:#304858;
-line-height:1.45;
-}
+
+
+
+
 @media(prefers-reduced-motion:reduce){
 .tab-content.active :is(input,select,textarea,.btn,.btn-action,.btn-submit){transition:none!important}
 }
@@ -15888,12 +15859,7 @@ gap:14px;
 min-width:0;
 overflow-wrap:anywhere;
 }
-.tab-content.active :where(.tbl-wrap,.table-responsive,.table-wrapper){
-max-width:100%;
-overflow-x:auto;
--webkit-overflow-scrolling:touch;
-border:1px solid var(--erimax-page-border);
-}
+
 .tab-content.active table{max-width:100%}
 .tab-content.active :where(th,td){vertical-align:middle}
 .tab-content.active :where(.empty,.almox-empty){
@@ -15987,14 +15953,14 @@ box-shadow:var(--erimax-page-shadow,0 6px 20px rgba(19,49,66,.055))!important;
 .erimax-os-timeline:before{left:5px!important;background:linear-gradient(#8eb3c0,#e2ebef)!important}
 .erimax-os-event{gap:10px!important}
 .erimax-os-event>div:last-child{min-width:0;padding:10px 12px;border:1px solid #e7edf1;border-radius:11px;background:#fff}
-.tab-content.active :where(.tbl-wrap,.table-responsive,.table-wrapper){border-color:#e0e9ee!important;border-radius:13px!important;box-shadow:0 2px 9px rgba(22,49,66,.025)}
-.tab-content.active :where(.tbl-wrap,.table-responsive,.table-wrapper) table{width:100%;border-collapse:separate!important;border-spacing:0!important;font-variant-numeric:tabular-nums}
-.tab-content.active :where(.tbl-wrap,.table-responsive,.table-wrapper) thead th{position:sticky;top:0;z-index:1;padding:12px 13px!important;background:#f3f7f9!important;color:#4e6878!important;border-bottom:1px solid #dfe8ed!important;font-size:.68rem!important;font-weight:850!important;letter-spacing:.035em}
-.tab-content.active :where(.tbl-wrap,.table-responsive,.table-wrapper) tbody td{padding:11px 13px!important;border-bottom:1px solid #edf1f4!important;color:#40596a;font-size:.73rem!important;line-height:1.45}
-.tab-content.active :where(.tbl-wrap,.table-responsive,.table-wrapper) tbody tr:last-child td{border-bottom:0!important}
-.tab-content.active :where(.tbl-wrap,.table-responsive,.table-wrapper) tbody tr:nth-child(even){background:#fafcfd}
-.tab-content.active :where(.tbl-wrap,.table-responsive,.table-wrapper) tbody tr:hover{background:#f2f8fa}
-.tab-content.active :where(.tbl-wrap,.table-responsive,.table-wrapper) tbody td :where(b,strong){color:#294c62}
+
+
+
+
+
+
+
+
 #tab-metricas .downtime-ranking-list{gap:8px!important}
 #tab-metricas .downtime-ranking-list>*{min-width:0;padding:12px 14px!important;border:1px solid #e4ebef!important;border-radius:11px!important;background:#fff!important}
 #tab-almoxarifado .almox-history-row{grid-template-columns:minmax(118px,145px) minmax(0,1fr) auto!important;gap:12px!important;}
@@ -32290,10 +32256,7 @@ html body.pv-logado.pv-logado.pv-logado.pv-logado :is(
 background-color:var(--pv-cartao)!important;
 background-image:none!important;border-color:transparent!important;
 box-shadow:var(--pv-flutua)!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado :is(
-.tbl-wrap,.table-responsive,.table-wrapper) table{
-background-color:var(--pv-cartao)!important;
-box-shadow:var(--pv-flutua)!important;border-radius:14px!important}
+
 html body.pv-logado.pv-logado.pv-logado.pv-logado :is(.erimax-tec-atividade,.os-info-painel,.os-problema,.os-stat,.sv-sector,.sv-machine,.almox-kpi-detail,.almox-trace-section,.prev-compacta-detalhe,.erimax-os-detail-grid,.os-resumo-info,.os-resumo-info>span,.metrics-hero-side,.oa-card-facts,.oa-card-problem,.erimax-tec-section-label,.cfg-semana>div>div,.metrics-custom-period,.erimax-tec-kpis){
 background:transparent!important;background-image:none!important;
 border-color:transparent!important;box-shadow:none!important;
@@ -33297,11 +33260,7 @@ html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado :is(.rk-list .rk-row
 background-color:var(--pv-balao)!important;
 background-image:none!important;border-color:transparent!important;
 border-radius:14px!important;box-shadow:var(--pv-flutua)!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado :is(
-.tbl-wrap,.table-responsive,.table-wrapper) table{
-background-color:var(--pv-balao)!important;
-background-image:none!important;
-box-shadow:var(--pv-flutua)!important;border-radius:14px!important}
+
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado :is(
 .modal .box,.pv-modal-box){
 background-color:var(--pv-balao)!important;
@@ -33878,11 +33837,7 @@ html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark.pv-dark.pv-d
 background-color:var(--pv-balao)!important;
 background-image:none!important;color:#eaf6fa!important;
 -webkit-text-fill-color:#eaf6fa!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark.pv-dark.pv-dark :is(
-.os-maquina-rodando,.os-rodando-status){
-background-color:rgba(52,211,153,.18)!important;
-background-image:none!important;color:#a7f3d0!important;
--webkit-text-fill-color:#a7f3d0!important}
+
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark.pv-dark.pv-dark :is(.sv-sector,.sv-machine,.sv-attention-item,.sv-os-card,.maq-row,.prev-compacta-item,.prev-compacta-detalhe,.ranking-os-card,.rk-row,.rk-podium-card,.metric-card,.chart-wrapper,.os-card,.erimax-tec-card,.card,.box,.almox-material,.almox-request,.almox-stats article,.cadastro-area-card,.cadastro-maquinas-card,.cadastro-hub-tile,.cadastro-record-item,.report-item,.audit-ordens-row,.downtime-machine-card,.metrics-compare-machine,.metrics-recurrence-machine,.metrics-recurrence-problem,.excecao-data-card,.r7-presenca-resumo,.pv-carousel-card,.modal .box,.pv-modal-box,#pvDrawer,.pv-bar,.user-bar){
 background-color:var(--pv-balao)!important;
 background-image:none!important}
@@ -35590,9 +35545,7 @@ background-image:none!important;
 color:#102c3a!important;-webkit-text-fill-color:#102c3a!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark)
 ::placeholder{color:#47657a!important;opacity:1!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark)
-:is(.tbl-wrap,.table-responsive,.table-wrapper) table{
-background-color:rgba(222,233,240,.90)!important;background-image:none!important}
+
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) th{
 background-color:rgba(203,220,229,.93)!important;background-image:none!important;
 color:#2c4c5f!important}
@@ -35758,9 +35711,7 @@ html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.
 #tab-ranking-os#tab-ranking-os :is(input,select){
 background-color:rgba(222,233,240,.85)!important;background-image:none!important;
 color:#0d2836!important;-webkit-text-fill-color:#0d2836!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark)
-:is(.tbl-wrap,.table-responsive,.table-wrapper) table{
-background-color:rgba(222,233,240,.82)!important;background-image:none!important}
+
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) th{
 background-color:rgba(203,220,229,.86)!important;background-image:none!important;
 color:#24455a!important}
@@ -35901,9 +35852,7 @@ html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.
 #tab-ranking-os#tab-ranking-os :is(input,select){
 background-color:rgba(233,241,246,.78)!important;background-image:none!important;
 color:#0d2836!important;-webkit-text-fill-color:#0d2836!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark)
-:is(.tbl-wrap,.table-responsive,.table-wrapper) table{
-background-color:rgba(233,241,246,.74)!important;background-image:none!important}
+
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) th{
 background-color:rgba(220,232,240,.80)!important;background-image:none!important;
 color:#24455a!important}
