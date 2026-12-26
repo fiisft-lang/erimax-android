@@ -10720,8 +10720,14 @@ async function aceitarTransferenciaOS(id){
   const {error}=await _supabase.rpc('erimax_aceitar_transferencia_os',{p_os_id:id});
   if(error)return alert('Não foi possível aceitar a responsabilidade: '+error.message);
   const tecnicoAnterior=TECNICOS.find(t=>t.nome===os.tecnico);
-  if(tecnicoAnterior)await recalcularStatusTecnico(tecnicoAnterior.id);
-  await recalcularStatusTecnico(MEU_ID);
+  // Status do tecnico anterior e do destinatario sao independentes:
+  // recalculam juntos (antes um esperava o outro), com o mesmo resultado.
+  if(tecnicoAnterior&&String(tecnicoAnterior.id)!==String(MEU_ID)){
+    await Promise.all([recalcularStatusTecnico(tecnicoAnterior.id),recalcularStatusTecnico(MEU_ID)]);
+  }else{
+    if(tecnicoAnterior)await recalcularStatusTecnico(tecnicoAnterior.id);
+    await recalcularStatusTecnico(MEU_ID);
+  }
   alert('Transferência aceita. A O.S. agora está sob sua responsabilidade.');
   await carregarDadosSupabase();
 }
