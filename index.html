@@ -13992,8 +13992,8 @@ async function adicionarSetor(){
   if(SETORES.some(x=>x.toLowerCase()===nome.toLowerCase()))return alert('Esse setor já existe.');
   const {error}=await _supabase.from('setores_config').insert([{setor:nome}]);
   if(error)return alert(error.code==='23505'?'Esse setor já existe.':'Erro ao adicionar setor: '+error.message);
-  novoSetor.value='';SETOR_EM_EDICAO=null;await carregarCfg();
-  alert('Setor "'+nome+'" adicionado com sucesso.');
+  novoSetor.value='';SETOR_EM_EDICAO=null;const promessaRecargaSetor=carregarCfg().then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
+  alert('Setor "'+nome+'" adicionado com sucesso.');const recargaSetor=await promessaRecargaSetor;if(!recargaSetor.ok)throw recargaSetor.erroRecarga;
 }
 async function apagarSetor(i){
   if(!erimaxExigirGestorCadastro())return;
