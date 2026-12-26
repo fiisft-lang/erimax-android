@@ -10930,7 +10930,7 @@ async function salvarEdicaoCompletaOS(){
  const dados={maquina:maquinaSelecionada.nome,maquina_id:Number(maquinaSelecionada.id),setor:maquinaSelecionada.setorCadastro||maquinaSelecionada.setor,turno:val('ecTurno'),tecnico:val('ecTecnico')||null,tipo:val('ecTipo'),prioridade:val('ecPrioridade'),situacao_equipamento:val('ecSituacao')||null,created_at:abertura.toISOString(),data_atendimento:inicio?inicio.toISOString():null,data_conclusao:fim?fim.toISOString():null,descricao:val('ecDescricao'),causa:val('ecCausa')||null,servico_executado:val('ecServico')||null,peca:val('ecPeca')||null,rodando_em:o.rodando_em||null,observacao_rodando:val('ecObsRodando')||null};
  const {error}=await _supabase.rpc('erimax_editar_os_completa',{p_os_id:o.id,p_dados:dados,p_motivo:val('ecMotivo')});
  if(error)return alert('Não foi possível salvar a O.S.: '+error.message);
- fecharEdicaoCompletaOS();await carregarDadosSupabase();alert('O.S. atualizada. A auditoria guardou os dados anteriores, os novos e a justificativa.');
+ fecharEdicaoCompletaOS();const promessaRecargaEdicaoOS=carregarDadosSupabase().then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));alert('O.S. atualizada. A auditoria guardou os dados anteriores, os novos e a justificativa.');const recargaEdicaoOS=await promessaRecargaEdicaoOS;if(!recargaEdicaoOS.ok)throw recargaEdicaoOS.erroRecarga;
 }
 function editarHorarios(id){
   if(!PERFIL||PERFIL.perfil!=='gestor')return alert('Somente o gestor pode corrigir os horários.');
