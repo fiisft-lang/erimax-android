@@ -14709,7 +14709,7 @@ async function solicitarRetiradaAvulsaAlmox(e){
  if(error)throw error;document.getElementById("almoxFormRetiradaAvulsa").reset();ALMOX_AVULSA_ITENS=[];renderItensRetiradaAvulsa();const recargaRetirada=carregarAlmoxarifado();alert("Retirada registrada e estoque baixado com sucesso.");await recargaRetirada;
  }catch(err){console.error("Erro ao registrar retirada avulsa:",err);alert("Não foi possível registrar a retirada: "+(err?.message||"verifique a conexão."))}finally{if(btn){btn.disabled=false;btn.textContent="Confirmar retirada e dar baixa"}}
 }
-function consultarRetiradasAvulsasAlmox(){return _supabase.from("almox_retiradas_avulsas").select("*").order("criado_em",{ascending:false}).limit(100)}
+function consultarRetiradasAvulsasAlmox(){return _supabase.from("almox_retiradas_avulsas").select("destino,itens,motivo,criado_em").order("criado_em",{ascending:false}).limit(100)}
 async function carregarRetiradasAvulsasAlmox(consultaIniciada=null){
  const box=document.getElementById("almoxListaRetiradasAvulsas");if(!box||!MEU_ID)return;
  const {data,error}=await (consultaIniciada||consultarRetiradasAvulsasAlmox());
