@@ -13858,7 +13858,7 @@ async function exportarExcel(){
 async function carregarCfg(){
   const [a,b,c,d]=await Promise.all([
     _supabase.from('setores_config').select('setor,horas,turnos,dias,inicio'),
-    _supabase.from('setores_turnos').select('*').order('setor').order('numero_turno'),
+    _supabase.from('setores_turnos').select('setor,numero_turno,dias,hora_inicio,hora_fim,ativo,intervalo_ativo,intervalo_inicio,intervalo_fim').order('setor').order('numero_turno'),
     _supabase.from('setores_horarios_semanais').select('setor,numero_turno,dia_semana,hora_inicio,hora_fim,ativo,intervalo_ativo,intervalo_inicio,intervalo_fim').order('setor').order('dia_semana').order('numero_turno'),
     _supabase.from('setores_horarios_excecoes').select('setor,data_excecao,observacao,horarios').order('data_excecao')
   ]);
