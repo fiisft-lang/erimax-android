@@ -11057,6 +11057,11 @@ async function confirmarConclusao(){
   const {data:concluida,error}=await _supabase.from('os').update(atualizacao).eq('id',osConcluir).eq('status','Em Atendimento').select('id').maybeSingle();
   if(error)return alert('Erro ao concluir OS: '+error.message);
   if(!concluida){await carregarDadosSupabase();return alert('Esta O.S. já foi alterada por outra pessoa. A lista foi atualizada e a conclusão não foi repetida.');}
+  // Status do tecnico e proxima data da preventiva sao independentes:
+  // recalculam juntos (antes um esperava o outro), mesmo resultado.
+  const promessaStatusConclusao=(async()=>{
+    if(os0.tecnico){const tecnico=TECNICOS.find(t=>t.nome===os0.tecnico);if(tecnico)await recalcularStatusTecnico(tecnico.id)}
+  })().then(()=>({ok:true}),erroStatus=>({ok:false,erroStatus}));
   let erroAtualizacaoPreventiva=null;
   if(os0.preventiva_id){
     const {data:prevCfg,error:prevCfgError}=await _supabase.from('preventivas').select('intervalo_dias,data_prevista').eq('id',os0.preventiva_id).single();
@@ -11080,7 +11085,8 @@ async function confirmarConclusao(){
       erroAtualizacaoPreventiva=prevError;
     }
   }
-  if(os0.tecnico){const tecnico=TECNICOS.find(t=>t.nome===os0.tecnico);if(tecnico)await recalcularStatusTecnico(tecnico.id)}
+  const resultadoStatusConclusao=await promessaStatusConclusao;
+  if(!resultadoStatusConclusao.ok)throw resultadoStatusConclusao.erroStatus;
   fecharModal();await Promise.all([carregarPreventivas(),carregarDadosSupabase()]);
   if(erroAtualizacaoPreventiva)alert('A O.S. foi concluída, mas não foi possível atualizar a próxima data da preventiva: '+erroAtualizacaoPreventiva.message+'. Atualize o cadastro da preventiva.');
 }
