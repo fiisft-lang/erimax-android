@@ -14634,7 +14634,7 @@ async function solicitarRetiradaAvulsaAlmox(e){
  if(!await erimaxConfirm("Confirmar a retirada de "+ALMOX_AVULSA_ITENS.length+" material(is)? O estoque será baixado imediatamente."))return;
  const btn=e.submitter;if(btn){btn.disabled=true;btn.textContent="Registrando baixa..."}
  try{const {data,error}=await _supabase.rpc("almox_registrar_retirada_avulsa",{p_itens:ALMOX_AVULSA_ITENS.map(x=>({material_id:x.material_id,quantidade:x.quantidade})),p_destino:destino,p_motivo:motivo});
- if(error)throw error;document.getElementById("almoxFormRetiradaAvulsa").reset();ALMOX_AVULSA_ITENS=[];renderItensRetiradaAvulsa();alert("Retirada registrada e estoque baixado com sucesso.");await carregarAlmoxarifado();await carregarRetiradasAvulsasAlmox();
+ if(error)throw error;document.getElementById("almoxFormRetiradaAvulsa").reset();ALMOX_AVULSA_ITENS=[];renderItensRetiradaAvulsa();alert("Retirada registrada e estoque baixado com sucesso.");await carregarAlmoxarifado();
  }catch(err){console.error("Erro ao registrar retirada avulsa:",err);alert("Não foi possível registrar a retirada: "+(err?.message||"verifique a conexão."))}finally{if(btn){btn.disabled=false;btn.textContent="Confirmar retirada e dar baixa"}}
 }
 function consultarRetiradasAvulsasAlmox(){return _supabase.from("almox_retiradas_avulsas").select("*").order("criado_em",{ascending:false}).limit(100)}
@@ -14702,7 +14702,7 @@ async function carregarAlmoxarifado(){
   consultaMov,
   _supabase.from('almox_solicitacoes').select('*').in('status',['pendente','estoque_insuficiente','nao_cadastrado']).order('criado_em',{ascending:false}).limit(100)
  ]);
- if(m.error){console.error('Erro ao carregar materiais do Almoxarifado:',m.error);if(box)box.innerHTML='<p class="almox-empty">Não foi possível carregar as peças cadastradas. Verifique as permissões de leitura do estoque.</p>';return}
+ if(m.error){console.error('Erro ao carregar materiais do Almoxarifado:',m.error);if(box)box.innerHTML='<p class="almox-empty">Não foi possível carregar as peças cadastradas. Verifique as permissões de leitura do estoque.</p>';carregarRetiradasAvulsasAlmox(consultaRetiradas);return}
  if(mv.error)console.warn('Não foi possível carregar o histórico de movimentações:',mv.error);
  if(s.error)console.warn('Não foi possível carregar as solicitações de materiais:',s.error);
  ALMOX_MATERIAIS=m.data||[];ALMOX_MOVIMENTOS=mv.error?[]:(mv.data||[]);ALMOX_SOLICITACOES=s.error?[]:(s.data||[]);
