@@ -14406,8 +14406,9 @@ async function gerarOSPrev(id){
     const equipeOS=[...new Set((Array.isArray(p.tecnicos_participantes)?p.tecnicos_participantes:[]).filter(x=>typeof x==='string'&&x.trim()).concat(p.tecnico_responsavel||[]))];
     const {error}=await _supabase.from('os').insert([{preventiva_id:p.id,maquina_id:registros.length===1?Number(registros[0].id):null,turno:h<14?'Turno 1':h<22?'Turno 2':'Turno 3',setor:registros.length===1?(registros[0].setorCadastro||registros[0].setor||p.setor):p.setor,maquina:maquinaLabel,maquinas_execucao:maquinasExecucao,tecnicos_participantes:equipeOS,aberto_por:(typeof PERFIL!=='undefined'&&PERFIL&&PERFIL.nome)?PERFIL.nome:'Automação de preventivas',tipo:'Preventiva',prioridade:'Média',descricao:descricaoOS,status:'Aberta',tecnico:p.tecnico_responsavel||null}]);
     if(error){alert('Não foi possível gerar a O.S.: '+error.message);return}
-    await Promise.all([carregarPreventivas(),carregarDadosSupabase()]);
+    const promessaRecargaGerarPrev=Promise.all([carregarPreventivas(),carregarDadosSupabase()]).then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
     alert('O.S. preventiva criada para '+maquinas.length+' máquina(s) em uma única ordem e atribuída a '+(p.tecnico_responsavel||'nenhum técnico')+'. A próxima data será atualizada somente quando a O.S. for concluída.');
+    const recargaGerarPrev=await promessaRecargaGerarPrev;if(!recargaGerarPrev.ok)throw recargaGerarPrev.erroRecarga;
   }finally{
     window.__erimaxPrevGerando.delete(String(id));
   }
