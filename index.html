@@ -15193,12 +15193,14 @@ async function salvarMaterialAlmox(e){
  if(!p.unidade)return alert('Selecione a unidade do material.');
  if(btn){btn.disabled=true;btn.textContent='Salvando...'}
  try{
+  let recargaSalvarMaterial=null;
   if(MATERIAL_ALMOX_EM_EDICAO){
    const id=MATERIAL_ALMOX_EM_EDICAO;
    const {data,error}=await _supabase.from('almox_materiais').update(p).eq('id',id).select('id').maybeSingle();
    if(error)throw error;
    if(!data){alert('O banco não confirmou a atualização. Confira sua sessão de Gestor e tente novamente.');return}
    cancelarEdicaoMaterialAlmox();
+   recargaSalvarMaterial=carregarAlmoxarifado();
    alert('Cadastro atualizado. O saldo e o histórico de movimentações foram preservados.');
   }else{
    const quantidadeInicial=Number(document.getElementById('almoxQuantidadeInicial').value);
@@ -15211,9 +15213,10 @@ async function salvarMaterialAlmox(e){
    if(error)throw error;
    if(!data){alert('O banco não confirmou o cadastro do material.');return}
    document.getElementById('almoxFormMaterial').reset();document.getElementById('almoxMinimo').value='0';document.getElementById('almoxQuantidadeInicial').value='0';
+   recargaSalvarMaterial=carregarAlmoxarifado();
    alert(quantidadeInicial>0?'Material cadastrado e entrada inicial registrada no histórico.':'Material cadastrado com saldo zero.');
   }
-  await carregarAlmoxarifado();
+  await recargaSalvarMaterial;
  }catch(error){
   console.error('Falha ao salvar material do Almoxarifado:',error);
   alert('Não foi possível salvar: '+(error?.message||'erro inesperado. Verifique a conexão e tente novamente.'));
