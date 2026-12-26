@@ -10253,9 +10253,11 @@ async function alternarTurno(){
 async function recalcularStatusTecnico(userId){
   const tecnico=TECNICOS.find(t=>t.id===userId);
   if(!tecnico)return;
-  const {data:atual,error:statusError}=await _supabase.from('status_tecnicos').select('turno_ativo').eq('user_id',userId).maybeSingle();
+  const [{data:atual,error:statusError},{data:ativas,error:osError}]=await Promise.all([
+    _supabase.from('status_tecnicos').select('turno_ativo').eq('user_id',userId).maybeSingle(),
+    _supabase.from('os').select('id').eq('tecnico',tecnico.nome).eq('status','Em Atendimento').order('id',{ascending:false}).limit(1)
+  ]);
   if(statusError||!atual)return;
-  const {data:ativas,error:osError}=await _supabase.from('os').select('id').eq('tecnico',tecnico.nome).eq('status','Em Atendimento').order('id',{ascending:false}).limit(1);
   if(osError)return console.error('Erro ao conferir O.S. do técnico:',osError.message);
   const ocupada=!!(ativas&&ativas.length);
   const status=ocupada?'EM SERVIÇO':atual.turno_ativo?'ONLINE':'OFFLINE';
