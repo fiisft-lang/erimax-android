@@ -15166,15 +15166,16 @@ async function excluirMaterialAlmox(id){
   const temHistorico=consultas.some(x=>Number(x.count)>0);
   if(!temHistorico){
    const {data,error}=await _supabase.from('almox_materiais').delete().eq('id',m.id).select('id').maybeSingle();
-   if(!error&&data){if(MATERIAL_ALMOX_EM_EDICAO===String(m.id))cancelarEdicaoMaterialAlmox();alert('Material excluído definitivamente.');await carregarAlmoxarifado();return}
+   if(!error&&data){if(MATERIAL_ALMOX_EM_EDICAO===String(m.id))cancelarEdicaoMaterialAlmox();const recargaExclusao=carregarAlmoxarifado();alert('Material excluído definitivamente.');await recargaExclusao;return}
    if(error)console.warn('Exclusão definitiva bloqueada; tentando inativar sem apagar histórico:',nomeErro(error));
   }
   const {data,error}=await _supabase.from('almox_materiais').update({ativo:false}).eq('id',m.id).eq('ativo',true).select('id').maybeSingle();
   if(error){console.error('Falha ao inativar material:',error);return alert('Não foi possível excluir nem inativar "'+m.nome+'". Nenhuma alteração foi confirmada. Detalhe técnico: '+nomeErro(error))}
   if(!data)return alert('O banco não confirmou a alteração de "'+m.nome+'". Verifique se o material continua ativo e se seu perfil Gestor tem permissão para alterar o cadastro.');
   if(MATERIAL_ALMOX_EM_EDICAO===String(m.id))cancelarEdicaoMaterialAlmox();
+  const recargaInativacao=carregarAlmoxarifado();
   alert(temHistorico?'Material inativado. As movimentações, solicitações e O.S. vinculadas foram preservadas.':'A exclusão definitiva foi bloqueada pelo banco; o material foi inativado para preservar os registros.');
-  await carregarAlmoxarifado();
+  await recargaInativacao;
  }catch(e){
   console.error('Erro inesperado ao excluir material:',e);
   alert('Ocorreu uma falha ao processar "'+m.nome+'". Nenhuma exclusão foi confirmada. Detalhe técnico: '+nomeErro(e));
