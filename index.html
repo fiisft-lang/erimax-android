@@ -10820,8 +10820,11 @@ async function registrarMaquinaRodandoObservacao(){
   const {error}=await _supabase.rpc('erimax_registrar_maquina_rodando_os',{p_os_id:id,p_observacao:observacao||null});
   if(error)return alert('Não foi possível registrar a máquina rodando: '+error.message);
   fecharModal();
-  await carregarDadosSupabase();
+  // Recarga comeca antes do aviso: ao fechar, a lista ja esta atualizada.
+  const promessaRecargaRodando=carregarDadosSupabase().then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
   alert(nOS(os)+' registrada como máquina rodando em observação. A O.S. continua Em Atendimento; conclua somente após confirmar a estabilidade.');
+  const recargaRodando=await promessaRecargaRodando;
+  if(!recargaRodando.ok)throw recargaRodando.erroRecarga;
 }
 function obterMaquinasExecucaoModal(){
   const osAtual=chamados.find(c=>Number(c.id)===Number(osConcluir));
