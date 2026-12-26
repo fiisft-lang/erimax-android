@@ -11120,8 +11120,12 @@ async function confirmarConclusao(){
   }
   const resultadoStatusConclusao=await promessaStatusConclusao;
   if(!resultadoStatusConclusao.ok)throw resultadoStatusConclusao.erroStatus;
-  fecharModal();await Promise.all([carregarPreventivas(),carregarDadosSupabase()]);
+  fecharModal();
+  // Recargas comecam antes do aviso da preventiva: ao fechar, ja atualizaram.
+  const promessaRecargaConclusao=Promise.all([carregarPreventivas(),carregarDadosSupabase()]).then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
   if(erroAtualizacaoPreventiva)alert('A O.S. foi concluída, mas não foi possível atualizar a próxima data da preventiva: '+erroAtualizacaoPreventiva.message+'. Atualize o cadastro da preventiva.');
+  const recargaConclusao=await promessaRecargaConclusao;
+  if(!recargaConclusao.ok)throw recargaConclusao.erroRecarga;
 }
 
 async function cancelarOS(id){
