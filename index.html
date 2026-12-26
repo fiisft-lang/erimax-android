@@ -13575,7 +13575,8 @@ async function carregarPresencas(){
   renderPresencas();
 }
 async function iniciarApp(user){
-  const {data}=await _supabase.from('perfis').select('*').eq('id',user.id).maybeSingle();
+  let {data,error:erroPerfil}=await _supabase.from('perfis').select('id,nome,perfil,foto_url').eq('id',user.id).maybeSingle();
+  if(erroPerfil){const completa=await _supabase.from('perfis').select('*').eq('id',user.id).maybeSingle();data=completa.data;}
   PERFIL=data||{nome:user.email,perfil:'operador'};MEU_ID=user.id;
   // Carga operacional comeca ja, em paralelo com maquinas/configuracoes/
   // preventivas, e a mesma promessa e aguardada no fim da abertura.
