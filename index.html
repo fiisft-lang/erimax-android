@@ -11082,7 +11082,14 @@ async function confirmarConclusao(){
   // O status no banco é verificado novamente para impedir conclusão duplicada ou fora de sequência.
   const {data:concluida,error}=await _supabase.from('os').update(atualizacao).eq('id',osConcluir).eq('status','Em Atendimento').select('id').maybeSingle();
   if(error)return alert('Erro ao concluir OS: '+error.message);
-  if(!concluida){await carregarDadosSupabase();return alert('Esta O.S. já foi alterada por outra pessoa. A lista foi atualizada e a conclusão não foi repetida.');}
+  if(!concluida){
+    // Recarga comeca antes do aviso: ao fechar, a lista ja esta atualizada.
+    const promessaRecargaConcluir=carregarDadosSupabase().then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
+    alert('Esta O.S. já foi alterada por outra pessoa. A lista foi atualizada e a conclusão não foi repetida.');
+    const recargaConcluir=await promessaRecargaConcluir;
+    if(!recargaConcluir.ok)throw recargaConcluir.erroRecarga;
+    return;
+  }
   // Status do tecnico e proxima data da preventiva sao independentes:
   // recalculam juntos (antes um esperava o outro), mesmo resultado.
   const promessaStatusConclusao=(async()=>{
