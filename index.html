@@ -14318,8 +14318,11 @@ async function salvarEdicaoPrev(id){
   const nomesMaquinas=maquinas.map(m=>m.nome);
   const {error}=await _supabase.from('preventivas').update({maquina:nomesMaquinas.length===1?nomesMaquinas[0]:nomesMaquinas.length+' máquinas do setor',maquinas:nomesMaquinas,maquinas_ids:idsMaquinas,data_prevista:data,intervalo_dias:intervalo,horarios_disparo:horarios,alarme_ativo:ativo,tecnico_responsavel:tecnico,tecnicos_participantes:equipe}).eq('id',id);
   if(error)return alert('Não foi possível atualizar a preventiva: '+error.message);
-  await carregarPreventivas();
+  // Recarga comeca antes do aviso: ao fechar, a lista ja esta atualizada.
+  const promessaRecargaPrev=carregarPreventivas().then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
   alert('Programação da preventiva atualizada.');
+  const recargaPrev=await promessaRecargaPrev;
+  if(!recargaPrev.ok)throw recargaPrev.erroRecarga;
 }
 async function addPrev(){
   if(!erimaxExigirGestorCadastro())return;
