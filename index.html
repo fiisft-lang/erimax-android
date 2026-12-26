@@ -14057,7 +14057,7 @@ function alternarCadastroRegistro(botao){
 }
 async function carregarUsuarios(){
   if(!erimaxExigirGestorCadastro())return;
-  const {data,error}=await _supabase.from('perfis').select('*').order('nome');
+  const {data,error}=await _supabase.from('perfis').select('id,nome,email,perfil').order('nome');
   if(error){listaUsuarios.innerHTML='<p class="alerta">Erro: '+error.message+'</p>';return}
   listaUsuarios.innerHTML=(data||[]).map(u=>`<article class="cadastro-record-item"><div class="cadastro-record-head"><div><strong>${escaparHtml(u.nome||'Usuário sem nome')}</strong><small>${escaparHtml(u.email||'')}${u.id===MEU_ID?' · Você':''}</small></div><button type="button" class="btn-action btn-transferir" onclick="alternarCadastroRegistro(this)" aria-expanded="false">Abrir</button></div><div class="cadastro-record-details" hidden><label>Nome do usuário</label><input aria-label="Nome do usuário" value="${(u.nome||'').replace(/"/g,'&quot;')}" onchange="salvarUsuario('${u.id}',{nome:this.value.trim()})"><label>Perfil de acesso</label><select aria-label="Perfil de acesso do usuário" ${u.id===MEU_ID?'disabled':''} onchange="salvarUsuario('${u.id}',{perfil:this.value})">${['operador','tecnico','gestor'].map(x=>`<option ${x===u.perfil?'selected':''}>${x}</option>`).join('')}</select>${u.id===MEU_ID?'':`<div class="cadastro-record-actions"><button type="button" class="btn-action btn-transferir" onclick="redefinirSenha('${u.id}')">Redefinir senha</button><button type="button" class="btn-action btn-excluir" onclick="apagarUsuario('${u.id}')">Apagar</button></div>`}</div></article>`).join('')||'<p class="cadastro-empty-item">Nenhum usuário.</p>';
 }
