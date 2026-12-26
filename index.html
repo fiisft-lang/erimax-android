@@ -7460,7 +7460,7 @@ function atualizarNavegacaoMobileEriMax(id){
 
 <div class="card" style="border:1px solid #d7e5f5;background:linear-gradient(120deg,#f0f7ff,#f8fbff);padding:12px 14px;margin-bottom:12px;border-radius:12px"><p style="margin:0;color:#1e40af;font-size:.84rem;line-height:1.5;text-align:center"><b>👆 DICA: os gráficos são interativos!</b><br>Toque em uma barra, fatia colorida ou ponto do gráfico para abrir as O.S. e os detalhes relacionados ao item selecionado. Os resultados respeitam o período e os filtros aplicados.</p></div>
 <div class="metrics-section-heading"><span>02</span><div><h3>Disponibilidade e paradas</h3><p>Quanto tempo estava previsto, quanto foi perdido e onde a parada se concentra</p></div></div>
-<div class="card metricas-com-horario" id="cardHorarioEfGeral"><h4>Disponibilidade registrada</h4><p style="font-size:.75rem;color:#64748b;text-align:center">Verde: tempo previsto sem parada registrada • vermelho: parada registrada em O.S. Toque no vermelho para ver os registros.</p><p style="font-size:.72rem;color:#92400e;background:#fffbeb;border-radius:7px;padding:8px;margin:8px 0 0">Este indicador considera paradas registradas em O.S. de máquinas cadastradas na base produtiva e os horários cadastrados. Equipamentos sem cadastro e a Manutenção Predial ficam fora da disponibilidade, da parada, do Pareto e do MTBF. O Pareto usa a mesma base do indicador de parada.</p><div class="chart-wrapper" style="height:270px"><canvas id="chEfGeral"></canvas></div>
+<div class="card metricas-com-horario" id="cardHorarioEfGeral"><h4>Disponibilidade registrada</h4><p style="font-size:.75rem;color:#64748b;text-align:center">Verde: tempo previsto sem parada registrada • vermelho: parada registrada em O.S. Toque no vermelho para ver os registros.</p><p style="font-size:.72rem;color:#92400e;background:#fffbeb;border-radius:7px;padding:8px;margin:8px 0 0">Este indicador considera paradas registradas em O.S. de máquinas cadastradas na base produtiva e os horários cadastrados. Equipamentos sem cadastro e a Manutenção Predial ficam fora da disponibilidade, da parada, do Pareto e do MTBF. O Pareto usa a mesma base do indicador de parada.</p><div class="chart-wrapper ef-geral-wrap" style="height:270px"><div class="ef-geral-canvas"><canvas id="chEfGeral"></canvas></div><div class="ef-geral-legenda" id="legendaEfGeral"><button type="button" class="ef-geral-legenda-item" onclick="alternarLegendaEfGeral(0)"><span class="ef-geral-ponto" style="background:#28a745"></span><span id="legendaEfSem">Sem parada registrada</span></button><button type="button" class="ef-geral-legenda-item" onclick="alternarLegendaEfGeral(1)"><span class="ef-geral-ponto" style="background:#dc3545"></span><span id="legendaEfParada">Parada registrada</span></button></div></div>
 </div>
 <section class="card metrics-ranking-card metricas-com-horario" id="cardHorarioRanking"><div class="ranking-os-card-head"><span>⏱️</span><div><h3>Máquinas com maior tempo de parada</h3><p>Ranking por tempo parado, com os mesmos indicadores e filtros de antes.</p></div></div><div id="tbRanking" class="downtime-ranking-list" aria-live="polite"></div></section>
 
@@ -11690,15 +11690,12 @@ function mk(id,cfg){
   // Métricas. Dados, opções e plugins novos entram na mesma instância e a
   // atualização é imediata; o desenho final é o mesmo.
   if(id==='chEfGeral'){
-    /* Nasce no tamanho final: sem animacao, sem resize atrasado e com a
-       legenda ja em duas linhas desde o primeiro desenho. Antes ela
-       nascia numa linha (rosca maior) e quebrava depois, encolhendo o
-       grafico; o resizeDelay de 100ms mostrava esse salto. */
+    /* Nasce no tamanho final: sem animacao e sem resize atrasado. A
+       legenda fica fora do canvas, em HTML com altura reservada, entao
+       a area da rosca nao muda ao rolar ate o grafico. */
     cfg.options.animation=false;
     cfg.options.resizeDelay=0;
     cfg.options.transitions={active:{animation:{duration:0}},resize:{animation:{duration:0}}};
-    const legendaEf=cfg.options.plugins&&cfg.options.plugins.legend;
-    if(legendaEf&&(window.innerWidth||0)<=767){legendaEf.maxWidth=240;legendaEf.maxHeight=72;}
   }
   const canvasGrafico=document.getElementById(id);
   if(!canvasGrafico)return;
@@ -11764,6 +11761,12 @@ window.__erimaxMetricasDesenharPendentes=function(){
 function removerAvisosGraficoMetrica(canvasGrafico){
   const wrap=canvasGrafico&&canvasGrafico.parentElement;if(!wrap)return;
   wrap.querySelectorAll(':scope>.pv-sem-dados,:scope>.pv-grafico-carregando').forEach(el=>el.remove());
+}
+function alternarLegendaEfGeral(indice){
+  const grafico=charts.chEfGeral;if(!grafico)return;
+  grafico.toggleDataVisibility(indice);grafico.update('none');
+  const item=document.querySelectorAll('#legendaEfGeral .ef-geral-legenda-item')[indice];
+  if(item)item.classList.toggle('ef-oculta',!grafico.getDataVisibility(indice));
 }
 function desenharGraficoMetrica(id,cfg){
   const canvasGrafico=document.getElementById(id);
@@ -12507,7 +12510,13 @@ async function atualizarMetricasReais(){
   // Gráfico de pizza: disponibilidade (verde) x parada (vermelho).
   // Sem proporcao propria: preenche o painel de altura fixa igual aos
   // outros graficos, nasce no tamanho final e nao encolhe depois.
-  mk('chEfGeral',{type:'doughnut',data:{labels:['Sem parada registrada','Parada registrada'],datasets:[{data:[base>0?Math.max(0,base-parada):0,base>0?Math.min(base,parada):0],backgroundColor:['#28a745','#dc3545'],borderColor:'#fff',borderWidth:3,hoverOffset:0}]},options:{cutout:'68%',responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'circle',boxWidth:9,boxHeight:9,padding:16,font:{size:11},generateLabels(chart){const ds=chart.data.datasets[0]||{};const vals=ds.data||[];const total=vals.reduce((a,b)=>a+(Number(b)||0),0);const nomes=['Sem parada registrada','Parada registrada'];return vals.map((v,i)=>{const nome=(chart.data.labels&&chart.data.labels[i])||nomes[i]||'Item '+(i+1);const cor=Array.isArray(ds.backgroundColor)?ds.backgroundColor[i]:ds.backgroundColor;return{text:nome+' — '+(total?Math.round((Number(v)||0)/total*100):0)+'%',fontColor:(document.body&&document.body.classList.contains('pv-dark'))?'#eaf5f8':undefined,fillStyle:cor,strokeStyle:cor,lineWidth:0,pointStyle:'circle',hidden:typeof chart.getDataVisibility==='function'?!chart.getDataVisibility(i):false,index:i,datasetIndex:0}})}}},tooltip:{callbacks:{label(ctx){const vals=ctx.dataset.data||[],total=vals.reduce((a,b)=>a+(Number(b)||0),0),pct=total?Math.round((Number(ctx.raw)||0)/total*100):0;return ctx.label+': '+fmt(ctx.raw)+' ('+pct+'%)'}}}},onClick(_evt,items){if(!items.length)return;if(items[0].index===1){mostrarOSParada(OS_PARADA_ATUAL);return}const rodando=maqsBaseAgrupadas.map(m=>{const previsto=baseDe(m.setor)*m.quantidade,chave=chaveMetricaMaq(m.setor,m.nome,m.id),par=Math.min(previsto,(maq[chave]&&maq[chave].parada)||0),rodou=Math.max(0,previsto-par);return{nome:m.nome+(m.quantidade>1?' ('+m.quantidade+' cadastros)':''),setor:m.setor,rodou,pct:previsto?Math.round(rodou/previsto*100):0}});mostrarMaquinasRodando(rodando)}},plugins:[{id:'eficienciaCentro',afterDraw(chart){const {ctx,chartArea}=chart;if(!chartArea)return;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';const escuro=document.body.classList.contains('pv-dark');ctx.fillStyle=escuro?'#f0f6f8':'#1f2937';ctx.font='bold 27px sans-serif';ctx.fillText(disp===null?'—':disp+'%',(chartArea.left+chartArea.right)/2,(chartArea.top+chartArea.bottom)/2-5);ctx.font=(escuro?'600 ':'')+'12px sans-serif';ctx.fillStyle=escuro?'#c2d6df':'#64748b';ctx.fillText('disp. registrada',(chartArea.left+chartArea.right)/2,(chartArea.top+chartArea.bottom)/2+19);ctx.restore()}}]});
+  const pctSemEf=base>0?Math.round(Math.max(0,base-parada)/base*100):0;
+  const pctParadaEf=base>0?Math.round(Math.min(base,parada)/base*100):0;
+  const legendaSemEf=document.getElementById('legendaEfSem');
+  if(legendaSemEf)legendaSemEf.textContent='Sem parada registrada \u2014 '+pctSemEf+'%';
+  const legendaParadaEf=document.getElementById('legendaEfParada');
+  if(legendaParadaEf)legendaParadaEf.textContent='Parada registrada \u2014 '+pctParadaEf+'%';
+  mk('chEfGeral',{type:'doughnut',data:{labels:['Sem parada registrada','Parada registrada'],datasets:[{data:[base>0?Math.max(0,base-parada):0,base>0?Math.min(base,parada):0],backgroundColor:['#28a745','#dc3545'],borderColor:'#fff',borderWidth:3,hoverOffset:0}]},options:{cutout:'68%',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label(ctx){const vals=ctx.dataset.data||[],total=vals.reduce((a,b)=>a+(Number(b)||0),0),pct=total?Math.round((Number(ctx.raw)||0)/total*100):0;return ctx.label+': '+fmt(ctx.raw)+' ('+pct+'%)'}}}},onClick(_evt,items){if(!items.length)return;if(items[0].index===1){mostrarOSParada(OS_PARADA_ATUAL);return}const rodando=maqsBaseAgrupadas.map(m=>{const previsto=baseDe(m.setor)*m.quantidade,chave=chaveMetricaMaq(m.setor,m.nome,m.id),par=Math.min(previsto,(maq[chave]&&maq[chave].parada)||0),rodou=Math.max(0,previsto-par);return{nome:m.nome+(m.quantidade>1?' ('+m.quantidade+' cadastros)':''),setor:m.setor,rodou,pct:previsto?Math.round(rodou/previsto*100):0}});mostrarMaquinasRodando(rodando)}},plugins:[{id:'eficienciaCentro',afterDraw(chart){const {ctx,chartArea}=chart;if(!chartArea)return;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';const escuro=document.body.classList.contains('pv-dark');ctx.fillStyle=escuro?'#f0f6f8':'#1f2937';ctx.font='bold 27px sans-serif';ctx.fillText(disp===null?'—':disp+'%',(chartArea.left+chartArea.right)/2,(chartArea.top+chartArea.bottom)/2-5);ctx.font=(escuro?'600 ':'')+'12px sans-serif';ctx.fillStyle=escuro?'#c2d6df':'#64748b';ctx.fillText('disp. registrada',(chartArea.left+chartArea.right)/2,(chartArea.top+chartArea.bottom)/2+19);ctx.restore()}}]});
 
   // cards
   cDisp.innerText=disp===null?'—':disp+'%';
@@ -37203,16 +37212,25 @@ padding:2px 16px 14px!important;border-radius:0 0 14px 14px!important;text-align
 background-color:#17485e!important;
 background-image:linear-gradient(112deg,#102f45 0%,#17485e 58%,#22666a 100%)!important;
 color:#dceef5!important;-webkit-text-fill-color:#dceef5!important;opacity:1!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas .chart-wrapper:has(>#chEfGeral),
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas .chart-wrapper:has(#chEfGeral),
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas .chart-wrapper:has(>#chTipos){
 height:320px!important;min-height:0!important;max-height:320px!important;
 max-width:560px!important;margin-left:auto!important;margin-right:auto!important;
 box-sizing:border-box!important}
 @media(max-width:767px){
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas .chart-wrapper:has(>#chEfGeral),
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas .chart-wrapper:has(#chEfGeral),
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas .chart-wrapper:has(>#chTipos){
 height:280px!important;max-height:280px!important}
 }
+/* Legenda da disponibilidade fora do canvas, com altura reservada:
+   a area da rosca nao muda com rolagem, fonte ou percentual. */
+html body.pv-logado #tab-metricas .ef-geral-wrap{display:flex;flex-direction:column}
+html body.pv-logado #tab-metricas .ef-geral-canvas{position:relative;flex:1 1 auto;min-height:0;width:100%}
+html body.pv-logado #tab-metricas .ef-geral-legenda{flex:0 0 65px;height:65px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px}
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas .ef-geral-legenda-item{display:inline-flex;align-items:center;gap:7px;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;min-height:0!important;font:600 11.5px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#2c4a5e;cursor:pointer;line-height:1.25}
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark #tab-metricas#tab-metricas#tab-metricas .ef-geral-legenda-item{color:#eaf5f8}
+html body.pv-logado #tab-metricas .ef-geral-ponto{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+html body.pv-logado #tab-metricas .ef-geral-legenda-item.ef-oculta{opacity:.45;text-decoration:line-through}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas .card>p>b .pv-ico-linha{
 position:relative!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas .card>p>b .pv-ico-linha svg{
