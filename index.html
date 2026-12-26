@@ -10733,8 +10733,11 @@ async function aceitarTransferenciaOS(id){
     if(tecnicoAnterior)await recalcularStatusTecnico(tecnicoAnterior.id);
     await recalcularStatusTecnico(MEU_ID);
   }
+  // Recarga comeca antes do aviso: ao fechar, a lista ja esta atualizada.
+  const promessaRecargaAceite=carregarDadosSupabase().then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
   alert('Transferência aceita. A O.S. agora está sob sua responsabilidade.');
-  await carregarDadosSupabase();
+  const recargaAceite=await promessaRecargaAceite;
+  if(!recargaAceite.ok)throw recargaAceite.erroRecarga;
 }
 
 async function recusarTransferenciaOS(id){
