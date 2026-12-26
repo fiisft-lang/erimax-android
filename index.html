@@ -13973,8 +13973,10 @@ async function salvarExcecaoHorario(i){
   if(!horarios.length&&!await erimaxConfirm('Nenhum horário foi informado. Deseja marcar '+data+' como dia sem produção?'))return;
   const {error}=await _supabase.from('setores_horarios_excecoes').upsert({setor:s,data_excecao:data,observacao:obs,horarios},{onConflict:'setor,data_excecao'});
   if(error)return alert('Erro ao salvar a data especial: '+error.message);
-  await carregarCfg();SETOR_EM_EDICAO=s;renderCfg();
+  const promessaRecargaExcecao=carregarCfg().then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
   alert('Data especial salva. O horário semanal não será alterado.');
+  const recargaExcecao=await promessaRecargaExcecao;if(!recargaExcecao.ok)throw recargaExcecao.erroRecarga;
+  SETOR_EM_EDICAO=s;renderCfg();
 }
 async function excluirExcecaoHorario(i,data){
   if(!erimaxExigirGestorCadastro())return;
