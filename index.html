@@ -11030,10 +11030,13 @@ async function confirmarReaberturaOS(){
   fecharModalReabrirOS();
   const tecnicoResponsavel=TECNICOS.find(t=>t.nome===nomeTecnicoAntes);
   if(tecnicoResponsavel)await recalcularStatusTecnico(tecnicoResponsavel.id);
-  await carregarDadosSupabase();
+  // Recarga comeca antes do aviso: ao fechar, a lista ja esta atualizada.
+  const promessaRecargaReabertura=carregarDadosSupabase().then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
   alert(statusAntes==='Concluída'
     ?'O.S. reaberta! Ela voltou para Em Atendimento.'
     :'O.S. voltou para Aberta e o técnico foi liberado. Os registros anteriores continuam preservados no histórico.');
+  const recargaReabertura=await promessaRecargaReabertura;
+  if(!recargaReabertura.ok)throw recargaReabertura.erroRecarga;
 }
 
 // Status dos técnicos sincronizados automaticamente a cada 8 segundos como proteção ao Realtime.
