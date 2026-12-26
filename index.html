@@ -13877,7 +13877,7 @@ async function carregarCfg(){
     _supabase.from('setores_config').select('*'),
     _supabase.from('setores_turnos').select('*').order('setor').order('numero_turno'),
     _supabase.from('setores_horarios_semanais').select('setor,numero_turno,dia_semana,hora_inicio,hora_fim,ativo,intervalo_ativo,intervalo_inicio,intervalo_fim').order('setor').order('dia_semana').order('numero_turno'),
-    _supabase.from('setores_horarios_excecoes').select('*').order('data_excecao')
+    _supabase.from('setores_horarios_excecoes').select('setor,data_excecao,observacao,horarios').order('data_excecao')
   ]);
   if(a.error)console.error('Erro ao carregar setores:',a.error.message);
   if(b.error)console.error('Erro ao carregar turnos antigos:',b.error.message);
