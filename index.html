@@ -13876,7 +13876,7 @@ async function carregarCfg(){
   const [a,b,c,d]=await Promise.all([
     _supabase.from('setores_config').select('*'),
     _supabase.from('setores_turnos').select('*').order('setor').order('numero_turno'),
-    _supabase.from('setores_horarios_semanais').select('*').order('setor').order('dia_semana').order('numero_turno'),
+    _supabase.from('setores_horarios_semanais').select('setor,numero_turno,dia_semana,hora_inicio,hora_fim,ativo,intervalo_ativo,intervalo_inicio,intervalo_fim').order('setor').order('dia_semana').order('numero_turno'),
     _supabase.from('setores_horarios_excecoes').select('*').order('data_excecao')
   ]);
   if(a.error)console.error('Erro ao carregar setores:',a.error.message);
