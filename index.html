@@ -13956,8 +13956,7 @@ async function salvarHorarioSemanal(i){
   // Turnos podem se sobrepor para completar a carga horária; a união dos intervalos evita duplicar minutos nas métricas.
   const {error}=await _supabase.from('setores_horarios_semanais').upsert(dados,{onConflict:'setor,numero_turno,dia_semana'});
   if(error)return alert('Erro ao salvar a grade semanal: '+error.message);
-  SETOR_EM_EDICAO=null;await carregarCfg();if(document.getElementById('tab-metricas').classList.contains('active'))atualizarMetricasReais();
-  alert('Horários semanais de '+s+' salvos. As métricas já usarão os horários de cada dia.');
+  SETOR_EM_EDICAO=null;const promessaRecargaHorarioSemanal=carregarCfg().then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));alert('Horários semanais de '+s+' salvos. As métricas já usarão os horários de cada dia.');const recargaHorarioSemanal=await promessaRecargaHorarioSemanal;if(!recargaHorarioSemanal.ok)throw recargaHorarioSemanal.erroRecarga;if(document.getElementById('tab-metricas').classList.contains('active'))atualizarMetricasReais();
 }
 async function salvarExcecaoHorario(i){
   if(!erimaxExigirGestorCadastro())return;
