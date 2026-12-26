@@ -14002,10 +14002,9 @@ async function apagarSetor(i){
   const vinculadas=MAQUINAS.filter(m=>m.setor===nome);
   if(vinculadas.length)return alert('Não é possível excluir "'+nome+'" porque existem '+vinculadas.length+' máquina(s) cadastrada(s) nele. Para preservar os cadastros, primeiro remova ou transfira essas máquinas na tela Máquinas por setor.');
   if(!await erimaxConfirm('Apagar o setor "'+nome+'"? Os horários serão removidos, mas as ordens de serviço antigas continuarão no histórico.'))return;
-  for(const tabela of ['setores_horarios_excecoes','setores_horarios_semanais','setores_turnos']){
-    const {error}=await _supabase.from(tabela).delete().eq('setor',nome);
-    if(error)return alert('Erro ao limpar horários do setor: '+error.message);
-  }
+  const resultadosLimpezaSetor=await Promise.all(['setores_horarios_excecoes','setores_horarios_semanais','setores_turnos'].map(tabela=>_supabase.from(tabela).delete().eq('setor',nome)));
+  const erroLimpezaSetor=resultadosLimpezaSetor.find(r=>r.error);
+  if(erroLimpezaSetor)return alert('Erro ao limpar horários do setor: '+erroLimpezaSetor.error.message);
   const {error}=await _supabase.from('setores_config').delete().eq('setor',nome);
   if(error)return alert('Erro: '+error.message);
   SETOR_EM_EDICAO=null;await carregarCfg();
