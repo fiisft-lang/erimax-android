@@ -21765,13 +21765,13 @@ body.pv-dark .pv-modal-box{box-shadow:0 26px 70px rgba(0,0,0,.62)!important}
 .pv-modal-box.pv-has-head{padding-top:0!important}
 .pv-modal-box.pv-has-foot{padding-bottom:0!important}
 .pv-modal-head{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:12px;
-background:var(--r3-card);padding:18px 2px 13px;margin:0 0 6px;
-border-bottom:1px solid var(--r3-line)}
+background:linear-gradient(112deg,#102f45 0%,#17485e 58%,#22666a 100%);
+padding:18px 2px 13px;margin:0 0 6px;border-bottom:0}
 .pv-modal-head h2{flex:1;min-width:0;margin:0!important;font-size:1.12rem!important;
-font-weight:850;letter-spacing:-.01em;color:var(--r3-ink)!important;line-height:1.3}
+font-weight:850;letter-spacing:-.01em;color:#fff!important;line-height:1.3}
 .pv-modal-head small{color:var(--r3-muted)!important}
 .pv-modal-close{flex:0 0 auto;width:38px;height:38px;border-radius:50%;cursor:pointer;
-border:1px solid var(--r3-line);background:var(--r3-chip);color:var(--r3-ink);
+border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.16);color:#fff;
 font-size:1.05rem;font-weight:700;line-height:1;-webkit-tap-highlight-color:transparent}
 .pv-modal-close:active{transform:scale(.94)}
 .pv-modal-head .erimax-os-history-close{width:38px;height:38px;flex:0 0 38px;border-radius:50%;
@@ -21853,7 +21853,7 @@ transform:translateX(-50%);width:44px;height:5px;border-radius:99px;background:r
 .pv-modal-head.erimax-os-history-head::before{background:var(--r3-line2)}
 .pv-modal-head{padding-top:26px}
 .pv-modal-head::before{content:"";position:absolute;top:9px;left:50%;
-transform:translateX(-50%);width:44px;height:5px;border-radius:99px;background:var(--r3-line2)}
+transform:translateX(-50%);width:44px;height:5px;border-radius:99px;background:rgba(255,255,255,.45)}
 #erimaxCompatDialog>section{position:relative;padding-top:30px!important;
 padding-bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
 #erimaxCompatDialog>section::before{content:"";position:absolute;top:10px;left:50%;
@@ -41474,6 +41474,65 @@ body.pv-dark :is(#modalHistoricoOS,#almoxSaidaHistoricoModal):is(#modalHistorico
 :is(#modalHistoricoOS,#almoxSaidaHistoricoModal):is(#modalHistoricoOS,#almoxSaidaHistoricoModal) :is(.erimax-os-detail-cell,.erimax-os-history-section>p,.erimax-os-event>div:last-child){padding:8px 9px!important}
 :is(#modalHistoricoOS,#almoxSaidaHistoricoModal):is(#modalHistoricoOS,#almoxSaidaHistoricoModal) .erimax-os-detail-cell b{font-size:.76rem!important}
 }
+
+/* Modais de formulario: cabecalho petroleo, um painelzinho por campo. */
+:is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta):is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta) .pv-modal-box{
+  background-color:rgba(221,234,242,.94)!important;background-image:none!important;
+  border:1px solid rgba(49,86,106,.30)!important;scroll-padding-bottom:104px!important}
+:is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta):is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta) .pv-modal-head{
+  background-color:#17485e!important;
+  background-image:linear-gradient(112deg,#102f45 0%,#17485e 58%,#22666a 100%)!important;
+  border-bottom:0!important;margin-bottom:12px!important;color:#fff!important}
+:is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta):is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta) .pv-modal-head :is(h2,small){
+  color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important}
+:is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta):is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta) .pv-modal-close{
+  background-color:rgba(255,255,255,.16)!important;background-image:none!important;
+  border:1px solid rgba(255,255,255,.35)!important;color:#fff!important;
+  -webkit-text-fill-color:#fff!important;box-shadow:none!important;
+  width:38px!important;height:38px!important;flex:0 0 38px!important;
+  padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important}
+:is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta):is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta) .pv-modal-box>p{
+  color:#3d6478!important;-webkit-text-fill-color:#3d6478!important}
+:is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta):is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta) .form-group{
+  background-color:rgba(228,239,245,.66)!important;background-image:none!important;
+  border:1px solid rgba(49,86,106,.26)!important;border-radius:16px!important;
+  padding:11px 12px!important;margin-bottom:10px!important;box-shadow:none!important}
+:is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta):is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta) .form-group:focus-within{
+  border-color:rgba(23,72,94,.55)!important;box-shadow:0 0 0 3px rgba(43,138,125,.16)!important}
+:is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta):is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta) .form-group>label{
+  display:block!important;margin:0 0 6px!important;padding:0!important;
+  background:transparent!important;background-image:none!important;box-shadow:none!important;
+  font-size:.72rem!important;font-weight:800!important;letter-spacing:.04em!important;
+  color:#3d6478!important;-webkit-text-fill-color:#3d6478!important}
+:is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta):is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta) .form-group :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){
+  background:transparent!important;background-image:none!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  padding:2px 0!important;min-height:30px!important;width:100%!important;
+  font-size:.98rem!important;color:#173d52!important;-webkit-text-fill-color:#173d52!important}
+:is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta):is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta) .form-group textarea{
+  min-height:44px!important;line-height:1.45!important;resize:vertical!important}
+#modal#modal .pv-modal-box>.form-group,#modal#modal #mdCamposConclusao>.form-group{
+  padding:11px 12px 11px 52px!important}
+body.pv-dark #modal#modal#modal#modal .pv-modal-box>.form-group,body.pv-dark #modal#modal#modal#modal #mdCamposConclusao>.form-group{
+  background-color:rgba(48,116,140,.50)!important}
+:is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta):is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta) .pv-modal-foot{
+  background-color:rgba(221,234,242,.97)!important;background-image:none!important;
+  border-top:1px solid rgba(49,86,106,.28)!important;margin-top:14px!important;
+  padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px))!important;
+  box-shadow:0 -10px 18px rgba(23,58,76,.10)!important}
+body.pv-dark :is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta):is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta) .pv-modal-box{
+  background-color:rgba(28,84,108,.94)!important;border-color:rgba(207,230,238,.22)!important}
+body.pv-dark :is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta):is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta) .pv-modal-box>p{
+  color:rgba(207,230,238,.82)!important;-webkit-text-fill-color:rgba(207,230,238,.82)!important}
+body.pv-dark :is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta):is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta) .form-group{
+  background-color:rgba(48,116,140,.50)!important;border-color:rgba(207,230,238,.20)!important}
+body.pv-dark :is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta):is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta) .form-group>label{
+  color:rgba(207,230,238,.82)!important;-webkit-text-fill-color:rgba(207,230,238,.82)!important}
+body.pv-dark :is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta):is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta) .form-group :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){
+  color:#eaf6fa!important;-webkit-text-fill-color:#eaf6fa!important;color-scheme:dark!important}
+body.pv-dark :is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta):is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta) .pv-modal-foot{
+  background-color:rgba(23,72,94,.97)!important;border-top-color:rgba(207,230,238,.22)!important;
+  box-shadow:0 -10px 18px rgba(0,0,0,.28)!important}
 </style>
 </body>
 </html>
