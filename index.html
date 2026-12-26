@@ -10620,7 +10620,14 @@ async function assumirOS(id,tecnicoPreferido=null){
   const filtroSemResponsavel=['tecnico.is.null','tecnico.eq.""','tecnico.eq."null"','tecnico.eq."-"','tecnico.eq."Sem técnico"','tecnico.eq."sem técnico"','tecnico.eq."sem tecnico"','tecnico.eq."Não atribuído"','tecnico.eq."não atribuído"','tecnico.eq."nao atribuido"','tecnico.eq."Aguardando"','tecnico.eq."aguardando"','tecnico.eq."aguardando técnico"','tecnico.eq."aguardando tecnico"','tecnico.eq."Nenhum"','tecnico.eq."nenhum"','tecnico.eq."nenhum técnico"','tecnico.eq."nenhum tecnico"','tecnico.eq."'+String(t).replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"'].join(',');
   const {data:assumida,error}=await _supabase.from('os').update({status:'Em Atendimento',tecnico:t,data_atendimento:new Date().toISOString()}).eq('id',id).eq('status','Aberta').or(filtroSemResponsavel).select('id').maybeSingle();
   if(error)return alert('Erro ao assumir OS: '+error.message);
-  if(!assumida){await carregarDadosSupabase();return alert('Esta O.S. já foi assumida ou alterada por outra pessoa. A lista foi atualizada.');}
+  if(!assumida){
+    // Recarga comeca antes do aviso: ao fechar, a lista ja esta atualizada.
+    const promessaRecargaAssumir=carregarDadosSupabase().then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
+    alert('Esta O.S. já foi assumida ou alterada por outra pessoa. A lista foi atualizada.');
+    const recargaAssumir=await promessaRecargaAssumir;
+    if(!recargaAssumir.ok)throw recargaAssumir.erroRecarga;
+    return;
+  }
   if(atuaComoTecnico)await recalcularStatusTecnico(MEU_ID);
   await carregarDadosSupabase();
 }
