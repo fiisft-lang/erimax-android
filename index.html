@@ -11695,7 +11695,17 @@ function mk(id,cfg){
   // filtro/sincronização (com animação de 520ms em cada um) travava as
   // Métricas. Dados, opções e plugins novos entram na mesma instância e a
   // atualização é imediata; o desenho final é o mesmo.
-  if(id==='chEfGeral')cfg.options.animation=false;
+  if(id==='chEfGeral'){
+    /* Nasce no tamanho final: sem animacao, sem resize atrasado e com a
+       legenda ja em duas linhas desde o primeiro desenho. Antes ela
+       nascia numa linha (rosca maior) e quebrava depois, encolhendo o
+       grafico; o resizeDelay de 100ms mostrava esse salto. */
+    cfg.options.animation=false;
+    cfg.options.resizeDelay=0;
+    cfg.options.transitions={active:{animation:{duration:0}},resize:{animation:{duration:0}}};
+    const legendaEf=cfg.options.plugins&&cfg.options.plugins.legend;
+    if(legendaEf&&(window.innerWidth||0)<=767){legendaEf.maxWidth=240;legendaEf.maxHeight=72;}
+  }
   const canvasGrafico=document.getElementById(id);
   if(!canvasGrafico)return;
   // Grafico longe da tela nao nasce na abertura: fica pendente com a
