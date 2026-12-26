@@ -2928,12 +2928,9 @@ box-shadow:0 4px 16px rgba(20,48,75,.05);
 #tab-cadastro .cadastro-hub-copy small{color:#718294;}
 #tab-cadastro .cadastro-hub-arrow{margin-left:auto;color:#8ba0ae;}
 
-#tab-cadastro .cadastro-area-panel.active{animation:cadastroAreaIn .2s ease-out}
 #tab-cadastro .cadastro-area-panel>.card{margin:0 0 13px}
-@keyframes cadastroAreaIn{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:800px){#tab-cadastro .cadastro-hub-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){#tab-cadastro .cadastro-hub-hero{padding:18px;border-radius:16px}#tab-cadastro .cadastro-hub-mark{width:48px;height:48px;flex-basis:48px;border-radius:14px;font-size:1.5rem}#tab-cadastro .cadastro-hub-nav{gap:8px;margin-bottom:14px}#tab-cadastro .cadastro-hub-tile{min-height:74px;padding:10px;gap:8px;border-radius:12px}#tab-cadastro .cadastro-hub-icon{width:34px;height:34px;flex-basis:34px;font-size:1.1rem}#tab-cadastro .cadastro-hub-copy b{font-size:.78rem}#tab-cadastro .cadastro-hub-copy small{font-size:.62rem}#tab-cadastro .cadastro-hub-arrow{display:none}}
-@media(prefers-reduced-motion:reduce){#tab-cadastro .cadastro-area-panel.active{animation:none}}
 
 /* bloco fundido: erimax-cadastro-experience-2026 */
 
@@ -25735,19 +25732,35 @@ function renderPresencas(){
   });
 
   /* ----- Observa as listas dinâmicas e reaplica os realces ----- */
-  var agendado=false;
-  function aplicar(){
-    agendado=false;
+  var agendado=false,pendentes={};
+  function aplicar(ids){
+    agendado=false;pendentes={};
+    var tudo=!ids;
     try{iconesEstaticos()}catch(e){}
-    try{realceCadastroIcones()}catch(e){}
-    try{realceSetores()}catch(e){}
-    try{realcePreventivas()}catch(e){}
-    try{realceConsultas()}catch(e){}
-    try{realceAuditoria()}catch(e){}
+    if(tudo||ids.listaCfg||ids.listaMaquinas||ids.listaPrev||ids.listaUsuarios||ids.listaExcecoesGeral){
+      try{realceCadastroIcones()}catch(e){}
+    }
+    if(tudo||ids.listaCfg||ids.listaExcecoesGeral){
+      try{realceSetores()}catch(e){}
+    }
+    if(tudo||ids.listaPrev){
+      try{realcePreventivas()}catch(e){}
+    }
+    if(tudo||ids.resultadoConsulta){
+      try{realceConsultas()}catch(e){}
+    }
+    if(tudo||ids.auditoriaOrdensResultados){
+      try{realceAuditoria()}catch(e){}
+    }
   }
-  function agendar(){
+  function agendar(records){
+    (records||[]).forEach(function(rec){
+      var el=rec.target;
+      while(el&&!el.id)el=el.parentElement;
+      if(el)pendentes[el.id]=true;
+    });
     if(agendado)return;agendado=true;
-    setTimeout(aplicar,60);
+    requestAnimationFrame(function(){aplicar(pendentes)});
   }
   var observadorListas7=new MutationObserver(agendar);
   ['listaCfg','listaMaquinas','listaPrev','listaUsuarios','listaExcecoesGeral',
