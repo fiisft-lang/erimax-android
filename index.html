@@ -11231,6 +11231,12 @@ function setorTemTurnoDaVespera(s,dia,n){
   const atual=new Date(dia+'T00:00:00'),meiaNoite=atual.getTime(),anterior=new Date(atual);anterior.setDate(anterior.getDate()-1);
   return horariosDoDia(s,anterior).filter(t=>!n||+t.numero_turno===+n).some(t=>{if(!horarioTurnoValido(t))return false;const inicio=new Date(anterior);inicio.setHours(0,0,0,0);inicio.setMinutes(minutosHora(t.hora_inicio));return inicio.getTime()+minutosTurno(t)*60000>meiaNoite;});
 }
+function setorGradeHorarioValida(s){
+  const semana=(HORARIOS_SEMANAIS[s]||[]).filter(t=>t.ativo===true);
+  if(semana.length)return semana.every(horarioTurnoValido);
+  const turnos=(TURNOS_CFG[s]||[]).filter(t=>t.ativo!==false);
+  return turnos.length>0&&turnos.every(horarioTurnoValido);
+}
 function setorTemHorarioConfirmado(s,n,dia){
   const semana=HORARIOS_SEMANAIS[s]||[];
   const temGradeSemanal=semana.some(t=>t.ativo===true);
@@ -11240,31 +11246,41 @@ function setorTemHorarioConfirmado(s,n,dia){
       const especiais=EXCECOES_HORARIO[chave].horarios||[];
       if(!especiais.length)return true; // exceção explícita de dia sem produção
       const selecionados=especiais.filter(t=>!n||+t.numero_turno===n);
-      return selecionados.length>0&&selecionados.every(horarioTurnoValido);
+      // Grade especial cadastrada sem o turno escolhido = sem producao
+      // neste filtro, nao falta de cadastro.
+      if(!selecionados.length)return especiais.every(horarioTurnoValido);
+      return selecionados.every(horarioTurnoValido);
     }
     const dow=new Date(dia+'T12:00:00').getDay();
     const aplicaveis=temGradeSemanal?semana.filter(t=>t.ativo===true&&+t.dia_semana===dow&&(!n||+t.numero_turno===n)):(TURNOS_CFG[s]||[]).filter(t=>t.ativo!==false&&(t.dias||'').includes(String(dow))&&(!n||+t.numero_turno===n));
     if(aplicaveis.length)return aplicaveis.every(horarioTurnoValido);
-    return setorTemTurnoDaVespera(s,dia,n);
+    // Setor cadastrado que nao produz neste dia/turno (ex.: sabado)
+    // continua confirmado; so falta grade de verdade retorna falso.
+    return setorTemTurnoDaVespera(s,dia,n)||setorGradeHorarioValida(s);
   }
   const fonte=temGradeSemanal
     ?semana.filter(t=>t.ativo===true&&(!n||+t.numero_turno===n))
     :(TURNOS_CFG[s]||[]).filter(t=>t.ativo!==false&&(!n||+t.numero_turno===n));
-  return fonte.length>0&&fonte.every(horarioTurnoValido);
+  if(fonte.length)return fonte.every(horarioTurnoValido);
+  return setorGradeHorarioValida(s);
 }
 
 function setorTemHorarioConfirmadoPeriodo(s,n,inicio,fim){
   const semana=HORARIOS_SEMANAIS[s]||[];
   const temGradeSemanal=semana.some(t=>t.ativo===true);
   const d=new Date(inicio+'T12:00:00'),ultimo=new Date(fim+'T12:00:00');
-  let encontrouDiaOperacional=false;
+  let encontrouDiaOperacional=false,excecaoSemProducao=false;
   for(;d<=ultimo;d.setDate(d.getDate()+1)){
     const iso=dataISOlocal(d),chave=s+'|'+iso;
     let aplicaveis=[];
     if(Object.prototype.hasOwnProperty.call(EXCECOES_HORARIO,chave)){
       const especiais=EXCECOES_HORARIO[chave].horarios||[];
-      if(!especiais.length)continue;
+      if(!especiais.length){excecaoSemProducao=true;continue;}
       aplicaveis=especiais.filter(t=>!n||+t.numero_turno===+n);
+      if(!aplicaveis.length){
+        if(!especiais.every(horarioTurnoValido))return false;
+        excecaoSemProducao=true;continue;
+      }
     }else if(temGradeSemanal){
       aplicaveis=semana.filter(t=>t.ativo===true&&+t.dia_semana===d.getDay()&&(!n||+t.numero_turno===+n));
     }else{
@@ -11274,7 +11290,8 @@ function setorTemHorarioConfirmadoPeriodo(s,n,inicio,fim){
     encontrouDiaOperacional=true;
     if(!aplicaveis.every(horarioTurnoValido))return false;
   }
-  return encontrouDiaOperacional;
+  // Periodo sem producao em setor com grade valida nao e falta de cadastro.
+  return encontrouDiaOperacional||excecaoSemProducao||setorGradeHorarioValida(s);
 }
 
 // Gera os intervalos produtivos reais e une sobreposições entre turnos do mesmo setor.
@@ -12556,7 +12573,8 @@ async function atualizarMetricasReais(){
     cacheBaseProdutivaPorSetor.set(sx,total);
     return total};
   if(!await cederQuadroMetricas(__genMetricas))return;
-  const maqsBase=maquinasMetricaEscopo.filter(m=>setoresComHorarioSet.has(m.setor));
+  const maqsBase=maquinasMetricaEscopo.filter(m=>setoresComHorarioSet.has(m.setor)&&baseDe(m.setor)>0);
+  const setoresComBaseNorm=new Set(maqsBase.map(m=>normalizarIdentificadorReincidencia(normSetor(m.setor))));
   const maqsBaseAgrupadas=maqsBase.map(m=>({id:Number(m.id),nome:m.nome,prefixo:m.prefixo||'',setor:m.setor,quantidade:1}));
   const base=maqsBase.reduce((t,m)=>t+baseDe(m.setor),0);
   const chavesMaquinasBase=new Set(maqsBase.map(m=>chaveMetricaMaq(m.setor,m.nome,m.id)));
@@ -12566,7 +12584,7 @@ async function atualizarMetricasReais(){
   baseEscopo.forEach(os=>{
     const idMaquina=resolverMaquinaIdOS(os),chave=chaveMetricaMaq(os.setor,os.maquina,idMaquina);
     const correspondeNome=maquinasEscopoPorNome.has(JSON.stringify([normSetor(os.setor),normalizarNomeMaquina(os.maquina)]));
-    if(!idMaquina||!setoresComHorarioNorm.has(normalizarIdentificadorReincidencia(normSetor(os.setor)))||!correspondeNome||!eventoNoPeriodo(os.created_at)||(tn!=='Todos'&&!eventoNoTurno(os,os.created_at)))return;
+    if(!idMaquina||!setoresComBaseNorm.has(normalizarIdentificadorReincidencia(normSetor(os.setor)))||!correspondeNome||!eventoNoPeriodo(os.created_at)||(tn!=='Todos'&&!eventoNoTurno(os,os.created_at)))return;
     OS_MTBF_ATUAL.push(os);
     if(!idMaquina)return;
     const info=metricasPorMaquinaTurno.get(chave)||{falhas:0,sRep:0,nRep:0,reinc:0};
