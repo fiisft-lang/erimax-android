@@ -10918,6 +10918,7 @@ function mk(id,cfg){
     cfg.options.animation=false;
     cfg.options.resizeDelay=0;
     cfg.options.transitions={active:{animation:{duration:0}},resize:{animation:{duration:0}}};
+    cfg.options.layout={padding:{top:10,right:18,bottom:18,left:10}};
   }
   const canvasGrafico=document.getElementById(id);
   if(!canvasGrafico)return;
@@ -11983,7 +11984,7 @@ async function atualizarMetricasReais(){
   const setoresSemHorario=[...new Set(semHorarioMaq.map(m=>m.setor||'Setor não definido'))];
   // O gráfico geral também precisa avisar quando não há horas previstas para calcular a eficiência.
   const geralCanvas=document.getElementById('chEfGeral');
-  const geralCard=geralCanvas?.parentElement?.parentElement;
+  const geralCard=geralCanvas?.closest('.card');
   if(geralCard){
     geralCard.querySelectorAll('.aviso-horario-eficiencia-geral').forEach(el=>el.remove());
     if(avisosMaq.length){
@@ -11991,7 +11992,7 @@ async function atualizarMetricasReais(){
       avisoGeral.className='aviso-horario-eficiencia-geral';
       avisoGeral.style.cssText='margin:0 0 10px;padding:10px 12px;border:1px solid rgba(49,86,106,.38);background:rgba(228,239,245,.92);color:#17485e;border-radius:8px;font-size:.78rem;line-height:1.45';
       avisoGeral.innerHTML='<b>⚠️ Horário de produção não configurado</b><br>'+avisosMaq.map(x=>escaparHtml(x)).join('<br>')+'<br><small>Cadastre o setor e os horários de entrada e saída dos turnos para calcular a eficiência.</small>';
-      geralCard.insertBefore(avisoGeral,geralCanvas.parentElement);
+      geralCard.insertBefore(avisoGeral,geralCanvas.closest('.chart-wrapper'));
     }
   }
   efChart('chEfSetor',Object.entries(efS).map(([n,v])=>({n,prev:v.prev,par:v.par,run:v.prev-v.par,pct:Math.round((v.prev-v.par)/v.prev*100)})),setoresSemHorario);
@@ -35850,7 +35851,7 @@ height:280px!important;max-height:280px!important}
 /* Legenda da disponibilidade fora do canvas, com altura reservada:
    a area da rosca nao muda com rolagem, fonte ou percentual. */
 html body.pv-logado #tab-metricas .ef-geral-wrap{display:flex;flex-direction:column}
-html body.pv-logado #tab-metricas .ef-geral-canvas{position:relative;flex:1 1 auto;min-height:0;width:100%}
+html body.pv-logado #tab-metricas .ef-geral-canvas{position:relative;flex:0 0 calc(100% - 65px);height:calc(100% - 65px);min-height:calc(100% - 65px);max-height:calc(100% - 65px);width:100%}
 html body.pv-logado #tab-metricas .ef-geral-legenda{flex:0 0 65px;height:65px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas .ef-geral-legenda-item{display:inline-flex;align-items:center;gap:7px;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;min-height:0!important;font:600 11.5px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#2c4a5e;cursor:pointer;line-height:1.25}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark #tab-metricas#tab-metricas#tab-metricas .ef-geral-legenda-item{color:#eaf5f8}
