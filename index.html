@@ -6,11 +6,9 @@
 <title>Erimax — Preview do novo menu</title>
 <link rel="manifest" href="https://erimax.pages.dev/manifest.json"><link rel="apple-touch-icon" href="https://erimax.pages.dev/erimax-pwa.svg">
 <meta name="theme-color" content="#102f45">
-<script>/* Piscada branca (1/3): se o tema salvo é o escuro — ou no
-   computador, onde o escuro é o titular — o fundo já nasce petróleo
-   antes da primeira pintura, em vez de pintar claro e escurecer
-   quando o script do tema roda no fim da página. */
-try{if((window.matchMedia&&matchMedia('(min-width:900px) and (hover:hover) and (pointer:fine)').matches)||window.localStorage.getItem('erimax_tema')==='escuro')document.documentElement.classList.add('pv-dark-boot');}catch(e){}</script>
+<script>/* Escuro titular no celular e no computador: o fundo já nasce
+   petróleo antes da primeira pintura, sem piscar claro. */
+document.documentElement.classList.add('pv-dark-boot');</script>
 <style id="pv-login-boot">html.pv-boot-login{background:#0a2436}
 html.pv-boot-login::before{content:"";position:fixed;inset:0;z-index:2900;
 background:radial-gradient(ellipse at 18% 12%,rgba(64,160,150,.35),transparent 55%),
@@ -18136,16 +18134,11 @@ body.pv-dark #login input:focus{background:#0d212b!important;}
 (function () {
   'use strict';
 
-  /* ---------- Tema: no computador o escuro é o titular (abre escuro
-     mesmo com 'claro' salvo; quem quiser claro troca no botão e vale
-     na sessão). No celular, padrão claro com a escolha lembrada. --- */
+  /* ---------- Tema: escuro titular no celular e no computador
+     (sempre entra/recarrega escuro; quem quiser claro troca no botão
+     e vale só na sessão). --- */
   var CHAVE_TEMA = 'erimax_tema';
-  function temaSalvo() {
-    try {
-      if (window.matchMedia && matchMedia('(min-width:900px) and (hover:hover) and (pointer:fine)').matches) return true;
-      return window.localStorage.getItem(CHAVE_TEMA) === 'escuro';
-    } catch (e) { return false; }
-  }
+  function temaSalvo() { return true; }
   var SOL = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
   var LUA = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>';
   var btnTema = document.createElement('button');
@@ -27885,21 +27878,6 @@ body.pv-dark .box,body.pv-dark .pv-carousel-card{
 background:#fff!important;color:#000!important;box-shadow:none!important}
 body.pv-dark>header{background:#fff!important;box-shadow:none!important}
 }</style>
-<script>
-(function () {
-  /* Abre no escuro uma única vez nesta rodada, para ele ver o preview;
-     depois disso a escolha dele volta a mandar (claro continua claro). */
-  try {
-    var CHAVE = 'erimax_tema_preview_petroleo_v1';
-    if (window.localStorage.getItem(CHAVE)) return;
-    window.localStorage.setItem(CHAVE, '1');
-    if (!document.body.classList.contains('pv-dark')) {
-      var btn = document.getElementById('pvTemaBtn');
-      if (btn) btn.click();
-    }
-  } catch (e) { /* sem armazenamento: segue no tema salvo/padrão */ }
-})();
-</script>
 
 
 <style id="pv-logo-subtitulo-login-escuro">body>header .pv-brand{width:fit-content}
