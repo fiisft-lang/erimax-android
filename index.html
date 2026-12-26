@@ -14702,8 +14702,9 @@ async function ajustarQuantidadeAlmox(id){
  if(!await erimaxConfirm('Confirmar correção por contagem física?\n\n'+resumo+'\n\nO histórico registrará o saldo anterior, o novo saldo e o motivo informado.'))return;
  const {error}=await _supabase.from('almox_movimentacoes').insert({material_id:m.id,tipo,quantidade,motivo:'Ajuste por contagem física — '+motivo,os_id:null,criado_por:MEU_ID});
  if(error){console.error('Erro ao ajustar quantidade do almoxarifado:',error);alert('Não foi possível ajustar o saldo: '+error.message);return;}
+ const promessaRecargaAjusteAlmox=carregarAlmoxarifado().then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
  alert('Quantidade corrigida e registrada no histórico.\nNovo saldo: '+novoSaldo.toLocaleString('pt-BR')+' '+(m.unidade||''));
- await carregarAlmoxarifado();
+ const recargaAjusteAlmox=await promessaRecargaAjusteAlmox;if(!recargaAjusteAlmox.ok)throw recargaAjusteAlmox.erroRecarga;
 }
 function gestorAlmox(){return !!(PERFIL&&PERFIL.perfil==='gestor'&&MEU_ID)}
 function atualizarRotuloAjusteAlmox(){const t=document.getElementById('almoxMovTipo')?.value,l=document.getElementById('almoxQtdLabel');if(l)l.textContent=t==='ajuste'?'Novo saldo final *':'Quantidade *'}
