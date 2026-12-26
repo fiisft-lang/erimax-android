@@ -13681,8 +13681,8 @@ async function addMaquina(i){
   if(MAQUINAS.some(m=>m.prefixo&&normalizar(m.prefixo)===normalizar(prefixo)))return alert('Esse código já está em uso por outra máquina.');
   const {error}=await _supabase.from('maquinas').insert([{setor:setorEscolhido,nome,prefixo}]);
   if(error)return alert(error.code==='23505'?'Já existe uma máquina com esse código. Confira o código e tente novamente.':'Erro ao cadastrar: '+error.message);
-  SETOR_MAQUINAS_EM_EDICAO=setorEscolhido;await carregarMaquinas();
-  alert('Máquina cadastrada com sucesso.');
+  SETOR_MAQUINAS_EM_EDICAO=setorEscolhido;const promessaRecargaMaquina=carregarMaquinas().then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
+  alert('Máquina cadastrada com sucesso.');const recargaMaquina=await promessaRecargaMaquina;if(!recargaMaquina.ok)throw recargaMaquina.erroRecarga;
 }
 async function delMaquina(id){
   if(!erimaxExigirGestorCadastro())return;
