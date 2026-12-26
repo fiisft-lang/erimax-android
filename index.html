@@ -10681,7 +10681,14 @@ async function retomarOS(id,evt){
   }
   const {data:retomada,error}=await _supabase.from('os').update({status:'Em Atendimento',motivo_pausa:null,pausada_em:null}).eq('id',id).eq('status','Pausada').select('id').maybeSingle();
   if(error)return alert('Não foi possível retomar a O.S.: '+error.message);
-  if(!retomada){await carregarDadosSupabase();return alert('Esta O.S. já foi retomada ou alterada por outra pessoa. A lista foi atualizada.');}
+  if(!retomada){
+    // Recarga comeca antes do aviso: ao fechar, a lista ja esta atualizada.
+    const promessaRecargaRetomar=carregarDadosSupabase().then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
+    alert('Esta O.S. já foi retomada ou alterada por outra pessoa. A lista foi atualizada.');
+    const recargaRetomar=await promessaRecargaRetomar;
+    if(!recargaRetomar.ok)throw recargaRetomar.erroRecarga;
+    return;
+  }
   if(registroAtivo){
     const {error:histError}=await _supabase.from('historico_pausas_os').update({retomada_em:new Date().toISOString()}).eq('id',registroAtivo.id);
     if(histError)console.error('A O.S. foi retomada, mas o histórico não foi atualizado:',histError.message);
