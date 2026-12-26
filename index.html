@@ -14772,7 +14772,7 @@ async function carregarAlmoxarifado(){
  const consultaRetiradas=document.getElementById('almoxListaRetiradasAvulsas')?Promise.resolve(consultarRetiradasAvulsasAlmox()).catch(e=>({data:null,error:e})):null;
  const consultaMov=isGestor?_supabase.from('almox_movimentacoes').select('*,almox_materiais(nome,unidade)').order('criado_em',{ascending:false}).limit(40):Promise.resolve({data:[],error:null});
  const [m,mv,s]=await Promise.all([
-  _supabase.from('almox_materiais').select('*').order('nome'),
+  _supabase.from('almox_materiais').select('id,nome,codigo,categoria,unidade,quantidade_atual,estoque_minimo,localizacao,descricao,ativo').order('nome'),
   consultaMov,
   _supabase.from('almox_solicitacoes').select('*').in('status',['pendente','estoque_insuficiente','nao_cadastrado']).order('criado_em',{ascending:false}).limit(100)
  ]);
