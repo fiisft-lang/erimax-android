@@ -10853,7 +10853,9 @@ async function salvarProgressoMaquinas(){
     error=resultado.error;
   }
   if(error)return alert('Não foi possível salvar o andamento das máquinas: '+error.message);
-  fecharModal();await carregarDadosSupabase();
+  fecharModal();
+  // Recarga comeca antes do aviso: ao fechar, a lista ja esta atualizada.
+  const promessaRecargaProgresso=carregarDadosSupabase().then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
   if(osAtual.tipo==='Preventiva'&&PERFIL&&ehTecnicoAtual()){
     const pendentes=lista.filter(m=>!m.concluida).length;
     if(osAtual.status==='Em Atendimento')
@@ -10863,6 +10865,8 @@ async function salvarProgressoMaquinas(){
   }else{
     alert('Andamento das máquinas salvo.');
   }
+  const recargaProgresso=await promessaRecargaProgresso;
+  if(!recargaProgresso.ok)throw recargaProgresso.erroRecarga;
 }
 let osEdicaoCompleta=null;
 function atualizarMaquinasEdicaoOS(limpar=true,maquinaInicial=''){
