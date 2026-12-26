@@ -17366,9 +17366,8 @@ overscroll-behavior:contain!important;
 scrollbar-gutter:stable;
 -webkit-overflow-scrolling:touch;
 }
-:where(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta) .box > h2:first-child,
-#modalDetalheMetrica > .box > div:first-child,
-#modalEditarOSCompleta > .box > div:first-child {
+:where(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS) .box > h2:first-child,
+#modalDetalheMetrica > .box > div:first-child {
 position:sticky!important;
 top:calc(-1 * clamp(18px,3vw,26px))!important;
 z-index:8!important;
@@ -17376,11 +17375,6 @@ background:#fff!important;
 padding:12px 0 13px!important;
 margin:0 0 10px!important;
 border-bottom:1px solid #e4ebef!important;
-}
-#modalEditarOSCompleta > .box > div:first-child {
-top:-16px!important;
-margin:-16px -16px 10px!important;
-padding:16px!important;
 }
 #modalDetalheMetrica > .box > div:first-child {
 top:-16px!important;
@@ -41484,20 +41478,22 @@ body.pv-dark :is(#modalHistoricoOS,#almoxSaidaHistoricoModal):is(#modalHistorico
 :is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta):is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta) .pv-modal-box{
   background-color:rgba(221,234,242,.94)!important;background-image:none!important;
   border:1px solid rgba(49,86,106,.30)!important;scroll-padding-bottom:104px!important;
-  padding-top:0!important}
+  padding:0 28px!important;overflow-x:hidden!important}
 :is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta):is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta) .pv-modal-head{
   background-color:#17485e!important;
   background-image:linear-gradient(112deg,#102f45 0%,#17485e 58%,#22666a 100%)!important;
-  border-bottom:0!important;margin-top:0!important;margin-bottom:12px!important;color:#fff!important;
-  border-top-left-radius:inherit!important;border-top-right-radius:inherit!important;
-  border-bottom-left-radius:0!important;border-bottom-right-radius:0!important}
+  border-bottom:0!important;position:relative!important;top:auto!important;
+  margin:0 -28px 12px!important;padding:18px 28px 13px!important;color:#fff!important;
+  border-radius:16px 16px 0 0!important}
 :is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta):is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta) .pv-modal-head :is(h2,small){
   color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important}
 :is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta):is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta) .pv-modal-close{
   background-color:rgba(255,255,255,.16)!important;background-image:none!important;
   border:1px solid rgba(255,255,255,.35)!important;color:#fff!important;
   -webkit-text-fill-color:#fff!important;box-shadow:none!important;
-  width:38px!important;height:38px!important;flex:0 0 38px!important;border-radius:50%!important;
+  width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;
+  max-width:38px!important;max-height:38px!important;box-sizing:border-box!important;
+  flex:0 0 38px!important;border-radius:50%!important;font-size:1.05rem!important;line-height:1!important;
   padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important}
 :is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta):is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta) .pv-modal-box>p{
   color:#3d6478!important;-webkit-text-fill-color:#3d6478!important}
@@ -41525,7 +41521,7 @@ body.pv-dark #modal#modal#modal#modal .pv-modal-box>.form-group,body.pv-dark #mo
   background-color:rgba(48,116,140,.50)!important}
 :is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta):is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta) .pv-modal-foot{
   background-color:rgba(221,234,242,.97)!important;background-image:none!important;
-  border-top:1px solid rgba(49,86,106,.28)!important;margin-top:14px!important;
+  border-top:1px solid rgba(49,86,106,.28)!important;margin:14px -28px 0!important;
   padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px))!important;
   box-shadow:0 -10px 18px rgba(23,58,76,.10)!important}
 body.pv-dark :is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta):is(#modal,#modalReabrirOS,#modalHor,#modalEditarEquipamentoOS,#modalEditarOSCompleta) .pv-modal-box{
