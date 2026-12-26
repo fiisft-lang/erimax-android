@@ -11178,9 +11178,9 @@ async function verHistorico(id){
   // com as mesmas consultas, ordem e tratamento de erro de antes.
   const promessaHistoricosOS=consultarHistoricosOS([Number(id)],false);
   const promessaAuditoriaOS=(PERFIL&&PERFIL.perfil==='gestor')
-    ?(async()=>{try{const resposta=await _supabase.from('historico_edicoes_os').select('*').eq('os_id',id).order('alterado_em',{ascending:true});if(resposta.error)throw resposta.error;return resposta.data||[];}catch(e){console.warn('Não foi possível carregar auditoria da O.S.:',e?.message||e);return[]}})()
+    ?(async()=>{try{const resposta=await _supabase.from('historico_edicoes_os').select('alterado_em,alterado_por,motivo,valores_anteriores,valores_novos').eq('os_id',id).order('alterado_em',{ascending:true});if(resposta.error)throw resposta.error;return resposta.data||[];}catch(e){console.warn('Não foi possível carregar auditoria da O.S.:',e?.message||e);return[]}})()
     :Promise.resolve([]);
-  const promessaReaberturasOS=(async()=>{try{const resposta=await _supabase.from('historico_reaberturas_os').select('*').eq('os_id',id).order('reaberta_em',{ascending:true});if(resposta.error)throw resposta.error;return resposta.data||[];}catch(e){console.warn('Não foi possível carregar histórico de reaberturas:',e?.message||e);return[]}})();
+  const promessaReaberturasOS=(async()=>{try{const resposta=await _supabase.from('historico_reaberturas_os').select('reaberta_em,tecnico_nome,motivo,dados_conclusao').eq('os_id',id).order('reaberta_em',{ascending:true});if(resposta.error)throw resposta.error;return resposta.data||[];}catch(e){console.warn('Não foi possível carregar histórico de reaberturas:',e?.message||e);return[]}})();
   const [historicosOS,auditoriaOS,reaberturas]=await Promise.all([promessaHistoricosOS,promessaAuditoriaOS,promessaReaberturasOS]);
   if(historicosOS.erros?.length){
     console.error('Não foi possível carregar o histórico completo da O.S.:',historicosOS.erros[0]);
