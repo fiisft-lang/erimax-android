@@ -9500,7 +9500,7 @@ async function salvarOS(e){
     const maquinaSelecionada=maquina.value==='__outros__'?null:MAQUINAS.find(m=>String(m.id)===String(maquina.value)&&normSetor(m.setor)===normSetor(setor.value));
     if(maquina.value!=='__outros__'&&!maquinaSelecionada)return alert('A máquina selecionada não é válida. Atualize a lista e escolha novamente pelo código.');
     const maquinaOS=maquina.value==='__outros__'?'Outros — '+outroEquipamento:maquinaSelecionada.nome;
-    const nova={aberto_por:abertoPor,situacao_equipamento:situacaoEquipamento,turno:turno.value,setor:setor.value,maquina:maquinaOS,maquina_id:maquinaSelecionada?Number(maquinaSelecionada.id):null,tipo:tipo.value,prioridade:prioridade.value,descricao:descricao.value,status:'Aberta',tecnico:null};
+    const nova={aberto_por:abertoPor,situacao_equipamento:situacaoEquipamento,turno:turno.value,setor:maquinaSelecionada?(maquinaSelecionada.setorCadastro||maquinaSelecionada.setor):setor.value,maquina:maquinaOS,maquina_id:maquinaSelecionada?Number(maquinaSelecionada.id):null,tipo:tipo.value,prioridade:prioridade.value,descricao:descricao.value,status:'Aberta',tecnico:null};
     const fi=foto.files[0];
     nova.chave_idempotencia_abertura=erimaxChaveTentativaAbertura(nova,fi);
     if(fi){const b=await redimensionar(fi);
@@ -10921,7 +10921,7 @@ async function salvarEdicaoCompletaOS(){
  if(fim&&!inicio)return alert('Informe o início do atendimento antes da conclusão.');
  if(fim&&fim<inicio)return alert('A conclusão não pode ser anterior ao atendimento.');
  if(o.status==='Concluída'&&(!inicio||!fim))return alert('Uma O.S. concluída precisa ter início e conclusão preenchidos.');
- const dados={maquina:maquinaSelecionada.nome,maquina_id:Number(maquinaSelecionada.id),setor:val('ecSetor'),turno:val('ecTurno'),tecnico:val('ecTecnico')||null,tipo:val('ecTipo'),prioridade:val('ecPrioridade'),situacao_equipamento:val('ecSituacao')||null,created_at:abertura.toISOString(),data_atendimento:inicio?inicio.toISOString():null,data_conclusao:fim?fim.toISOString():null,descricao:val('ecDescricao'),causa:val('ecCausa')||null,servico_executado:val('ecServico')||null,peca:val('ecPeca')||null,rodando_em:o.rodando_em||null,observacao_rodando:val('ecObsRodando')||null};
+ const dados={maquina:maquinaSelecionada.nome,maquina_id:Number(maquinaSelecionada.id),setor:maquinaSelecionada.setorCadastro||maquinaSelecionada.setor,turno:val('ecTurno'),tecnico:val('ecTecnico')||null,tipo:val('ecTipo'),prioridade:val('ecPrioridade'),situacao_equipamento:val('ecSituacao')||null,created_at:abertura.toISOString(),data_atendimento:inicio?inicio.toISOString():null,data_conclusao:fim?fim.toISOString():null,descricao:val('ecDescricao'),causa:val('ecCausa')||null,servico_executado:val('ecServico')||null,peca:val('ecPeca')||null,rodando_em:o.rodando_em||null,observacao_rodando:val('ecObsRodando')||null};
  const {error}=await _supabase.rpc('erimax_editar_os_completa',{p_os_id:o.id,p_dados:dados,p_motivo:val('ecMotivo')});
  if(error)return alert('Não foi possível salvar a O.S.: '+error.message);
  fecharEdicaoCompletaOS();await carregarDadosSupabase();alert('O.S. atualizada. A auditoria guardou os dados anteriores, os novos e a justificativa.');
@@ -13474,8 +13474,13 @@ async function entrar(){
 }
 window.entrar=entrar;
 async function sair(){
-  try{const t=localStorage.getItem('push_token');if(t){await _supabase.rpc('desregistrar_dispositivo',{p_token:t});localStorage.removeItem('push_token')}}catch(e){}
-  await removerWebPush();
+  // Desregistrar o aparelho e remover o webpush sao limpezas
+  // independentes: descem juntas (antes uma esperava a outra) e o
+  // signOut continua so depois das duas, com a sessao ainda valida.
+  await Promise.all([
+    (async()=>{try{const t=localStorage.getItem('push_token');if(t){await _supabase.rpc('desregistrar_dispositivo',{p_token:t});localStorage.removeItem('push_token')}}catch(e){}})(),
+    removerWebPush()
+  ]);
   await _supabase.auth.signOut();location.reload();
 }
 
@@ -13590,7 +13595,11 @@ async function iniciarApp(user){
 async function carregarMaquinas(){
   const {data,error}=await _supabase.from('maquinas').select('*').order('setor').order('nome');
   if(error){console.error('Erro ao carregar máquinas:',error.message);listaMaquinas.innerHTML='<p class="alerta">Erro ao carregar máquinas: '+escaparHtml(error.message)+'</p>';return}
-  MAQUINAS=(data||[]).map(m=>({...m,setor:normSetor(m.setor)}));
+  // setorCadastro guarda o setor exatamente como esta no banco (ex.:
+  // 'Corte atadura'); a tela mostra o nome normalizado ('Corte de
+  // atadura'), mas ao gravar O.S. com maquina_id o banco valida nome e
+  // setor exatos do cadastro, entao o envio usa setorCadastro.
+  MAQUINAS=(data||[]).map(m=>({...m,setor:normSetor(m.setor),setorCadastro:m.setor}));
   const nomes=new Set([...SETORES,...MAQUINAS.map(m=>m.setor)]);
   SETORES=[...nomes].filter(Boolean);
   popularSetores();carregarMaquinasSetor();pvMaquinas();
@@ -14371,7 +14380,7 @@ async function gerarOSPrev(id){
     const maquinasExecucao=maquinas.length>1?registros.map(m=>({maquina_id:Number(m.id),nome:m.nome,prefixo:m.prefixo||null,concluida:false,concluida_em:null})):[];
     const descricaoOS='Preventiva: '+p.descricao+(maquinas.length>1?'\nMáquinas: '+maquinas.join(', '):'');
     const equipeOS=[...new Set((Array.isArray(p.tecnicos_participantes)?p.tecnicos_participantes:[]).filter(x=>typeof x==='string'&&x.trim()).concat(p.tecnico_responsavel||[]))];
-    const {error}=await _supabase.from('os').insert([{preventiva_id:p.id,maquina_id:registros.length===1?Number(registros[0].id):null,turno:h<14?'Turno 1':h<22?'Turno 2':'Turno 3',setor:p.setor,maquina:maquinaLabel,maquinas_execucao:maquinasExecucao,tecnicos_participantes:equipeOS,aberto_por:(typeof PERFIL!=='undefined'&&PERFIL&&PERFIL.nome)?PERFIL.nome:'Automação de preventivas',tipo:'Preventiva',prioridade:'Média',descricao:descricaoOS,status:'Aberta',tecnico:p.tecnico_responsavel||null}]);
+    const {error}=await _supabase.from('os').insert([{preventiva_id:p.id,maquina_id:registros.length===1?Number(registros[0].id):null,turno:h<14?'Turno 1':h<22?'Turno 2':'Turno 3',setor:registros.length===1?(registros[0].setorCadastro||registros[0].setor||p.setor):p.setor,maquina:maquinaLabel,maquinas_execucao:maquinasExecucao,tecnicos_participantes:equipeOS,aberto_por:(typeof PERFIL!=='undefined'&&PERFIL&&PERFIL.nome)?PERFIL.nome:'Automação de preventivas',tipo:'Preventiva',prioridade:'Média',descricao:descricaoOS,status:'Aberta',tecnico:p.tecnico_responsavel||null}]);
     if(error){alert('Não foi possível gerar a O.S.: '+error.message);return}
     await Promise.all([carregarPreventivas(),carregarDadosSupabase()]);
     alert('O.S. preventiva criada para '+maquinas.length+' máquina(s) em uma única ordem e atribuída a '+(p.tecnico_responsavel||'nenhum técnico')+'. A próxima data será atualizada somente quando a O.S. for concluída.');
