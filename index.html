@@ -10746,8 +10746,10 @@ async function recusarTransferenciaOS(id){
   if(!os||os.transferencia_para!==PERFIL.nome)return alert('Esta transferência não está destinada a você.');
   const {error}=await _supabase.rpc('erimax_recusar_transferencia_os',{p_os_id:id});
   if(error)return alert('Não foi possível recusar a transferência: '+error.message);
+  const promessaRecargaRecusa=carregarDadosSupabase().then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
   alert('Transferência recusada. A O.S. continua sob responsabilidade de '+os.tecnico+'.');
-  await carregarDadosSupabase();
+  const recargaRecusa=await promessaRecargaRecusa;
+  if(!recargaRecusa.ok)throw recargaRecusa.erroRecarga;
 }
 
 let osHor=null,mdHoraInicial='';
