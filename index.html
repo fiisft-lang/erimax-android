@@ -7813,7 +7813,9 @@ async function salvarOS(e){
     let {data:criada,error}=await _supabase.from('os').insert([nova]).select();
     let aberturaRepetida=false;
     if(error&&erimaxEhConflitoChaveAbertura(error)){
-      const existente=await _supabase.from('os').select('*')
+      let existente=await _supabase.from('os').select('id')
+        .eq('chave_idempotencia_abertura',nova.chave_idempotencia_abertura).maybeSingle();
+      if(existente.error)existente=await _supabase.from('os').select('*')
         .eq('chave_idempotencia_abertura',nova.chave_idempotencia_abertura).maybeSingle();
       if(!existente.error&&existente.data){criada=[existente.data];error=null;aberturaRepetida=true}
     }
@@ -18228,7 +18230,7 @@ body.pv-dark #login input:focus{background:#0d212b!important;}
   }, 15000);
   var vigia = window.setInterval(function () {
     var login = document.getElementById('login');
-    var loginVisivel = !!login && window.getComputedStyle(login).display !== 'none';
+    var loginVisivel = !!login && login.style.display !== 'none' && window.getComputedStyle(login).display !== 'none';
     var agora = Date.now();
     var entrando = !!(btnEntrar && btnEntrar.disabled);
     if (btnEntrar) btnEntrar.classList.toggle('pv-loading', entrando);
@@ -19498,7 +19500,7 @@ transform:translateX(-50%);width:44px;height:5px;border-radius:99px;background:v
 (function(){
 'use strict';
 function $(id){return document.getElementById(id)}
-function semEmoji(t){return String(t||'').replace(/^[\s\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]+/u,'').trim()}
+function semEmoji(t){return String(t||'').replace(/^[\s\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]+/u,'').trim()} window.__pvSemEmoji=semEmoji;
 
 /* ---------- Abrir O.S. ---------- */
 try{
@@ -20266,7 +20268,7 @@ background:#fff!important;color:#000!important;box-shadow:none!important}
 (function(){
 'use strict';
 function $(id){return document.getElementById(id)}
-function semEmoji(t){return String(t||'').replace(/^[\s\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]+/u,'').trim()}
+var semEmoji=window.__pvSemEmoji;
 
 /* ---------- Chips de filtros ativos (Ordens de Serviço) ---------- */
 try{
@@ -25962,6 +25964,7 @@ body.pv-logado .user-bar{padding:6px 20px!important}
   var integracoes = { banner: false, desligar: false, aplicar: false, link: false, ativar: false };
   var JANELA_RECENTES_MS = 30 * 60 * 1000; // recência ao logar/recarregar
   var POLLING_MS = 7000;                   // contingência se o Realtime falhar
+  var COLUNAS_OS_ALERTA = 'id,numero,status,tipo,prioridade,setor,maquina,descricao,problema,defeito,situacao_equipamento,tecnico,aberto_por,foto_url,created_at,preventiva_id,maquinas_execucao,transferencia_para,transferencia_motivo,transferencia_solicitada_em,transferencia_solicitada_por';
 
   function normalizarTexto(v) {
     return String(v || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
@@ -26954,10 +26957,10 @@ body.pv-logado .user-bar{padding:6px 20px!important}
       // independentes: descem juntas (antes uma esperava a outra), com o
       // mesmo tratamento na mesma ordem e os mesmos erros de antes.
       var pAtual = perfilAtual();
-      var promessaNovas = cliente.from('os').select('id,numero,status,tipo,prioridade,setor,maquina,descricao,problema,defeito,situacao_equipamento,tecnico,aberto_por,foto_url,created_at,preventiva_id,maquinas_execucao,transferencia_para,transferencia_motivo,transferencia_solicitada_em,transferencia_solicitada_por')
+      var promessaNovas = cliente.from('os').select(COLUNAS_OS_ALERTA)
         .gt('id', baselineId).order('id', { ascending: true }).limit(20);
       var promessaTransferencias = pAtual
-        ? cliente.from('os').select('id,numero,status,tipo,prioridade,setor,maquina,descricao,problema,defeito,situacao_equipamento,tecnico,aberto_por,foto_url,created_at,preventiva_id,maquinas_execucao,transferencia_para,transferencia_motivo,transferencia_solicitada_em,transferencia_solicitada_por')
+        ? cliente.from('os').select(COLUNAS_OS_ALERTA)
             .eq('transferencia_para', pAtual.nome)
             .in('status', ['Em Atendimento', 'Pausada'])
             .order('id', { ascending: false }).limit(5)
@@ -27025,7 +27028,7 @@ body.pv-logado .user-bar{padding:6px 20px!important}
     }
     var candidatas = [];
     try {
-      var resposta = await cliente.from('os').select('id,numero,status,tipo,prioridade,setor,maquina,descricao,problema,defeito,situacao_equipamento,tecnico,aberto_por,foto_url,created_at,preventiva_id,maquinas_execucao,transferencia_para,transferencia_motivo,transferencia_solicitada_em,transferencia_solicitada_por')
+      var resposta = await cliente.from('os').select(COLUNAS_OS_ALERTA)
         .eq('status', 'Aberta').order('id', { ascending: false }).limit(30);
       if (resposta && !resposta.error && resposta.data) candidatas = resposta.data;
     } catch (e) {}
@@ -27045,7 +27048,7 @@ body.pv-logado .user-bar{padding:6px 20px!important}
     try {
       var pLogin = perfilAtual();
       if (pLogin) {
-        var respTransf = await cliente.from('os').select('id,numero,status,tipo,prioridade,setor,maquina,descricao,problema,defeito,situacao_equipamento,tecnico,aberto_por,foto_url,created_at,preventiva_id,maquinas_execucao,transferencia_para,transferencia_motivo,transferencia_solicitada_em,transferencia_solicitada_por')
+        var respTransf = await cliente.from('os').select(COLUNAS_OS_ALERTA)
           .eq('transferencia_para', pLogin.nome)
           .in('status', ['Em Atendimento', 'Pausada'])
           .order('id', { ascending: false }).limit(5);
@@ -27128,7 +27131,11 @@ body.pv-logado .user-bar{padding:6px 20px!important}
           if (osPush) tratarPush(osPush, 'notificacao', true);
           else {
             var clientePush = clienteSupabase();
-            if (clientePush) clientePush.from('os').select('*').eq('id', id).maybeSingle()
+            if (clientePush) clientePush.from('os').select(COLUNAS_OS_ALERTA).eq('id', id).maybeSingle()
+              .then(function (r) {
+                if (r && r.error) return clientePush.from('os').select('*').eq('id', id).maybeSingle();
+                return r;
+              })
               .then(function (r) { if (r && r.data) tratarPush(r.data, 'notificacao', true); })
               .catch(function () {});
           }
@@ -27274,7 +27281,8 @@ body.pv-logado .user-bar{padding:6px 20px!important}
       var os = listaChamados().find(function (c) { return String(c.id) === String(id); });
       if (!os && seguro(function () { return !!_supabase; }, false)) {
         try {
-          var resposta = await _supabase.from('os').select('*').eq('id', id).maybeSingle();
+          var resposta = await _supabase.from('os').select(COLUNAS_OS_ALERTA).eq('id', id).maybeSingle();
+          if (resposta && resposta.error) resposta = await _supabase.from('os').select('*').eq('id', id).maybeSingle();
           if (resposta && resposta.data) os = resposta.data;
         } catch (e) {}
       }
