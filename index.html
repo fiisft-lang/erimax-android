@@ -5279,14 +5279,14 @@ border-color:#5d91b2;box-shadow:0 0 0 3px rgba(50,116,158,.12);outline:0;
 .tab-content.active :is(input,select,textarea):focus-visible{outline:0!important;border-color:var(--primary,#47788f)!important;box-shadow:0 0 0 3px rgba(58,112,139,.14)!important}
 .tab-content.active :is(button,a,[role="button"],summary):focus-visible{outline:3px solid rgba(58,112,139,.35)!important;outline-offset:2px!important}
 .tab-content.active button:not(.btn-action):not(.tab-btn):not(.os-swipe-knob):not(.os-vertical-knob){transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease,background-color .16s ease}
-.tab-content.active :is(.maq-row,.os-card,.ranking-os-row,[class~="metric-card"],[class~="stat-card"],[class~="dashboard-card"]){border-color:var(--erimax-line)!important;border-radius:13px!important;box-shadow:var(--erimax-shadow)!important}
-.tab-content.active :is(.maq-row,.ranking-os-row){padding:12px 14px}
+.tab-content.active :is(.maq-row,.os-card,[class~="metric-card"],[class~="stat-card"],[class~="dashboard-card"]){border-color:var(--erimax-line)!important;border-radius:13px!important;box-shadow:var(--erimax-shadow)!important}
+.tab-content.active :is(.maq-row){padding:12px 14px}
 .tab-content.active :is(table){border-collapse:separate!important;border-spacing:0!important}
 .tab-content.active :is(th){font-size:.7rem!important;font-weight:800!important;letter-spacing:.035em!important;color:#607785!important;background:#f5f8fa!important}
 .tab-content.active :is(td,th){padding:10px 12px!important;border-bottom:1px solid #e9eef1!important;vertical-align:middle}
 .tab-content.active :is(tbody tr):hover{background:#f8fafb}
 .tab-content.active :is(details)>summary{cursor:pointer}
-.tab-content.active :is(.maq-row,.os-card,.ranking-os-row) :is(button){min-height:36px}
+.tab-content.active :is(.maq-row,.os-card) :is(button){min-height:36px}
 .tab-content.active :is(.empty-state,.empty,.no-data){border:1px dashed #d7e2e8!important;border-radius:13px!important;background:#f8fafb!important;color:#71838e!important}
 .tab-content.active :is(.alerta,.alert,.warning,.success){border-radius:10px}
 #tab-abrir :is(input,select,textarea){width:100%;max-width:100%}
@@ -5302,7 +5302,7 @@ border-color:#5d91b2;box-shadow:0 0 0 3px rgba(50,116,158,.12);outline:0;
 #tab-ia :is(pre,code,.ia-response,.ia-result){overflow-wrap:anywhere;word-break:break-word}
 @media(hover:hover) and (pointer:fine){
 .tab-content.active button:not(:disabled):not(.btn-action):not(.tab-btn):hover{filter:brightness(.985)}
-.tab-content.active :is(.maq-row,.os-card,.ranking-os-row):hover{border-color:#ccdbe2!important;box-shadow:0 9px 22px rgba(24,52,68,.075)!important}
+.tab-content.active :is(.maq-row,.os-card):hover{border-color:#ccdbe2!important;box-shadow:0 9px 22px rgba(24,52,68,.075)!important}
 }
 @media(max-width:760px){
 .tab-content.active :is(table){display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -16280,7 +16280,7 @@ color:var(--erimax-ui-ink);
 font-weight:760;
 letter-spacing:-.035em;
 }
-.tab-content.active :is(.card,.os-card) :is(.card-header,.panel-header,.section-header){
+.tab-content.active :is(.card,.os-card) :is(.card-header){
 min-width:0;gap:12px;
 }
 @media(hover:hover) and (pointer:fine){
@@ -31714,7 +31714,7 @@ content-visibility:visible;contain-intrinsic-size:none}
 html body.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark){background-color:#eef3f5!important;color:#122e3c!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(.card,.os-card,.metric-card,.panel,.almox-panel,.erimax-tec-panel,.metrics-ranking-card,.metrics-insight-card,.metrics-preventive-card,.metrics-action-card){
 background-color:#fcfdfe!important;background-image:none!important;border-color:#bfd0d9!important;color:#122e3c!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(.form-group,.erimax-tec-atividade,.os-info-panel){
+html body.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(.form-group,.erimax-tec-atividade){
 background-color:#f7fafb!important;background-image:none!important;border-color:#bfd0d9!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(input,select,textarea){
 background-color:#fbfcfd!important;color:#122e3c!important;border-color:#bfd0d9!important}
@@ -31722,7 +31722,7 @@ html body.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(.chip,th){ba
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark{background-color:#07202d!important;color:#eaf5f8!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark :is(.card,.os-card,.metric-card,.panel,.almox-panel,.erimax-tec-panel,.metrics-ranking-card,.metrics-insight-card,.metrics-preventive-card,.metrics-action-card){
 background-color:#1c576e!important;background-image:none!important;border-color:#558aa0!important;color:#eaf5f8!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark :is(.form-group,.erimax-tec-atividade,.os-info-panel){
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark :is(.form-group,.erimax-tec-atividade){
 background-color:#2c6e84!important;background-image:none!important;border-color:#558aa0!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark :is(input,select,textarea){
 background-color:#1a5068!important;color:#eaf5f8!important;border-color:#558aa0!important}
@@ -32345,7 +32345,7 @@ html body.pv-logado.pv-logado.pv-logado.pv-logado>header,
 html body.pv-logado.pv-logado.pv-logado.pv-logado :is(.pv-drawer-head,.erimax-open-os-hero,.os-modern-hero,.oa-hero,.sv-hero,.metrics-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.cadastro-area-heading,.pv-consultas-hero),
 html body.pv-logado.pv-logado.pv-logado.pv-logado #tab-abrir>.card>h2,
 html body.pv-logado.pv-logado.pv-logado.pv-logado #tab-presenca>.card:first-child,
-html body.pv-logado.pv-logado.pv-logado.pv-logado :is(.erimax-tec-heading,.erimax-tec-card-head,.os-modern-control-head,.oa-list-heading,.sv-section-head,.sv-attention-head,.sv-metric-detail-head,.metrics-report-toolbar,.metrics-section-heading,.metrics-compare-head,.ranking-os-card-head,.metrics-executive-head,.metrics-executive-subhead,.metrics-action-head,.metrics-action-card-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-schedule-list-head,.metrics-recurrence-machine-head,.metrics-recurrence-problem-head,.metrics-recurrence-detail-problem-head,.almox-page-head,.almox-panel-head,.almox-stock-head,.almox-trace-head,.almox-avulsa-cart-head,.almox-avulsa-history-head,.almox-search-result-head,.cadastro-setores-heading,.cadastro-area-card-heading,.excecoes-hierarquia-heading,.pv-form-heading,.cadastro-preventivas-list-head,.cadastro-setores-list-heading,.excecao-setor-group-head,.r7-presenca-grupo-head,.erimax-os-history-head,.erimax-history-report-head,.erimax-metric-history-head,.pv-foto-head),
+html body.pv-logado.pv-logado.pv-logado.pv-logado :is(.erimax-tec-heading,.erimax-tec-card-head,.os-modern-control-head,.oa-list-heading,.sv-section-head,.sv-attention-head,.sv-metric-detail-head,.metrics-report-toolbar,.metrics-section-heading,.metrics-compare-head,.ranking-os-card-head,.metrics-executive-head,.metrics-executive-subhead,.metrics-action-head,.metrics-action-card-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-schedule-list-head,.metrics-recurrence-machine-head,.metrics-recurrence-problem-head,.metrics-recurrence-detail-problem-head,.almox-page-head,.almox-panel-head,.almox-stock-head,.almox-trace-head,.almox-avulsa-cart-head,.almox-avulsa-history-head,.almox-search-result-head,.cadastro-setores-heading,.cadastro-area-card-heading,.excecoes-hierarquia-heading,.pv-form-heading,.cadastro-preventivas-list-head,.cadastro-setores-list-heading,.excecao-setor-group-head,.r7-presenca-grupo-head,.erimax-os-history-head,.erimax-history-report-head,.pv-foto-head),
 html body.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas .metrics-filter-card>h3,
 html body.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas #metricsDataContent .card:has(>.chart-wrapper)>h4,
 html body.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas #comparacaoGraficos>div>h4,
@@ -32355,17 +32355,17 @@ html body.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas #metricsComparac
 html body.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas #metricsDataContent :is(.metrics-executive-subhead,.metrics-schedule-list-head),
 html body.pv-logado.pv-logado.pv-logado.pv-logado #tab-almoxarifado .almox-page-head,
 html body.pv-logado.pv-logado.pv-logado.pv-logado #tab-ia .pv-consultas-hero,
-html body.pv-logado.pv-logado.pv-logado.pv-logado :is(#modalDetalheMetrica .erimax-metric-history-head,#modalDetalheMetrica .erimax-os-history-head,#modalEfOS .erimax-os-history-head){
+html body.pv-logado.pv-logado.pv-logado.pv-logado :is(#modalDetalheMetrica .erimax-os-history-head,#modalEfOS .erimax-os-history-head){
 background-color:#17485e!important;
 background-image:linear-gradient(112deg,#102f45 0%,#17485e 58%,#22666a 100%)!important;
 border-color:rgba(255,255,255,.14)!important;color:#ffffff!important}
 
-html body.pv-logado.pv-logado.pv-logado.pv-logado :is(.erimax-tec-heading,.erimax-tec-card-head,.os-modern-control-head,.oa-list-heading,.sv-section-head,.sv-attention-head,.sv-metric-detail-head,.metrics-report-toolbar,.metrics-section-heading,.metrics-compare-head,.ranking-os-card-head,.metrics-executive-head,.metrics-executive-subhead,.metrics-action-head,.metrics-action-card-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-schedule-list-head,.metrics-recurrence-machine-head,.metrics-recurrence-problem-head,.metrics-recurrence-detail-problem-head,.almox-page-head,.almox-panel-head,.almox-stock-head,.almox-trace-head,.almox-avulsa-cart-head,.almox-avulsa-history-head,.almox-search-result-head,.cadastro-setores-heading,.cadastro-area-card-heading,.excecoes-hierarquia-heading,.pv-form-heading,.cadastro-preventivas-list-head,.cadastro-setores-list-heading,.excecao-setor-group-head,.r7-presenca-grupo-head,.erimax-os-history-head,.erimax-history-report-head,.erimax-metric-history-head,.pv-foto-head),
+html body.pv-logado.pv-logado.pv-logado.pv-logado :is(.erimax-tec-heading,.erimax-tec-card-head,.os-modern-control-head,.oa-list-heading,.sv-section-head,.sv-attention-head,.sv-metric-detail-head,.metrics-report-toolbar,.metrics-section-heading,.metrics-compare-head,.ranking-os-card-head,.metrics-executive-head,.metrics-executive-subhead,.metrics-action-head,.metrics-action-card-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-schedule-list-head,.metrics-recurrence-machine-head,.metrics-recurrence-problem-head,.metrics-recurrence-detail-problem-head,.almox-page-head,.almox-panel-head,.almox-stock-head,.almox-trace-head,.almox-avulsa-cart-head,.almox-avulsa-history-head,.almox-search-result-head,.cadastro-setores-heading,.cadastro-area-card-heading,.excecoes-hierarquia-heading,.pv-form-heading,.cadastro-preventivas-list-head,.cadastro-setores-list-heading,.excecao-setor-group-head,.r7-presenca-grupo-head,.erimax-os-history-head,.erimax-history-report-head,.pv-foto-head),
 html body.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas .metrics-filter-card>h3,
 html body.pv-logado.pv-logado.pv-logado.pv-logado #tab-cadastro :is(.cadastro-setor-item.is-open>.cadastro-setor-item-head,.cadastro-machine-item.is-open>.cadastro-machine-head,.cadastro-record-item.is-open>.cadastro-record-head){
 padding:12px 16px!important;border-radius:14px!important}
 
-html body.pv-logado.pv-logado.pv-logado.pv-logado :is(.pv-drawer-head,.erimax-open-os-hero,.os-modern-hero,.oa-hero,.sv-hero,.metrics-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.cadastro-area-heading,.pv-consultas-hero,.erimax-tec-heading,.erimax-tec-card-head,.os-modern-control-head,.oa-list-heading,.sv-section-head,.sv-attention-head,.sv-metric-detail-head,.metrics-report-toolbar,.metrics-section-heading,.metrics-compare-head,.ranking-os-card-head,.metrics-executive-head,.metrics-executive-subhead,.metrics-action-head,.metrics-action-card-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-schedule-list-head,.metrics-recurrence-machine-head,.metrics-recurrence-problem-head,.metrics-recurrence-detail-problem-head,.almox-page-head,.almox-panel-head,.almox-stock-head,.almox-trace-head,.almox-avulsa-cart-head,.almox-avulsa-history-head,.almox-search-result-head,.cadastro-setores-heading,.cadastro-area-card-heading,.excecoes-hierarquia-heading,.pv-form-heading,.cadastro-preventivas-list-head,.cadastro-setores-list-heading,.excecao-setor-group-head,.r7-presenca-grupo-head,.erimax-os-history-head,.erimax-history-report-head,.erimax-metric-history-head,.pv-foto-head) :is(h2,h3,h4,strong),
+html body.pv-logado.pv-logado.pv-logado.pv-logado :is(.pv-drawer-head,.erimax-open-os-hero,.os-modern-hero,.oa-hero,.sv-hero,.metrics-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.cadastro-area-heading,.pv-consultas-hero,.erimax-tec-heading,.erimax-tec-card-head,.os-modern-control-head,.oa-list-heading,.sv-section-head,.sv-attention-head,.sv-metric-detail-head,.metrics-report-toolbar,.metrics-section-heading,.metrics-compare-head,.ranking-os-card-head,.metrics-executive-head,.metrics-executive-subhead,.metrics-action-head,.metrics-action-card-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-schedule-list-head,.metrics-recurrence-machine-head,.metrics-recurrence-problem-head,.metrics-recurrence-detail-problem-head,.almox-page-head,.almox-panel-head,.almox-stock-head,.almox-trace-head,.almox-avulsa-cart-head,.almox-avulsa-history-head,.almox-search-result-head,.cadastro-setores-heading,.cadastro-area-card-heading,.excecoes-hierarquia-heading,.pv-form-heading,.cadastro-preventivas-list-head,.cadastro-setores-list-heading,.excecao-setor-group-head,.r7-presenca-grupo-head,.erimax-os-history-head,.erimax-history-report-head,.pv-foto-head) :is(h2,h3,h4,strong),
 html body.pv-logado.pv-logado.pv-logado.pv-logado #tab-abrir>.card>h2,
 html body.pv-logado.pv-logado.pv-logado.pv-logado #tab-presenca>.card:first-child>:is(h2,h3),
 html body.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas .metrics-filter-card>h3,
@@ -32375,7 +32375,7 @@ html body.pv-logado.pv-logado.pv-logado.pv-logado #tab-cadastro :is(.cadastro-se
 color:#ffffff!important;font-weight:700!important;letter-spacing:-.015em!important;
 opacity:1!important}
 
-html body.pv-logado.pv-logado.pv-logado.pv-logado :is(.pv-drawer-head,.erimax-open-os-hero,.os-modern-hero,.oa-hero,.sv-hero,.metrics-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.cadastro-area-heading,.pv-consultas-hero,.erimax-tec-heading,.erimax-tec-card-head,.os-modern-control-head,.oa-list-heading,.sv-section-head,.sv-attention-head,.sv-metric-detail-head,.metrics-section-heading,.metrics-compare-head,.ranking-os-card-head,.metrics-executive-head,.metrics-executive-subhead,.metrics-action-head,.metrics-action-card-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-schedule-list-head,.metrics-recurrence-machine-head,.metrics-recurrence-problem-head,.metrics-recurrence-detail-problem-head,.almox-page-head,.almox-panel-head,.almox-stock-head,.almox-trace-head,.almox-avulsa-cart-head,.almox-avulsa-history-head,.almox-search-result-head,.cadastro-setores-heading,.cadastro-area-card-heading,.excecoes-hierarquia-heading,.pv-form-heading,.cadastro-preventivas-list-head,.cadastro-setores-list-heading,.excecao-setor-group-head,.r7-presenca-grupo-head,.erimax-os-history-head,.erimax-history-report-head,.erimax-metric-history-head,.pv-foto-head) :is(p,small),
+html body.pv-logado.pv-logado.pv-logado.pv-logado :is(.pv-drawer-head,.erimax-open-os-hero,.os-modern-hero,.oa-hero,.sv-hero,.metrics-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.cadastro-area-heading,.pv-consultas-hero,.erimax-tec-heading,.erimax-tec-card-head,.os-modern-control-head,.oa-list-heading,.sv-section-head,.sv-attention-head,.sv-metric-detail-head,.metrics-section-heading,.metrics-compare-head,.ranking-os-card-head,.metrics-executive-head,.metrics-executive-subhead,.metrics-action-head,.metrics-action-card-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-schedule-list-head,.metrics-recurrence-machine-head,.metrics-recurrence-problem-head,.metrics-recurrence-detail-problem-head,.almox-page-head,.almox-panel-head,.almox-stock-head,.almox-trace-head,.almox-avulsa-cart-head,.almox-avulsa-history-head,.almox-search-result-head,.cadastro-setores-heading,.cadastro-area-card-heading,.excecoes-hierarquia-heading,.pv-form-heading,.cadastro-preventivas-list-head,.cadastro-setores-list-heading,.excecao-setor-group-head,.r7-presenca-grupo-head,.erimax-os-history-head,.erimax-history-report-head,.pv-foto-head) :is(p,small),
 html body.pv-logado.pv-logado.pv-logado.pv-logado #tab-presenca>.card:first-child>p{
 color:rgba(255,255,255,.88)!important;opacity:1!important;
 }
@@ -32387,9 +32387,9 @@ html body.pv-logado.pv-logado.pv-logado.pv-logado :is(.metrics-section-heading>s
 background-color:rgba(255,255,255,.16)!important;background-image:none!important;
 border:1px solid rgba(255,255,255,.35)!important;color:#ffffff!important;
 font-weight:650!important;font-variant-numeric:tabular-nums;box-shadow:none!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado :is(#tab-abrir,#tab-ordens-servico,#tab-auditoria-ordens,#tab-ordens-abertas,#painelMaquinasSupervisor,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-presenca,#tab-ia,#modalDetalheMetrica,#modalEfOS) :is(.erimax-tec-heading,.erimax-tec-card-head,.os-modern-control-head,.oa-list-heading,.sv-section-head,.sv-attention-head,.sv-metric-detail-head,.metrics-report-toolbar,.metrics-section-heading,.metrics-compare-head,.ranking-os-card-head,.metrics-executive-head,.metrics-executive-subhead,.metrics-action-head,.metrics-action-card-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-schedule-list-head,.metrics-recurrence-machine-head,.metrics-recurrence-problem-head,.metrics-recurrence-detail-problem-head,.almox-page-head,.almox-panel-head,.almox-stock-head,.almox-trace-head,.almox-avulsa-cart-head,.almox-avulsa-history-head,.almox-search-result-head,.cadastro-setores-heading,.cadastro-area-card-heading,.excecoes-hierarquia-heading,.pv-form-heading,.cadastro-preventivas-list-head,.cadastro-setores-list-heading,.excecao-setor-group-head,.r7-presenca-grupo-head,.erimax-os-history-head,.erimax-history-report-head,.erimax-metric-history-head,.pv-foto-head,.erimax-open-os-hero,.os-modern-hero,.oa-hero,.sv-hero,.metrics-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.cadastro-area-heading,.pv-consultas-hero,.pv-drawer-head) :is(h2,h3,h4,strong){
+html body.pv-logado.pv-logado.pv-logado.pv-logado :is(#tab-abrir,#tab-ordens-servico,#tab-auditoria-ordens,#tab-ordens-abertas,#painelMaquinasSupervisor,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-presenca,#tab-ia,#modalDetalheMetrica,#modalEfOS) :is(.erimax-tec-heading,.erimax-tec-card-head,.os-modern-control-head,.oa-list-heading,.sv-section-head,.sv-attention-head,.sv-metric-detail-head,.metrics-report-toolbar,.metrics-section-heading,.metrics-compare-head,.ranking-os-card-head,.metrics-executive-head,.metrics-executive-subhead,.metrics-action-head,.metrics-action-card-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-schedule-list-head,.metrics-recurrence-machine-head,.metrics-recurrence-problem-head,.metrics-recurrence-detail-problem-head,.almox-page-head,.almox-panel-head,.almox-stock-head,.almox-trace-head,.almox-avulsa-cart-head,.almox-avulsa-history-head,.almox-search-result-head,.cadastro-setores-heading,.cadastro-area-card-heading,.excecoes-hierarquia-heading,.pv-form-heading,.cadastro-preventivas-list-head,.cadastro-setores-list-heading,.excecao-setor-group-head,.r7-presenca-grupo-head,.erimax-os-history-head,.erimax-history-report-head,.pv-foto-head,.erimax-open-os-hero,.os-modern-hero,.oa-hero,.sv-hero,.metrics-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.cadastro-area-heading,.pv-consultas-hero,.pv-drawer-head) :is(h2,h3,h4,strong){
 color:#ffffff!important;font-weight:700!important;opacity:1!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado :is(#tab-abrir,#tab-ordens-servico,#tab-auditoria-ordens,#tab-ordens-abertas,#painelMaquinasSupervisor,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-presenca,#tab-ia,#modalDetalheMetrica,#modalEfOS) :is(.erimax-tec-heading,.erimax-tec-card-head,.os-modern-control-head,.oa-list-heading,.sv-section-head,.sv-attention-head,.sv-metric-detail-head,.metrics-report-toolbar,.metrics-section-heading,.metrics-compare-head,.ranking-os-card-head,.metrics-executive-head,.metrics-executive-subhead,.metrics-action-head,.metrics-action-card-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-schedule-list-head,.metrics-recurrence-machine-head,.metrics-recurrence-problem-head,.metrics-recurrence-detail-problem-head,.almox-page-head,.almox-panel-head,.almox-stock-head,.almox-trace-head,.almox-avulsa-cart-head,.almox-avulsa-history-head,.almox-search-result-head,.cadastro-setores-heading,.cadastro-area-card-heading,.excecoes-hierarquia-heading,.pv-form-heading,.cadastro-preventivas-list-head,.cadastro-setores-list-heading,.excecao-setor-group-head,.r7-presenca-grupo-head,.erimax-os-history-head,.erimax-history-report-head,.erimax-metric-history-head,.pv-foto-head,.erimax-open-os-hero,.os-modern-hero,.oa-hero,.sv-hero,.metrics-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.cadastro-area-heading,.pv-consultas-hero,.pv-drawer-head) :is(p,small){
+html body.pv-logado.pv-logado.pv-logado.pv-logado :is(#tab-abrir,#tab-ordens-servico,#tab-auditoria-ordens,#tab-ordens-abertas,#painelMaquinasSupervisor,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-presenca,#tab-ia,#modalDetalheMetrica,#modalEfOS) :is(.erimax-tec-heading,.erimax-tec-card-head,.os-modern-control-head,.oa-list-heading,.sv-section-head,.sv-attention-head,.sv-metric-detail-head,.metrics-report-toolbar,.metrics-section-heading,.metrics-compare-head,.ranking-os-card-head,.metrics-executive-head,.metrics-executive-subhead,.metrics-action-head,.metrics-action-card-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-schedule-list-head,.metrics-recurrence-machine-head,.metrics-recurrence-problem-head,.metrics-recurrence-detail-problem-head,.almox-page-head,.almox-panel-head,.almox-stock-head,.almox-trace-head,.almox-avulsa-cart-head,.almox-avulsa-history-head,.almox-search-result-head,.cadastro-setores-heading,.cadastro-area-card-heading,.excecoes-hierarquia-heading,.pv-form-heading,.cadastro-preventivas-list-head,.cadastro-setores-list-heading,.excecao-setor-group-head,.r7-presenca-grupo-head,.erimax-os-history-head,.erimax-history-report-head,.pv-foto-head,.erimax-open-os-hero,.os-modern-hero,.oa-hero,.sv-hero,.metrics-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.cadastro-area-heading,.pv-consultas-hero,.pv-drawer-head) :is(p,small){
 color:rgba(255,255,255,.88)!important;opacity:1!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas #metricsComparacaoMaquinas .metrics-compare-head :is(h3,p),
 html body.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas #metricsDataContent :is(.metrics-executive-subhead,.metrics-schedule-list-head,.metrics-report-toolbar) :is(h3,h4,strong,p){
@@ -32407,7 +32407,7 @@ html.pv-dark-boot{background:#134458!important}
 html.pv-dark-boot body{background:#134458!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark :is(.card,.os-card,.metric-card,.panel,.almox-panel,.erimax-tec-panel,.metrics-ranking-card,.metrics-insight-card,.metrics-preventive-card,.metrics-action-card){
 background-color:#1c576e!important;border-color:#558aa0!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark :is(.form-group,.erimax-tec-atividade,.os-info-panel){
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark :is(.form-group,.erimax-tec-atividade){
 background-color:#2c6e84!important;border-color:#558aa0!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark :is(input,select,textarea){
 background-color:#1a5068!important;border-color:#558aa0!important}
@@ -32723,7 +32723,7 @@ html.pv-dark-boot{background:#134458!important}
 html.pv-dark-boot body{background:#134458!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark :is(.card,.os-card,.metric-card,.panel,.almox-panel,.erimax-tec-panel,.metrics-ranking-card,.metrics-insight-card,.metrics-preventive-card,.metrics-action-card,.box,.report-item,.pv-carousel-card,.cadastro-hub-tile){
 background-color:#1c576e!important;border-color:#558aa0!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark :is(.form-group,.erimax-tec-atividade,.os-info-panel){
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark :is(.form-group,.erimax-tec-atividade){
 background-color:#2c6e84!important;border-color:#558aa0!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark :is(input,select,textarea){
 background-color:#1a5068!important;border-color:#558aa0!important}
@@ -33000,16 +33000,16 @@ border-radius:12px!important;color:#d7e7ed!important;font-size:.72rem!important;
 </script>
 <style id="pv-etapa-cabecalhos-claro-texto-desktop">
 @media(min-width:1024px) and (hover:hover) and (pointer:fine){
-html body.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(#tab-abrir,#tab-ordens-servico,#tab-auditoria-ordens,#tab-ordens-abertas,#painelMaquinasSupervisor,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-presenca,#tab-ia,#modalDetalheMetrica,#modalEfOS) :is(#boxTec,.pv-drawer-head,.erimax-open-os-hero,.os-modern-hero,.oa-hero,.sv-hero,.metrics-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.cadastro-area-heading,.pv-consultas-hero,.erimax-tec-heading,.erimax-tec-card-head,.os-modern-control-head,.oa-list-heading,.sv-section-head,.sv-attention-head,.sv-metric-detail-head,.metrics-report-toolbar,.metrics-section-heading,.metrics-compare-head,.ranking-os-card-head,.metrics-executive-head,.metrics-executive-subhead,.metrics-action-head,.metrics-action-card-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-schedule-list-head,.metrics-recurrence-machine-head,.metrics-recurrence-problem-head,.metrics-recurrence-detail-problem-head,.almox-page-head,.almox-panel-head,.almox-stock-head,.almox-trace-head,.almox-avulsa-cart-head,.almox-avulsa-history-head,.almox-search-result-head,.cadastro-setores-heading,.cadastro-area-card-heading,.excecoes-hierarquia-heading,.pv-form-heading,.cadastro-preventivas-list-head,.cadastro-setores-list-heading,.excecao-setor-group-head,.r7-presenca-grupo-head,.erimax-os-history-head,.erimax-history-report-head,.erimax-metric-history-head,.pv-foto-head,.cadastro-setor-item-head,.cadastro-machine-head,.cadastro-record-head),
-html body.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(#boxTec,.pv-drawer-head,.erimax-tec-heading,.erimax-tec-card-head,.os-modern-control-head,.erimax-os-history-head,.erimax-history-report-head,.erimax-metric-history-head,.pv-foto-head){
+html body.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(#tab-abrir,#tab-ordens-servico,#tab-auditoria-ordens,#tab-ordens-abertas,#painelMaquinasSupervisor,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-presenca,#tab-ia,#modalDetalheMetrica,#modalEfOS) :is(#boxTec,.pv-drawer-head,.erimax-open-os-hero,.os-modern-hero,.oa-hero,.sv-hero,.metrics-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.cadastro-area-heading,.pv-consultas-hero,.erimax-tec-heading,.erimax-tec-card-head,.os-modern-control-head,.oa-list-heading,.sv-section-head,.sv-attention-head,.sv-metric-detail-head,.metrics-report-toolbar,.metrics-section-heading,.metrics-compare-head,.ranking-os-card-head,.metrics-executive-head,.metrics-executive-subhead,.metrics-action-head,.metrics-action-card-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-schedule-list-head,.metrics-recurrence-machine-head,.metrics-recurrence-problem-head,.metrics-recurrence-detail-problem-head,.almox-page-head,.almox-panel-head,.almox-stock-head,.almox-trace-head,.almox-avulsa-cart-head,.almox-avulsa-history-head,.almox-search-result-head,.cadastro-setores-heading,.cadastro-area-card-heading,.excecoes-hierarquia-heading,.pv-form-heading,.cadastro-preventivas-list-head,.cadastro-setores-list-heading,.excecao-setor-group-head,.r7-presenca-grupo-head,.erimax-os-history-head,.erimax-history-report-head,.pv-foto-head,.cadastro-setor-item-head,.cadastro-machine-head,.cadastro-record-head),
+html body.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(#boxTec,.pv-drawer-head,.erimax-tec-heading,.erimax-tec-card-head,.os-modern-control-head,.erimax-os-history-head,.erimax-history-report-head,.pv-foto-head){
 color:#ffffff!important;
 }
-html body.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(#tab-abrir,#tab-ordens-servico,#tab-auditoria-ordens,#tab-ordens-abertas,#painelMaquinasSupervisor,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-presenca,#tab-ia,#modalDetalheMetrica,#modalEfOS) :is(#boxTec,.pv-drawer-head,.erimax-open-os-hero,.os-modern-hero,.oa-hero,.sv-hero,.metrics-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.cadastro-area-heading,.pv-consultas-hero,.erimax-tec-heading,.erimax-tec-card-head,.os-modern-control-head,.oa-list-heading,.sv-section-head,.sv-attention-head,.sv-metric-detail-head,.metrics-report-toolbar,.metrics-section-heading,.metrics-compare-head,.ranking-os-card-head,.metrics-executive-head,.metrics-executive-subhead,.metrics-action-head,.metrics-action-card-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-schedule-list-head,.metrics-recurrence-machine-head,.metrics-recurrence-problem-head,.metrics-recurrence-detail-problem-head,.almox-page-head,.almox-panel-head,.almox-stock-head,.almox-trace-head,.almox-avulsa-cart-head,.almox-avulsa-history-head,.almox-search-result-head,.cadastro-setores-heading,.cadastro-area-card-heading,.excecoes-hierarquia-heading,.pv-form-heading,.cadastro-preventivas-list-head,.cadastro-setores-list-heading,.excecao-setor-group-head,.r7-presenca-grupo-head,.erimax-os-history-head,.erimax-history-report-head,.erimax-metric-history-head,.pv-foto-head,.cadastro-setor-item-head,.cadastro-machine-head,.cadastro-record-head) :is(h1,h2,h3,h4,strong,b),
-html body.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(#boxTec,.pv-drawer-head,.erimax-tec-heading,.erimax-tec-card-head,.os-modern-control-head,.erimax-os-history-head,.erimax-history-report-head,.erimax-metric-history-head,.pv-foto-head) :is(h1,h2,h3,h4,strong,b){
+html body.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(#tab-abrir,#tab-ordens-servico,#tab-auditoria-ordens,#tab-ordens-abertas,#painelMaquinasSupervisor,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-presenca,#tab-ia,#modalDetalheMetrica,#modalEfOS) :is(#boxTec,.pv-drawer-head,.erimax-open-os-hero,.os-modern-hero,.oa-hero,.sv-hero,.metrics-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.cadastro-area-heading,.pv-consultas-hero,.erimax-tec-heading,.erimax-tec-card-head,.os-modern-control-head,.oa-list-heading,.sv-section-head,.sv-attention-head,.sv-metric-detail-head,.metrics-report-toolbar,.metrics-section-heading,.metrics-compare-head,.ranking-os-card-head,.metrics-executive-head,.metrics-executive-subhead,.metrics-action-head,.metrics-action-card-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-schedule-list-head,.metrics-recurrence-machine-head,.metrics-recurrence-problem-head,.metrics-recurrence-detail-problem-head,.almox-page-head,.almox-panel-head,.almox-stock-head,.almox-trace-head,.almox-avulsa-cart-head,.almox-avulsa-history-head,.almox-search-result-head,.cadastro-setores-heading,.cadastro-area-card-heading,.excecoes-hierarquia-heading,.pv-form-heading,.cadastro-preventivas-list-head,.cadastro-setores-list-heading,.excecao-setor-group-head,.r7-presenca-grupo-head,.erimax-os-history-head,.erimax-history-report-head,.pv-foto-head,.cadastro-setor-item-head,.cadastro-machine-head,.cadastro-record-head) :is(h1,h2,h3,h4,strong,b),
+html body.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(#boxTec,.pv-drawer-head,.erimax-tec-heading,.erimax-tec-card-head,.os-modern-control-head,.erimax-os-history-head,.erimax-history-report-head,.pv-foto-head) :is(h1,h2,h3,h4,strong,b){
 color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;opacity:1!important;
 }
-html body.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(#tab-abrir,#tab-ordens-servico,#tab-auditoria-ordens,#tab-ordens-abertas,#painelMaquinasSupervisor,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-presenca,#tab-ia,#modalDetalheMetrica,#modalEfOS) :is(#boxTec,.pv-drawer-head,.erimax-open-os-hero,.os-modern-hero,.oa-hero,.sv-hero,.metrics-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.cadastro-area-heading,.pv-consultas-hero,.erimax-tec-heading,.erimax-tec-card-head,.os-modern-control-head,.oa-list-heading,.sv-section-head,.sv-attention-head,.sv-metric-detail-head,.metrics-report-toolbar,.metrics-section-heading,.metrics-compare-head,.ranking-os-card-head,.metrics-executive-head,.metrics-executive-subhead,.metrics-action-head,.metrics-action-card-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-schedule-list-head,.metrics-recurrence-machine-head,.metrics-recurrence-problem-head,.metrics-recurrence-detail-problem-head,.almox-page-head,.almox-panel-head,.almox-stock-head,.almox-trace-head,.almox-avulsa-cart-head,.almox-avulsa-history-head,.almox-search-result-head,.cadastro-setores-heading,.cadastro-area-card-heading,.excecoes-hierarquia-heading,.pv-form-heading,.cadastro-preventivas-list-head,.cadastro-setores-list-heading,.excecao-setor-group-head,.r7-presenca-grupo-head,.erimax-os-history-head,.erimax-history-report-head,.erimax-metric-history-head,.pv-foto-head,.cadastro-setor-item-head,.cadastro-machine-head,.cadastro-record-head) :is(p,small,span:not(.erimax-tec-status):not([class*="badge"]):not([class*="pill"])),
-html body.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(#boxTec,.pv-drawer-head,.erimax-tec-heading,.erimax-tec-card-head,.os-modern-control-head,.erimax-os-history-head,.erimax-history-report-head,.erimax-metric-history-head,.pv-foto-head) :is(p,small,span:not(.erimax-tec-status):not([class*="badge"]):not([class*="pill"])){
+html body.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(#tab-abrir,#tab-ordens-servico,#tab-auditoria-ordens,#tab-ordens-abertas,#painelMaquinasSupervisor,#tab-metricas,#tab-ranking-os,#tab-almoxarifado,#tab-cadastro,#tab-presenca,#tab-ia,#modalDetalheMetrica,#modalEfOS) :is(#boxTec,.pv-drawer-head,.erimax-open-os-hero,.os-modern-hero,.oa-hero,.sv-hero,.metrics-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.cadastro-area-heading,.pv-consultas-hero,.erimax-tec-heading,.erimax-tec-card-head,.os-modern-control-head,.oa-list-heading,.sv-section-head,.sv-attention-head,.sv-metric-detail-head,.metrics-report-toolbar,.metrics-section-heading,.metrics-compare-head,.ranking-os-card-head,.metrics-executive-head,.metrics-executive-subhead,.metrics-action-head,.metrics-action-card-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-schedule-list-head,.metrics-recurrence-machine-head,.metrics-recurrence-problem-head,.metrics-recurrence-detail-problem-head,.almox-page-head,.almox-panel-head,.almox-stock-head,.almox-trace-head,.almox-avulsa-cart-head,.almox-avulsa-history-head,.almox-search-result-head,.cadastro-setores-heading,.cadastro-area-card-heading,.excecoes-hierarquia-heading,.pv-form-heading,.cadastro-preventivas-list-head,.cadastro-setores-list-heading,.excecao-setor-group-head,.r7-presenca-grupo-head,.erimax-os-history-head,.erimax-history-report-head,.pv-foto-head,.cadastro-setor-item-head,.cadastro-machine-head,.cadastro-record-head) :is(p,small,span:not(.erimax-tec-status):not([class*="badge"]):not([class*="pill"])),
+html body.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(#boxTec,.pv-drawer-head,.erimax-tec-heading,.erimax-tec-card-head,.os-modern-control-head,.erimax-os-history-head,.erimax-history-report-head,.pv-foto-head) :is(p,small,span:not(.erimax-tec-status):not([class*="badge"]):not([class*="pill"])){
 color:rgba(255,255,255,.92)!important;-webkit-text-fill-color:rgba(255,255,255,.92)!important;opacity:1!important;
 }
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(#tab-abrir#tab-abrir,#tab-ordens-servico#tab-ordens-servico,#tab-auditoria-ordens#tab-auditoria-ordens,#tab-ordens-abertas#tab-ordens-abertas,#painelMaquinasSupervisor#painelMaquinasSupervisor,#tab-metricas#tab-metricas,#tab-ranking-os#tab-ranking-os,#tab-almoxarifado#tab-almoxarifado,#tab-cadastro#tab-cadastro,#tab-presenca#tab-presenca,#tab-ia#tab-ia,#modalDetalheMetrica#modalDetalheMetrica,#modalEfOS#modalEfOS) :is(.erimax-tec-pending,.erimax-tec-kpis,.erimax-tec-atividade,.erimax-tec-foot,.sv-metric,.sv-attention-head>strong,.sv-movement-count,.metrics-executive-period,.metrics-action-readonly,.almox-panel-icon,.sv-search,.sv-folder,.sv-attention-list,.sv-movement-list,.sv-sector,.sv-machine,.sv-note,.metrics-section-heading>span,.cadastro-setor-item-head,.cadastro-machine-head,.cadastro-record-head,[class*="-count"],[class*="-icon"]:not(.metrics-hero-icon),[class*="-period"],[class*="-readonly"]),
@@ -33427,7 +33427,7 @@ body.pv-dark #tab-ranking-os{
 html body.pv-logado.pv-dark{background-color:#134458!important}
 html body.pv-logado.pv-dark :is(.card,.os-card,.metric-card,.panel,.almox-panel,.erimax-tec-panel,.metrics-ranking-card,.metrics-insight-card,.metrics-preventive-card,.metrics-action-card,.box,.report-item,.pv-carousel-card,.cadastro-hub-tile){
 background-color:#1c576e!important;border-color:#558aa0!important}
-html body.pv-logado.pv-dark :is(.form-group,.erimax-tec-atividade,.os-info-panel){
+html body.pv-logado.pv-dark :is(.form-group,.erimax-tec-atividade){
 background-color:#2c6e84!important;border-color:#558aa0!important}
 html body.pv-logado.pv-dark :is(input,select,textarea){
 background-color:#1a5068!important;border-color:#558aa0!important}
@@ -33535,7 +33535,7 @@ html body.pv-logado.pv-dark #tab-ordens-servico>.os-modern-controls:has(#osFiltr
 background:#1c576e!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark :is(.metrics-compare-charts,.chart-wrapper){
 background-color:#236278!important;border-color:#558aa0!important}
-html body.pv-logado.pv-dark :is(.metrics-heat-track,.downtime-progress,.ranking-os-progress){
+html body.pv-logado.pv-dark :is(.metrics-heat-track,.downtime-progress){
 background:#2c6e84!important}
 html body.pv-logado.pv-dark #cardHorarioRanking .downtime-machine-card{
 background:#236278!important;border-color:#558aa0!important}
@@ -34545,7 +34545,7 @@ html body.pv-logado.pv-logado.pv-logado.pv-logado
 border-color:transparent!important}
 html body .modal.modal .box.box.box,html body .pv-modal-box.pv-modal-box,.os-actions-menu-panel.os-actions-menu-panel,#pvDrawer#pvDrawer,#pvAlertaOS .pv-alerta-card.pv-alerta-card,#erimaxCompatDialog>section,.erimax-os-history-panel{
 border-color:transparent!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado :is(.os-info-painel,.os-info-panel,.os-painel-tempo,.os-problema,.os-stat,.pv-quick,.almox-material,.almox-request,.metrics-insight-card,.metrics-action-card,.chart-wrapper,.sv-sector,.sv-machine,.prev-compacta-item,.prev-compacta-detalhe,.almox-kpi-detail,.almox-trace-section,.erimax-os-detail-grid,.metrics-hero-side,.os-resumo-info>span,.erimax-tec-atividade,.cfg-semana>div>div,.erimax-tec-card,.os-resumo-info,.metrics-kpi,.almox-kpi){
+html body.pv-logado.pv-logado.pv-logado.pv-logado :is(.os-info-painel,.os-painel-tempo,.os-problema,.os-stat,.pv-quick,.almox-material,.almox-request,.metrics-insight-card,.metrics-action-card,.chart-wrapper,.sv-sector,.sv-machine,.prev-compacta-item,.prev-compacta-detalhe,.almox-kpi-detail,.almox-trace-section,.erimax-os-detail-grid,.metrics-hero-side,.os-resumo-info>span,.erimax-tec-atividade,.cfg-semana>div>div,.erimax-tec-card,.os-resumo-info,.metrics-kpi,.almox-kpi){
 border-color:transparent!important;box-shadow:none!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado
 #tab-abrir#tab-abrir #formOS .form-group{
@@ -34670,7 +34670,7 @@ html body.pv-logado.pv-logado.pv-logado.pv-logado :is(
 .tbl-wrap,.table-responsive,.table-wrapper) table{
 background-color:var(--pv-cartao)!important;
 box-shadow:var(--pv-flutua)!important;border-radius:14px!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado :is(.erimax-tec-atividade,.os-info-painel,.os-info-panel,.os-problema,.os-stat,.sv-sector,.sv-machine,.almox-kpi-detail,.almox-trace-section,.prev-compacta-detalhe,.erimax-os-detail-grid,.os-resumo-info,.os-resumo-info>span,.metrics-hero-side,.metrics-kpi,.almox-kpi,.oa-card-facts,.oa-card-problem,.erimax-tec-section-label,.cfg-semana>div>div,.metrics-custom-period,.erimax-tec-kpis){
+html body.pv-logado.pv-logado.pv-logado.pv-logado :is(.erimax-tec-atividade,.os-info-painel,.os-problema,.os-stat,.sv-sector,.sv-machine,.almox-kpi-detail,.almox-trace-section,.prev-compacta-detalhe,.erimax-os-detail-grid,.os-resumo-info,.os-resumo-info>span,.metrics-hero-side,.metrics-kpi,.almox-kpi,.oa-card-facts,.oa-card-problem,.erimax-tec-section-label,.cfg-semana>div>div,.metrics-custom-period,.erimax-tec-kpis){
 background:transparent!important;background-image:none!important;
 border-color:transparent!important;box-shadow:none!important;
 padding-left:0!important;padding-right:0!important}
@@ -34952,31 +34952,13 @@ html body.pv-logado.pv-logado.pv-logado.pv-logado :is(.os-card,.erimax-tec-card,
 .erimax-card-collapse-head{
 background:transparent!important;background-image:none!important;
 box-shadow:none!important;padding:0!important;margin-bottom:8px!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado :is(
-.almox-hub-group-head,.cadastro-area-heading,
-.cadastro-machine-sector-head,.excecao-setor-group-head,
-.metrics-schedule-list-head,.r7-presenca-grupo-head,
-.erimax-os-section-heading,.section-header,.panel-header,
-.card-header,.prev-compacta-cabecalho,.prev-compacta-topo,
-.almox-search-result-head,.almox-kpi-detail-head,
-.erimax-history-report-head,.metrics-recurrence-problem-head,
-.metrics-recurrence-machine-head,.cadastro-record-head,
-.cadastro-setor-item-head,.cadastro-machine-head){
+html body.pv-logado.pv-logado.pv-logado.pv-logado :is(.almox-hub-group-head,.cadastro-area-heading,.cadastro-machine-sector-head,.excecao-setor-group-head,.metrics-schedule-list-head,.r7-presenca-grupo-head,.erimax-os-section-heading,.card-header,.prev-compacta-cabecalho,.prev-compacta-topo,.almox-search-result-head,.almox-kpi-detail-head,.erimax-history-report-head,.metrics-recurrence-problem-head,.metrics-recurrence-machine-head,.cadastro-record-head,.cadastro-setor-item-head,.cadastro-machine-head){
 background-color:var(--pv-balao)!important;
 background-image:none!important;border-color:transparent!important;
 border-radius:16px!important;box-shadow:var(--pv-flutua)!important;
 padding:12px 14px!important;color:var(--pv-texto-balao)!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark:has(#pvWrap) .almox-trace-head{background-color:var(--pv-balao)!important;background-image:none!important;border-color:transparent!important;border-radius:16px!important;box-shadow:var(--pv-flutua)!important;padding:12px 14px!important;color:var(--pv-texto-balao)!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado :is(
-.almox-hub-group-head,.cadastro-area-heading,
-.cadastro-machine-sector-head,.excecao-setor-group-head,
-.metrics-schedule-list-head,.r7-presenca-grupo-head,
-.erimax-os-section-heading,.section-header,.panel-header,
-.card-header,.prev-compacta-cabecalho,.prev-compacta-topo,
-.almox-search-result-head,.almox-kpi-detail-head,
-.erimax-history-report-head,.metrics-recurrence-problem-head,
-.metrics-recurrence-machine-head,.cadastro-record-head,
-.cadastro-setor-item-head,.cadastro-machine-head)
+html body.pv-logado.pv-logado.pv-logado.pv-logado :is(.almox-hub-group-head,.cadastro-area-heading,.cadastro-machine-sector-head,.excecao-setor-group-head,.metrics-schedule-list-head,.r7-presenca-grupo-head,.erimax-os-section-heading,.card-header,.prev-compacta-cabecalho,.prev-compacta-topo,.almox-search-result-head,.almox-kpi-detail-head,.erimax-history-report-head,.metrics-recurrence-problem-head,.metrics-recurrence-machine-head,.cadastro-record-head,.cadastro-setor-item-head,.cadastro-machine-head)
 :is(h2,h3,h4,strong,b){
 color:var(--pv-texto-balao)!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark:has(#pvWrap) .almox-trace-head :is(h2,h3,h4,strong,b){color:var(--pv-texto-balao)!important}
@@ -34987,34 +34969,15 @@ html body.pv-logado.pv-logado.pv-logado.pv-logado :is(
 .prev-compacta-cabecalho,.prev-compacta-topo)
 :is(p,small){
 color:var(--pv-texto-balao-2)!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado :is(.os-card,.erimax-tec-card,.metric-card,.chart-wrapper,.almox-material,.ranking-os-card,.cadastro-area-card,.sv-os-card,.report-item,.prev-compacta-item,.modal,.pv-modal-box) :is(
-.almox-hub-group-head,.cadastro-area-heading,
-.cadastro-machine-sector-head,.excecao-setor-group-head,
-.metrics-schedule-list-head,.r7-presenca-grupo-head,
-.erimax-os-section-heading,.section-header,.panel-header,
-.card-header,.prev-compacta-cabecalho,.prev-compacta-topo,
-.almox-search-result-head,.almox-kpi-detail-head,
-.erimax-history-report-head,.metrics-recurrence-problem-head,
-.metrics-recurrence-machine-head,.cadastro-record-head,
-.cadastro-setor-item-head,.cadastro-machine-head){
+html body.pv-logado.pv-logado.pv-logado.pv-logado :is(.os-card,.erimax-tec-card,.metric-card,.chart-wrapper,.almox-material,.ranking-os-card,.cadastro-area-card,.sv-os-card,.report-item,.prev-compacta-item,.modal,.pv-modal-box) :is(.almox-hub-group-head,.cadastro-area-heading,.cadastro-machine-sector-head,.excecao-setor-group-head,.metrics-schedule-list-head,.r7-presenca-grupo-head,.erimax-os-section-heading,.card-header,.prev-compacta-cabecalho,.prev-compacta-topo,.almox-search-result-head,.almox-kpi-detail-head,.erimax-history-report-head,.metrics-recurrence-problem-head,.metrics-recurrence-machine-head,.cadastro-record-head,.cadastro-setor-item-head,.cadastro-machine-head){
 background:transparent!important;background-image:none!important;
 box-shadow:none!important;padding-left:0!important;padding-right:0!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark :is(.os-card,.erimax-tec-card,.metric-card,.chart-wrapper,.almox-material,.ranking-os-card,.cadastro-area-card,.sv-os-card,.report-item,.prev-compacta-item,.modal,.pv-modal-box) .almox-trace-head{background:transparent!important;background-image:none!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado :is(
-.pv-sv-icone,.almox-panel-icon,.almox-hub-card:where(:not(.active)) .almox-hub-icon,
-.cadastro-setor-item-icon,
-.excecao-setor-group-icon,.excecao-data-icon,.metrics-compare-icon,
-.rk-head-icon,.pv-form-heading-icon,.prev-compacta-icone,
-.cadastro-hub-tile:where(:not(.active)) .cadastro-hub-icon,.erimax-home-shift-icon){
+html body.pv-logado.pv-logado.pv-logado.pv-logado :is(.pv-sv-icone,.almox-panel-icon,.almox-hub-card:where(:not(.active)) .almox-hub-icon,.cadastro-setor-item-icon,.excecao-setor-group-icon,.excecao-data-icon,.metrics-compare-icon,.rk-head-icon,.prev-compacta-icone,.cadastro-hub-tile:where(:not(.active)) .cadastro-hub-icon,.erimax-home-shift-icon){
 background-color:var(--pv-campo-balao)!important;
 background-image:none!important;border-color:transparent!important;
 color:var(--pv-texto-balao)!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado :is(
-.pv-sv-icone,.almox-panel-icon,.almox-hub-card:where(:not(.active)) .almox-hub-icon,
-.cadastro-setor-item-icon,
-.excecao-setor-group-icon,.excecao-data-icon,.metrics-compare-icon,
-.rk-head-icon,.pv-form-heading-icon,.prev-compacta-icone,
-.cadastro-hub-tile:where(:not(.active)) .cadastro-hub-icon,.erimax-home-shift-icon) svg{
+html body.pv-logado.pv-logado.pv-logado.pv-logado :is(.pv-sv-icone,.almox-panel-icon,.almox-hub-card:where(:not(.active)) .almox-hub-icon,.cadastro-setor-item-icon,.excecao-setor-group-icon,.excecao-data-icon,.metrics-compare-icon,.rk-head-icon,.prev-compacta-icone,.cadastro-hub-tile:where(:not(.active)) .cadastro-hub-icon,.erimax-home-shift-icon) svg{
 color:var(--pv-texto-balao)!important;stroke:currentColor!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado :is(
 h2,h3,h4,.almox-panel-head,.sv-section-head,.sv-attention-head,
@@ -35061,10 +35024,7 @@ color:var(--pv-texto-balao)!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado :is(.audit-ordens-results .audit-ordens-row){
 background:transparent!important;background-image:none!important;
 border-color:transparent!important;box-shadow:none!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado :is(
-.sv-machine-list,.sv-attention-list,.sv-metric-detail-list,
-.rk-list,.downtime-ranking-list,.almox-request-list,
-.cadastro-setores-list,.metrics-recurrence-list){
+html body.pv-logado.pv-logado.pv-logado.pv-logado :is(.sv-machine-list,.sv-attention-list,.sv-metric-detail-list,.rk-list,.downtime-ranking-list,.metrics-recurrence-list){
 background-color:var(--pv-balao)!important;
 background-image:none!important;border-color:transparent!important;
 border-radius:16px!important;box-shadow:var(--pv-flutua)!important;
@@ -35091,9 +35051,7 @@ backdrop-filter:none!important;
 -webkit-backdrop-filter:none!important;
 color:var(--pv-texto-balao)!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark:has(#pvWrap) :is(.os-actions-menu-panel,.almox-more-menu-pop,.almox-pending-menu-pop){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
-html body.pv-logado.pv-logado.pv-logado.pv-logado :is(
-.rk-list .rk-row,.almox-request-list .almox-request,
-.cadastro-setores-list .cadastro-setor-item){
+html body.pv-logado.pv-logado.pv-logado.pv-logado :is(.rk-list .rk-row){
 background:transparent!important;background-image:none!important;
 border-color:transparent!important;box-shadow:none!important}
 }
@@ -35344,14 +35302,7 @@ html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado
 .erimax-card-collapse-head :is(h2,h3,h4,strong,b){
 color:#17485e!important;-webkit-text-fill-color:#17485e!important}
 html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado
-:is(.sv-section-head,.sv-attention-head,.sv-metric-detail-head,
-.os-modern-control-head,.oa-list-heading,.almox-panel-head,
-.almox-stock-head,.almox-hub-group-head,.cadastro-area-heading,
-.cadastro-setores-heading,.excecoes-hierarquia-heading,
-.erimax-tec-heading,.erimax-os-history-head,
-.erimax-history-report-head,.metrics-report-toolbar,
-.prev-compacta-cabecalho,.prev-compacta-topo,.section-header,
-.panel-header,.card-header,.r7-presenca-grupo-head)
+:is(.sv-section-head,.sv-attention-head,.sv-metric-detail-head,.os-modern-control-head,.oa-list-heading,.almox-panel-head,.almox-stock-head,.almox-hub-group-head,.cadastro-area-heading,.cadastro-setores-heading,.excecoes-hierarquia-heading,.erimax-tec-heading,.erimax-os-history-head,.erimax-history-report-head,.metrics-report-toolbar,.prev-compacta-cabecalho,.prev-compacta-topo,.card-header,.r7-presenca-grupo-head)
 :is(h2,h3,h4,strong,b){
 color:#17485e!important;-webkit-text-fill-color:#17485e!important}
 html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado
@@ -35364,7 +35315,7 @@ color:#3d6478!important;-webkit-text-fill-color:#3d6478!important}
 html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado
 :is(h2,h3,h4,.sv-section-head,.almox-panel-head,
 .metrics-section-heading,.erimax-card-collapse-head)
-:is(svg,.pv-ico-linha,.pv-icone-linha){
+:is(svg,.pv-ico-linha){
 color:#17485e!important;stroke:currentColor!important;opacity:1!important}
 html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado
 :is(.sv-section-head,.almox-panel-head,.metrics-section-heading,
@@ -35527,11 +35478,7 @@ html body.pv-logado.pv-logado.pv-logado.pv-logado :is(
 background-color:var(--pv-campo-balao)!important;
 background-image:none!important;border-color:transparent!important;
 color:var(--pv-texto-balao)!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado :is(
-.os-resumo-info>span,.os-info-painel>span,.os-info-panel>span,
-.oa-card-facts>span,.erimax-tec-kpis>div,.metrics-heat-track,
-.os-quick:not(.active) span,.sv-filter:not(.active) span,
-.btn-historico:where(:not(.pv-fechar-petroleo)) span){
+html body.pv-logado.pv-logado.pv-logado.pv-logado :is(.os-resumo-info>span,.os-info-painel>span,.oa-card-facts>span,.erimax-tec-kpis>div,.metrics-heat-track,.os-quick:not(.active) span,.sv-filter:not(.active) span,.btn-historico:where(:not(.pv-fechar-petroleo)) span){
 background-color:var(--pv-campo-balao)!important;
 background-image:none!important;border-color:transparent!important;
 color:var(--pv-texto-balao)!important}
@@ -35566,10 +35513,7 @@ border-color:transparent!important;color:#ffffff!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado :is(
 .erimax-open-os-hero,.os-modern-hero,.oa-hero,.almox-hero,
 .ranking-os-hero,.cadastro-hub-hero,.metrics-hero,.sv-hero,
-.pv-consultas-hero) :is(
-.os-modern-heading,.oa-hero-top,.sv-hero-top,.metrics-hero-side,
-.erimax-open-os-heading,.ranking-os-heading,.almox-hero>div,
-.cadastro-hub-hero>div,.metrics-hero>div,.sv-hero>div){
+.pv-consultas-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top,.metrics-hero-side,.almox-hero>div,.cadastro-hub-hero>div,.metrics-hero>div,.sv-hero>div){
 background:transparent!important;background-image:none!important;
 border-color:transparent!important;box-shadow:none!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado :is(
@@ -35621,13 +35565,11 @@ html body.pv-logado.pv-logado.pv-logado.pv-logado :is(
 .erimax-card-collapse-head,.sv-section-head,.almox-panel-head,
 .metrics-section-heading,.prev-compacta-cabecalho,
 .cadastro-area-heading,.erimax-tec-heading,.oa-list-heading,
-.os-modern-control-head,.erimax-os-history-head) :is(
-.pv-ico-linha,.pv-icone-linha,[class*="-icon"],[class*="-icone"]){
+.os-modern-control-head,.erimax-os-history-head) :is(.pv-ico-linha,[class*="-icon"],[class*="-icone"]){
 background-color:var(--pv-campo-balao)!important;
 background-image:none!important;border-color:transparent!important;
 color:var(--pv-texto-balao)!important;opacity:1!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado :is(
-.pv-ico-linha,.pv-icone-linha) svg{
+html body.pv-logado.pv-logado.pv-logado.pv-logado :is(.pv-ico-linha) svg{
 color:inherit!important;stroke:currentColor!important;opacity:1!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado :is(
 .erimax-card-collapse-head,.sv-section-head,.almox-panel-head,
@@ -35670,7 +35612,7 @@ html body.pv-logado:not(.pv-dark) #painelMaquinasSupervisor :is(
 background-color:#e0ebf1!important;background-image:none!important;
 color:#17485e!important;opacity:1!important}
 html body.pv-logado:not(.pv-dark) #painelMaquinasSupervisor
-.sv-folder :is(svg,.pv-ico-linha,.pv-icone-linha){
+.sv-folder :is(svg,.pv-ico-linha){
 color:#17485e!important;stroke:currentColor!important;opacity:1!important}
 }
 
@@ -35748,7 +35690,7 @@ background-image:none!important;border-color:transparent!important;
 border-radius:12px!important;box-shadow:var(--pv-flutua)!important;
 padding:10px 12px!important;color:var(--pv-texto-balao-2)!important;
 opacity:1!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado :is(.rk-list .rk-row,.almox-request-list .almox-request,.cadastro-setores-list .cadastro-setor-item,.sv-attention-item,.sv-metric-detail-item,.downtime-machine-card,.sv-machine,.erimax-tec-kpis>div,.sv-metric,.almox-stats article,.r7-presenca-resumo,.cfg-semana){
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado :is(.rk-list .rk-row,.sv-attention-item,.sv-metric-detail-item,.downtime-machine-card,.sv-machine,.erimax-tec-kpis>div,.sv-metric,.almox-stats article,.r7-presenca-resumo,.cfg-semana){
 background-color:var(--pv-balao)!important;
 background-image:none!important;border-color:transparent!important;
 border-radius:14px!important;box-shadow:var(--pv-flutua)!important}
@@ -35928,12 +35870,7 @@ padding:4px!important;color:#17485e!important;opacity:1!important}
 html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado :is(.card,.metric-card,.chart-wrapper,.erimax-tec-card,.os-card,.almox-material,.ranking-os-card,.report-item)
 .pv-ico-linha svg{
 color:#17485e!important;stroke:currentColor!important;opacity:1!important}
-html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado :is(
-.pv-sv-icone,.almox-panel-icon,.almox-hub-card:where(:not(.active)) .almox-hub-icon,
-.metrics-compare-icon,
-.rk-head-icon,.pv-form-heading-icon,.prev-compacta-icone,
-.cadastro-hub-tile:where(:not(.active)) .cadastro-hub-icon,.erimax-home-shift-icon,.sv-folder,
-.sv-chevron,.metrics-section-heading>span){
+html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado :is(.pv-sv-icone,.almox-panel-icon,.almox-hub-card:where(:not(.active)) .almox-hub-icon,.metrics-compare-icon,.rk-head-icon,.prev-compacta-icone,.cadastro-hub-tile:where(:not(.active)) .cadastro-hub-icon,.erimax-home-shift-icon,.sv-folder,.sv-chevron,.metrics-section-heading>span){
 background-color:#e9f1f5!important;background-image:none!important;
 border-color:transparent!important;color:#17485e!important;
 -webkit-text-fill-color:#17485e!important;opacity:1!important}
@@ -36364,10 +36301,7 @@ background-color:transparent!important;background-image:none!important}
 
 @media screen{
 
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark.pv-dark.pv-dark :is(
-.almox-replenish-item,.almox-trace-open,.panel,
-.metrics-empty-chart-state,.pv-empty-plain,.pv-r4-empty,.pv-empty-erro,.pv-r4-empty-erro,.pv-empty-icon,.pv-r4-empty-icon,.rk-empty-icon,.pv-loading-state,.erimax-tec-atividade,
-.pv-modal-head,.pv-modal-foot,.form-group,.os-info-panel){
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark.pv-dark.pv-dark :is(.almox-replenish-item,.almox-trace-open,.panel,.metrics-empty-chart-state,.pv-empty-plain,.pv-r4-empty,.pv-empty-erro,.pv-r4-empty-erro,.pv-empty-icon,.pv-r4-empty-icon,.rk-empty-icon,.pv-loading-state,.erimax-tec-atividade,.pv-modal-head,.pv-modal-foot,.form-group){
 background-color:var(--pv-balao)!important;
 background-image:none!important;color:#eaf6fa!important;
 -webkit-text-fill-color:#eaf6fa!important}
@@ -36403,13 +36337,7 @@ background-image:none!important;color:#eaf6fa!important;
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark.pv-dark.pv-dark .tab-content details{
 background-color:var(--pv-balao)!important;
 background-image:none!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark.pv-dark.pv-dark :is(
-.almox-kpi-btn,.cadastro-setor-edit-label,
-.erimax-history-report-id,.erimax-history-report-status,
-.erimax-history-report-adjustment,.metrics-action-readonly,
-.metrics-action-tag,.metrics-action-open,.metrics-executive-period,
-.metrics-preventive-period,.metrics-schedule-live,
-.metrics-schedule-status,.ranking-os-count){
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark.pv-dark.pv-dark :is(.almox-kpi-btn,.cadastro-setor-edit-label,.erimax-history-report-id,.erimax-history-report-status,.erimax-history-report-adjustment,.metrics-action-readonly,.metrics-action-tag,.metrics-action-open,.metrics-executive-period,.metrics-preventive-period,.metrics-schedule-live,.metrics-schedule-status){
 background-color:var(--pv-chip)!important;
 background-image:none!important;color:#eaf6fa!important;
 -webkit-text-fill-color:#eaf6fa!important}
@@ -36429,13 +36357,7 @@ html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark.pv-dark.pv-d
 background-color:var(--pv-balao)!important;
 background-image:none!important;color:#eaf6fa!important;
 -webkit-text-fill-color:#eaf6fa!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark.pv-dark.pv-dark :is(#tab-abrir#tab-abrir,#tab-painel#tab-painel,#tab-auditoria-ordens#tab-auditoria-ordens,#tab-ordens-servico#tab-ordens-servico,#tab-ordens-abertas#tab-ordens-abertas,#tab-presenca#tab-presenca,#tab-almoxarifado#tab-almoxarifado,#tab-cadastro#tab-cadastro,#tab-metricas#tab-metricas,#tab-fechamento-producao#tab-fechamento-producao,#tab-ranking-os#tab-ranking-os,#painelMaquinasSupervisor#painelMaquinasSupervisor) :is(
-.almox-kpi-btn,.cadastro-setor-edit-label,
-.erimax-history-report-id,.erimax-history-report-status,
-.erimax-history-report-adjustment,.metrics-action-readonly,
-.metrics-action-tag,.metrics-action-open,.metrics-executive-period,
-.metrics-preventive-period,.metrics-schedule-live,
-.metrics-schedule-status,.ranking-os-count){
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-dark.pv-dark.pv-dark :is(#tab-abrir#tab-abrir,#tab-painel#tab-painel,#tab-auditoria-ordens#tab-auditoria-ordens,#tab-ordens-servico#tab-ordens-servico,#tab-ordens-abertas#tab-ordens-abertas,#tab-presenca#tab-presenca,#tab-almoxarifado#tab-almoxarifado,#tab-cadastro#tab-cadastro,#tab-metricas#tab-metricas,#tab-fechamento-producao#tab-fechamento-producao,#tab-ranking-os#tab-ranking-os,#painelMaquinasSupervisor#painelMaquinasSupervisor) :is(.almox-kpi-btn,.cadastro-setor-edit-label,.erimax-history-report-id,.erimax-history-report-status,.erimax-history-report-adjustment,.metrics-action-readonly,.metrics-action-tag,.metrics-action-open,.metrics-executive-period,.metrics-preventive-period,.metrics-schedule-live,.metrics-schedule-status){
 background-color:var(--pv-chip)!important;
 background-image:none!important;color:#eaf6fa!important;
 -webkit-text-fill-color:#eaf6fa!important}
@@ -36879,56 +36801,39 @@ html body.pv-logado.pv-dark::after{background-color:#cfe6ee;opacity:.18}
 })();
 </script>
 <style id="pv-cabecalho-claro-20261224">
-html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado :is(
-.erimax-os-history-head,.erimax-metric-history-head,.efos-header,
-.pv-foto-head,.erimax-open-os-hero,.os-modern-hero,.oa-hero,.almox-hero,
-.ranking-os-hero,.cadastro-hub-hero,.metrics-hero,.sv-hero,
-.pv-consultas-hero,.almox-page-head,.pv-form-heading){
+html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado :is(.erimax-os-history-head,.pv-foto-head,.erimax-open-os-hero,.os-modern-hero,.oa-hero,.almox-hero,.ranking-os-hero,.cadastro-hub-hero,.metrics-hero,.sv-hero,.pv-consultas-hero,.almox-page-head,.pv-form-heading){
 background-color:#17485e!important;
 background-image:linear-gradient(112deg,#102f45 0%,#17485e 58%,#22666a 100%)!important;
 border-color:transparent!important;color:#ffffff!important;
 -webkit-text-fill-color:#ffffff!important;opacity:1!important}
-html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado :is(
-.erimax-os-history-head,.erimax-metric-history-head,.efos-header,
-.pv-foto-head,.erimax-open-os-hero,.os-modern-hero,.oa-hero,.almox-hero,
-.ranking-os-hero,.cadastro-hub-hero,.metrics-hero,.sv-hero,
-.pv-consultas-hero,.almox-page-head,.pv-form-heading)
+html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado :is(.erimax-os-history-head,.pv-foto-head,.erimax-open-os-hero,.os-modern-hero,.oa-hero,.almox-hero,.ranking-os-hero,.cadastro-hub-hero,.metrics-hero,.sv-hero,.pv-consultas-hero,.almox-page-head,.pv-form-heading)
 :is(h1,h2,h3,h4,strong,b){
 color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;opacity:1!important}
-html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado :is(
-.erimax-os-history-head,.erimax-metric-history-head,.efos-header,
-.pv-foto-head,.erimax-open-os-hero,.os-modern-hero,.oa-hero,.almox-hero,
-.ranking-os-hero,.cadastro-hub-hero,.metrics-hero,.sv-hero,
-.pv-consultas-hero,.almox-page-head,.pv-form-heading)
+html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado :is(.erimax-os-history-head,.pv-foto-head,.erimax-open-os-hero,.os-modern-hero,.oa-hero,.almox-hero,.ranking-os-hero,.cadastro-hub-hero,.metrics-hero,.sv-hero,.pv-consultas-hero,.almox-page-head,.pv-form-heading)
 :is(p,small,span):not([class*="badge"]):not([class*="chip"]):not([class*="tag"]):not([class*="status"]):not([class*="total"]):not([class*="stat"]):not([class*="count"]):not([class*="hint"]):not([class*="pending"]):not([class*="icon"]):not([class*="icone"]){
 color:#dceef5!important;-webkit-text-fill-color:#dceef5!important;opacity:1!important}
-html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado :is(
-.erimax-os-history-head,.erimax-metric-history-head,.efos-header,
-.pv-foto-head,.erimax-open-os-hero,.os-modern-hero,.oa-hero,.almox-hero,
-.ranking-os-hero,.cadastro-hub-hero,.metrics-hero,.sv-hero,
-.pv-consultas-hero,.almox-page-head,.pv-form-heading)
+html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado :is(.erimax-os-history-head,.pv-foto-head,.erimax-open-os-hero,.os-modern-hero,.oa-hero,.almox-hero,.ranking-os-hero,.cadastro-hub-hero,.metrics-hero,.sv-hero,.pv-consultas-hero,.almox-page-head,.pv-form-heading)
 :is([class*="kicker"],[class*="eyebrow"]){
 color:#b9e9dc!important;-webkit-text-fill-color:#b9e9dc!important;opacity:1!important}
-html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado :is(
-.erimax-os-history-head,.erimax-metric-history-head,.efos-header,.pv-foto-head)
+html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado :is(.erimax-os-history-head,.pv-foto-head)
 :is(.erimax-os-history-close,.pv-foto-close,button:where(:not(.pv-fechar-petroleo))[aria-label*="Fechar"]){
 background-color:rgba(255,255,255,.16)!important;background-image:none!important;
 border-color:rgba(255,255,255,.35)!important;color:#ffffff!important;
 -webkit-text-fill-color:#ffffff!important;opacity:1!important}
-html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado :is(.sv-section-head,.almox-panel-head,.almox-stock-head,.metrics-section-heading,.erimax-card-collapse-head,.cadastro-area-heading,.cadastro-area-card-heading,.cadastro-setores-heading,.excecoes-hierarquia-heading,.erimax-tec-heading,.oa-list-heading,.os-modern-control-head,.prev-compacta-cabecalho,.prev-compacta-topo,.section-header,.panel-header,.card-header,.metrics-executive-head,.metrics-action-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-compare-head,.metrics-schedule-list-head,.metrics-executive-subhead,.sv-attention-head,.erimax-history-report-head,.almox-kpi-detail-head,.almox-hub-group-head,.almox-search-result-head,.almox-avulsa-cart-head,.almox-avulsa-history-head,.cadastro-machine-head,.cadastro-machine-sector-head,.cadastro-record-head,.cadastro-setor-item-head,.cadastro-preventivas-list-head,.cadastro-setores-list-heading,.excecao-setor-group-head,.metrics-recurrence-machine-head,.metrics-recurrence-problem-head,.metrics-action-card-head,.ranking-os-card-head,.r7-presenca-grupo-head,.sv-metric-detail-head,.pv-modal-head,.metrics-report-toolbar){
+html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado :is(.sv-section-head,.almox-panel-head,.almox-stock-head,.metrics-section-heading,.erimax-card-collapse-head,.cadastro-area-heading,.cadastro-area-card-heading,.cadastro-setores-heading,.excecoes-hierarquia-heading,.erimax-tec-heading,.oa-list-heading,.os-modern-control-head,.prev-compacta-cabecalho,.prev-compacta-topo,.card-header,.metrics-executive-head,.metrics-action-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-compare-head,.metrics-schedule-list-head,.metrics-executive-subhead,.sv-attention-head,.erimax-history-report-head,.almox-kpi-detail-head,.almox-hub-group-head,.almox-search-result-head,.almox-avulsa-cart-head,.almox-avulsa-history-head,.cadastro-machine-head,.cadastro-machine-sector-head,.cadastro-record-head,.cadastro-setor-item-head,.cadastro-preventivas-list-head,.cadastro-setores-list-heading,.excecao-setor-group-head,.metrics-recurrence-machine-head,.metrics-recurrence-problem-head,.metrics-action-card-head,.ranking-os-card-head,.r7-presenca-grupo-head,.sv-metric-detail-head,.pv-modal-head,.metrics-report-toolbar){
 background-color:#f7fafb!important;background-image:none!important;color:#17485e!important;-webkit-text-fill-color:#17485e!important;opacity:1!important}
-html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado :is(.sv-section-head,.almox-panel-head,.almox-stock-head,.metrics-section-heading,.erimax-card-collapse-head,.cadastro-area-heading,.cadastro-area-card-heading,.cadastro-setores-heading,.excecoes-hierarquia-heading,.erimax-tec-heading,.oa-list-heading,.os-modern-control-head,.prev-compacta-cabecalho,.prev-compacta-topo,.section-header,.panel-header,.card-header,.metrics-executive-head,.metrics-action-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-compare-head,.metrics-schedule-list-head,.metrics-executive-subhead,.sv-attention-head,.erimax-history-report-head,.almox-kpi-detail-head,.almox-hub-group-head,.almox-search-result-head,.almox-avulsa-cart-head,.almox-avulsa-history-head,.cadastro-machine-head,.cadastro-machine-sector-head,.cadastro-record-head,.cadastro-setor-item-head,.cadastro-preventivas-list-head,.cadastro-setores-list-heading,.excecao-setor-group-head,.metrics-recurrence-machine-head,.metrics-recurrence-problem-head,.metrics-action-card-head,.ranking-os-card-head,.r7-presenca-grupo-head,.sv-metric-detail-head,.pv-modal-head,.metrics-report-toolbar)
+html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado :is(.sv-section-head,.almox-panel-head,.almox-stock-head,.metrics-section-heading,.erimax-card-collapse-head,.cadastro-area-heading,.cadastro-area-card-heading,.cadastro-setores-heading,.excecoes-hierarquia-heading,.erimax-tec-heading,.oa-list-heading,.os-modern-control-head,.prev-compacta-cabecalho,.prev-compacta-topo,.card-header,.metrics-executive-head,.metrics-action-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-compare-head,.metrics-schedule-list-head,.metrics-executive-subhead,.sv-attention-head,.erimax-history-report-head,.almox-kpi-detail-head,.almox-hub-group-head,.almox-search-result-head,.almox-avulsa-cart-head,.almox-avulsa-history-head,.cadastro-machine-head,.cadastro-machine-sector-head,.cadastro-record-head,.cadastro-setor-item-head,.cadastro-preventivas-list-head,.cadastro-setores-list-heading,.excecao-setor-group-head,.metrics-recurrence-machine-head,.metrics-recurrence-problem-head,.metrics-action-card-head,.ranking-os-card-head,.r7-presenca-grupo-head,.sv-metric-detail-head,.pv-modal-head,.metrics-report-toolbar)
 :is(h1,h2,h3,h4,strong,b):not([class*="badge"]):not([class*="chip"]){
 color:#17485e!important;-webkit-text-fill-color:#17485e!important;opacity:1!important}
-html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado :is(.sv-section-head,.almox-panel-head,.almox-stock-head,.metrics-section-heading,.erimax-card-collapse-head,.cadastro-area-heading,.cadastro-area-card-heading,.cadastro-setores-heading,.excecoes-hierarquia-heading,.erimax-tec-heading,.oa-list-heading,.os-modern-control-head,.prev-compacta-cabecalho,.prev-compacta-topo,.section-header,.panel-header,.card-header,.metrics-executive-head,.metrics-action-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-compare-head,.metrics-schedule-list-head,.metrics-executive-subhead,.sv-attention-head,.erimax-history-report-head,.almox-kpi-detail-head,.almox-hub-group-head,.almox-search-result-head,.almox-avulsa-cart-head,.almox-avulsa-history-head,.cadastro-machine-head,.cadastro-machine-sector-head,.cadastro-record-head,.cadastro-setor-item-head,.cadastro-preventivas-list-head,.cadastro-setores-list-heading,.excecao-setor-group-head,.metrics-recurrence-machine-head,.metrics-recurrence-problem-head,.metrics-action-card-head,.ranking-os-card-head,.r7-presenca-grupo-head,.sv-metric-detail-head,.pv-modal-head,.metrics-report-toolbar)
+html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado :is(.sv-section-head,.almox-panel-head,.almox-stock-head,.metrics-section-heading,.erimax-card-collapse-head,.cadastro-area-heading,.cadastro-area-card-heading,.cadastro-setores-heading,.excecoes-hierarquia-heading,.erimax-tec-heading,.oa-list-heading,.os-modern-control-head,.prev-compacta-cabecalho,.prev-compacta-topo,.card-header,.metrics-executive-head,.metrics-action-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-compare-head,.metrics-schedule-list-head,.metrics-executive-subhead,.sv-attention-head,.erimax-history-report-head,.almox-kpi-detail-head,.almox-hub-group-head,.almox-search-result-head,.almox-avulsa-cart-head,.almox-avulsa-history-head,.cadastro-machine-head,.cadastro-machine-sector-head,.cadastro-record-head,.cadastro-setor-item-head,.cadastro-preventivas-list-head,.cadastro-setores-list-heading,.excecao-setor-group-head,.metrics-recurrence-machine-head,.metrics-recurrence-problem-head,.metrics-action-card-head,.ranking-os-card-head,.r7-presenca-grupo-head,.sv-metric-detail-head,.pv-modal-head,.metrics-report-toolbar)
 :is(p,small,span):not([class*="badge"]):not([class*="chip"]):not([class*="tag"]):not([class*="status"]):not([class*="total"]):not([class*="stat"]):not([class*="count"]):not([class*="hint"]):not([class*="pending"]):not([class*="icon"]):not([class*="icone"]):not([class*="toggle"]){
 color:#3d6478!important;-webkit-text-fill-color:#3d6478!important;opacity:1!important}
-html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado :is(#tab-abrir#tab-abrir,#tab-ordens-servico#tab-ordens-servico,#tab-auditoria-ordens#tab-auditoria-ordens,#tab-ordens-abertas#tab-ordens-abertas,#painelMaquinasSupervisor#painelMaquinasSupervisor,#tab-metricas#tab-metricas,#tab-ranking-os#tab-ranking-os,#tab-almoxarifado#tab-almoxarifado,#tab-cadastro#tab-cadastro,#tab-presenca#tab-presenca,#tab-ia#tab-ia,#modalDetalheMetrica#modalDetalheMetrica,#modalEfOS#modalEfOS,#boxTec#boxTec) :is(.sv-section-head,.almox-panel-head,.almox-stock-head,.metrics-section-heading,.erimax-card-collapse-head,.cadastro-area-heading,.cadastro-area-card-heading,.cadastro-setores-heading,.excecoes-hierarquia-heading,.erimax-tec-heading,.oa-list-heading,.os-modern-control-head,.prev-compacta-cabecalho,.prev-compacta-topo,.section-header,.panel-header,.card-header,.metrics-executive-head,.metrics-action-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-compare-head,.metrics-schedule-list-head,.metrics-executive-subhead,.sv-attention-head,.erimax-history-report-head,.almox-kpi-detail-head,.almox-hub-group-head,.almox-search-result-head,.almox-avulsa-cart-head,.almox-avulsa-history-head,.cadastro-machine-head,.cadastro-machine-sector-head,.cadastro-record-head,.cadastro-setor-item-head,.cadastro-preventivas-list-head,.cadastro-setores-list-heading,.excecao-setor-group-head,.metrics-recurrence-machine-head,.metrics-recurrence-problem-head,.metrics-action-card-head,.ranking-os-card-head,.r7-presenca-grupo-head,.sv-metric-detail-head,.pv-modal-head,.metrics-report-toolbar){
+html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado :is(#tab-abrir#tab-abrir,#tab-ordens-servico#tab-ordens-servico,#tab-auditoria-ordens#tab-auditoria-ordens,#tab-ordens-abertas#tab-ordens-abertas,#painelMaquinasSupervisor#painelMaquinasSupervisor,#tab-metricas#tab-metricas,#tab-ranking-os#tab-ranking-os,#tab-almoxarifado#tab-almoxarifado,#tab-cadastro#tab-cadastro,#tab-presenca#tab-presenca,#tab-ia#tab-ia,#modalDetalheMetrica#modalDetalheMetrica,#modalEfOS#modalEfOS,#boxTec#boxTec) :is(.sv-section-head,.almox-panel-head,.almox-stock-head,.metrics-section-heading,.erimax-card-collapse-head,.cadastro-area-heading,.cadastro-area-card-heading,.cadastro-setores-heading,.excecoes-hierarquia-heading,.erimax-tec-heading,.oa-list-heading,.os-modern-control-head,.prev-compacta-cabecalho,.prev-compacta-topo,.card-header,.metrics-executive-head,.metrics-action-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-compare-head,.metrics-schedule-list-head,.metrics-executive-subhead,.sv-attention-head,.erimax-history-report-head,.almox-kpi-detail-head,.almox-hub-group-head,.almox-search-result-head,.almox-avulsa-cart-head,.almox-avulsa-history-head,.cadastro-machine-head,.cadastro-machine-sector-head,.cadastro-record-head,.cadastro-setor-item-head,.cadastro-preventivas-list-head,.cadastro-setores-list-heading,.excecao-setor-group-head,.metrics-recurrence-machine-head,.metrics-recurrence-problem-head,.metrics-action-card-head,.ranking-os-card-head,.r7-presenca-grupo-head,.sv-metric-detail-head,.pv-modal-head,.metrics-report-toolbar){
 background-color:#f7fafb!important;background-image:none!important;color:#17485e!important;-webkit-text-fill-color:#17485e!important;opacity:1!important}
-html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado :is(#tab-abrir#tab-abrir,#tab-ordens-servico#tab-ordens-servico,#tab-auditoria-ordens#tab-auditoria-ordens,#tab-ordens-abertas#tab-ordens-abertas,#painelMaquinasSupervisor#painelMaquinasSupervisor,#tab-metricas#tab-metricas,#tab-ranking-os#tab-ranking-os,#tab-almoxarifado#tab-almoxarifado,#tab-cadastro#tab-cadastro,#tab-presenca#tab-presenca,#tab-ia#tab-ia,#modalDetalheMetrica#modalDetalheMetrica,#modalEfOS#modalEfOS,#boxTec#boxTec) :is(.sv-section-head,.almox-panel-head,.almox-stock-head,.metrics-section-heading,.erimax-card-collapse-head,.cadastro-area-heading,.cadastro-area-card-heading,.cadastro-setores-heading,.excecoes-hierarquia-heading,.erimax-tec-heading,.oa-list-heading,.os-modern-control-head,.prev-compacta-cabecalho,.prev-compacta-topo,.section-header,.panel-header,.card-header,.metrics-executive-head,.metrics-action-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-compare-head,.metrics-schedule-list-head,.metrics-executive-subhead,.sv-attention-head,.erimax-history-report-head,.almox-kpi-detail-head,.almox-hub-group-head,.almox-search-result-head,.almox-avulsa-cart-head,.almox-avulsa-history-head,.cadastro-machine-head,.cadastro-machine-sector-head,.cadastro-record-head,.cadastro-setor-item-head,.cadastro-preventivas-list-head,.cadastro-setores-list-heading,.excecao-setor-group-head,.metrics-recurrence-machine-head,.metrics-recurrence-problem-head,.metrics-action-card-head,.ranking-os-card-head,.r7-presenca-grupo-head,.sv-metric-detail-head,.pv-modal-head,.metrics-report-toolbar)
+html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado :is(#tab-abrir#tab-abrir,#tab-ordens-servico#tab-ordens-servico,#tab-auditoria-ordens#tab-auditoria-ordens,#tab-ordens-abertas#tab-ordens-abertas,#painelMaquinasSupervisor#painelMaquinasSupervisor,#tab-metricas#tab-metricas,#tab-ranking-os#tab-ranking-os,#tab-almoxarifado#tab-almoxarifado,#tab-cadastro#tab-cadastro,#tab-presenca#tab-presenca,#tab-ia#tab-ia,#modalDetalheMetrica#modalDetalheMetrica,#modalEfOS#modalEfOS,#boxTec#boxTec) :is(.sv-section-head,.almox-panel-head,.almox-stock-head,.metrics-section-heading,.erimax-card-collapse-head,.cadastro-area-heading,.cadastro-area-card-heading,.cadastro-setores-heading,.excecoes-hierarquia-heading,.erimax-tec-heading,.oa-list-heading,.os-modern-control-head,.prev-compacta-cabecalho,.prev-compacta-topo,.card-header,.metrics-executive-head,.metrics-action-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-compare-head,.metrics-schedule-list-head,.metrics-executive-subhead,.sv-attention-head,.erimax-history-report-head,.almox-kpi-detail-head,.almox-hub-group-head,.almox-search-result-head,.almox-avulsa-cart-head,.almox-avulsa-history-head,.cadastro-machine-head,.cadastro-machine-sector-head,.cadastro-record-head,.cadastro-setor-item-head,.cadastro-preventivas-list-head,.cadastro-setores-list-heading,.excecao-setor-group-head,.metrics-recurrence-machine-head,.metrics-recurrence-problem-head,.metrics-action-card-head,.ranking-os-card-head,.r7-presenca-grupo-head,.sv-metric-detail-head,.pv-modal-head,.metrics-report-toolbar)
 :is(h1,h2,h3,h4,strong,b):not([class*="badge"]):not([class*="chip"]){
 color:#17485e!important;-webkit-text-fill-color:#17485e!important;opacity:1!important}
-html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado :is(#tab-abrir#tab-abrir,#tab-ordens-servico#tab-ordens-servico,#tab-auditoria-ordens#tab-auditoria-ordens,#tab-ordens-abertas#tab-ordens-abertas,#painelMaquinasSupervisor#painelMaquinasSupervisor,#tab-metricas#tab-metricas,#tab-ranking-os#tab-ranking-os,#tab-almoxarifado#tab-almoxarifado,#tab-cadastro#tab-cadastro,#tab-presenca#tab-presenca,#tab-ia#tab-ia,#modalDetalheMetrica#modalDetalheMetrica,#modalEfOS#modalEfOS,#boxTec#boxTec) :is(.sv-section-head,.almox-panel-head,.almox-stock-head,.metrics-section-heading,.erimax-card-collapse-head,.cadastro-area-heading,.cadastro-area-card-heading,.cadastro-setores-heading,.excecoes-hierarquia-heading,.erimax-tec-heading,.oa-list-heading,.os-modern-control-head,.prev-compacta-cabecalho,.prev-compacta-topo,.section-header,.panel-header,.card-header,.metrics-executive-head,.metrics-action-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-compare-head,.metrics-schedule-list-head,.metrics-executive-subhead,.sv-attention-head,.erimax-history-report-head,.almox-kpi-detail-head,.almox-hub-group-head,.almox-search-result-head,.almox-avulsa-cart-head,.almox-avulsa-history-head,.cadastro-machine-head,.cadastro-machine-sector-head,.cadastro-record-head,.cadastro-setor-item-head,.cadastro-preventivas-list-head,.cadastro-setores-list-heading,.excecao-setor-group-head,.metrics-recurrence-machine-head,.metrics-recurrence-problem-head,.metrics-action-card-head,.ranking-os-card-head,.r7-presenca-grupo-head,.sv-metric-detail-head,.pv-modal-head,.metrics-report-toolbar)
+html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado :is(#tab-abrir#tab-abrir,#tab-ordens-servico#tab-ordens-servico,#tab-auditoria-ordens#tab-auditoria-ordens,#tab-ordens-abertas#tab-ordens-abertas,#painelMaquinasSupervisor#painelMaquinasSupervisor,#tab-metricas#tab-metricas,#tab-ranking-os#tab-ranking-os,#tab-almoxarifado#tab-almoxarifado,#tab-cadastro#tab-cadastro,#tab-presenca#tab-presenca,#tab-ia#tab-ia,#modalDetalheMetrica#modalDetalheMetrica,#modalEfOS#modalEfOS,#boxTec#boxTec) :is(.sv-section-head,.almox-panel-head,.almox-stock-head,.metrics-section-heading,.erimax-card-collapse-head,.cadastro-area-heading,.cadastro-area-card-heading,.cadastro-setores-heading,.excecoes-hierarquia-heading,.erimax-tec-heading,.oa-list-heading,.os-modern-control-head,.prev-compacta-cabecalho,.prev-compacta-topo,.card-header,.metrics-executive-head,.metrics-action-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-compare-head,.metrics-schedule-list-head,.metrics-executive-subhead,.sv-attention-head,.erimax-history-report-head,.almox-kpi-detail-head,.almox-hub-group-head,.almox-search-result-head,.almox-avulsa-cart-head,.almox-avulsa-history-head,.cadastro-machine-head,.cadastro-machine-sector-head,.cadastro-record-head,.cadastro-setor-item-head,.cadastro-preventivas-list-head,.cadastro-setores-list-heading,.excecao-setor-group-head,.metrics-recurrence-machine-head,.metrics-recurrence-problem-head,.metrics-action-card-head,.ranking-os-card-head,.r7-presenca-grupo-head,.sv-metric-detail-head,.pv-modal-head,.metrics-report-toolbar)
 :is(p,small,span):not([class*="badge"]):not([class*="chip"]):not([class*="tag"]):not([class*="status"]):not([class*="total"]):not([class*="stat"]):not([class*="count"]):not([class*="hint"]):not([class*="pending"]):not([class*="icon"]):not([class*="icone"]):not([class*="toggle"]){
 color:#3d6478!important;-webkit-text-fill-color:#3d6478!important;opacity:1!important}
 html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado :is(#boxTec#boxTec,.erimax-tec-heading,.os-modern-control-head,.erimax-history-report-head){
@@ -37014,7 +36919,7 @@ html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.
 .metrics-compare-head,.ranking-os-card-head,
 .metrics-executive-head,.metrics-action-head,
 .metrics-preventive-head,.metrics-schedule-head)
-:is(.pv-ico-linha,.pv-icone-linha,.rk-head-icon,.metrics-compare-icon){
+:is(.pv-ico-linha,.rk-head-icon,.metrics-compare-icon){
 background-color:rgba(255,255,255,.16)!important;background-image:none!important;
 border-color:transparent!important;color:#ffffff!important;
 -webkit-text-fill-color:#ffffff!important;opacity:1!important}
@@ -37068,16 +36973,12 @@ color:#17485e!important;-webkit-text-fill-color:#17485e!important;opacity:1!impo
 html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado .erimax-card-toggle :is(span,svg){
 background:transparent!important;color:#17485e!important;
 -webkit-text-fill-color:#17485e!important;opacity:1!important}
-html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado :is(.erimax-os-history-head,.erimax-metric-history-head,.efos-header,
-.pv-foto-head,.metrics-hero,.sv-hero,.os-modern-hero,.oa-hero,
-.almox-hero,.ranking-os-hero,.cadastro-hub-hero,.pv-consultas-hero)
+html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado :is(.erimax-os-history-head,.pv-foto-head,.metrics-hero,.sv-hero,.os-modern-hero,.oa-hero,.almox-hero,.ranking-os-hero,.cadastro-hub-hero,.pv-consultas-hero)
 :is(button:where(:not(.pv-fechar-petroleo)),.erimax-card-toggle){
 background-color:rgba(255,255,255,.16)!important;background-image:none!important;
 border:1px solid rgba(255,255,255,.35)!important;
 color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;opacity:1!important}
-html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado :is(.erimax-os-history-head,.erimax-metric-history-head,.efos-header,
-.pv-foto-head,.metrics-hero,.sv-hero,.os-modern-hero,.oa-hero,
-.almox-hero,.ranking-os-hero,.cadastro-hub-hero,.pv-consultas-hero)
+html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado :is(.erimax-os-history-head,.pv-foto-head,.metrics-hero,.sv-hero,.os-modern-hero,.oa-hero,.almox-hero,.ranking-os-hero,.cadastro-hub-hero,.pv-consultas-hero)
 :is(button:where(:not(.pv-fechar-petroleo)),.erimax-card-toggle) :is(span,svg){
 background:transparent!important;color:#ffffff!important;
 -webkit-text-fill-color:#ffffff!important;opacity:1!important}
@@ -37100,7 +37001,7 @@ html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado.pv-log
 background-color:rgba(255,255,255,.16)!important;background-image:none!important;
 border:1px solid rgba(255,255,255,.35)!important;
 color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;opacity:1!important}
-html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas :is(.erimax-card-collapse-head,.metrics-section-heading,.metrics-compare-head,.ranking-os-card-head,.metrics-executive-head,.metrics-action-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-executive-subhead,.metrics-schedule-list-head,.card>h4,.metric-card>.title,.metrics-filter-card>h3) :is(.pv-ico-linha,.pv-icone-linha,.rk-head-icon,.metrics-compare-icon){
+html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas :is(.erimax-card-collapse-head,.metrics-section-heading,.metrics-compare-head,.ranking-os-card-head,.metrics-executive-head,.metrics-action-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-executive-subhead,.metrics-schedule-list-head,.card>h4,.metric-card>.title,.metrics-filter-card>h3) :is(.pv-ico-linha,.rk-head-icon,.metrics-compare-icon){
 background-color:rgba(255,255,255,.16)!important;background-image:none!important;
 border-color:transparent!important;color:#ffffff!important;
 -webkit-text-fill-color:#ffffff!important;opacity:1!important}
@@ -37268,7 +37169,7 @@ html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado.pv-log
 background-color:rgba(8,38,52,.45)!important;background-image:none!important;
 border:1px solid rgba(255,255,255,.35)!important;
 color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;opacity:1!important}
-html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas#tab-metricas :is(.erimax-card-collapse-head,.metrics-section-heading,.metrics-compare-head,.ranking-os-card-head,.metrics-executive-head,.metrics-action-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-executive-subhead,.metrics-schedule-list-head,.card>h4,.metric-card>.title,.metrics-filter-card>h3) :is(.pv-ico-linha,.pv-icone-linha,.rk-head-icon,.metrics-compare-icon){
+html body.pv-logado:not(.pv-dark).pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas#tab-metricas :is(.erimax-card-collapse-head,.metrics-section-heading,.metrics-compare-head,.ranking-os-card-head,.metrics-executive-head,.metrics-action-head,.metrics-preventive-head,.metrics-schedule-head,.metrics-executive-subhead,.metrics-schedule-list-head,.card>h4,.metric-card>.title,.metrics-filter-card>h3) :is(.pv-ico-linha,.rk-head-icon,.metrics-compare-icon){
 background-color:rgba(8,38,52,.45)!important;background-image:none!important;
 border-color:transparent!important;color:#ffffff!important;
 -webkit-text-fill-color:#ffffff!important;opacity:1!important}
@@ -37378,15 +37279,13 @@ background-color:#e9f1f5!important;background-image:none!important;border:1px so
 color:#17485e!important;-webkit-text-fill-color:#17485e!important;opacity:1!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) .erimax-card-toggle.erimax-card-toggle.erimax-card-toggle.erimax-card-toggle.erimax-card-toggle.erimax-card-toggle.erimax-card-toggle.erimax-card-toggle :is(span.erimax-card-toggle-label,span.erimax-card-toggle-icon,svg){background:transparent!important;color:#17485e!important;
 -webkit-text-fill-color:#17485e!important;opacity:1!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(.metrics-hero,.sv-hero,.os-modern-hero,.oa-hero,.almox-hero,.ranking-os-hero,
-.cadastro-hub-hero,.pv-consultas-hero,.erimax-os-history-head,.erimax-metric-history-head,.efos-header)
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(.metrics-hero,.sv-hero,.os-modern-hero,.oa-hero,.almox-hero,.ranking-os-hero,.cadastro-hub-hero,.pv-consultas-hero,.erimax-os-history-head)
 :is(button:where(:not(.pv-fechar-petroleo)),.erimax-card-toggle),
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-metricas#tab-metricas .erimax-card-toggle{
 background-color:rgba(8,38,52,.45)!important;background-image:none!important;
 border:1px solid rgba(255,255,255,.35)!important;
 color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;opacity:1!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(.metrics-hero,.sv-hero,.os-modern-hero,.oa-hero,.almox-hero,.ranking-os-hero,
-.cadastro-hub-hero,.pv-consultas-hero,.erimax-os-history-head,.erimax-metric-history-head,.efos-header)
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(.metrics-hero,.sv-hero,.os-modern-hero,.oa-hero,.almox-hero,.ranking-os-hero,.cadastro-hub-hero,.pv-consultas-hero,.erimax-os-history-head)
 :is(button:where(:not(.pv-fechar-petroleo)),.erimax-card-toggle) :is(span,svg),
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-metricas#tab-metricas .erimax-card-toggle :is(span,svg){
 background:transparent!important;color:#ffffff!important;
@@ -37786,10 +37685,10 @@ body.pv-logado .tab-content :is(p,small,span,div){overflow-wrap:break-word}
 </script>
 
 <style id="pv-metricas-barra-nota-20261224">
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas :is(.metrics-heat-track,.downtime-progress,.ranking-os-progress,.sector-meter,.barbg,.fx-prop){
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas :is(.metrics-heat-track,.downtime-progress,.sector-meter,.barbg,.fx-prop){
 background-color:#c3d9e4!important;background-image:none!important;
 border:1px solid #8fb2c4!important;box-shadow:inset 0 1px 2px rgba(11,46,58,.18)!important}
-html body.pv-logado.pv-dark.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas :is(.metrics-heat-track,.downtime-progress,.ranking-os-progress,.sector-meter,.barbg,.fx-prop){
+html body.pv-logado.pv-dark.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas :is(.metrics-heat-track,.downtime-progress,.sector-meter,.barbg,.fx-prop){
 background-color:#123c50!important;background-image:none!important;
 border:1px solid rgba(207,230,238,.45)!important;box-shadow:inset 0 1px 3px rgba(0,0,0,.35)!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas .card>h4+.metrics-chart-note{
@@ -37822,12 +37721,7 @@ background-color:rgba(33,94,118,.66)!important;background-image:none!important}
 /* bloco fundido: pv-chip-preventivas-icone-20261224 */
 
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado
-:is(.pv-ico-linha,.pv-icone-linha,.pv-sv-icone,.almox-panel-icon,
-.almox-hub-icon,.cadastro-area-heading-icon,.cadastro-setores-heading-icon,
-.cadastro-setor-item-icon,.excecoes-hierarquia-heading-icon,
-.excecao-setor-group-icon,.excecao-data-icon,.metrics-compare-icon,
-.rk-head-icon,.pv-form-heading-icon,.prev-compacta-icone,
-.cadastro-hub-icon,.erimax-home-shift-icon) svg{
+:is(.pv-ico-linha,.pv-sv-icone,.almox-panel-icon,.almox-hub-icon,.cadastro-area-heading-icon,.cadastro-setores-heading-icon,.cadastro-setor-item-icon,.excecoes-hierarquia-heading-icon,.excecao-setor-group-icon,.excecao-data-icon,.metrics-compare-icon,.rk-head-icon,.prev-compacta-icone,.cadastro-hub-icon,.erimax-home-shift-icon) svg{
 background:transparent!important;background-image:none!important;
 box-shadow:none!important;padding:0!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado
@@ -38758,10 +38652,10 @@ border-top:1px solid rgba(49,86,106,.24)!important}
 
 @media screen{
 
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(.sv-attention-list,.sv-movement-list,.sv-machine-list,.sv-metric-detail-list,.sv-sector-grid,.cadastro-usuarios-list,.cadastro-setores-list,.excecoes-hierarquia-list,.almox-material-list,.almox-request-list,.almox-replenish-list,.almox-trace-list,.almox-global-trace-list,.almox-kpi-detail-list,.metrics-schedule-list,.metrics-machine-ranking-list,.metrics-recurrence-list,.downtime-ranking-list,.rk-list,.oa-list,.erimax-tec-grid,.metrics-action-grid,.metrics-preventive-grid,.metrics-insight-grid,.metrics-compare-grid,.audit-ordens-grid){
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(.sv-attention-list,.sv-movement-list,.sv-machine-list,.sv-metric-detail-list,.sv-sector-grid,.cadastro-usuarios-list,.excecoes-hierarquia-list,.almox-material-list,.almox-replenish-list,.almox-trace-list,.almox-global-trace-list,.almox-kpi-detail-list,.metrics-schedule-list,.metrics-machine-ranking-list,.metrics-recurrence-list,.downtime-ranking-list,.rk-list,.oa-list,.erimax-tec-grid,.metrics-action-grid,.metrics-preventive-grid,.metrics-insight-grid,.metrics-compare-grid,.audit-ordens-grid){
 background-color:transparent!important;background-image:none!important;
 border:0!important;box-shadow:none!important;padding:0!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(.sv-attention-list,.sv-movement-list,.sv-machine-list,.sv-metric-detail-list,.cadastro-usuarios-list,.cadastro-setores-list,.excecoes-hierarquia-list,.almox-material-list,.almox-request-list,.almox-replenish-list,.metrics-schedule-list,.downtime-ranking-list,.rk-list,.oa-list){gap:8px!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(.sv-attention-list,.sv-movement-list,.sv-machine-list,.sv-metric-detail-list,.cadastro-usuarios-list,.excecoes-hierarquia-list,.almox-material-list,.almox-replenish-list,.metrics-schedule-list,.downtime-ranking-list,.rk-list,.oa-list){gap:8px!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(#boxTec#boxTec#boxTec,#boxTec2#boxTec2#boxTec2,#tab-cadastro#tab-cadastro#tab-cadastro,#tab-painel#tab-painel#tab-painel,#painelMaquinasSupervisor#painelMaquinasSupervisor#painelMaquinasSupervisor,#tab-metricas#tab-metricas#tab-metricas,#tab-almoxarifado#tab-almoxarifado#tab-almoxarifado,#tab-ranking-os#tab-ranking-os#tab-ranking-os,#tab-ordens-abertas#tab-ordens-abertas#tab-ordens-abertas,#tab-auditoria-ordens#tab-auditoria-ordens#tab-auditoria-ordens) :is(.erimax-tec-card,.erimax-tec-kpis>div,.cadastro-area-card,.cadastro-setor-item,.cadastro-machine-item,.cadastro-record-item,.cadastro-hub-tile:where(:not(.active)),.sv-sector,.sv-machine,.sv-os-card,.sv-movement-item,.sv-attention-item,.sv-history-item,.sv-metric,.metric-card,.chart-wrapper,.almox-panel,.almox-material,.almox-request,.almox-hub-card,.almox-stats article,.report-item,.rk-podium-card,.rk-row,.rk-summary,.metrics-heat-row,.metrics-insight-card,.metrics-action-card,.metrics-preventive-card,.metrics-schedule-item,.metrics-compare-machine,.presence-card,.audit-ordens-row,.maq-row,.excecao-data-card,.cfg-semana,.prev-compacta-item,.downtime-machine-card,.metrics-action-suggestion,.metrics-action-open,.sv-metric-detail-os,.sv-metric-machine,.almox-history-row,.almox-replenish-row,.ranking-os-summary>div,.erimax-history-report-card),
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(.erimax-tec-card,.erimax-tec-kpis>div,.cadastro-setor-item,.sv-sector,.sv-machine,.metrics-heat-row,.rk-podium-card,.rk-row,.metrics-action-suggestion,.metrics-action-open,.sv-attention-item,.sv-movement-item,.maq-row,.audit-ordens-row,.card:not(.os-card):not(.oa-card),.report-item,.almox-panel,.cadastro-area-card,.metric-card,.chart-wrapper){
 background-color:rgba(224,236,243,.70)!important;
@@ -39653,21 +39547,21 @@ color:#fff!important;stroke:#fff!important;opacity:1!important}
 })();
 </script>
 <style id="pv-claro-heroi-petroleo-20261224">
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-ordens-servico#tab-ordens-servico#tab-ordens-servico#tab-ordens-servico :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top,.erimax-open-os-heading,.ranking-os-heading),
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-auditoria-ordens#tab-auditoria-ordens#tab-auditoria-ordens#tab-auditoria-ordens :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top,.erimax-open-os-heading,.ranking-os-heading),
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-ordens-abertas#tab-ordens-abertas#tab-ordens-abertas#tab-ordens-abertas :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top,.erimax-open-os-heading,.ranking-os-heading),
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #painelMaquinasSupervisor#painelMaquinasSupervisor#painelMaquinasSupervisor#painelMaquinasSupervisor :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top,.erimax-open-os-heading,.ranking-os-heading),
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-ranking-os#tab-ranking-os#tab-ranking-os#tab-ranking-os :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top,.erimax-open-os-heading,.ranking-os-heading){background-color:#17485e!important;background-image:linear-gradient(125deg,#17485e 0%,#1b5966 58%,#22666a 100%)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:none!important;color:#fff!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-ordens-servico#tab-ordens-servico#tab-ordens-servico#tab-ordens-servico :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top,.erimax-open-os-heading,.ranking-os-heading) :is(h1,h2,h3,b,strong),
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-auditoria-ordens#tab-auditoria-ordens#tab-auditoria-ordens#tab-auditoria-ordens :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top,.erimax-open-os-heading,.ranking-os-heading) :is(h1,h2,h3,b,strong),
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-ordens-abertas#tab-ordens-abertas#tab-ordens-abertas#tab-ordens-abertas :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top,.erimax-open-os-heading,.ranking-os-heading) :is(h1,h2,h3,b,strong),
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #painelMaquinasSupervisor#painelMaquinasSupervisor#painelMaquinasSupervisor#painelMaquinasSupervisor :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top,.erimax-open-os-heading,.ranking-os-heading) :is(h1,h2,h3,b,strong),
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-ranking-os#tab-ranking-os#tab-ranking-os#tab-ranking-os :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top,.erimax-open-os-heading,.ranking-os-heading) :is(h1,h2,h3,b,strong){color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-ordens-servico#tab-ordens-servico#tab-ordens-servico#tab-ordens-servico :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top,.erimax-open-os-heading,.ranking-os-heading) :is(p,small),
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-auditoria-ordens#tab-auditoria-ordens#tab-auditoria-ordens#tab-auditoria-ordens :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top,.erimax-open-os-heading,.ranking-os-heading) :is(p,small),
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-ordens-abertas#tab-ordens-abertas#tab-ordens-abertas#tab-ordens-abertas :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top,.erimax-open-os-heading,.ranking-os-heading) :is(p,small),
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #painelMaquinasSupervisor#painelMaquinasSupervisor#painelMaquinasSupervisor#painelMaquinasSupervisor :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top,.erimax-open-os-heading,.ranking-os-heading) :is(p,small),
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-ranking-os#tab-ranking-os#tab-ranking-os#tab-ranking-os :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top,.erimax-open-os-heading,.ranking-os-heading) :is(p,small){color:#d6e5eb!important;-webkit-text-fill-color:#d6e5eb!important;opacity:1!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-ordens-servico#tab-ordens-servico#tab-ordens-servico#tab-ordens-servico :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top),
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-auditoria-ordens#tab-auditoria-ordens#tab-auditoria-ordens#tab-auditoria-ordens :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top),
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-ordens-abertas#tab-ordens-abertas#tab-ordens-abertas#tab-ordens-abertas :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top),
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #painelMaquinasSupervisor#painelMaquinasSupervisor#painelMaquinasSupervisor#painelMaquinasSupervisor :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top),
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-ranking-os#tab-ranking-os#tab-ranking-os#tab-ranking-os :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top){background-color:#17485e!important;background-image:linear-gradient(125deg,#17485e 0%,#1b5966 58%,#22666a 100%)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:none!important;color:#fff!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-ordens-servico#tab-ordens-servico#tab-ordens-servico#tab-ordens-servico :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top) :is(h1,h2,h3,b,strong),
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-auditoria-ordens#tab-auditoria-ordens#tab-auditoria-ordens#tab-auditoria-ordens :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top) :is(h1,h2,h3,b,strong),
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-ordens-abertas#tab-ordens-abertas#tab-ordens-abertas#tab-ordens-abertas :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top) :is(h1,h2,h3,b,strong),
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #painelMaquinasSupervisor#painelMaquinasSupervisor#painelMaquinasSupervisor#painelMaquinasSupervisor :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top) :is(h1,h2,h3,b,strong),
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-ranking-os#tab-ranking-os#tab-ranking-os#tab-ranking-os :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top) :is(h1,h2,h3,b,strong){color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important}
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-ordens-servico#tab-ordens-servico#tab-ordens-servico#tab-ordens-servico :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top) :is(p,small),
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-auditoria-ordens#tab-auditoria-ordens#tab-auditoria-ordens#tab-auditoria-ordens :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top) :is(p,small),
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-ordens-abertas#tab-ordens-abertas#tab-ordens-abertas#tab-ordens-abertas :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top) :is(p,small),
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #painelMaquinasSupervisor#painelMaquinasSupervisor#painelMaquinasSupervisor#painelMaquinasSupervisor :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top) :is(p,small),
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-ranking-os#tab-ranking-os#tab-ranking-os#tab-ranking-os :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top) :is(p,small){color:#d6e5eb!important;-webkit-text-fill-color:#d6e5eb!important;opacity:1!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero) :is(.os-modern-kicker,.oa-kicker,.sv-kicker){color:#b9e9dc!important;-webkit-text-fill-color:#b9e9dc!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-ordens-servico#tab-ordens-servico#tab-ordens-servico#tab-ordens-servico .os-modern-total, html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-auditoria-ordens#tab-auditoria-ordens#tab-auditoria-ordens#tab-auditoria-ordens .os-modern-total{background-color:rgba(255,255,255,.10)!important;background-image:none!important;border:1px solid rgba(255,255,255,.20)!important;color:#fff!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-ordens-servico#tab-ordens-servico#tab-ordens-servico#tab-ordens-servico .os-modern-total :is(span,b), html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-auditoria-ordens#tab-auditoria-ordens#tab-auditoria-ordens#tab-auditoria-ordens .os-modern-total :is(span,b){color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important}
@@ -39764,7 +39658,7 @@ color:#166534!important;-webkit-text-fill-color:#166534!important;opacity:1!impo
 
 /* bloco fundido: pv-herois-supervisao-ranking-claro */
 
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.metrics-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top,.erimax-open-os-heading,.ranking-os-heading){
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.metrics-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top){
 background-color:transparent!important;background-image:none!important;
 border:0!important;box-shadow:none!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-ranking-os#tab-ranking-os#tab-ranking-os#tab-ranking-os :is(.rk-podium-card,.rk-row){
@@ -39776,15 +39670,15 @@ border-color:rgba(49,86,106,.40)!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-ranking-os#tab-ranking-os#tab-ranking-os#tab-ranking-os .rk-bar{
 background-color:rgba(165,195,210,.88)!important;background-image:none!important;
 box-shadow:inset 0 0 0 1px rgba(49,86,106,.34)!important}
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-abrir#tab-abrir#tab-abrir#tab-abrir :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.metrics-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top,.erimax-open-os-heading,.ranking-os-heading),
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-ordens-servico#tab-ordens-servico#tab-ordens-servico#tab-ordens-servico :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.metrics-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top,.erimax-open-os-heading,.ranking-os-heading),
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-auditoria-ordens#tab-auditoria-ordens#tab-auditoria-ordens#tab-auditoria-ordens :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.metrics-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top,.erimax-open-os-heading,.ranking-os-heading),
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-ordens-abertas#tab-ordens-abertas#tab-ordens-abertas#tab-ordens-abertas :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.metrics-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top,.erimax-open-os-heading,.ranking-os-heading),
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #painelMaquinasSupervisor#painelMaquinasSupervisor#painelMaquinasSupervisor#painelMaquinasSupervisor :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.metrics-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top,.erimax-open-os-heading,.ranking-os-heading),
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-ranking-os#tab-ranking-os#tab-ranking-os#tab-ranking-os :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.metrics-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top,.erimax-open-os-heading,.ranking-os-heading),
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-almoxarifado#tab-almoxarifado#tab-almoxarifado#tab-almoxarifado :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.metrics-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top,.erimax-open-os-heading,.ranking-os-heading),
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-cadastro#tab-cadastro#tab-cadastro#tab-cadastro :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.metrics-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top,.erimax-open-os-heading,.ranking-os-heading),
-html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-metricas#tab-metricas#tab-metricas#tab-metricas :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.metrics-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top,.erimax-open-os-heading,.ranking-os-heading){
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-abrir#tab-abrir#tab-abrir#tab-abrir :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.metrics-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top),
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-ordens-servico#tab-ordens-servico#tab-ordens-servico#tab-ordens-servico :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.metrics-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top),
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-auditoria-ordens#tab-auditoria-ordens#tab-auditoria-ordens#tab-auditoria-ordens :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.metrics-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top),
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-ordens-abertas#tab-ordens-abertas#tab-ordens-abertas#tab-ordens-abertas :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.metrics-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top),
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #painelMaquinasSupervisor#painelMaquinasSupervisor#painelMaquinasSupervisor#painelMaquinasSupervisor :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.metrics-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top),
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-ranking-os#tab-ranking-os#tab-ranking-os#tab-ranking-os :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.metrics-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top),
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-almoxarifado#tab-almoxarifado#tab-almoxarifado#tab-almoxarifado :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.metrics-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top),
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-cadastro#tab-cadastro#tab-cadastro#tab-cadastro :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.metrics-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top),
+html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:not(.pv-dark) #tab-metricas#tab-metricas#tab-metricas#tab-metricas :is(.os-modern-hero,.oa-hero,.sv-hero,.erimax-open-os-hero,.ranking-os-hero,.almox-hero,.cadastro-hub-hero,.metrics-hero) :is(.os-modern-heading,.oa-hero-top,.sv-hero-top){
 background-color:transparent!important;background-image:none!important;
 border:0!important;box-shadow:none!important}
 
@@ -39811,11 +39705,11 @@ html body.pv-logado :is(.erimax-mobile-bottom-nav,.nav-tabs,header,.user-bar){
 backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html body.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado.pv-logado:has(#pvWrap):has(#pvWrap):has(#pvWrap):has(#pvWrap) #pvWrap#pvWrap#pvWrap#pvWrap .pv-bar{
 backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-html body.pv-logado :is(.report-item,.cadastro-record-item,.cadastro-machine-item,.metrics-ranking-card,.metrics-insight-card,.metrics-preventive-card,.metrics-action-card,.almox-item,.erimax-tec-panel,.ranking-os-item,.audit-item){
+html body.pv-logado :is(.report-item,.cadastro-record-item,.cadastro-machine-item,.metrics-ranking-card,.metrics-insight-card,.metrics-preventive-card,.metrics-action-card,.almox-item,.erimax-tec-panel,.audit-item){
 content-visibility:auto;contain-intrinsic-size:auto 180px}
 }
 @media print{
-html body.pv-logado :is(.report-item,.cadastro-record-item,.cadastro-machine-item,.metrics-ranking-card,.metrics-insight-card,.metrics-preventive-card,.metrics-action-card,.almox-item,.erimax-tec-panel,.ranking-os-item,.audit-item){
+html body.pv-logado :is(.report-item,.cadastro-record-item,.cadastro-machine-item,.metrics-ranking-card,.metrics-insight-card,.metrics-preventive-card,.metrics-action-card,.almox-item,.erimax-tec-panel,.audit-item){
 content-visibility:visible;contain-intrinsic-size:none}
 }
 
