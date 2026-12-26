@@ -29746,18 +29746,30 @@ body.pv-logado .user-bar{padding:6px 20px!important}
     if (!cliente) return;
     pollingEmCurso = true;
     try {
-      var resposta = await cliente.from('os').select('id,numero,status,tipo,prioridade,setor,maquina,descricao,problema,defeito,situacao_equipamento,tecnico,aberto_por,foto_url,created_at,preventiva_id,maquinas_execucao,transferencia_para,transferencia_motivo,transferencia_solicitada_em,transferencia_solicitada_por')
+      // O.S. novas e transferencias destinadas a mim sao buscas
+      // independentes: descem juntas (antes uma esperava a outra), com o
+      // mesmo tratamento na mesma ordem e os mesmos erros de antes.
+      var pAtual = perfilAtual();
+      var promessaNovas = cliente.from('os').select('id,numero,status,tipo,prioridade,setor,maquina,descricao,problema,defeito,situacao_equipamento,tecnico,aberto_por,foto_url,created_at,preventiva_id,maquinas_execucao,transferencia_para,transferencia_motivo,transferencia_solicitada_em,transferencia_solicitada_por')
         .gt('id', baselineId).order('id', { ascending: true }).limit(20);
+      var promessaTransferencias = pAtual
+        ? cliente.from('os').select('id,numero,status,tipo,prioridade,setor,maquina,descricao,problema,defeito,situacao_equipamento,tecnico,aberto_por,foto_url,created_at,preventiva_id,maquinas_execucao,transferencia_para,transferencia_motivo,transferencia_solicitada_em,transferencia_solicitada_por')
+            .eq('transferencia_para', pAtual.nome)
+            .in('status', ['Em Atendimento', 'Pausada'])
+            .order('id', { ascending: false }).limit(5)
+        : Promise.resolve(null);
+      var resultados = await Promise.all([
+        Promise.resolve(promessaNovas).then(function (r) { return { resposta: r }; }, function (e) { return { erro: e }; }),
+        Promise.resolve(promessaTransferencias).then(function (r) { return { resposta: r }; }, function (e) { return { erro: e }; })
+      ]);
+      if (resultados[0].erro) throw resultados[0].erro;
+      var resposta = resultados[0].resposta;
       if (resposta && resposta.error) throw resposta.error;
       var novas = (resposta && resposta.data) || [];
       novas.forEach(function (os) { tratarNovaOS(os, 'polling'); });
       try {
-        var pAtual = perfilAtual();
-        if (pAtual) {
-          var respT = await cliente.from('os').select('id,numero,status,tipo,prioridade,setor,maquina,descricao,problema,defeito,situacao_equipamento,tecnico,aberto_por,foto_url,created_at,preventiva_id,maquinas_execucao,transferencia_para,transferencia_motivo,transferencia_solicitada_em,transferencia_solicitada_por')
-            .eq('transferencia_para', pAtual.nome)
-            .in('status', ['Em Atendimento', 'Pausada'])
-            .order('id', { ascending: false }).limit(5);
+        if (pAtual && !resultados[1].erro) {
+          var respT = resultados[1].resposta;
           ((respT && respT.data) || []).forEach(function (os) {
             var t = os.transferencia_solicitada_em
               ? new Date(os.transferencia_solicitada_em).getTime() : NaN;
