@@ -10989,8 +10989,11 @@ async function salvarEdicaoEquipamentoOS(){
   const {error}=await _supabase.rpc('corrigir_equipamento_os',{p_os_id:id,p_nova_maquina:novo});
   if(error)return alert('Não foi possível corrigir o equipamento: '+error.message);
   fecharEdicaoEquipamentoOS();
-  await carregarDadosSupabase();
+  // Recarga comeca antes do aviso: ao fechar, a lista ja esta atualizada.
+  const promessaRecargaEquipamento=carregarDadosSupabase().then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
   alert('Equipamento corrigido. A alteração ficou registrada no histórico da O.S.');
+  const recargaEquipamento=await promessaRecargaEquipamento;
+  if(!recargaEquipamento.ok)throw recargaEquipamento.erroRecarga;
 }
 
 function fecharModal(){modal.style.display='none'}
