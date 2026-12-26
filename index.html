@@ -14664,7 +14664,7 @@ async function solicitarRetiradaAvulsaAlmox(e){
  if(!await erimaxConfirm("Confirmar a retirada de "+ALMOX_AVULSA_ITENS.length+" material(is)? O estoque será baixado imediatamente."))return;
  const btn=e.submitter;if(btn){btn.disabled=true;btn.textContent="Registrando baixa..."}
  try{const {data,error}=await _supabase.rpc("almox_registrar_retirada_avulsa",{p_itens:ALMOX_AVULSA_ITENS.map(x=>({material_id:x.material_id,quantidade:x.quantidade})),p_destino:destino,p_motivo:motivo});
- if(error)throw error;document.getElementById("almoxFormRetiradaAvulsa").reset();ALMOX_AVULSA_ITENS=[];renderItensRetiradaAvulsa();alert("Retirada registrada e estoque baixado com sucesso.");await carregarAlmoxarifado();
+ if(error)throw error;document.getElementById("almoxFormRetiradaAvulsa").reset();ALMOX_AVULSA_ITENS=[];renderItensRetiradaAvulsa();const recargaRetirada=carregarAlmoxarifado();alert("Retirada registrada e estoque baixado com sucesso.");await recargaRetirada;
  }catch(err){console.error("Erro ao registrar retirada avulsa:",err);alert("Não foi possível registrar a retirada: "+(err?.message||"verifique a conexão."))}finally{if(btn){btn.disabled=false;btn.textContent="Confirmar retirada e dar baixa"}}
 }
 function consultarRetiradasAvulsasAlmox(){return _supabase.from("almox_retiradas_avulsas").select("*").order("criado_em",{ascending:false}).limit(100)}
