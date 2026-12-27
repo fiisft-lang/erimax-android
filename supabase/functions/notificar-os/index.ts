@@ -8,6 +8,7 @@ const cors = {
 }
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
+const normalizar = (valor: unknown) => String(valor || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ')
 
 async function googleAccessToken(sa: { private_key: string; client_email: string }) {
   const key = await importPKCS8(sa.private_key, 'RS256')
@@ -60,7 +61,7 @@ Deno.serve(async (req: Request) => {
     const user = { id: claims.sub }
 
     const { data: profile, error: profileError } = await admin.from('perfis')
-      .select('perfil').eq('id', user.id).maybeSingle()
+      .select('nome,perfil').eq('id', user.id).maybeSingle()
     if (profileError) throw profileError
     if (!profile || !['gestor', 'operador', 'tecnico'].includes(profile.perfil)) {
       return json({ erro: 'Seu perfil não pode disparar notificações de novas OS.' }, 403)
@@ -71,18 +72,18 @@ Deno.serve(async (req: Request) => {
     if (!Number.isSafeInteger(osId) || osId <= 0) return json({ erro: 'Informe uma OS válida.' }, 400)
 
     const { data: os, error: osError } = await admin.from('os')
-      .select('id,numero_mes,setor,maquina,prioridade,descricao,status,created_at,notificado_em')
+      .select('id,numero_mes,setor,maquina,prioridade,descricao,status,tecnico,aberto_por,aberto_por_id,situacao_equipamento,created_at,notificado_em')
       .eq('id', osId).maybeSingle()
     if (osError) throw osError
     if (!os) return json({ erro: 'OS não encontrada.' }, 404)
     if (os.notificado_em) return json({ ok: true, ja_enviado: true })
-    if (os.status !== 'Aberta') return json({ erro: 'Somente OS aberta pode gerar chamado.' }, 400)
+    if (os.status !== 'Aberta' || String(os.tecnico || '').trim()) return json({ erro: 'Somente OS aberta e sem responsável pode gerar chamado.' }, 400)
     if (!os.created_at || Date.now() - new Date(os.created_at).getTime() > 5 * 60 * 1000) {
       return json({ erro: 'OS fora da janela de envio de 5 minutos.' }, 400)
     }
 
     const { data: profiles, error: profilesError } = await admin.from('perfis')
-      .select('id,perfil').in('perfil', ['tecnico', 'gestor', 'operador'])
+      .select('id,nome,perfil').in('perfil', ['tecnico', 'gestor'])
     if (profilesError) throw profilesError
 
     const { data: onlineStatuses, error: statusError } = await admin.from('status_tecnicos')
@@ -91,11 +92,27 @@ Deno.serve(async (req: Request) => {
     // Regra do Fii: só recebe quem já estava de expediente quando a O.S. foi criada.
     const criadaEm = new Date(os.created_at).getTime()
     const onlineIds = new Set((onlineStatuses || []).filter((s: { turno_inicio?: string }) => s.turno_inicio && new Date(s.turno_inicio).getTime() <= criadaEm).map((s: { user_id: string }) => s.user_id))
-    const recipientIds = (profiles || [])
-      // Técnicos, gestores e operadores recebem o aviso quando estiverem
-      // ONLINE ou EM SERVIÇO, desde que o turno esteja ativo.
-      .filter((p: { id: string; perfil: string }) => onlineIds.has(p.id))
+    // Quem abriu a O.S. nunca recebe o próprio alerta. O id gravado pelo
+    // banco é a fonte principal; nome e chamador cobrem registros antigos.
+    const abertoPorNome = normalizar(os.aberto_por)
+    const chamadorEhQuemAbriu = !os.aberto_por_id && (!abertoPorNome || abertoPorNome === normalizar(profile.nome))
+    let recipientIds = (profiles || [])
+      // Operador não recebe alerta. Técnico/gestor só com expediente já
+      // iniciado quando a O.S. foi criada.
+      .filter((p: { id: string; nome?: string; perfil: string }) => onlineIds.has(p.id))
+      .filter((p: { id: string; nome?: string }) => p.id !== os.aberto_por_id)
+      .filter((p: { id: string; nome?: string }) => !abertoPorNome || normalizar(p.nome) !== abertoPorNome)
+      .filter((p: { id: string }) => !(chamadorEhQuemAbriu && p.id === user.id))
       .map((p: { id: string }) => p.id)
+    if (recipientIds.length) {
+      const { data: estados, error: estadosError } = await admin.from('alerta_os_usuarios')
+        .select('user_id,estado').eq('chave', String(os.id)).in('user_id', recipientIds)
+        .in('estado', ['silenciado', 'resolvido'])
+      if (!estadosError && estados?.length) {
+        const jaTratados = new Set(estados.map((e: { user_id: string }) => e.user_id))
+        recipientIds = recipientIds.filter((id: string) => !jaTratados.has(id))
+      }
+    }
     if (!recipientIds.length) return json({ ok: true, enviados: 0, aviso: 'Nenhum usuário ONLINE ou EM SERVIÇO para receber a nova O.S.' })
 
     const { data: devices, error: devicesError } = await admin.from('dispositivos')
@@ -116,19 +133,37 @@ Deno.serve(async (req: Request) => {
     if (claimError) throw claimError
     if (!claim) return json({ ok: true, ja_enviado: true })
 
-    const numero = os.numero_mes ? String(os.numero_mes) : String(os.id)
+    // Mesmo número da tela web e das listas: id da O.S., não numero_mes.
+    const numero = String(os.id)
     const data = {
       os_id: String(os.id),
       maquina: String(os.maquina || 'Manutenção'),
       setor: String(os.setor || 'Setor não informado'),
       numero: numero,
+      numero_mes: os.numero_mes ? String(os.numero_mes) : '',
       problema: String(os.descricao || "Não informado"),
+      prioridade: String(os.prioridade || 'Média'),
+      situacao_equipamento: String(os.situacao_equipamento || ''),
+      aberto_por: String(os.aberto_por || ''),
+      criado_em: String(os.created_at || ''),
     }
     // Última conferência antes de enviar: exige expediente ativo.
     const { data: liveStatuses, error: liveStatusError } = await admin.from('status_tecnicos')
       .select('user_id,turno_inicio').in('user_id', recipientIds).in('status', ['ONLINE', 'EM SERVIÇO']).eq('turno_ativo', true)
     if (liveStatusError) throw liveStatusError
-    const liveIds = (liveStatuses || []).filter((s: { turno_inicio?: string }) => s.turno_inicio && new Date(s.turno_inicio).getTime() <= criadaEm).map((s: { user_id: string }) => s.user_id)
+    let liveIds = (liveStatuses || []).filter((s: { turno_inicio?: string }) => s.turno_inicio && new Date(s.turno_inicio).getTime() <= criadaEm).map((s: { user_id: string }) => s.user_id)
+    if (liveIds.length) {
+      const [{ data: osAtual }, { data: estadosAtuais }] = await Promise.all([
+        admin.from('os').select('status,tecnico').eq('id', osId).maybeSingle(),
+        admin.from('alerta_os_usuarios').select('user_id').eq('chave', String(os.id))
+          .in('user_id', liveIds).in('estado', ['silenciado', 'resolvido']),
+      ])
+      if (!osAtual || osAtual.status !== 'Aberta' || String(osAtual.tecnico || '').trim()) liveIds = []
+      else if (estadosAtuais?.length) {
+        const jaTratados = new Set(estadosAtuais.map((e: { user_id: string }) => e.user_id))
+        liveIds = liveIds.filter((id: string) => !jaTratados.has(id))
+      }
+    }
     const liveDeviceResult = liveIds.length ? await admin.from('dispositivos').select('token').in('user_id', liveIds) : { data: [], error: null }
     if (liveDeviceResult.error) throw liveDeviceResult.error
     const liveTokens = [...new Set((liveDeviceResult.data || []).map((d: { token: string }) => d.token).filter(Boolean))]
@@ -154,6 +189,7 @@ Deno.serve(async (req: Request) => {
             android: {
               priority: 'HIGH',
               ttl: '15s',
+              collapse_key: 'erimax-os-' + String(os.id),
             },
             data,
           },

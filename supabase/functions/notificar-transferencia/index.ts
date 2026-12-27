@@ -66,10 +66,10 @@ Deno.serve(async (req: Request) => {
     if (!Number.isSafeInteger(osId) || osId <= 0) return json({ erro: "Informe uma O.S. válida." }, 400);
 
     const { data: os, error: osError } = await admin.from("os")
-      .select("id,numero_mes,setor,maquina,descricao,status,tecnico,transferencia_para,transferencia_solicitada_em")
+      .select("id,numero_mes,setor,maquina,prioridade,descricao,status,tecnico,situacao_equipamento,transferencia_para,transferencia_motivo,transferencia_solicitada_em,transferencia_solicitada_por,created_at")
       .eq("id", osId).maybeSingle();
     if (osError) throw osError;
-    if (!os || os.status !== "Em Atendimento" || !os.transferencia_para) {
+    if (!os || !["Em Atendimento", "Pausada"].includes(os.status) || !os.transferencia_para) {
       return json({ erro: "Não existe transferência aguardando aceite para esta O.S." }, 409);
     }
     if (solicitante.perfil === "tecnico" && os.tecnico !== solicitante.nome) {
@@ -80,7 +80,7 @@ Deno.serve(async (req: Request) => {
       .select("id,nome,perfil").eq("nome", os.transferencia_para);
     if (destinatarioError) throw destinatarioError;
     const destinatario = (destinatarios || []).find((p: { id: string; perfil: string }) =>
-      p.perfil === "tecnico" || p.id === "e978d5b1-9382-41de-be43-549a4e1e081e"
+      p.perfil === "tecnico" || p.id === "e978d5b1-9382-41de-be43-549a4e1e081e" || p.id === "c1b96ae1-aa45-4563-83f6-a9cb33aa0a1c"
     );
     if (!destinatario) return json({ erro: "O técnico destinatário não foi encontrado." }, 404);
 
@@ -107,17 +107,22 @@ Deno.serve(async (req: Request) => {
 
     // Revalida a transferência e o expediente imediatamente antes do envio.
     const [{ data: osAtual, error: osAtualError }, { data: statusAtual, error: statusAtualError }] = await Promise.all([
-      admin.from("os").select("id,status,tecnico,transferencia_para").eq("id", osId).maybeSingle(),
+      admin.from("os").select("id,status,tecnico,transferencia_para,transferencia_solicitada_em").eq("id", osId).maybeSingle(),
       admin.from("status_tecnicos").select("user_id,status,turno_ativo,turno_inicio").eq("user_id", destinatario.id).maybeSingle(),
     ]);
     if (osAtualError) throw osAtualError;
     if (statusAtualError) throw statusAtualError;
-    if (!osAtual || osAtual.status !== "Em Atendimento" || osAtual.transferencia_para !== destinatario.nome ||
+    if (!osAtual || !["Em Atendimento", "Pausada"].includes(osAtual.status) || osAtual.transferencia_para !== destinatario.nome || osAtual.transferencia_solicitada_em !== os.transferencia_solicitada_em ||
         !statusAtual || !["ONLINE", "EM SERVIÇO"].includes(String(statusAtual.status || "").toUpperCase()) || !statusAtual.turno_ativo || !statusAtual.turno_inicio || new Date(statusAtual.turno_inicio).getTime() > pedidaEm) {
       return json({ ok: true, enviados: 0, aviso: "A transferência ou o expediente mudou antes do envio." });
     }
 
-    const numero = os.numero_mes ? String(os.numero_mes) : String(os.id);
+    const chaveAlerta = "transf:" + String(os.id) + ":" + String(os.transferencia_solicitada_em || "");
+    const { data: estadoAlerta } = await admin.from("alerta_os_usuarios")
+      .select("estado").eq("user_id", destinatario.id).eq("chave", chaveAlerta)
+      .in("estado", ["silenciado", "resolvido"]).maybeSingle();
+    if (estadoAlerta) return json({ ok: true, enviados: 0, aviso: "Transferência já silenciada ou resolvida neste usuário." });
+    const numero = String(os.id);
     let enviados = 0;
     const invalid: string[] = [];
     const errors: string[] = [];
@@ -130,15 +135,20 @@ Deno.serve(async (req: Request) => {
             token,
             // Data-only: garante que IncomingCallMessagingService receba o evento
             // em segundo plano e construa a notificação + tela cheia customizadas.
-            android: { priority: "HIGH", ttl: "15s" },
+            android: { priority: "HIGH", ttl: "15s", collapse_key: "erimax-transf-" + String(os.id) },
             data: {
               acao: "transferencia_os",
               os_id: String(os.id),
               numero: numero,
+              numero_mes: os.numero_mes ? String(os.numero_mes) : "",
+              prioridade: String(os.prioridade || "Média"),
+              situacao_equipamento: String(os.situacao_equipamento || ""),
+              aberto_por: String(os.transferencia_solicitada_por || os.tecnico || ""),
+              criado_em: String(os.transferencia_solicitada_em || os.created_at || ""),
               destinatario_id: String(destinatario.id),
               maquina: String(os.maquina || "Máquina não informada"),
               setor: String(os.setor || "Setor não informado"),
-              problema: String(os.descricao || "Não informado"),
+              problema: String(os.transferencia_motivo || os.descricao || "Não informado"),
             },
           },
         }),
