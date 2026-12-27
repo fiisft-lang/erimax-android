@@ -94,18 +94,18 @@ radial-gradient(circle at 92% 4%,rgba(69,177,164,.2),#0000 32%),linear-gradient(
 </div>
 <form id=formOS onsubmit=salvarOS(event)>
 <div class=form-group><label for=abertoPor>NOME DE QUEM ESTÁ ABRINDO A O.S. *</label><input type=text id=abertoPor maxlength=100 placeholder="Digite seu nome" autocomplete=name required></div>
-<div class=form-group id=grupoSituacaoEquipamento><label for=situacaoEquipamento>SITUAÇÃO DO EQUIPAMENTO *</label><select id=situacaoEquipamento required><option value="">Selecione...</option><option value=Parado>Parado</option><option value=Rodando>Rodando</option></select></div>
+<div class=form-group id=grupoSituacaoEquipamento><label for=situacaoEquipamento>SITUAÇÃO DO EQUIPAMENTO *</label><select id=situacaoEquipamento required><option value="">Selecione...<option value=Parado>Parado<option value=Rodando>Rodando</select></div>
 <div class=form-group><label for=turno>TURNO ATUAL *</label>
-<select id=turno required><option value="Turno 1">Turno 1 (Manhã)</option><option value="Turno 2">Turno 2 (Tarde)</option><option value="Turno 3">Turno 3 (Noite)</option></select></div>
+<select id=turno required><option value="Turno 1">Turno 1 (Manhã)<option value="Turno 2">Turno 2 (Tarde)<option value="Turno 3">Turno 3 (Noite)</select></div>
 <div class=form-group><label for=setor>SETOR *</label>
 <select id=setor required onchange=carregarMaquinasSetor();atualizarSituacaoEquipamento()></select></div>
 <div class=form-group><label for=maquina>MÁQUINA / EQUIPAMENTO *</label>
-<select id=maquina required onchange=alternarOutroEquipamento()><option value="">Escolha o setor primeiro</option></select></div>
+<select id=maquina required onchange=alternarOutroEquipamento()><option value="">Escolha o setor primeiro</select></div>
 <div class=form-group id=grupoOutroEquipamento style=display:none><label for=outroEquipamento>DESCREVA O EQUIPAMENTO OU LOCAL *</label><input type=text id=outroEquipamento maxlength=150 placeholder="Ex.: lâmpada do corredor, porta do banheiro, vazamento no telhado"></div>
 <div class=form-group><label for=tipo>TIPO DE PROBLEMA *</label>
-<select id=tipo required onchange=atualizarSituacaoEquipamento()><option>Mecânico</option><option>Elétrico</option><option>Pneumático</option><option>Operacional</option><option>Manutenção Predial</option></select></div>
+<select id=tipo required onchange=atualizarSituacaoEquipamento()><option>Mecânico<option>Elétrico<option>Pneumático<option>Operacional<option>Manutenção Predial</select></div>
 <div class=form-group><label for=prioridade>PRIORIDADE *</label>
-<select id=prioridade required><option value=Baixa>Baixa</option><option value=Média selected>Média</option><option value=Alta>Alta (Emergência)</option></select></div>
+<select id=prioridade required><option value=Baixa>Baixa<option value=Média selected>Média<option value=Alta>Alta (Emergência)</select></div>
 <div class=form-group><label for=descricao>DESCRIÇÃO DO DEFEITO (OPERADOR) *</label>
 <textarea id=descricao rows=3 placeholder="Explique resumidamente o problema relatado pelo operador." required></textarea></div>
 <div class=form-group><label for=foto>FOTO DO DEFEITO (opcional)</label><input type=file id=foto accept=image/* capture=environment></div>
@@ -127,7 +127,7 @@ radial-gradient(circle at 92% 4%,rgba(69,177,164,.2),#0000 32%),linear-gradient(
 <section class="os-modern-controls audit-ordens-controls">
   <div class=os-modern-control-head><div><span class=os-modern-kicker>LOCALIZAR MOVIMENTAÇÃO</span><h3>Filtros da auditoria</h3></div><span class=os-modern-hint>Os filtros pesquisam todo o histórico</span></div>
   <div class=audit-ordens-grid>
-    <label><span>TIPO DE AÇÃO</span><select id=auditOrdensTipo><option value=Todas>Todas as ações</option><option value=Editada>Editadas</option><option value=Excluída>Excluídas</option><option value=Cancelada>Canceladas</option><option value=Abertura>Aberturas</option></select></label>
+    <label><span>TIPO DE AÇÃO</span><select id=auditOrdensTipo><option value=Todas>Todas as ações<option value=Editada>Editadas<option value=Excluída>Excluídas<option value=Cancelada>Canceladas<option value=Abertura>Aberturas</select></label>
     <label><span>NÚMERO DA ORDEM</span><input id=auditOrdensNumero type=search inputmode=numeric placeholder="Ex.: 1025"></label>
     <label><span>RESPONSÁVEL</span><input id=auditOrdensResponsavel type=search placeholder="Nome do usuário"></label>
     <label><span>SETOR</span><input id=auditOrdensSetor type=search placeholder="Ex.: Costura"></label>
@@ -167,12 +167,12 @@ radial-gradient(circle at 92% 4%,rgba(69,177,164,.2),#0000 32%),linear-gradient(
   <div class="os-advanced-grid os-historico-filtros">
     <div class=form-group><label for=osHistDataInicio>DATA INICIAL</label><input id=osHistDataInicio type=date></div>
     <div class=form-group><label for=osHistDataFim>DATA FINAL</label><input id=osHistDataFim type=date></div>
-    <div class=form-group><label for=osHistStatus>STATUS</label><select id=osHistStatus><option value="">Todos os status</option><option value=Aberta>Aberta</option><option value="Em Atendimento">Em atendimento</option><option value=Pausada>Pausada</option><option value=Concluída>Concluída</option><option value=Cancelada>Cancelada</option></select></div>
+    <div class=form-group><label for=osHistStatus>STATUS</label><select id=osHistStatus><option value="">Todos os status<option value=Aberta>Aberta<option value="Em Atendimento">Em atendimento<option value=Pausada>Pausada<option value=Concluída>Concluída<option value=Cancelada>Cancelada</select></div>
     <div class=form-group><label for=osHistNumero>NÚMERO DA O.S.</label><input id=osHistNumero type=search inputmode=numeric placeholder="Ex.: 1234"></div>
     <div class=form-group><label for=osHistMes>MÊS / ANO</label><input id=osHistMes type=month></div>
-    <div class=form-group><label for=osHistSetor>SETOR</label><select id=osHistSetor><option value="">Todos os setores</option></select></div>
-    <div class=form-group><label for=osHistMaquina>MÁQUINA</label><select id=osHistMaquina><option value="">Todas as máquinas</option></select></div>
-    <div class=form-group><label for=osHistTecnico>RESPONSÁVEL / TÉCNICO</label><select id=osHistTecnico><option value="">Todos os responsáveis</option></select></div>
+    <div class=form-group><label for=osHistSetor>SETOR</label><select id=osHistSetor><option value="">Todos os setores</select></div>
+    <div class=form-group><label for=osHistMaquina>MÁQUINA</label><select id=osHistMaquina><option value="">Todas as máquinas</select></div>
+    <div class=form-group><label for=osHistTecnico>RESPONSÁVEL / TÉCNICO</label><select id=osHistTecnico><option value="">Todos os responsáveis</select></div>
   </div>
   <div class=os-historico-atalhos>
     <span>Atalhos de período:</span>
@@ -185,14 +185,14 @@ radial-gradient(circle at 92% 4%,rgba(69,177,164,.2),#0000 32%),linear-gradient(
   </div>
 </details>
   <div class=os-modern-toolbar>
-    <div class=os-modern-field><label for=ordenarOS>ORDENAÇÃO</label><select id=ordenarOS disabled aria-label="Ordenação fixa: mais recentes primeiro"><option value=recentes>Mais recentes primeiro</option></select></div>
+    <div class=os-modern-field><label for=ordenarOS>ORDENAÇÃO</label><select id=ordenarOS disabled aria-label="Ordenação fixa: mais recentes primeiro"><option value=recentes>Mais recentes primeiro</select></div>
     <details class=os-advanced-filters><summary>＋ Filtros avançados</summary>
       <div class=os-advanced-grid>
-        <div class=form-group><label for=filtroStatus>STATUS</label><select id=filtroStatus onchange=renderizarChamados()><option value=Ativas selected>Ordens em andamento</option><option value=Todas>Todas as ordens</option><option value=Aberta>Abertas</option><option value="Em Atendimento">Em atendimento</option><option value=Pausada>Pausadas</option><option value=Concluída>Concluídas</option><option value=Cancelada>Canceladas</option></select></div>
-        <div class=form-group><label for=filtroPrioridadeOS>PRIORIDADE</label><select id=filtroPrioridadeOS onchange=renderizarChamados()><option value=Todas>Todas as prioridades</option><option value=Alta>Alta</option><option value=Média>Média</option><option value=Baixa>Baixa</option></select></div>
-        <div class=form-group><label for=filtroSetorOS>SETOR</label><select id=filtroSetorOS onchange=renderizarChamados()><option value=Todos>Todos os setores</option></select></div>
-        <div class=form-group><label for=filtroTecnicoOS>MANUTENTOR RESPONSÁVEL</label><select id=filtroTecnicoOS onchange=renderizarChamados()><option value=Todos>Todos os manutentores</option></select></div>
-        <div class=form-group><label for=filtroTransferenciaOS>TRANSFERÊNCIA</label><select id=filtroTransferenciaOS onchange=renderizarChamados()><option value=Todas>Todas as ordens</option><option value=Pendente>Aguardando aceite</option><option value=SemPendente>Sem transferência pendente</option></select></div>
+        <div class=form-group><label for=filtroStatus>STATUS</label><select id=filtroStatus onchange=renderizarChamados()><option value=Ativas selected>Ordens em andamento<option value=Todas>Todas as ordens<option value=Aberta>Abertas<option value="Em Atendimento">Em atendimento<option value=Pausada>Pausadas<option value=Concluída>Concluídas<option value=Cancelada>Canceladas</select></div>
+        <div class=form-group><label for=filtroPrioridadeOS>PRIORIDADE</label><select id=filtroPrioridadeOS onchange=renderizarChamados()><option value=Todas>Todas as prioridades<option value=Alta>Alta<option value=Média>Média<option value=Baixa>Baixa</select></div>
+        <div class=form-group><label for=filtroSetorOS>SETOR</label><select id=filtroSetorOS onchange=renderizarChamados()><option value=Todos>Todos os setores</select></div>
+        <div class=form-group><label for=filtroTecnicoOS>MANUTENTOR RESPONSÁVEL</label><select id=filtroTecnicoOS onchange=renderizarChamados()><option value=Todos>Todos os manutentores</select></div>
+        <div class=form-group><label for=filtroTransferenciaOS>TRANSFERÊNCIA</label><select id=filtroTransferenciaOS onchange=renderizarChamados()><option value=Todas>Todas as ordens<option value=Pendente>Aguardando aceite<option value=SemPendente>Sem transferência pendente</select></div>
         <div class=form-group><label for=nomeTecnico>SEU NOME (TÉCNICO)</label><input type=text id=nomeTecnico placeholder="Nome do técnico" readonly></div>
       </div>
     </details>
@@ -237,20 +237,20 @@ radial-gradient(circle at 92% 4%,rgba(69,177,164,.2),#0000 32%),linear-gradient(
 <section class=almox-panel id=almoxAdminCadastro><div class=almox-panel-head><div><span class=almox-kicker>CATÁLOGO</span><h3 id=almoxTituloForm>Cadastrar material</h3><p id=almoxAjudaForm>Informe a quantidade que já está entrando no estoque. O sistema registra a entrada no histórico. Ao editar, o saldo e as movimentações são preservados.</p></div><span class=almox-panel-icon>＋</span></div>
 <form id=almoxFormMaterial class=almox-form-grid novalidate onsubmit=salvarMaterialAlmox(event)>
 <label>Nome do material *<input id=almoxNome maxlength=160 required placeholder="Ex.: Rolamento 6204"></label><label>Código interno<input id=almoxCodigo maxlength=60 placeholder=Opcional></label><label>Categoria<input id=almoxCategoria maxlength=80 placeholder="Ex.: Rolamentos"></label>
-<label>Unidade *<select id=almoxUnidade required><option value=un>Unidade (un)</option><option value=pc>Peça (pc)</option><option value=par>Par</option><option value=jogo>Jogo</option><option value=m>Metro (m)</option><option value=kg>Quilograma (kg)</option><option value=l>Litro (L)</option><option value=cx>Caixa (cx)</option><option value=pct>Pacote (pct)</option></select></label>
+<label>Unidade *<select id=almoxUnidade required><option value=un>Unidade (un)<option value=pc>Peça (pc)<option value=par>Par<option value=jogo>Jogo<option value=m>Metro (m)<option value=kg>Quilograma (kg)<option value=l>Litro (L)<option value=cx>Caixa (cx)<option value=pct>Pacote (pct)</select></label>
 <label>Estoque mínimo<input id=almoxMinimo type=number min=0 step=0.001 value=0></label><label id=almoxQuantidadeInicialWrap>Quantidade inicial no estoque<input id=almoxQuantidadeInicial type=number min=0 step=0.001 value=0 placeholder="Ex.: 10"><small>Será registrada como entrada no histórico.</small></label><label>Localização<input id=almoxLocal maxlength=100 placeholder="Ex.: Armário A, prateleira 2"></label>
 <label class=almox-span-2>Descrição / especificação<textarea id=almoxDescricao rows=2 maxlength=500 placeholder="Medida, modelo, aplicação ou observações"></textarea></label><div class=almox-form-actions><button id=almoxBtnSalvarMaterial class=btn-submit type=button onclick=salvarMaterialAlmox(event)>＋ Cadastrar material</button><button id=almoxBtnCancelarEdicao class=almox-edit-cancel type=button onclick=cancelarEdicaoMaterialAlmox() hidden>Cancelar edição</button></div></form></section>
 <div class=almox-columns>
 <section class=almox-panel id=almoxAdminMov><div class=almox-panel-head><div><span class=almox-kicker>SALDO E MOVIMENTAÇÃO</span><h3>Movimentar estoque</h3><p>Entradas, saídas e ajustes ficam registrados no histórico.</p></div><span class=almox-panel-icon>↕</span></div>
-<form id=almoxFormMov class=almox-form-grid onsubmit=movimentarEstoqueAlmox(event)><label class=almox-span-2>Material *<select id=almoxMovMaterial required><option value="">Selecione um material</option></select></label>
-<label>Tipo de movimentação *<select id=almoxMovTipo required onchange=atualizarRotuloAjusteAlmox()><option value=entrada>Entrada</option><option value=saida>Saída</option><option value=ajuste>Ajuste de saldo</option></select></label><label><span id=almoxQtdLabel>Quantidade *</span><input id=almoxMovQtd type=number min=0.001 step=0.001 required></label>
+<form id=almoxFormMov class=almox-form-grid onsubmit=movimentarEstoqueAlmox(event)><label class=almox-span-2>Material *<select id=almoxMovMaterial required><option value="">Selecione um material</select></label>
+<label>Tipo de movimentação *<select id=almoxMovTipo required onchange=atualizarRotuloAjusteAlmox()><option value=entrada>Entrada<option value=saida>Saída<option value=ajuste>Ajuste de saldo</select></label><label><span id=almoxQtdLabel>Quantidade *</span><input id=almoxMovQtd type=number min=0.001 step=0.001 required></label>
 <label>O.S. relacionada (opcional)<input id=almoxMovOS type=number min=1 step=1 placeholder="Número da O.S."></label><label class=almox-span-2>Motivo / observação *<input id=almoxMovMotivo maxlength=240 required placeholder="Ex.: Reposição de compra, troca de rolamento..."></label><div class=almox-form-actions><button class=btn-submit type=submit>Registrar movimentação</button></div></form></section>
 <section class=almox-panel><div class=almox-panel-head><div><span class=almox-kicker>ATENÇÃO DO GESTOR</span><h3>Peças informadas nas O.S.</h3><p>Peças não cadastradas ou sem saldo suficiente, informadas diretamente nas O.S.</p></div><span class=almox-panel-icon>!</span></div><div id=almoxListaSolicitacoes class=almox-requests><p class=almox-empty>Nenhuma solicitação aguardando análise.</p></div></section></div>
-<section class=almox-panel id=almoxCardEstoqueCompleto><div class="almox-panel-head almox-stock-head"><div><span class=almox-kicker>INVENTÁRIO EM TEMPO REAL</span><h3>Estoque completo</h3><p><span id=almoxContagemLista>Todos os materiais ativos</span> • saldo atualizado automaticamente</p></div><div class=almox-stock-filters><input id=almoxBusca type=search placeholder="Buscar peça ou código..." oninput=renderMateriaisAlmox()><select id=almoxFiltroEstoque aria-label="Filtrar situação do estoque" onchange=renderMateriaisAlmox()><option value=todos>Todas as peças</option><option value=disponivel>Disponíveis</option><option value=baixo>Estoque baixo</option><option value=zerado>Em falta</option></select></div></div><div id=almoxListaMateriais class=almox-material-list><p class=almox-empty>Carregando materiais...</p></div></section>
+<section class=almox-panel id=almoxCardEstoqueCompleto><div class="almox-panel-head almox-stock-head"><div><span class=almox-kicker>INVENTÁRIO EM TEMPO REAL</span><h3>Estoque completo</h3><p><span id=almoxContagemLista>Todos os materiais ativos</span> • saldo atualizado automaticamente</p></div><div class=almox-stock-filters><input id=almoxBusca type=search placeholder="Buscar peça ou código..." oninput=renderMateriaisAlmox()><select id=almoxFiltroEstoque aria-label="Filtrar situação do estoque" onchange=renderMateriaisAlmox()><option value=todos>Todas as peças<option value=disponivel>Disponíveis<option value=baixo>Estoque baixo<option value=zerado>Em falta</select></div></div><div id=almoxListaMateriais class=almox-material-list><p class=almox-empty>Carregando materiais...</p></div></section>
 <section class=almox-panel id=almoxRetiradaAvulsa>
  <div class=almox-panel-head><div><span class=almox-kicker>SAÍDA FORA DAS O.S.</span><h3>Retirada avulsa</h3><p>Confirme a retirada e a baixa do estoque acontece imediatamente, sem aprovação.</p></div><span class=almox-panel-icon>↗</span></div>
  <form id=almoxFormRetiradaAvulsa class=almox-form-grid onsubmit=solicitarRetiradaAvulsaAlmox(event)>
-  <label class=almox-span-2>Material do estoque *<select id=almoxAvulsaMaterial onchange=atualizarSaldoRetiradaAvulsa()><option value="">Selecione um material</option></select><small id=almoxAvulsaSaldo class=almox-avulsa-saldo>O saldo disponível será preenchido automaticamente.</small></label>
+  <label class=almox-span-2>Material do estoque *<select id=almoxAvulsaMaterial onchange=atualizarSaldoRetiradaAvulsa()><option value="">Selecione um material</select><small id=almoxAvulsaSaldo class=almox-avulsa-saldo>O saldo disponível será preenchido automaticamente.</small></label>
   <label>Quantidade que vou usar *<input id=almoxAvulsaQtd type=number min=0.001 step=0.001 required placeholder="Ex.: 2"></label>
   <div class=almox-form-actions><button type=button class=almox-avulsa-add onclick=adicionarItemRetiradaAvulsa()>＋ Adicionar material</button></div>
   <div class="almox-avulsa-cart-wrap almox-span-2"><div class=almox-avulsa-cart-head><strong>Materiais desta retirada</strong><span id=almoxAvulsaContagem>0 itens</span></div><div id=almoxAvulsaItens class=almox-avulsa-cart><p class=almox-empty>Adicione os materiais que serão retirados.</p></div></div>
@@ -309,7 +309,7 @@ radial-gradient(circle at 92% 4%,rgba(69,177,164,.2),#0000 32%),linear-gradient(
 <div class=form-group><label for=pvDias>Repetir a cada (dias)</label><input id=pvDias type=number min=1 value=30></div>
 <div class=form-group><label for=pvDataPrevista>Próxima data prevista</label><input id=pvDataPrevista type=date></div>
 <div class=form-group><label for=pvHorarios>Horários dos alarmes (HH:MM, separados por vírgula)</label><input id=pvHorarios type=text value=08:00,12:00,16:00 placeholder=08:00,12:00,16:00><small style=color:#64748b>Até 12 disparos por dia, entre 06:00 e 22:45. Você pode escolher qualquer minuto.</small></div>
-<div class=form-group><label for=pvTecnico>Responsável principal pela O.S.</label><select id=pvTecnico><option value="">Selecione o técnico...</option></select></div>
+<div class=form-group><label for=pvTecnico>Responsável principal pela O.S.</label><select id=pvTecnico><option value="">Selecione o técnico...</select></div>
 <div class=form-group><label>Responsáveis autorizados a finalizar a O.S.</label><div id=pvEquipeTecnicos style="border:1px solid #cbd5e1;border-radius:6px;padding:8px;max-height:180px;overflow:auto"><small style=color:#64748b>Carregando manutentores...</small></div><small style=color:#64748b>Marque todos que poderão concluir esta O.S. O responsável principal será incluído automaticamente.</small></div>
 <button class=btn-submit onclick=addPrev()>➕ Cadastrar preventiva</button></div></div>
 <div class=card id=pvListaCard><h4 class=cadastro-preventivas-list-head>Preventivas cadastradas</h4><div id=listaPrev></div></div>
@@ -320,7 +320,7 @@ radial-gradient(circle at 92% 4%,rgba(69,177,164,.2),#0000 32%),linear-gradient(
 <div class=form-group><label for=nuEmail>E-mail</label><input id=nuEmail type=email autocomplete=off placeholder=nome@empresa.com></div>
 <div class=form-group><label for=nuNome>Nome completo</label><input id=nuNome autocomplete=off placeholder="Nome do colaborador"></div>
 <div class=form-group><label for=nuSenha>Senha (mínimo 8 caracteres)</label><input id=nuSenha type=password autocomplete=new-password placeholder="Defina uma senha inicial"></div>
-<div class=form-group><label for=nuPerfil>Perfil de acesso</label><select id=nuPerfil><option>operador</option><option>tecnico</option><option>gestor</option></select></div>
+<div class=form-group><label for=nuPerfil>Perfil de acesso</label><select id=nuPerfil><option>operador<option>tecnico<option>gestor</select></div>
 <button class=btn-submit onclick=criarUsuario()>＋ Criar usuário</button>
 </div>
 <div class="card cadastro-area-card cadastro-usuarios-list">
@@ -350,20 +350,20 @@ radial-gradient(circle at 92% 4%,rgba(69,177,164,.2),#0000 32%),linear-gradient(
   <button type=button class=btn-action style=margin-top:8px onclick=limparPeriodoPersonalizado(true)>Limpar período</button>
 </div>
 <div class=form-group><label for=filtroTurnoMetrica>TURNO</label>
-<select id=filtroTurnoMetrica onchange=atualizarMetricasReais()><option value=Todos>Todos os Turnos</option><option>Turno 1</option><option>Turno 2</option><option>Turno 3</option></select></div>
+<select id=filtroTurnoMetrica onchange=atualizarMetricasReais()><option value=Todos>Todos os Turnos<option>Turno 1<option>Turno 2<option>Turno 3</select></div>
 <div class=form-group><label for=filtroTipoMetrica>TIPO DE PROBLEMA</label>
-<select id=filtroTipoMetrica onchange=atualizarMetricasReais()><option value=Todos>Todos os tipos</option><option>Mecânico</option><option>Elétrico</option><option>Pneumático</option><option>Operacional</option><option>Manutenção Predial</option></select></div>
+<select id=filtroTipoMetrica onchange=atualizarMetricasReais()><option value=Todos>Todos os tipos<option>Mecânico<option>Elétrico<option>Pneumático<option>Operacional<option>Manutenção Predial</select></div>
 <div class=form-group><label for=filtroSetorMetrica>SETOR</label>
 <select id=filtroSetorMetrica onchange=atualizarMaquinasMetrica();atualizarMetricasReais()></select></div>
 <div class=form-group style=margin-bottom:0><label for=filtroMaquinaMetrica>MÁQUINA</label>
-<select id=filtroMaquinaMetrica onchange=atualizarMetricasReais()><option value=Todas>Todas as Máquinas</option></select></div>
+<select id=filtroMaquinaMetrica onchange=atualizarMetricasReais()><option value=Todas>Todas as Máquinas</select></div>
 <div class=form-group style=margin-bottom:0><label aria-hidden=true>&nbsp;</label><button type=button class=btn-action style=width:100% onclick=limparTodosFiltrosMetricas()>Limpar filtros</button></div>
 </div>
 
 <section class="card metrics-compare-panel" id=metricsComparacaoMaquinas>
   <div class=metrics-compare-head><div><span>ANÁLISE COMPARATIVA</span><h3>Comparar máquinas do mesmo setor</h3><p>Selecione quantas máquinas quiser do mesmo setor. A comparação acompanha o período, turno e tipo de problema escolhidos acima. O setor comparado é o escolhido aqui, independente do setor/máquina dos filtros acima.</p></div><div class=metrics-compare-head-actions><span class=metrics-compare-icon>⇄</span><button type=button class=metrics-compare-toggle id=btnToggleComparacaoMaquinas aria-expanded=true onclick=alternarPainelComparacaoMaquinas()>Fechar comparação <span aria-hidden=true>⌃</span></button></div></div>
   <div class=metrics-compare-controls>
-    <div class=form-group><label for=comparacaoSetor>SETOR</label><select id=comparacaoSetor onchange=atualizarListaComparacaoMaquinas();limparResultadoComparacaoMaquinas()><option value="">Carregando setores...</option></select></div>
+    <div class=form-group><label for=comparacaoSetor>SETOR</label><select id=comparacaoSetor onchange=atualizarListaComparacaoMaquinas();limparResultadoComparacaoMaquinas()><option value="">Carregando setores...</select></div>
     <div class=form-group><label for=comparacaoMaquinas>MÁQUINAS (SELEÇÃO SEM LIMITE)</label><select id=comparacaoMaquinas multiple size=8 onchange=validarSelecaoComparacaoMaquinas();limparResultadoComparacaoMaquinas()></select></div>
   </div>
   <div class=metrics-compare-actions><small id=comparacaoAjuda>Escolha um setor e pelo menos duas máquinas.</small><button type=button class=btn-submit onclick=renderizarComparacaoMaquinas()>Comparar máquinas</button></div>
@@ -477,10 +477,10 @@ radial-gradient(circle at 92% 4%,rgba(69,177,164,.2),#0000 32%),linear-gradient(
     <div class=form-group><label for=consultaMes>MÊS</label><input type=month id=consultaMes></div>
     <div class=form-group><label for=consultaTipo>TIPO DE CONSULTA</label>
       <select id=consultaTipo>
-        <option value=motores>Relatos de motor queimado</option>
-        <option value=maquina>Máquinas com mais falhas</option>
-        <option value=causas>Causas mais frequentes</option>
-        <option value=termo>Buscar palavra no histórico</option>
+        <option value=motores>Relatos de motor queimado
+        <option value=maquina>Máquinas com mais falhas
+        <option value=causas>Causas mais frequentes
+        <option value=termo>Buscar palavra no histórico
       </select>
     </div>
     <div class=form-group><label for=consultaFiltro>MÁQUINA OU PALAVRA (opcional)</label><input id=consultaFiltro placeholder="Ex.: Envasadora 02, motor, rolamento"></div>
@@ -538,7 +538,7 @@ radial-gradient(circle at 92% 4%,rgba(69,177,164,.2),#0000 32%),linear-gradient(
 <div class=form-group><label for=hrAbertura>Data e horário real em que a máquina parou / O.S. foi aberta</label><input id=hrAbertura type=datetime-local required></div>
 <div class=form-group><label for=hrIni>Início do atendimento técnico (opcional enquanto não atendida)</label><input id=hrIni type=datetime-local></div>
 <div class=form-group><label for=hrFim>Conclusão</label><input id=hrFim type=datetime-local></div>
-<div class=form-group><label for=hrTipo>Motivo principal *</label><select id=hrTipo><option value="Esquecimento do operador">Esquecimento do operador ao abrir a O.S.</option><option value="Horário informado incorretamente">Horário informado incorretamente</option><option value="Outro motivo">Outro motivo</option></select></div><div class=form-group><label for=hrMot>Detalhes / justificativa *</label><input id=hrMot placeholder="Descreva o motivo da correção"></div>
+<div class=form-group><label for=hrTipo>Motivo principal *</label><select id=hrTipo><option value="Esquecimento do operador">Esquecimento do operador ao abrir a O.S.<option value="Horário informado incorretamente">Horário informado incorretamente<option value="Outro motivo">Outro motivo</select></div><div class=form-group><label for=hrMot>Detalhes / justificativa *</label><input id=hrMot placeholder="Descreva o motivo da correção"></div>
 <div style=display:flex;gap:8px><button class=btn-submit style=background:#94a3b8 onclick="modalHor.style.display='none'">Cancelar</button><button class=btn-submit onclick=salvarHorarios()>Salvar</button></div></div></div>
 
 <div id=modalEditarEquipamentoOS role=dialog aria-modal=true style=display:none;position:fixed;inset:0;background:rgba(15,23,42,.72);z-index:1500;align-items:center;justify-content:center;padding:14px><div class=box style=width:100%;max-width:480px;max-height:90vh;overflow:auto><h2 style=color:var(--primary)>Corrigir equipamento da O.S.</h2><p id=editarEquipamentoInfo style="font-size:.8rem;color:#64748b;margin:6px 0 12px"></p><div class=form-group><label for=editarEquipamentoSelect>EQUIPAMENTO CORRETO *</label><select id=editarEquipamentoSelect required></select></div><p style=font-size:.72rem;color:#64748b>Somente o equipamento será alterado. O sistema registra quem fez a correção, a data e o nome anterior.</p><div style=display:flex;gap:8px><button type=button class=btn-submit style=background:#94a3b8 onclick=fecharEdicaoEquipamentoOS()>Cancelar</button><button type=button class=btn-submit onclick=salvarEdicaoEquipamentoOS()>Salvar correção</button></div></div></div>
@@ -548,13 +548,13 @@ radial-gradient(circle at 92% 4%,rgba(69,177,164,.2),#0000 32%),linear-gradient(
   <div style=display:flex;justify-content:space-between;align-items:center;gap:10px><h2 id=editarOSCompletaTitulo style=margin:0;color:var(--primary)>Editar O.S.</h2><button type=button class=btn-action onclick=fecharEdicaoCompletaOS()>Fechar ✕</button></div>
   <p id=editarOSCompletaInfo style="font-size:.78rem;color:#64748b;margin:6px 0 12px"></p>
   <div style=display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px>
-   <div class=form-group><label for=ecSetor>Setor *</label><select id=ecSetor required onchange=atualizarMaquinasEdicaoOS(true)><option value="">Selecione o setor primeiro...</option></select></div>
-   <div class=form-group><label for=ecMaquina>Máquina *</label><select id=ecMaquina required disabled><option value="">Escolha o setor primeiro</option></select></div>
-   <div class=form-group><label for=ecTurno>Turno *</label><select id=ecTurno><option>1º Turno</option><option>2º Turno</option><option>3º Turno</option></select></div>
+   <div class=form-group><label for=ecSetor>Setor *</label><select id=ecSetor required onchange=atualizarMaquinasEdicaoOS(true)><option value="">Selecione o setor primeiro...</select></div>
+   <div class=form-group><label for=ecMaquina>Máquina *</label><select id=ecMaquina required disabled><option value="">Escolha o setor primeiro</select></div>
+   <div class=form-group><label for=ecTurno>Turno *</label><select id=ecTurno><option>1º Turno<option>2º Turno<option>3º Turno</select></div>
    <div class=form-group><label for=ecTecnico>Responsável técnico</label><input id=ecTecnico placeholder="Nome do técnico"></div>
    <div class=form-group><label for=ecTipo>Tipo *</label><input id=ecTipo></div>
-   <div class=form-group><label for=ecPrioridade>Prioridade *</label><select id=ecPrioridade><option>Baixa</option><option>Média</option><option>Alta</option><option>Urgente</option><option>Crítica</option></select></div>
-   <div class=form-group><label for=ecSituacao>Situação da máquina</label><select id=ecSituacao><option value="">Não registrada / não se aplica</option><option>Parado</option><option>Rodando</option></select></div>
+   <div class=form-group><label for=ecPrioridade>Prioridade *</label><select id=ecPrioridade><option>Baixa<option>Média<option>Alta<option>Urgente<option>Crítica</select></div>
+   <div class=form-group><label for=ecSituacao>Situação da máquina</label><select id=ecSituacao><option value="">Não registrada / não se aplica<option>Parado<option>Rodando</select></div>
    <div class=form-group><label for=ecAbertura>Data/hora da abertura *</label><input id=ecAbertura type=datetime-local></div>
    <div class=form-group><label for=ecInicio>Início do atendimento</label><input id=ecInicio type=datetime-local></div>
    <div class=form-group><label for=ecConclusao>Data/hora da conclusão</label><input id=ecConclusao type=datetime-local></div>
