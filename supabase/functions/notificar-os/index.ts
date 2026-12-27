@@ -86,9 +86,11 @@ Deno.serve(async (req: Request) => {
     if (profilesError) throw profilesError
 
     const { data: onlineStatuses, error: statusError } = await admin.from('status_tecnicos')
-      .select('user_id').in('status', ['ONLINE', 'EM SERVIÇO']).eq('turno_ativo', true)
+      .select('user_id,turno_inicio').in('status', ['ONLINE', 'EM SERVIÇO']).eq('turno_ativo', true)
     if (statusError) throw statusError
-    const onlineIds = new Set((onlineStatuses || []).map((s: { user_id: string }) => s.user_id))
+    // Regra do Fii: só recebe quem já estava de expediente quando a O.S. foi criada.
+    const criadaEm = new Date(os.created_at).getTime()
+    const onlineIds = new Set((onlineStatuses || []).filter((s: { turno_inicio?: string }) => s.turno_inicio && new Date(s.turno_inicio).getTime() <= criadaEm).map((s: { user_id: string }) => s.user_id))
     const recipientIds = (profiles || [])
       // Técnicos, gestores e operadores recebem o aviso quando estiverem
       // ONLINE ou EM SERVIÇO, desde que o turno esteja ativo.
@@ -124,9 +126,9 @@ Deno.serve(async (req: Request) => {
     }
     // Última conferência antes de enviar: exige expediente ativo.
     const { data: liveStatuses, error: liveStatusError } = await admin.from('status_tecnicos')
-      .select('user_id').in('user_id', recipientIds).in('status', ['ONLINE', 'EM SERVIÇO']).eq('turno_ativo', true)
+      .select('user_id,turno_inicio').in('user_id', recipientIds).in('status', ['ONLINE', 'EM SERVIÇO']).eq('turno_ativo', true)
     if (liveStatusError) throw liveStatusError
-    const liveIds = (liveStatuses || []).map((s: { user_id: string }) => s.user_id)
+    const liveIds = (liveStatuses || []).filter((s: { turno_inicio?: string }) => s.turno_inicio && new Date(s.turno_inicio).getTime() <= criadaEm).map((s: { user_id: string }) => s.user_id)
     const liveDeviceResult = liveIds.length ? await admin.from('dispositivos').select('token').in('user_id', liveIds) : { data: [], error: null }
     if (liveDeviceResult.error) throw liveDeviceResult.error
     const liveTokens = [...new Set((liveDeviceResult.data || []).map((d: { token: string }) => d.token).filter(Boolean))]

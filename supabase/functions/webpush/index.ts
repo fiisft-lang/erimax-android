@@ -99,9 +99,11 @@ Deno.serve(async (req: Request) => {
       .select("id,perfil").in("perfil", ["tecnico", "gestor"]);
     if (profilesError) throw profilesError;
     const { data: statuses, error: statusesError } = await admin.from("status_tecnicos")
-      .select("user_id").eq("status", "ONLINE").eq("turno_ativo", true);
+      .select("user_id,turno_inicio").eq("status", "ONLINE").eq("turno_ativo", true);
     if (statusesError) throw statusesError;
-    const online = new Set((statuses || []).map((s: { user_id: string }) => s.user_id));
+    // Regra do Fii: só recebe quem já estava de expediente quando a O.S. foi criada.
+    const criadaEm = new Date(os.created_at).getTime();
+    const online = new Set((statuses || []).filter((s: { turno_inicio?: string }) => s.turno_inicio && new Date(s.turno_inicio).getTime() <= criadaEm).map((s: { user_id: string }) => s.user_id));
     const recipientIds = (profiles || [])
       // Somente Fii recebe aviso mesmo quando está EM SERVIÇO.
       .filter((p: { id: string; perfil: string }) => online.has(p.id))
@@ -136,9 +138,9 @@ Deno.serve(async (req: Request) => {
     });
     // Última conferência antes de enviar: exige expediente ativo.
     const { data: liveStatuses, error: liveStatusError } = await admin.from('status_tecnicos')
-      .select('user_id').in('user_id', recipientIds).eq('status', 'ONLINE').eq('turno_ativo', true);
+      .select('user_id,turno_inicio').in('user_id', recipientIds).eq('status', 'ONLINE').eq('turno_ativo', true);
     if (liveStatusError) throw liveStatusError;
-    const liveIds = new Set((liveStatuses || []).map((s: { user_id: string }) => s.user_id));
+    const liveIds = new Set((liveStatuses || []).filter((s: { turno_inicio?: string }) => s.turno_inicio && new Date(s.turno_inicio).getTime() <= criadaEm).map((s: { user_id: string }) => s.user_id));
     const liveSubscriptions = subscriptions.filter((item: { user_id: string }) => liveIds.has(item.user_id));
     if (!liveSubscriptions.length) {
       await admin.from('os').update({ web_notificado_em: null }).eq('id', osId).eq('web_notificado_em', claimTime);

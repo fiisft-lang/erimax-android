@@ -85,9 +85,11 @@ Deno.serve(async (req: Request) => {
     if (!destinatario) return json({ erro: "O técnico destinatário não foi encontrado." }, 404);
 
     const { data: status, error: statusError } = await admin.from("status_tecnicos")
-      .select("user_id,status,turno_ativo").eq("user_id", destinatario.id).maybeSingle();
+      .select("user_id,status,turno_ativo,turno_inicio").eq("user_id", destinatario.id).maybeSingle();
     if (statusError) throw statusError;
-    if (!status || !["ONLINE", "EM SERVIÇO"].includes(String(status.status || "").toUpperCase()) || !status.turno_ativo) {
+    // Regra do Fii: transferência pedida antes do início do expediente não chama.
+    const pedidaEm = os.transferencia_solicitada_em ? new Date(os.transferencia_solicitada_em).getTime() : NaN;
+    if (!status || !["ONLINE", "EM SERVIÇO"].includes(String(status.status || "").toUpperCase()) || !status.turno_ativo || !status.turno_inicio || !Number.isFinite(pedidaEm) || new Date(status.turno_inicio).getTime() > pedidaEm) {
       return json({ ok: true, enviados: 0, aviso: "O destinatário está fora do expediente. A transferência continua aguardando aceite." });
     }
 
@@ -106,12 +108,12 @@ Deno.serve(async (req: Request) => {
     // Revalida a transferência e o expediente imediatamente antes do envio.
     const [{ data: osAtual, error: osAtualError }, { data: statusAtual, error: statusAtualError }] = await Promise.all([
       admin.from("os").select("id,status,tecnico,transferencia_para").eq("id", osId).maybeSingle(),
-      admin.from("status_tecnicos").select("user_id,status,turno_ativo").eq("user_id", destinatario.id).maybeSingle(),
+      admin.from("status_tecnicos").select("user_id,status,turno_ativo,turno_inicio").eq("user_id", destinatario.id).maybeSingle(),
     ]);
     if (osAtualError) throw osAtualError;
     if (statusAtualError) throw statusAtualError;
     if (!osAtual || osAtual.status !== "Em Atendimento" || osAtual.transferencia_para !== destinatario.nome ||
-        !statusAtual || !["ONLINE", "EM SERVIÇO"].includes(String(statusAtual.status || "").toUpperCase()) || !statusAtual.turno_ativo) {
+        !statusAtual || !["ONLINE", "EM SERVIÇO"].includes(String(statusAtual.status || "").toUpperCase()) || !statusAtual.turno_ativo || !statusAtual.turno_inicio || new Date(statusAtual.turno_inicio).getTime() > pedidaEm) {
       return json({ ok: true, enviados: 0, aviso: "A transferência ou o expediente mudou antes do envio." });
     }
 
