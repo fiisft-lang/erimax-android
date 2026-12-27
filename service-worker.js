@@ -9,7 +9,7 @@ self.addEventListener('push', event => {
     icon: '/erimax-pwa.svg',
     badge: '/erimax-pwa.svg',
     tag: payload.tag || ('erimax-os-' + (payload.os_id || Date.now())),
-    renotify: true,
+    renotify: false,
     requireInteraction: true,
     silent: false,
     vibrate: [500, 250, 500, 250, 500],
@@ -17,7 +17,7 @@ self.addEventListener('push', event => {
       { action: 'silenciar', title: 'Silenciar' },
       { action: 'assumir', title: 'Assumir O.S.' }
     ],
-    data: { url: payload.url || (payload.os_id ? '/?os=' + payload.os_id : '/index.html'), os_id: payload.os_id || null }
+    data: { url: payload.url || (payload.os_id ? '/?os=' + payload.os_id : '/index.html'), os_id: payload.os_id || null, tag: payload.tag || ('erimax-os-' + (payload.os_id || '')) }
   };
   event.waitUntil(self.registration.showNotification(title, options));
 });
@@ -25,7 +25,12 @@ self.addEventListener('notificationclick', event => {
   event.notification.close();
   const data = event.notification.data || {};
   const action = event.action || 'abrir';
-  const target = new URL(data.url || (data.os_id ? '/?os=' + data.os_id : '/index.html'), self.location.origin).href;
+  const baseTarget = new URL(data.url || (data.os_id ? '/?os=' + data.os_id : '/index.html'), self.location.origin);
+  if (action === 'silenciar' && data.os_id) {
+    baseTarget.searchParams.set('os', data.os_id);
+    baseTarget.searchParams.set('action', 'silenciar');
+  }
+  const target = baseTarget.href;
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const client of windows) {
@@ -35,6 +40,6 @@ self.addEventListener('notificationclick', event => {
         return;
       }
     }
-    if (action !== 'silenciar') await self.clients.openWindow(target);
+    await self.clients.openWindow(target);
   })());
 });

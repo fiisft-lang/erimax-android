@@ -9,6 +9,16 @@ const cors = {
 };
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+const normalizar = (valor: unknown) => String(valor || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ");
+const familiaAparelho = (ua: unknown) => {
+  const texto = String(ua || "").toLowerCase();
+  if (texto.includes("android")) return "android";
+  if (texto.includes("iphone") || texto.includes("ipad")) return "ios";
+  if (texto.includes("windows")) return "windows";
+  if (texto.includes("macintosh") || texto.includes("mac os")) return "mac";
+  if (texto.includes("linux")) return "linux";
+  return "outro";
+};
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -42,7 +52,7 @@ Deno.serve(async (req: Request) => {
     const user = { id: claims.sub };
 
     const { data: profile, error: profileError } = await admin.from("perfis")
-      .select("perfil").eq("id", user.id).maybeSingle();
+      .select("nome,perfil").eq("id", user.id).maybeSingle();
     if (profileError) throw profileError;
     if (!profile || !["gestor", "tecnico", "operador"].includes(profile.perfil)) {
       return json({ erro: "Perfil sem permissão para notificações." }, 403);
@@ -86,34 +96,57 @@ Deno.serve(async (req: Request) => {
     if (!Number.isSafeInteger(osId) || osId <= 0) return json({ erro: "Informe uma O.S. válida." }, 400);
 
     const { data: os, error: osError } = await admin.from("os")
-      .select("id,numero_mes,setor,maquina,status,created_at,web_notificado_em")
+      .select("id,numero_mes,setor,maquina,prioridade,descricao,status,tecnico,aberto_por,aberto_por_id,situacao_equipamento,created_at,web_notificado_em")
       .eq("id", osId).maybeSingle();
     if (osError) throw osError;
     if (!os) return json({ erro: "O.S. não encontrada." }, 404);
     if (os.web_notificado_em) return json({ ok: true, ja_enviado: true });
-    if (os.status !== "Aberta" || !os.created_at || Date.now() - new Date(os.created_at).getTime() > 5 * 60 * 1000) {
+    if (os.status !== "Aberta" || String(os.tecnico || "").trim() || !os.created_at || Date.now() - new Date(os.created_at).getTime() > 5 * 60 * 1000) {
       return json({ erro: "O.S. fora da janela de envio." }, 400);
     }
 
     const { data: profiles, error: profilesError } = await admin.from("perfis")
-      .select("id,perfil").in("perfil", ["tecnico", "gestor"]);
+      .select("id,nome,perfil").in("perfil", ["tecnico", "gestor"]);
     if (profilesError) throw profilesError;
     const { data: statuses, error: statusesError } = await admin.from("status_tecnicos")
-      .select("user_id,turno_inicio").eq("status", "ONLINE").eq("turno_ativo", true);
+      .select("user_id,status,turno_inicio").in("status", ["ONLINE", "EM SERVIÇO"]).eq("turno_ativo", true);
     if (statusesError) throw statusesError;
     // Regra do Fii: só recebe quem já estava de expediente quando a O.S. foi criada.
     const criadaEm = new Date(os.created_at).getTime();
     const online = new Set((statuses || []).filter((s: { turno_inicio?: string }) => s.turno_inicio && new Date(s.turno_inicio).getTime() <= criadaEm).map((s: { user_id: string }) => s.user_id));
-    const recipientIds = (profiles || [])
-      // Somente Fii recebe aviso mesmo quando está EM SERVIÇO.
-      .filter((p: { id: string; perfil: string }) => online.has(p.id))
+    const abertoPorNome = normalizar(os.aberto_por);
+    const chamadorEhQuemAbriu = !os.aberto_por_id && (!abertoPorNome || abertoPorNome === normalizar(profile.nome));
+    let recipientIds = (profiles || [])
+      .filter((p: { id: string; nome?: string; perfil: string }) => online.has(p.id))
+      .filter((p: { id: string; nome?: string }) => p.id !== os.aberto_por_id)
+      .filter((p: { id: string; nome?: string }) => !abertoPorNome || normalizar(p.nome) !== abertoPorNome)
+      .filter((p: { id: string }) => !(chamadorEhQuemAbriu && p.id === user.id))
       .map((p: { id: string }) => p.id);
+    if (recipientIds.length) {
+      const { data: estados, error: estadosError } = await admin.from("alerta_os_usuarios")
+        .select("user_id").eq("chave", String(os.id)).in("user_id", recipientIds)
+        .in("estado", ["silenciado", "resolvido"]);
+      if (!estadosError && estados?.length) {
+        const jaTratados = new Set(estados.map((e: { user_id: string }) => e.user_id));
+        recipientIds = recipientIds.filter((id: string) => !jaTratados.has(id));
+      }
+    }
     if (!recipientIds.length) return json({ ok: true, enviados: 0, aviso: "Nenhum usuário ONLINE." });
 
     const { data: subscriptions, error: subError } = await admin.from("web_push_subscriptions")
-      .select("id,user_id,endpoint,subscription").in("user_id", recipientIds);
+      .select("id,user_id,endpoint,subscription,user_agent,updated_at").in("user_id", recipientIds).order("updated_at", { ascending: false });
     if (subError) throw subError;
     if (!subscriptions?.length) return json({ ok: true, enviados: 0, aviso: "Nenhum navegador registrado." });
+    // Um aviso por usuário e família de aparelho: assinatura antiga do mesmo
+    // celular (ex.: Chrome atualizado) não gera uma segunda notificação.
+    const assinaturasUnicas: typeof subscriptions = [];
+    const familiasVistas = new Set<string>();
+    for (const item of subscriptions) {
+      const chaveFamilia = String(item.user_id) + "|" + familiaAparelho(item.user_agent);
+      if (familiasVistas.has(chaveFamilia)) continue;
+      familiasVistas.add(chaveFamilia);
+      assinaturasUnicas.push(item);
+    }
 
     const publicKey = Deno.env.get("VAPID_PUBLIC_KEY") || "";
     const privateKey = Deno.env.get("VAPID_PRIVATE_KEY") || "";
@@ -128,20 +161,37 @@ Deno.serve(async (req: Request) => {
     if (!claim) return json({ ok: true, ja_enviado: true });
     claimedOsId = osId;
 
-    const numero = os.numero_mes ? String(os.numero_mes) : String(os.id);
+    const numero = String(os.id);
     const payload = JSON.stringify({
       title: "🚨 Nova O.S. aberta",
       body: "O.S. #" + numero + " • " + (os.setor || "Setor não informado") + " • " + (os.maquina || "Máquina não informada"),
       os_id: String(os.id),
+      numero,
+      numero_mes: os.numero_mes ? String(os.numero_mes) : "",
+      prioridade: String(os.prioridade || "Média"),
+      situacao_equipamento: String(os.situacao_equipamento || ""),
+      aberto_por: String(os.aberto_por || ""),
+      criado_em: String(os.created_at || ""),
       url: "/index.html?os=" + encodeURIComponent(String(os.id)),
       tag: "erimax-os-" + String(os.id),
     });
     // Última conferência antes de enviar: exige expediente ativo.
     const { data: liveStatuses, error: liveStatusError } = await admin.from('status_tecnicos')
-      .select('user_id,turno_inicio').in('user_id', recipientIds).eq('status', 'ONLINE').eq('turno_ativo', true);
+      .select('user_id,status,turno_inicio').in('user_id', recipientIds).in('status', ['ONLINE', 'EM SERVIÇO']).eq('turno_ativo', true);
     if (liveStatusError) throw liveStatusError;
-    const liveIds = new Set((liveStatuses || []).filter((s: { turno_inicio?: string }) => s.turno_inicio && new Date(s.turno_inicio).getTime() <= criadaEm).map((s: { user_id: string }) => s.user_id));
-    const liveSubscriptions = subscriptions.filter((item: { user_id: string }) => liveIds.has(item.user_id));
+    let liveIds = new Set((liveStatuses || []).filter((s: { turno_inicio?: string }) => s.turno_inicio && new Date(s.turno_inicio).getTime() <= criadaEm).map((s: { user_id: string }) => s.user_id));
+    if (liveIds.size) {
+      const [{ data: osAtual }, { data: estadosAtuais }] = await Promise.all([
+        admin.from("os").select("status,tecnico").eq("id", osId).maybeSingle(),
+        admin.from("alerta_os_usuarios").select("user_id").eq("chave", String(os.id))
+          .in("user_id", [...liveIds]).in("estado", ["silenciado", "resolvido"]),
+      ]);
+      if (!osAtual || osAtual.status !== "Aberta" || String(osAtual.tecnico || "").trim()) liveIds = new Set();
+      else if (estadosAtuais?.length) {
+        for (const estado of estadosAtuais) liveIds.delete(estado.user_id);
+      }
+    }
+    const liveSubscriptions = assinaturasUnicas.filter((item: { user_id: string }) => liveIds.has(item.user_id));
     if (!liveSubscriptions.length) {
       await admin.from('os').update({ web_notificado_em: null }).eq('id', osId).eq('web_notificado_em', claimTime);
       claimedOsId = null;
