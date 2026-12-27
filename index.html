@@ -90,7 +90,7 @@ radial-gradient(circle at 92% 4%,rgba(69,177,164,.2),#0000 32%),linear-gradient(
 <div class=erimax-open-os-hero>
   <span class=erimax-open-os-kicker>MANUTENÇÃO • REGISTRO DE CHAMADO</span>
   <h2>Abrir Ordem de Serviço</h2>
-  <p>Registre o defeito da máquina e informe o turno atual.</p>
+  <p>Registre o defeito da máquina e informe o turno atual.
 </div>
 <form id=formOS onsubmit=salvarOS(event)>
 <div class=form-group><label for=abertoPor>NOME DE QUEM ESTÁ ABRINDO A O.S. *</label><input type=text id=abertoPor maxlength=100 placeholder="Digite seu nome" autocomplete=name required></div>
@@ -122,7 +122,7 @@ radial-gradient(circle at 92% 4%,rgba(69,177,164,.2),#0000 32%),linear-gradient(
 
 <div id=tab-auditoria-ordens class=tab-content>
 <section class=os-modern-hero>
-  <div class=os-modern-heading><div><span class=os-modern-kicker>RASTREABILIDADE E CONTROLE</span><h2>Auditoria de Ordens</h2><p>Consulte alterações, exclusões e cancelamentos registrados no sistema.</p></div><div class=os-modern-total><span>Registros carregados</span><b id=auditoriaOrdensTotal>—</b></div></div>
+  <div class=os-modern-heading><div><span class=os-modern-kicker>RASTREABILIDADE E CONTROLE</span><h2>Auditoria de Ordens</h2><p>Consulte alterações, exclusões e cancelamentos registrados no sistema.</div><div class=os-modern-total><span>Registros carregados</span><b id=auditoriaOrdensTotal>—</b></div></div>
 </section>
 <section class="os-modern-controls audit-ordens-controls">
   <div class=os-modern-control-head><div><span class=os-modern-kicker>LOCALIZAR MOVIMENTAÇÃO</span><h3>Filtros da auditoria</h3></div><span class=os-modern-hint>Os filtros pesquisam todo o histórico</span></div>
@@ -138,7 +138,7 @@ radial-gradient(circle at 92% 4%,rgba(69,177,164,.2),#0000 32%),linear-gradient(
 </section>
 <section class="os-modern-controls audit-ordens-results-card">
   <div class=os-modern-control-head><div><span class=os-modern-kicker>REGISTROS DO SISTEMA</span><h3>Movimentações encontradas</h3></div><span id=auditoriaOrdensCount class=os-modern-hint>Aguardando consulta</span></div>
-  <div id=auditoriaOrdensResultados class=audit-ordens-results><p>Abra esta opção para carregar o histórico.</p></div>
+  <div id=auditoriaOrdensResultados class=audit-ordens-results><p>Abra esta opção para carregar o histórico.</div>
   <div class=audit-ordens-pagination><button id=auditOrdensAnterior type=button class=btn-historico onclick=mudarPaginaAuditoriaOrdens(-1) disabled>Anterior</button><span id=auditOrdensPagina>Página 1</span><button id=auditOrdensProxima type=button class=btn-historico onclick=mudarPaginaAuditoriaOrdens(1) disabled>Próxima</button></div>
 </section>
 </div>
@@ -146,7 +146,7 @@ radial-gradient(circle at 92% 4%,rgba(69,177,164,.2),#0000 32%),linear-gradient(
 
 <div id=tab-ordens-servico class=tab-content>
 <section class=os-modern-hero>
-  <div class=os-modern-heading><div><span class=os-modern-kicker>CENTRAL DE MANUTENÇÃO</span><h2>Ordens de Serviço</h2><p>Acompanhe prioridades, atendimentos e histórico em um só lugar.</p></div><div class=os-modern-total><span>Ordens registradas</span><b id=osTotalRegistradas>0</b></div></div>
+  <div class=os-modern-heading><div><span class=os-modern-kicker>CENTRAL DE MANUTENÇÃO</span><h2>Ordens de Serviço</h2><p>Acompanhe prioridades, atendimentos e histórico em um só lugar.</div><div class=os-modern-total><span>Ordens registradas</span><b id=osTotalRegistradas>0</b></div></div>
   <div id=osResumoDashboard class=os-modern-stats aria-live=polite></div>
 </section>
 <section class=os-modern-controls>
@@ -181,7 +181,7 @@ radial-gradient(circle at 92% 4%,rgba(69,177,164,.2),#0000 32%),linear-gradient(
     <button type=button class=os-quick onclick="atalhoPeriodoHistoricoOS('limpar')">Limpar datas</button>
   </div>
   <button type=button id=osHistBuscarBtn class=os-historico-buscar-btn onclick=aplicarFiltrosHistoricoOS()><span class=os-historico-buscar-icone aria-hidden=true>⌕</span><span>BUSCAR O.S.</span><span class=os-historico-buscar-seta aria-hidden=true>→</span></button>
-  <p class="os-modern-hint os-historico-ajuda">Escolha o dia, mês ou outros critérios e toque em Buscar O.S. para aplicar os filtros.</p>
+  <p class="os-modern-hint os-historico-ajuda">Escolha o dia, mês ou outros critérios e toque em Buscar O.S. para aplicar os filtros.
   </div>
 </details>
   <div class=os-modern-toolbar>
@@ -208,7 +208,7 @@ radial-gradient(circle at 92% 4%,rgba(69,177,164,.2),#0000 32%),linear-gradient(
     <button type=button class=os-quick id=osHistModoTodas onclick="carregarPaginaHistoricoOS(0,'todas')">Todas as O.S.</button>
     <button type=button class=os-quick id=osHistModoCanceladas onclick="carregarPaginaHistoricoOS(0,'canceladas')">Canceladas</button>
   </div>
-  <div id=osHistoricoResultado class=os-modern-list aria-live=polite><p>Selecione uma consulta para carregar as ordens.</p></div>
+  <div id=osHistoricoResultado class=os-modern-list aria-live=polite><p>Selecione uma consulta para carregar as ordens.</div>
   <div style=display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px>
     <span id=osHistoricoContagem class=os-modern-hint>—</span>
     <div style=display:flex;gap:8px><button type=button class=os-quick id=osHistAnterior onclick=carregarPaginaHistoricoOS(-1) disabled>← Anterior</button><button type=button class=os-quick id=osHistProxima onclick=carregarPaginaHistoricoOS(1) disabled>Próxima →</button></div>
@@ -218,7 +218,7 @@ radial-gradient(circle at 92% 4%,rgba(69,177,164,.2),#0000 32%),linear-gradient(
 
 <div id=tab-ordens-abertas class=tab-content>
 <section class=oa-hero>
-  <div class=oa-hero-top><div><span class=oa-kicker>CENTRAL DE ATENDIMENTO</span><h2>Ordens abertas</h2><p class=oa-hero-sub>Acompanhe o que aguarda atendimento e o que já está em execução.</p></div><div class=oa-total><span>O.S. ativas</span><b id=oaTotalAtivas>0</b></div></div>
+  <div class=oa-hero-top><div><span class=oa-kicker>CENTRAL DE ATENDIMENTO</span><h2>Ordens abertas</h2><p class=oa-hero-sub>Acompanhe o que aguarda atendimento e o que já está em execução.</div><div class=oa-total><span>O.S. ativas</span><b id=oaTotalAtivas>0</b></div></div>
   <div id=osAbertasResumo class=oa-stats aria-live=polite></div>
 </section>
 <section class=oa-list-panel><div class=oa-list-heading><div><span class=oa-kicker>ACOMPANHAMENTO</span><h3 id=oaTituloLista>Todas as ordens ativas</h3></div><div class=oa-list-tools><span class=oa-list-note>Selecione um indicador para filtrar</span><button type=button id=oaLimparFiltro class=oa-clear-filter onclick="filtrarOSAbertasIndicador('Todas')" hidden>Limpar filtro ×</button></div></div><div id=listaOSAbertas class=oa-list></div></section>
@@ -226,48 +226,48 @@ radial-gradient(circle at 92% 4%,rgba(69,177,164,.2),#0000 32%),linear-gradient(
 
 
 <div id=tab-presenca class=tab-content>
-<div class=card><h3 style=font-size:1.1rem;color:var(--primary);margin-bottom:4px>👥 Usuários no sistema</h3><p style=font-size:.78rem;color:#64748b;margin:0>Mostra quem está com o EriMax aberto, independentemente do expediente.</p></div>
+<div class=card><h3 style=font-size:1.1rem;color:var(--primary);margin-bottom:4px>👥 Usuários no sistema</h3><p style=font-size:.78rem;color:#64748b;margin:0>Mostra quem está com o EriMax aberto, independentemente do expediente.</div>
 <div id=listaPresenca></div>
 </div>
 
 
 <div id=tab-almoxarifado class=tab-content>
-<section class=almox-hero><div><span class=almox-kicker>CONTROLE DE MATERIAIS</span><h2>Almoxarifado</h2><p>Consulta de materiais para a equipe e controle de estoque exclusivo do gestor.</p></div><div class=almox-hero-actions><button type=button class=almox-refresh onclick="document.getElementById('almoxRetiradaAvulsa')?.scrollIntoView({behavior:'smooth',block:'start'})">＋ Retirada avulsa</button><button type=button class=almox-refresh onclick=carregarAlmoxarifado()>↻ Atualizar</button></div></section>
-<div id=almoxReadOnlyNotice class=almox-readonly-note style=display:none>Consulta liberada: você pode conferir o saldo das peças e avisar o gestor quando encontrar material faltando ou ainda não cadastrado. Cadastro e movimentações são exclusivos do gestor.</div><section class="almox-panel almox-summary-panel"><div class=almox-panel-head><div><span class=almox-kicker>VISÃO GERAL</span><h3>Resumo do estoque</h3><p>Indicadores atualizados conforme entradas, saídas e consumo nas O.S.</p></div><span class=almox-panel-icon>▦</span></div><div class=almox-stats><article data-almox-kpi=total role=button tabindex=0 aria-expanded=false aria-label="Ver todos os materiais ativos"><span>Materiais ativos</span><strong id=almoxTotal>0</strong><small>Itens cadastrados</small><span class=almox-kpi-hint>Clique para ver os materiais</span></article><article data-almox-kpi=disponivel role=button tabindex=0 aria-expanded=false aria-label="Ver materiais disponíveis"><span>Disponíveis</span><strong id=almoxDisponiveis>0</strong><small>Acima do mínimo</small><span class=almox-kpi-hint>Clique para ver os materiais</span></article><article data-almox-kpi=baixo role=button tabindex=0 aria-expanded=false aria-label="Ver materiais com estoque baixo"><span>Estoque baixo</span><strong id=almoxBaixo>0</strong><small>No limite ou abaixo</small><span class=almox-kpi-hint>Clique para ver os materiais</span></article><article data-almox-kpi=zerado role=button tabindex=0 aria-expanded=false aria-label="Ver materiais em falta"><span>Em falta</span><strong id=almoxZerado>0</strong><small>Saldo zerado</small><span class=almox-kpi-hint>Clique para ver os materiais</span></article><article data-almox-kpi=pendentes role=button tabindex=0 aria-expanded=false aria-label="Ver pendências de cadastro ou estoque"><span>Pendências</span><strong id=almoxPendentes>0</strong><small>Cadastro ou estoque pendente</small><span class=almox-kpi-hint>Clique para ver as pendências</span></article><article id=almoxRastreabilidadeCard class=almox-kpi-trace role=button tabindex=0 aria-expanded=false aria-label="Abrir rastreabilidade das saídas" onclick=alternarRastreabilidadeGlobalAlmox() onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();alternarRastreabilidadeGlobalAlmox()}"><span>Rastreabilidade</span><strong id=almoxRastreabilidadeCount>—</strong><small>Histórico de saídas</small><span class=almox-kpi-hint>Clique para ver as movimentações</span></article></div><div id=almoxIndicadorDetalhe class=almox-kpi-detail hidden aria-live=polite></div><div id=almoxRastreabilidadePainel class="almox-kpi-detail almox-trace-kpi-panel" hidden aria-live=polite><div class=almox-kpi-detail-head><strong>Movimentações de saída</strong><button type=button class=almox-kpi-close onclick=alternarRastreabilidadeGlobalAlmox()>Fechar ×</button></div><div id=almoxRastreabilidadeLista class=almox-global-trace-list><p class=almox-empty>Carregando saídas...</p></div></div></section><div id=almoxAlertasReposicao class=almox-replenish-alert style=display:none></div>
-<section class=almox-panel id=almoxAdminCadastro><div class=almox-panel-head><div><span class=almox-kicker>CATÁLOGO</span><h3 id=almoxTituloForm>Cadastrar material</h3><p id=almoxAjudaForm>Informe a quantidade que já está entrando no estoque. O sistema registra a entrada no histórico. Ao editar, o saldo e as movimentações são preservados.</p></div><span class=almox-panel-icon>＋</span></div>
+<section class=almox-hero><div><span class=almox-kicker>CONTROLE DE MATERIAIS</span><h2>Almoxarifado</h2><p>Consulta de materiais para a equipe e controle de estoque exclusivo do gestor.</div><div class=almox-hero-actions><button type=button class=almox-refresh onclick="document.getElementById('almoxRetiradaAvulsa')?.scrollIntoView({behavior:'smooth',block:'start'})">＋ Retirada avulsa</button><button type=button class=almox-refresh onclick=carregarAlmoxarifado()>↻ Atualizar</button></div></section>
+<div id=almoxReadOnlyNotice class=almox-readonly-note style=display:none>Consulta liberada: você pode conferir o saldo das peças e avisar o gestor quando encontrar material faltando ou ainda não cadastrado. Cadastro e movimentações são exclusivos do gestor.</div><section class="almox-panel almox-summary-panel"><div class=almox-panel-head><div><span class=almox-kicker>VISÃO GERAL</span><h3>Resumo do estoque</h3><p>Indicadores atualizados conforme entradas, saídas e consumo nas O.S.</div><span class=almox-panel-icon>▦</span></div><div class=almox-stats><article data-almox-kpi=total role=button tabindex=0 aria-expanded=false aria-label="Ver todos os materiais ativos"><span>Materiais ativos</span><strong id=almoxTotal>0</strong><small>Itens cadastrados</small><span class=almox-kpi-hint>Clique para ver os materiais</span></article><article data-almox-kpi=disponivel role=button tabindex=0 aria-expanded=false aria-label="Ver materiais disponíveis"><span>Disponíveis</span><strong id=almoxDisponiveis>0</strong><small>Acima do mínimo</small><span class=almox-kpi-hint>Clique para ver os materiais</span></article><article data-almox-kpi=baixo role=button tabindex=0 aria-expanded=false aria-label="Ver materiais com estoque baixo"><span>Estoque baixo</span><strong id=almoxBaixo>0</strong><small>No limite ou abaixo</small><span class=almox-kpi-hint>Clique para ver os materiais</span></article><article data-almox-kpi=zerado role=button tabindex=0 aria-expanded=false aria-label="Ver materiais em falta"><span>Em falta</span><strong id=almoxZerado>0</strong><small>Saldo zerado</small><span class=almox-kpi-hint>Clique para ver os materiais</span></article><article data-almox-kpi=pendentes role=button tabindex=0 aria-expanded=false aria-label="Ver pendências de cadastro ou estoque"><span>Pendências</span><strong id=almoxPendentes>0</strong><small>Cadastro ou estoque pendente</small><span class=almox-kpi-hint>Clique para ver as pendências</span></article><article id=almoxRastreabilidadeCard class=almox-kpi-trace role=button tabindex=0 aria-expanded=false aria-label="Abrir rastreabilidade das saídas" onclick=alternarRastreabilidadeGlobalAlmox() onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();alternarRastreabilidadeGlobalAlmox()}"><span>Rastreabilidade</span><strong id=almoxRastreabilidadeCount>—</strong><small>Histórico de saídas</small><span class=almox-kpi-hint>Clique para ver as movimentações</span></article></div><div id=almoxIndicadorDetalhe class=almox-kpi-detail hidden aria-live=polite></div><div id=almoxRastreabilidadePainel class="almox-kpi-detail almox-trace-kpi-panel" hidden aria-live=polite><div class=almox-kpi-detail-head><strong>Movimentações de saída</strong><button type=button class=almox-kpi-close onclick=alternarRastreabilidadeGlobalAlmox()>Fechar ×</button></div><div id=almoxRastreabilidadeLista class=almox-global-trace-list><p class=almox-empty>Carregando saídas...</div></div></section><div id=almoxAlertasReposicao class=almox-replenish-alert style=display:none></div>
+<section class=almox-panel id=almoxAdminCadastro><div class=almox-panel-head><div><span class=almox-kicker>CATÁLOGO</span><h3 id=almoxTituloForm>Cadastrar material</h3><p id=almoxAjudaForm>Informe a quantidade que já está entrando no estoque. O sistema registra a entrada no histórico. Ao editar, o saldo e as movimentações são preservados.</div><span class=almox-panel-icon>＋</span></div>
 <form id=almoxFormMaterial class=almox-form-grid novalidate onsubmit=salvarMaterialAlmox(event)>
 <label>Nome do material *<input id=almoxNome maxlength=160 required placeholder="Ex.: Rolamento 6204"></label><label>Código interno<input id=almoxCodigo maxlength=60 placeholder=Opcional></label><label>Categoria<input id=almoxCategoria maxlength=80 placeholder="Ex.: Rolamentos"></label>
 <label>Unidade *<select id=almoxUnidade required><option value=un>Unidade (un)<option value=pc>Peça (pc)<option value=par>Par<option value=jogo>Jogo<option value=m>Metro (m)<option value=kg>Quilograma (kg)<option value=l>Litro (L)<option value=cx>Caixa (cx)<option value=pct>Pacote (pct)</select></label>
 <label>Estoque mínimo<input id=almoxMinimo type=number min=0 step=0.001 value=0></label><label id=almoxQuantidadeInicialWrap>Quantidade inicial no estoque<input id=almoxQuantidadeInicial type=number min=0 step=0.001 value=0 placeholder="Ex.: 10"><small>Será registrada como entrada no histórico.</small></label><label>Localização<input id=almoxLocal maxlength=100 placeholder="Ex.: Armário A, prateleira 2"></label>
 <label class=almox-span-2>Descrição / especificação<textarea id=almoxDescricao rows=2 maxlength=500 placeholder="Medida, modelo, aplicação ou observações"></textarea></label><div class=almox-form-actions><button id=almoxBtnSalvarMaterial class=btn-submit type=button onclick=salvarMaterialAlmox(event)>＋ Cadastrar material</button><button id=almoxBtnCancelarEdicao class=almox-edit-cancel type=button onclick=cancelarEdicaoMaterialAlmox() hidden>Cancelar edição</button></div></form></section>
 <div class=almox-columns>
-<section class=almox-panel id=almoxAdminMov><div class=almox-panel-head><div><span class=almox-kicker>SALDO E MOVIMENTAÇÃO</span><h3>Movimentar estoque</h3><p>Entradas, saídas e ajustes ficam registrados no histórico.</p></div><span class=almox-panel-icon>↕</span></div>
+<section class=almox-panel id=almoxAdminMov><div class=almox-panel-head><div><span class=almox-kicker>SALDO E MOVIMENTAÇÃO</span><h3>Movimentar estoque</h3><p>Entradas, saídas e ajustes ficam registrados no histórico.</div><span class=almox-panel-icon>↕</span></div>
 <form id=almoxFormMov class=almox-form-grid onsubmit=movimentarEstoqueAlmox(event)><label class=almox-span-2>Material *<select id=almoxMovMaterial required><option value="">Selecione um material</select></label>
 <label>Tipo de movimentação *<select id=almoxMovTipo required onchange=atualizarRotuloAjusteAlmox()><option value=entrada>Entrada<option value=saida>Saída<option value=ajuste>Ajuste de saldo</select></label><label><span id=almoxQtdLabel>Quantidade *</span><input id=almoxMovQtd type=number min=0.001 step=0.001 required></label>
 <label>O.S. relacionada (opcional)<input id=almoxMovOS type=number min=1 step=1 placeholder="Número da O.S."></label><label class=almox-span-2>Motivo / observação *<input id=almoxMovMotivo maxlength=240 required placeholder="Ex.: Reposição de compra, troca de rolamento..."></label><div class=almox-form-actions><button class=btn-submit type=submit>Registrar movimentação</button></div></form></section>
-<section class=almox-panel><div class=almox-panel-head><div><span class=almox-kicker>ATENÇÃO DO GESTOR</span><h3>Peças informadas nas O.S.</h3><p>Peças não cadastradas ou sem saldo suficiente, informadas diretamente nas O.S.</p></div><span class=almox-panel-icon>!</span></div><div id=almoxListaSolicitacoes class=almox-requests><p class=almox-empty>Nenhuma solicitação aguardando análise.</p></div></section></div>
-<section class=almox-panel id=almoxCardEstoqueCompleto><div class="almox-panel-head almox-stock-head"><div><span class=almox-kicker>INVENTÁRIO EM TEMPO REAL</span><h3>Estoque completo</h3><p><span id=almoxContagemLista>Todos os materiais ativos</span> • saldo atualizado automaticamente</p></div><div class=almox-stock-filters><input id=almoxBusca type=search placeholder="Buscar peça ou código..." oninput=renderMateriaisAlmox()><select id=almoxFiltroEstoque aria-label="Filtrar situação do estoque" onchange=renderMateriaisAlmox()><option value=todos>Todas as peças<option value=disponivel>Disponíveis<option value=baixo>Estoque baixo<option value=zerado>Em falta</select></div></div><div id=almoxListaMateriais class=almox-material-list><p class=almox-empty>Carregando materiais...</p></div></section>
+<section class=almox-panel><div class=almox-panel-head><div><span class=almox-kicker>ATENÇÃO DO GESTOR</span><h3>Peças informadas nas O.S.</h3><p>Peças não cadastradas ou sem saldo suficiente, informadas diretamente nas O.S.</div><span class=almox-panel-icon>!</span></div><div id=almoxListaSolicitacoes class=almox-requests><p class=almox-empty>Nenhuma solicitação aguardando análise.</div></section></div>
+<section class=almox-panel id=almoxCardEstoqueCompleto><div class="almox-panel-head almox-stock-head"><div><span class=almox-kicker>INVENTÁRIO EM TEMPO REAL</span><h3>Estoque completo</h3><p><span id=almoxContagemLista>Todos os materiais ativos</span> • saldo atualizado automaticamente</div><div class=almox-stock-filters><input id=almoxBusca type=search placeholder="Buscar peça ou código..." oninput=renderMateriaisAlmox()><select id=almoxFiltroEstoque aria-label="Filtrar situação do estoque" onchange=renderMateriaisAlmox()><option value=todos>Todas as peças<option value=disponivel>Disponíveis<option value=baixo>Estoque baixo<option value=zerado>Em falta</select></div></div><div id=almoxListaMateriais class=almox-material-list><p class=almox-empty>Carregando materiais...</div></section>
 <section class=almox-panel id=almoxRetiradaAvulsa>
- <div class=almox-panel-head><div><span class=almox-kicker>SAÍDA FORA DAS O.S.</span><h3>Retirada avulsa</h3><p>Confirme a retirada e a baixa do estoque acontece imediatamente, sem aprovação.</p></div><span class=almox-panel-icon>↗</span></div>
+ <div class=almox-panel-head><div><span class=almox-kicker>SAÍDA FORA DAS O.S.</span><h3>Retirada avulsa</h3><p>Confirme a retirada e a baixa do estoque acontece imediatamente, sem aprovação.</div><span class=almox-panel-icon>↗</span></div>
  <form id=almoxFormRetiradaAvulsa class=almox-form-grid onsubmit=solicitarRetiradaAvulsaAlmox(event)>
   <label class=almox-span-2>Material do estoque *<select id=almoxAvulsaMaterial onchange=atualizarSaldoRetiradaAvulsa()><option value="">Selecione um material</select><small id=almoxAvulsaSaldo class=almox-avulsa-saldo>O saldo disponível será preenchido automaticamente.</small></label>
   <label>Quantidade que vou usar *<input id=almoxAvulsaQtd type=number min=0.001 step=0.001 required placeholder="Ex.: 2"></label>
   <div class=almox-form-actions><button type=button class=almox-avulsa-add onclick=adicionarItemRetiradaAvulsa()>＋ Adicionar material</button></div>
-  <div class="almox-avulsa-cart-wrap almox-span-2"><div class=almox-avulsa-cart-head><strong>Materiais desta retirada</strong><span id=almoxAvulsaContagem>0 itens</span></div><div id=almoxAvulsaItens class=almox-avulsa-cart><p class=almox-empty>Adicione os materiais que serão retirados.</p></div></div>
+  <div class="almox-avulsa-cart-wrap almox-span-2"><div class=almox-avulsa-cart-head><strong>Materiais desta retirada</strong><span id=almoxAvulsaContagem>0 itens</span></div><div id=almoxAvulsaItens class=almox-avulsa-cart><p class=almox-empty>Adicione os materiais que serão retirados.</div></div>
   <label>Onde será utilizado? *<input id=almoxAvulsaDestino maxlength=120 required placeholder="Ex.: Oficina — fabricação de máquina"></label>
   <label class=almox-span-2>Descrição do uso *<textarea id=almoxAvulsaMotivo rows=2 maxlength=240 required placeholder="Ex.: Montagem de conjunto mecânico, fabricação de máquina..."></textarea></label>
   <div class=almox-form-actions><button class=btn-submit type=submit>Confirmar retirada e dar baixa</button></div>
  </form>
- <div class=almox-avulsa-history-head><div><span class=almox-kicker>REGISTRO DE SAÍDAS</span><h3>Histórico de retiradas</h3><p>Consulte as retiradas avulsas e as baixas realizadas automaticamente no estoque.</p></div><button type=button class=almox-refresh onclick=carregarRetiradasAvulsasAlmox()>↻ Atualizar</button></div>
- <div id=almoxListaRetiradasAvulsas class=almox-requests><p class=almox-empty>Carregando solicitações...</p></div>
+ <div class=almox-avulsa-history-head><div><span class=almox-kicker>REGISTRO DE SAÍDAS</span><h3>Histórico de retiradas</h3><p>Consulte as retiradas avulsas e as baixas realizadas automaticamente no estoque.</div><button type=button class=almox-refresh onclick=carregarRetiradasAvulsasAlmox()>↻ Atualizar</button></div>
+ <div id=almoxListaRetiradasAvulsas class=almox-requests><p class=almox-empty>Carregando solicitações...</div>
 </section>
-<section class=almox-panel id=almoxAdminHistory><div class=almox-panel-head><div><span class=almox-kicker>RASTREABILIDADE</span><h3>Movimentações recentes</h3><p>Entradas, ajustes manuais e baixas automáticas vinculadas às O.S.</p></div></div><div id=almoxHistorico class=almox-history><p class=almox-empty>Nenhuma movimentação registrada.</p></div>
+<section class=almox-panel id=almoxAdminHistory><div class=almox-panel-head><div><span class=almox-kicker>RASTREABILIDADE</span><h3>Movimentações recentes</h3><p>Entradas, ajustes manuais e baixas automáticas vinculadas às O.S.</div></div><div id=almoxHistorico class=almox-history><p class=almox-empty>Nenhuma movimentação registrada.</div>
 </section>
 </div>
 
 
 <div id=tab-cadastro class=tab-content>
-<section class=cadastro-hub-hero><div><span class=cadastro-hub-kicker>ADMINISTRAÇÃO DO SISTEMA</span><h2>Central de cadastros</h2><p>Gerencie a estrutura da fábrica, os equipamentos, as preventivas e os acessos em áreas independentes.</p></div><div class=cadastro-hub-mark aria-hidden=true>⚙</div></section>
+<section class=cadastro-hub-hero><div><span class=cadastro-hub-kicker>ADMINISTRAÇÃO DO SISTEMA</span><h2>Central de cadastros</h2><p>Gerencie a estrutura da fábrica, os equipamentos, as preventivas e os acessos em áreas independentes.</div><div class=cadastro-hub-mark aria-hidden=true>⚙</div></section>
 <nav class=cadastro-hub-nav aria-label="Áreas de cadastro">
 <button type=button class="cadastro-hub-tile active" data-area=setores aria-pressed=true onclick="selecionarCadastroArea('setores')"><span class=cadastro-hub-icon>▦</span><span class=cadastro-hub-copy><b>Setores</b><small>Estrutura e horários</small></span><span class=cadastro-hub-arrow>›</span></button>
 <button type=button class=cadastro-hub-tile data-area=maquinas aria-pressed=false onclick="selecionarCadastroArea('maquinas')"><span class=cadastro-hub-icon>⚙</span><span class=cadastro-hub-copy><b>Máquinas</b><small>Equipamentos e códigos</small></span><span class=cadastro-hub-arrow>›</span></button>
@@ -278,7 +278,7 @@ radial-gradient(circle at 92% 4%,rgba(69,177,164,.2),#0000 32%),linear-gradient(
 <div class="card cadastro-setores-shell">
   <div class=cadastro-setores-heading>
     <div class=cadastro-setores-heading-icon aria-hidden=true>🏭</div>
-    <div><span class=cadastro-setores-eyebrow>ESTRUTURA DA FÁBRICA</span><h3>Setores cadastrados</h3><p>Organize os setores e configure os horários de cada equipe.</p></div>
+    <div><span class=cadastro-setores-eyebrow>ESTRUTURA DA FÁBRICA</span><h3>Setores cadastrados</h3><p>Organize os setores e configure os horários de cada equipe.</div>
   </div>
   <div class=cadastro-setor-create>
     <div class=cadastro-setor-create-copy><strong>Novo setor</strong><small>Adicione uma área da fábrica para organizar as máquinas.</small></div>
@@ -295,16 +295,16 @@ radial-gradient(circle at 92% 4%,rgba(69,177,164,.2),#0000 32%),linear-gradient(
   <div id=listaCfg></div>
 </div>
 </section><section id=cadastro-area-maquinas class=cadastro-area-panel>
-<div class=cadastro-area-heading><span class=cadastro-area-heading-icon aria-hidden=true>⚙️</span><div><span class=cadastro-area-eyebrow>PARQUE DE EQUIPAMENTOS</span><h3>Máquinas por setor</h3><p>Consulte, cadastre e mantenha os códigos dos equipamentos organizados por área.</p></div></div>
+<div class=cadastro-area-heading><span class=cadastro-area-heading-icon aria-hidden=true>⚙️</span><div><span class=cadastro-area-eyebrow>PARQUE DE EQUIPAMENTOS</span><h3>Máquinas por setor</h3><p>Consulte, cadastre e mantenha os códigos dos equipamentos organizados por área.</div></div>
 <div class="card cadastro-area-card cadastro-maquinas-card">
-<p class=cadastro-area-intro>Cada setor fica recolhido. Abra um setor para visualizar a lista completa, cadastrar, editar códigos ou remover máquinas.</p>
+<p class=cadastro-area-intro>Cada setor fica recolhido. Abra um setor para visualizar a lista completa, cadastrar, editar códigos ou remover máquinas.
 <div id=listaMaquinas></div></div>
 </section><section id=cadastro-area-preventivas class=cadastro-area-panel><div class=card id=pvFormCard><div class=pv-form-heading><span class=cadastro-area-heading-icon aria-hidden=true>◷</span><div><span class=cadastro-area-eyebrow>PLANOS E PROGRAMAÇÃO</span><h3>Cadastrar preventiva</h3><small>Preencha os dados para programar a manutenção</small></div></div><div id=pvFormConteudo>
 <div class=form-group><label for=pvSetor>Setor</label><select id=pvSetor onchange=pvMaquinas()></select></div>
 <div class=form-group><label>Máquinas</label>
 <label style="display:flex;align-items:center;gap:8px;margin:4px 0 10px"><input id=pvTodasMaquinas type=checkbox style=width:auto onchange=pvMaquinas()> <b>Todas as máquinas do setor</b></label>
 <div id=pvListaMaquinas></div>
-<p style=font-size:.72rem;color:#64748b;margin-top:6px>Você pode selecionar uma ou várias máquinas. Todas serão reunidas em uma única O.S.</p></div>
+<p style=font-size:.72rem;color:#64748b;margin-top:6px>Você pode selecionar uma ou várias máquinas. Todas serão reunidas em uma única O.S.</div>
 <div class=form-group><label for=pvDesc>Descrição</label><input id=pvDesc placeholder="Ex.: Lubrificar correntes"></div>
 <div class=form-group><label for=pvDias>Repetir a cada (dias)</label><input id=pvDias type=number min=1 value=30></div>
 <div class=form-group><label for=pvDataPrevista>Próxima data prevista</label><input id=pvDataPrevista type=date></div>
@@ -314,7 +314,7 @@ radial-gradient(circle at 92% 4%,rgba(69,177,164,.2),#0000 32%),linear-gradient(
 <button class=btn-submit onclick=addPrev()>➕ Cadastrar preventiva</button></div></div>
 <div class=card id=pvListaCard><h4 class=cadastro-preventivas-list-head>Preventivas cadastradas</h4><div id=listaPrev></div></div>
 </section><section id=cadastro-area-usuarios class=cadastro-area-panel>
-<div class=cadastro-area-heading><span class=cadastro-area-heading-icon aria-hidden=true>👥</span><div><span class=cadastro-area-eyebrow>ACESSO E PERMISSÕES</span><h3>Gestão de usuários</h3><p>Cadastre pessoas, atualize perfis e administre o acesso ao EriMax.</p></div></div>
+<div class=cadastro-area-heading><span class=cadastro-area-heading-icon aria-hidden=true>👥</span><div><span class=cadastro-area-eyebrow>ACESSO E PERMISSÕES</span><h3>Gestão de usuários</h3><p>Cadastre pessoas, atualize perfis e administre o acesso ao EriMax.</div></div>
 <div class="card cadastro-area-card cadastro-usuario-form">
 <div class=cadastro-area-card-heading><div><strong>Novo usuário</strong><small>Preencha os dados para criar um novo acesso.</small></div></div>
 <div class=form-group><label for=nuEmail>E-mail</label><input id=nuEmail type=email autocomplete=off placeholder=nome@empresa.com></div>
@@ -332,12 +332,12 @@ radial-gradient(circle at 92% 4%,rgba(69,177,164,.2),#0000 32%),linear-gradient(
 
 <div id=tab-metricas class=tab-content>
 <section class=metrics-hero>
-  <div><span class=metrics-hero-kicker>GESTÃO INDUSTRIAL • ANÁLISE OPERACIONAL</span><h2>Indicadores de Manutenção</h2><p>Acompanhe disponibilidade registrada, tempo de parada, desempenho do atendimento e comportamento das ordens de serviço.</p></div>
+  <div><span class=metrics-hero-kicker>GESTÃO INDUSTRIAL • ANÁLISE OPERACIONAL</span><h2>Indicadores de Manutenção</h2><p>Acompanhe disponibilidade registrada, tempo de parada, desempenho do atendimento e comportamento das ordens de serviço.</div>
   <div class=metrics-hero-side><span class=metrics-hero-icon>▥</span><div><b>PAINEL DE ANÁLISE</b><small>Dados organizados por período, turno, setor e máquina</small></div></div>
 </section>
 <div class="card metrics-filter-card">
 <h3 style=margin-bottom:2px;font-size:1.1rem;color:var(--primary)>Refinar análise</h3>
-<p style=font-size:.8rem;color:#64748b;margin-bottom:12px>Escolha o recorte que deseja investigar. Indicadores e gráficos acompanham esses filtros; as exceções (fila atual, radar de 2 meses e programação preventiva) estão rotuladas nas próprias seções. O.S. preventivas não entram nestes indicadores.</p>
+<p style=font-size:.8rem;color:#64748b;margin-bottom:12px>Escolha o recorte que deseja investigar. Indicadores e gráficos acompanham esses filtros; as exceções (fila atual, radar de 2 meses e programação preventiva) estão rotuladas nas próprias seções. O.S. preventivas não entram nestes indicadores.
 <div class=form-group><label for=filtroDia>DIA ESPECÍFICO</label><input type=date id=filtroDia onchange=aoSelecionarDiaMetrica();atualizarMetricasReais()></div>
 <div class=form-group><label for=filtroMes>MÊS</label><input type=month id=filtroMes onchange=aoSelecionarMesMetrica();atualizarMetricasReais()></div>
 <div class=metrics-custom-period style="border:1px solid var(--border,#dbe3ec);border-radius:10px;padding:11px;margin:10px 0;background:var(--surface,#fff)">
@@ -361,19 +361,19 @@ radial-gradient(circle at 92% 4%,rgba(69,177,164,.2),#0000 32%),linear-gradient(
 </div>
 
 <section class="card metrics-compare-panel" id=metricsComparacaoMaquinas>
-  <div class=metrics-compare-head><div><span>ANÁLISE COMPARATIVA</span><h3>Comparar máquinas do mesmo setor</h3><p>Selecione quantas máquinas quiser do mesmo setor. A comparação acompanha o período, turno e tipo de problema escolhidos acima. O setor comparado é o escolhido aqui, independente do setor/máquina dos filtros acima.</p></div><div class=metrics-compare-head-actions><span class=metrics-compare-icon>⇄</span><button type=button class=metrics-compare-toggle id=btnToggleComparacaoMaquinas aria-expanded=true onclick=alternarPainelComparacaoMaquinas()>Fechar comparação <span aria-hidden=true>⌃</span></button></div></div>
+  <div class=metrics-compare-head><div><span>ANÁLISE COMPARATIVA</span><h3>Comparar máquinas do mesmo setor</h3><p>Selecione quantas máquinas quiser do mesmo setor. A comparação acompanha o período, turno e tipo de problema escolhidos acima. O setor comparado é o escolhido aqui, independente do setor/máquina dos filtros acima.</div><div class=metrics-compare-head-actions><span class=metrics-compare-icon>⇄</span><button type=button class=metrics-compare-toggle id=btnToggleComparacaoMaquinas aria-expanded=true onclick=alternarPainelComparacaoMaquinas()>Fechar comparação <span aria-hidden=true>⌃</span></button></div></div>
   <div class=metrics-compare-controls>
     <div class=form-group><label for=comparacaoSetor>SETOR</label><select id=comparacaoSetor onchange=atualizarListaComparacaoMaquinas();limparResultadoComparacaoMaquinas()><option value="">Carregando setores...</select></div>
     <div class=form-group><label for=comparacaoMaquinas>MÁQUINAS (SELEÇÃO SEM LIMITE)</label><select id=comparacaoMaquinas multiple size=8 onchange=validarSelecaoComparacaoMaquinas();limparResultadoComparacaoMaquinas()></select></div>
   </div>
   <div class=metrics-compare-actions><small id=comparacaoAjuda>Escolha um setor e pelo menos duas máquinas.</small><button type=button class=btn-submit onclick=renderizarComparacaoMaquinas()>Comparar máquinas</button></div>
-  <div id=comparacaoResultado class=metrics-compare-result><p>Os resultados aparecerão aqui depois que você selecionar as máquinas.</p></div>
+  <div id=comparacaoResultado class=metrics-compare-result><p>Os resultados aparecerão aqui depois que você selecionar as máquinas.</div>
   <div class=metrics-compare-charts id=comparacaoGraficos style=display:none>
     <div><h4>Quantidade de O.S.</h4><div class=chart-wrapper><canvas id=chComparacaoOS></canvas></div></div>
     <div><h4>Tempo parado e MTTR</h4><div class=chart-wrapper><canvas id=chComparacaoTempos></canvas></div></div>
   </div>
 </section>
-<div id=metricsHorarioAviso class=card style="display:none;border:1px solid rgba(49,86,106,.38);background:rgba(228,239,245,.92);color:#17485e;text-align:center;padding:18px"><b>⚠️ Horário do turno não cadastrado</b><p id=metricsHorarioAvisoTexto style="margin:8px 0 0;font-size:.85rem">Cadastre a entrada e a saída desse turno no setor para visualizar os gráficos com dados reais.</p></div>
+<div id=metricsHorarioAviso class=card style="display:none;border:1px solid rgba(49,86,106,.38);background:rgba(228,239,245,.92);color:#17485e;text-align:center;padding:18px"><b>⚠️ Horário do turno não cadastrado</b><p id=metricsHorarioAvisoTexto style="margin:8px 0 0;font-size:.85rem">Cadastre a entrada e a saída desse turno no setor para visualizar os gráficos com dados reais.</div>
 <div id=metricsDataContent>
 
 <div class=metrics-report-toolbar>
@@ -381,7 +381,7 @@ radial-gradient(circle at 92% 4%,rgba(69,177,164,.2),#0000 32%),linear-gradient(
   <div class="noprint metrics-export-actions"><button class=btn-submit onclick=exportarExcel()>↧ Exportar Excel</button><button class=btn-submit style=background:#365b78 onclick=prepararPDF()>▤ Gerar PDF</button></div>
 </div>
 <div id=printReportHeader></div>
-<div class=metrics-section-heading><span>01</span><div><h3>Indicadores-chave</h3><p>Resumo do comportamento das ordens no recorte selecionado</p></div></div>
+<div class=metrics-section-heading><span>01</span><div><h3>Indicadores-chave</h3><p>Resumo do comportamento das ordens no recorte selecionado</div></div>
 <div class=metrics-grid>
 <div class="metric-card metricas-com-horario" id=metricHorarioDisp role=button tabindex=0 onclick="abrirDetalheMetrica('disp')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalheMetrica('disp')}"><div class=title>Disponibilidade registrada</div><div class=value id=cDisp style=color:#28a745>100%</div><div class=sub id=cDispSub>Conforme o horário de cada setor</div></div>
 <div class="metric-card metricas-com-horario" id=metricHorarioParada role=button tabindex=0 onclick="abrirDetalheMetrica('parada')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalheMetrica('parada')}"><div class=title>Tempo total parado</div><div class=value id=cParada style=color:#ff6b00>0 min</div><div class=sub>Parada ocorrida no período, só em horário de produção</div></div>
@@ -393,64 +393,64 @@ radial-gradient(circle at 92% 4%,rgba(69,177,164,.2),#0000 32%),linear-gradient(
 <div class=metric-card role=button tabindex=0 onclick="abrirDetalheMetrica('reincidencia')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalheMetrica('reincidencia')}"><div class=title>Reincidência</div><div class=value id=cReinc style=color:#dc3545>0%</div><div class=sub>Mesmo defeito na mesma máquina</div></div>
 </div>
 
-<div class=card style="border:1px solid #d7e5f5;background:linear-gradient(120deg,#f0f7ff,#f8fbff);padding:12px 14px;margin-bottom:12px;border-radius:12px"><p style=margin:0;color:#1e40af;font-size:.84rem;line-height:1.5;text-align:center><b>👆 DICA: os gráficos são interativos!</b><br>Toque em uma barra, fatia colorida ou ponto do gráfico para abrir as O.S. e os detalhes relacionados ao item selecionado. Os resultados respeitam o período e os filtros aplicados.</p></div>
-<div class=metrics-section-heading><span>02</span><div><h3>Disponibilidade e paradas</h3><p>Quanto tempo estava previsto, quanto foi perdido e onde a parada se concentra</p></div></div>
-<div class="card metricas-com-horario" id=cardHorarioEfGeral><h4>Disponibilidade registrada</h4><p style=font-size:.75rem;color:#64748b;text-align:center>Verde: tempo previsto sem parada registrada • vermelho: parada registrada em O.S. Toque no vermelho para ver os registros.</p><p style="font-size:.72rem;color:#92400e;background:#fffbeb;border-radius:7px;padding:8px;margin:8px 0 0">Este indicador considera paradas registradas em O.S. de máquinas cadastradas na base produtiva e os horários cadastrados. Equipamentos sem cadastro e a Manutenção Predial ficam fora da disponibilidade, da parada, do Pareto e do MTBF. O Pareto usa a mesma base do indicador de parada.</p><div class="chart-wrapper ef-geral-wrap" style=height:270px><div class=ef-geral-canvas><canvas id=chEfGeral></canvas></div><div class=ef-geral-legenda id=legendaEfGeral><button type=button class=ef-geral-legenda-item onclick=alternarLegendaEfGeral(0)><span class=ef-geral-ponto style=background:#28a745></span><span id=legendaEfSem>Sem parada registrada</span></button><button type=button class=ef-geral-legenda-item onclick=alternarLegendaEfGeral(1)><span class=ef-geral-ponto style=background:#dc3545></span><span id=legendaEfParada>Parada registrada</span></button></div></div>
+<div class=card style="border:1px solid #d7e5f5;background:linear-gradient(120deg,#f0f7ff,#f8fbff);padding:12px 14px;margin-bottom:12px;border-radius:12px"><p style=margin:0;color:#1e40af;font-size:.84rem;line-height:1.5;text-align:center><b>👆 DICA: os gráficos são interativos!</b><br>Toque em uma barra, fatia colorida ou ponto do gráfico para abrir as O.S. e os detalhes relacionados ao item selecionado. Os resultados respeitam o período e os filtros aplicados.</div>
+<div class=metrics-section-heading><span>02</span><div><h3>Disponibilidade e paradas</h3><p>Quanto tempo estava previsto, quanto foi perdido e onde a parada se concentra</div></div>
+<div class="card metricas-com-horario" id=cardHorarioEfGeral><h4>Disponibilidade registrada</h4><p style=font-size:.75rem;color:#64748b;text-align:center>Verde: tempo previsto sem parada registrada • vermelho: parada registrada em O.S. Toque no vermelho para ver os registros.<p style="font-size:.72rem;color:#92400e;background:#fffbeb;border-radius:7px;padding:8px;margin:8px 0 0">Este indicador considera paradas registradas em O.S. de máquinas cadastradas na base produtiva e os horários cadastrados. Equipamentos sem cadastro e a Manutenção Predial ficam fora da disponibilidade, da parada, do Pareto e do MTBF. O Pareto usa a mesma base do indicador de parada.<div class="chart-wrapper ef-geral-wrap" style=height:270px><div class=ef-geral-canvas><canvas id=chEfGeral></canvas></div><div class=ef-geral-legenda id=legendaEfGeral><button type=button class=ef-geral-legenda-item onclick=alternarLegendaEfGeral(0)><span class=ef-geral-ponto style=background:#28a745></span><span id=legendaEfSem>Sem parada registrada</span></button><button type=button class=ef-geral-legenda-item onclick=alternarLegendaEfGeral(1)><span class=ef-geral-ponto style=background:#dc3545></span><span id=legendaEfParada>Parada registrada</span></button></div></div>
 </div>
-<section class="card metrics-ranking-card metricas-com-horario" id=cardHorarioRanking><div class=ranking-os-card-head><span>⏱️</span><div><h3>Máquinas com maior tempo de parada</h3><p>Ranking por tempo parado, com os mesmos indicadores e filtros de antes.</p></div></div><div id=tbRanking class=downtime-ranking-list aria-live=polite></div></section>
+<section class="card metrics-ranking-card metricas-com-horario" id=cardHorarioRanking><div class=ranking-os-card-head><span>⏱️</span><div><h3>Máquinas com maior tempo de parada</h3><p>Ranking por tempo parado, com os mesmos indicadores e filtros de antes.</div></div><div id=tbRanking class=downtime-ranking-list aria-live=polite></div></section>
 
 
 <div class="card metricas-com-horario" id=cardHorarioEfSetor><h4>Disponibilidade por setor<br><small style=text-transform:none;color:#64748b>horas programadas − paradas registradas</small></h4><div class=chart-wrapper><canvas id=chEfSetor></canvas></div></div>
 
-<div class="card metricas-com-horario" id=cardHeatmapMaquinas><h4>Mapa de calor — disponibilidade das máquinas</h4><p class=metrics-chart-note>As máquinas com menor disponibilidade registrada aparecem primeiro. Toque em uma máquina para consultar as O.S. do filtro atual.</p><div id=metricsHeatmapMaquinas class=metrics-machine-heatmap></div></div>
-<div class=metrics-section-heading><span>03</span><div><h3>Causas e evolução das O.S.</h3><p>Identifique os motivos mais frequentes e acompanhe a evolução ao longo do tempo</p></div></div>
-<div class=card><h4>Falhas mais frequentes (nº de ocorrências)</h4><p class=metrics-chart-note>Quantidade de O.S. por causa, da mais frequente à menos frequente.</p><div class=chart-wrapper><canvas id=chCausas></canvas></div></div>
-<div class=card><h4>Linha do tempo das O.S.</h4><p class=metrics-chart-note>Cada ponto mostra uma abertura ou conclusão com dia, hora e minuto. Toque no ponto para consultar a O.S.</p><div class=chart-wrapper><canvas id=chTendencia></canvas></div></div>
-<div class=card><h4>Evolução mensal das O.S. (eventos do recorte filtrado)</h4><p class=metrics-chart-note>Ajuda a identificar tendências de aumento ou redução das ordens ao longo do período filtrado.</p><div class=chart-wrapper><canvas id=chTendenciaMensal></canvas></div></div>
-<div class="card metricas-com-horario" id=cardHorarioPareto><h4>Tempo de parada por causa (Pareto)</h4><p class=metrics-chart-note>Tempo acumulado de máquina parada por causa, na mesma base do indicador de parada (só máquinas cadastradas). Ajuda a priorizar os problemas que mais tiram tempo da produção.</p><div class=chart-wrapper><canvas id=chPareto></canvas></div></div>
+<div class="card metricas-com-horario" id=cardHeatmapMaquinas><h4>Mapa de calor — disponibilidade das máquinas</h4><p class=metrics-chart-note>As máquinas com menor disponibilidade registrada aparecem primeiro. Toque em uma máquina para consultar as O.S. do filtro atual.<div id=metricsHeatmapMaquinas class=metrics-machine-heatmap></div></div>
+<div class=metrics-section-heading><span>03</span><div><h3>Causas e evolução das O.S.</h3><p>Identifique os motivos mais frequentes e acompanhe a evolução ao longo do tempo</div></div>
+<div class=card><h4>Falhas mais frequentes (nº de ocorrências)</h4><p class=metrics-chart-note>Quantidade de O.S. por causa, da mais frequente à menos frequente.<div class=chart-wrapper><canvas id=chCausas></canvas></div></div>
+<div class=card><h4>Linha do tempo das O.S.</h4><p class=metrics-chart-note>Cada ponto mostra uma abertura ou conclusão com dia, hora e minuto. Toque no ponto para consultar a O.S.<div class=chart-wrapper><canvas id=chTendencia></canvas></div></div>
+<div class=card><h4>Evolução mensal das O.S. (eventos do recorte filtrado)</h4><p class=metrics-chart-note>Ajuda a identificar tendências de aumento ou redução das ordens ao longo do período filtrado.<div class=chart-wrapper><canvas id=chTendenciaMensal></canvas></div></div>
+<div class="card metricas-com-horario" id=cardHorarioPareto><h4>Tempo de parada por causa (Pareto)</h4><p class=metrics-chart-note>Tempo acumulado de máquina parada por causa, na mesma base do indicador de parada (só máquinas cadastradas). Ajuda a priorizar os problemas que mais tiram tempo da produção.<div class=chart-wrapper><canvas id=chPareto></canvas></div></div>
 
-<div class=card><h4>Idade das O.S. ainda abertas (fila atual)</h4><p class=metrics-chart-note>Fila atual, independente do período selecionado: há quanto tempo as ordens pendentes aguardam atendimento ou conclusão.</p><div class=chart-wrapper><canvas id=chOSIdade></canvas></div></div>
-<div class=card><h4>Máquinas com falhas recorrentes</h4><p class=metrics-chart-note>Destaca os equipamentos com mais reincidências dentro do filtro selecionado.</p><div class=chart-wrapper><canvas id=chReincidenciaMaquina></canvas></div></div>
-<div class=metrics-section-heading><span>04</span><div><h3>Perfil do atendimento</h3><p>Compare tipos de problema, tempo de resposta, reparo e comportamento por turno</p></div></div>
+<div class=card><h4>Idade das O.S. ainda abertas (fila atual)</h4><p class=metrics-chart-note>Fila atual, independente do período selecionado: há quanto tempo as ordens pendentes aguardam atendimento ou conclusão.<div class=chart-wrapper><canvas id=chOSIdade></canvas></div></div>
+<div class=card><h4>Máquinas com falhas recorrentes</h4><p class=metrics-chart-note>Destaca os equipamentos com mais reincidências dentro do filtro selecionado.<div class=chart-wrapper><canvas id=chReincidenciaMaquina></canvas></div></div>
+<div class=metrics-section-heading><span>04</span><div><h3>Perfil do atendimento</h3><p>Compare tipos de problema, tempo de resposta, reparo e comportamento por turno</div></div>
 <div class=card><h4>Distribuição por tipo de problema</h4><div class=chart-wrapper><canvas id=chTipos></canvas></div></div>
 <div class=card><h4>Tempo médio de resposta e reparo por técnico</h4><div class=chart-wrapper><canvas id=chTecnico></canvas></div></div>
 <div class=card><h4>Chamados por turno</h4><div class=chart-wrapper><canvas id=chTurno></canvas></div></div>
 <div class=card><h4>Horários com mais abertura de O.S.</h4><div class=chart-wrapper><canvas id=chHora></canvas></div></div>
 
-<div class=metrics-section-heading><span>05</span><div><h3>Reincidências e histórico de máquinas</h3><p>Identifique problemas que voltam a ocorrer e consulte os diagnósticos e fechamentos do período</p></div></div>
+<div class=metrics-section-heading><span>05</span><div><h3>Reincidências e histórico de máquinas</h3><p>Identifique problemas que voltam a ocorrer e consulte os diagnósticos e fechamentos do período</div></div>
 
-    <section class="card metrics-ranking-card" id=cardRankingReincidencia><div class=ranking-os-card-head><span>🔁</span><div><h3>Máquinas com mais reincidências</h3><p>Defeitos que voltaram na mesma máquina, mesmo quando a descrição foi escrita de outra forma. Toque para abrir o histórico.</p></div></div><div id=listaRankingReincidencia class=metrics-recurrence-machines aria-live=polite><div class=metrics-recurrence-empty>Carregando reincidências do período…</div></div></section>
-    <section class="card metrics-ranking-card"><div class=ranking-os-card-head><span>📋</span><div><h3>Diagnósticos e fechamentos</h3><p>Concluídas no recorte dos filtros (vale a data e o turno do fechamento: aberta em novembro e finalizada em dezembro aparece em dezembro). A parada de cada cartão é a da O.S. inteira, por isso a soma dos cartões não é o indicador Tempo total parado.</p></div></div><div id=listaRelatorioProblemas class=ranking-os-report></div></section>
+    <section class="card metrics-ranking-card" id=cardRankingReincidencia><div class=ranking-os-card-head><span>🔁</span><div><h3>Máquinas com mais reincidências</h3><p>Defeitos que voltaram na mesma máquina, mesmo quando a descrição foi escrita de outra forma. Toque para abrir o histórico.</div></div><div id=listaRankingReincidencia class=metrics-recurrence-machines aria-live=polite><div class=metrics-recurrence-empty>Carregando reincidências do período…</div></div></section>
+    <section class="card metrics-ranking-card"><div class=ranking-os-card-head><span>📋</span><div><h3>Diagnósticos e fechamentos</h3><p>Concluídas no recorte dos filtros (vale a data e o turno do fechamento: aberta em novembro e finalizada em dezembro aparece em dezembro). A parada de cada cartão é a da O.S. inteira, por isso a soma dos cartões não é o indicador Tempo total parado.</div></div><div id=listaRelatorioProblemas class=ranking-os-report></div></section>
 
     <section class="card metrics-executive-panel" id=metricsExecutiveInsights>
       <header class=metrics-executive-head>
-        <div><span class=metrics-executive-kicker>INTELIGÊNCIA DA MANUTENÇÃO</span><h3>Leitura gerencial do período</h3><p>Sinais calculados a partir das O.S. e dos filtros selecionados. Use-os como apoio à investigação e à priorização.</p></div>
+        <div><span class=metrics-executive-kicker>INTELIGÊNCIA DA MANUTENÇÃO</span><h3>Leitura gerencial do período</h3><p>Sinais calculados a partir das O.S. e dos filtros selecionados. Use-os como apoio à investigação e à priorização.</div>
         <span class=metrics-executive-period id=metricsExecutivePeriod>Filtros atuais</span>
       </header>
-      <div class=metrics-insight-grid id=metricsInsightGrid aria-live=polite><article class=metrics-insight-card><small>Análise</small><strong>Carregando indicadores</strong><p>Os sinais serão atualizados junto com os filtros.</p></article></div>
+      <div class=metrics-insight-grid id=metricsInsightGrid aria-live=polite><article class=metrics-insight-card><small>Análise</small><strong>Carregando indicadores</strong><p>Os sinais serão atualizados junto com os filtros.</article></div>
       <div class=metrics-executive-subhead><h4>Resumo dos tempos por técnico</h4><small>Somente registros com horários válidos</small></div>
       <div class=metrics-technician-wrap><table class=metrics-technician-table><thead><tr><th>TÉCNICO</th><th>ATENDIMENTOS INICIADOS</th><th>CONCLUÍDOS COM TEMPO</th><th>FEZ SOZINHO</th><th>COM OUTRO</th><th>TOTAL PARTICIPOU</th><th>CRÉDITO (DETALHE)</th><th>RESPOSTA MÉDIA</th><th>REPARO MÉDIO</th></tr></thead><tbody id=metricsTechnicianRows><tr><td colspan=9>Aguardando dados do período.</td></tr></tbody></table></div>
-      <p class=metrics-executive-footnote>Participação em números inteiros: fez sozinho + com outro = total participou. O crédito dividido é só detalhe: cada O.S. concluída do filtro vale 1, dividido pelo tempo de cada responsável (transferência aceita muda o responsável). Os tempos são médias dos intervalos registrados nas O.S. O volume de atendimentos não representa, isoladamente, produtividade ou qualidade individual. Registros incompletos não entram nas médias.</p>
+      <p class=metrics-executive-footnote>Participação em números inteiros: fez sozinho + com outro = total participou. O crédito dividido é só detalhe: cada O.S. concluída do filtro vale 1, dividido pelo tempo de cada responsável (transferência aceita muda o responsável). Os tempos são médias dos intervalos registrados nas O.S. O volume de atendimentos não representa, isoladamente, produtividade ou qualidade individual. Registros incompletos não entram nas médias.
     </section>
       <section class=metrics-action-center id=metricsActionCenter>
-        <header class=metrics-action-head><div><span class=metrics-executive-kicker>CENTRAL DE DECISÕES</span><h3>Prioridades e plano de ação</h3><p>Máquinas que merecem investigação com base em parada, reincidência e ordens pendentes antigas.</p></div><span class=metrics-action-readonly>Análise automática · Somente leitura</span></header>
-        <div class=metrics-action-grid id=metricsActionGrid aria-live=polite><p class=metrics-action-empty>Calculando prioridades do período…</p></div>
+        <header class=metrics-action-head><div><span class=metrics-executive-kicker>CENTRAL DE DECISÕES</span><h3>Prioridades e plano de ação</h3><p>Máquinas que merecem investigação com base em parada, reincidência e ordens pendentes antigas.</div><span class=metrics-action-readonly>Análise automática · Somente leitura</span></header>
+        <div class=metrics-action-grid id=metricsActionGrid aria-live=polite><p class=metrics-action-empty>Calculando prioridades do período…</div>
         <div class=metrics-action-note>A ordem dos itens considera sinais observados nos registros, não uma pontuação de desempenho. As sugestões são pontos de partida para análise da equipe; não executam alterações nem abrem ações automaticamente.</div>
       </section>
       <section class=metrics-preventive-panel id=metricsPreventiveRadar>
-        <header class=metrics-preventive-head><div><span class=metrics-executive-kicker>CONFIABILIDADE E PREVENÇÃO</span><h3>Radar preventivo das máquinas</h3><p>Compara os dois meses mais recentes com registros e destaca mudanças que merecem investigação.</p></div><span class=metrics-preventive-period id=metricsPreventivePeriod>Histórico disponível</span></header>
-        <div class=metrics-preventive-grid id=metricsPreventiveGrid aria-live=polite><article class=metrics-preventive-card><small>Comparação</small><strong>Calculando tendências</strong><p>Os sinais serão atualizados com os registros disponíveis.</p></article></div>
-        <p class=metrics-preventive-note>Aumento ou redução representa quantidade de O.S. abertas no mês, não comprova causa nem prevê falha. Recomendações são sugestões de inspeção; valide com a equipe e com o histórico técnico antes de intervir.</p>
+        <header class=metrics-preventive-head><div><span class=metrics-executive-kicker>CONFIABILIDADE E PREVENÇÃO</span><h3>Radar preventivo das máquinas</h3><p>Compara os dois meses mais recentes com registros e destaca mudanças que merecem investigação.</div><span class=metrics-preventive-period id=metricsPreventivePeriod>Histórico disponível</span></header>
+        <div class=metrics-preventive-grid id=metricsPreventiveGrid aria-live=polite><article class=metrics-preventive-card><small>Comparação</small><strong>Calculando tendências</strong><p>Os sinais serão atualizados com os registros disponíveis.</article></div>
+        <p class=metrics-preventive-note>Aumento ou redução representa quantidade de O.S. abertas no mês, não comprova causa nem prevê falha. Recomendações são sugestões de inspeção; valide com a equipe e com o histórico técnico antes de intervir.
       </section>
       <section class=metrics-schedule-panel id=metricsPreventiveSchedule>
         <header class=metrics-schedule-head>
-          <div><span class=metrics-executive-kicker>ROTINA E CONFIABILIDADE</span><h3>Programação de manutenção preventiva</h3><p>Visão das atividades cadastradas, organizada por vencimento e responsável.</p></div>
+          <div><span class=metrics-executive-kicker>ROTINA E CONFIABILIDADE</span><h3>Programação de manutenção preventiva</h3><p>Visão das atividades cadastradas, organizada por vencimento e responsável.</div>
           <span class=metrics-schedule-live id=metricsScheduleUpdated>Acompanhamento da programação</span>
         </header>
         <div class=metrics-schedule-kpis id=metricsScheduleKpis aria-live=polite></div>
         <div class=metrics-schedule-list-head><strong>Próximas atividades</strong><span id=metricsScheduleCount>0 programadas</span></div>
-        <div class=metrics-schedule-list id=metricsScheduleList aria-live=polite><p class=metrics-schedule-empty>Carregando programação preventiva…</p></div>
-        <p class=metrics-schedule-note>Os prazos são calculados a partir da próxima data prevista cadastrada. A conclusão e a atualização do próximo ciclo continuam seguindo o fluxo atual da O.S. preventiva.</p>
+        <div class=metrics-schedule-list id=metricsScheduleList aria-live=polite><p class=metrics-schedule-empty>Carregando programação preventiva…</div>
+        <p class=metrics-schedule-note>Os prazos são calculados a partir da próxima data prevista cadastrada. A conclusão e a atualização do próximo ciclo continuam seguindo o fluxo atual da O.S. preventiva.
       </section>
   </div>
 
@@ -462,18 +462,18 @@ radial-gradient(circle at 92% 4%,rgba(69,177,164,.2),#0000 32%),linear-gradient(
 </div>
 <div id=tab-ranking-os class=tab-content>
   <section class=ranking-os-hero>
-    <div><span class=ranking-os-kicker>DESEMPENHO DA EQUIPE</span><h2>Ranking de O.S. por técnico</h2><p>Quantas O.S. cada técnico fez sozinho, quantas com outro e o total no mês. O crédito dividido pelo tempo fica como detalhe de desempate.</p></div>
+    <div><span class=ranking-os-kicker>DESEMPENHO DA EQUIPE</span><h2>Ranking de O.S. por técnico</h2><p>Quantas O.S. cada técnico fez sozinho, quantas com outro e o total no mês. O crédito dividido pelo tempo fica como detalhe de desempate.</div>
     <div class=ranking-os-periodo><label for=rankingMes>Mês do ranking</label><input type=month id=rankingMes onchange=renderRankingOperadores()></div>
   </section>
   <div id=rankingDataContent>
-    <section class="card ranking-os-card"><div class=ranking-os-card-head><span class=rk-head-icon><svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.8 stroke-linecap=round stroke-linejoin=round aria-hidden=true><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/></svg></span><div><h3>Participação por técnico</h3><p>Número grande é o total de O.S. em que o técnico trabalhou: sozinho + com outro. Embaixo, o detalhe e o crédito dividido pelo tempo (cada O.S. vale 1 no total).</p></div></div><div id=boxRankingOperadores></div></section>
+    <section class="card ranking-os-card"><div class=ranking-os-card-head><span class=rk-head-icon><svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.8 stroke-linecap=round stroke-linejoin=round aria-hidden=true><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/></svg></span><div><h3>Participação por técnico</h3><p>Número grande é o total de O.S. em que o técnico trabalhou: sozinho + com outro. Embaixo, o detalhe e o crédito dividido pelo tempo (cada O.S. vale 1 no total).</div></div><div id=boxRankingOperadores></div></section>
   </div>
 </div>
 
 <div id=tab-ia class=tab-content>
   <div class=card>
     <h2 style=font-size:1.12rem;color:var(--primary);margin-bottom:5px>Consultas do histórico de manutenção</h2>
-    <p style="font-size:.78rem;color:#64748b;margin:0 0 14px">Pesquise diretamente nas ordens de serviço registradas. Esta ferramenta não usa IA externa nem serviços pagos.</p>
+    <p style="font-size:.78rem;color:#64748b;margin:0 0 14px">Pesquise diretamente nas ordens de serviço registradas. Esta ferramenta não usa IA externa nem serviços pagos.
     <div class=form-group><label for=consultaMes>MÊS</label><input type=month id=consultaMes></div>
     <div class=form-group><label for=consultaTipo>TIPO DE CONSULTA</label>
       <select id=consultaTipo>
@@ -510,14 +510,14 @@ radial-gradient(circle at 92% 4%,rgba(69,177,164,.2),#0000 32%),linear-gradient(
 <div class=form-group><label for=mdServico>Serviço executado *</label><textarea id=mdServico rows=3 placeholder="O que foi feito para corrigir?"></textarea></div>
 <div class=form-group><label>Mecânicos auxiliares (opcional)</label><div id=mdMecanicosAuxiliares class=md-auxiliares-list><small style=color:#64748b>Carregando técnicos...</small></div><small style=display:block;color:#64748b;margin-top:5px>Você pode selecionar quantos mecânicos participaram desta manutenção. O técnico responsável continua identificado separadamente.</small></div>
 <details id=mdRodandoDetails class=os-rodando-details><summary>▶ Máquina voltou a rodar? Registrar em observação</summary><div class=os-rodando-fields><input id=mdObsRodando aria-label="Observação de máquina rodando" type=text maxlength=500 placeholder="Observação curta (opcional)"><button type=button class=os-rodando-save onclick=registrarMaquinaRodandoObservacao()>Registrar e manter O.S. aberta</button></div></details></div>
-<div class=form-group id=mdMaquinasWrap style=display:none><label>Execução por máquina</label><p style="font-size:.75rem;color:#64748b;margin:4px 0 8px">Marque cada máquina somente depois de executar o serviço nela. A O.S. só poderá ser concluída quando todas estiverem marcadas.</p><div id=mdListaMaquinas></div><button type=button class=btn-submit style=background:#0f766e;margin-top:8px onclick=salvarProgressoMaquinas()>💾 Salvar andamento sem fechar a O.S.</button></div>
-<div class=form-group id=mdHoraWrap><label for=mdHora>Horário de conclusão</label><input id=mdHora type=datetime-local><p style=font-size:.7rem;color:#64748b;margin-top:4px>Esqueceu de fechar? Informe a hora real em que terminou.</p></div>
+<div class=form-group id=mdMaquinasWrap style=display:none><label>Execução por máquina</label><p style="font-size:.75rem;color:#64748b;margin:4px 0 8px">Marque cada máquina somente depois de executar o serviço nela. A O.S. só poderá ser concluída quando todas estiverem marcadas.<div id=mdListaMaquinas></div><button type=button class=btn-submit style=background:#0f766e;margin-top:8px onclick=salvarProgressoMaquinas()>💾 Salvar andamento sem fechar a O.S.</button></div>
+<div class=form-group id=mdHoraWrap><label for=mdHora>Horário de conclusão</label><input id=mdHora type=datetime-local><p style=font-size:.7rem;color:#64748b;margin-top:4px>Esqueceu de fechar? Informe a hora real em que terminou.</div>
 <div style=display:flex;gap:8px><button class=btn-submit style=background:#94a3b8 onclick=fecharModal()>Cancelar</button><button id=mdConcluirBtn class=btn-submit onclick=confirmarConclusao()>✅ Concluir</button></div></div></div>
 
 <div id=modalReabrirOS role=dialog aria-modal=true style=display:none;position:fixed;inset:0;background:rgba(0,0,0,.58);z-index:1250;align-items:center;justify-content:center;padding:16px>
   <div class=box style=max-width:420px>
     <h2>↩️ Reabrir ordem de serviço</h2>
-    <p id=reabrirOSInfo style=font-size:.85rem;color:#475569;margin-bottom:12px></p>
+    <p id=reabrirOSInfo style=font-size:.85rem;color:#475569;margin-bottom:12px>
     <div class=form-group>
       <label for=motivoReabrirOS>Por que está reabrindo? *</label>
       <textarea id=motivoReabrirOS rows=3 maxlength=500 placeholder="Ex.: Concluí por engano, o serviço ainda não terminou."></textarea>
@@ -530,23 +530,23 @@ radial-gradient(circle at 92% 4%,rgba(69,177,164,.2),#0000 32%),linear-gradient(
   </div>
 </div>
 
-<div id=modalEfOS role=dialog aria-modal=true aria-labelledby=modalEfOSTitulo style=display:none;position:fixed;inset:0;background:rgba(15,23,42,.72);z-index:1200;align-items:center;justify-content:center;padding:14px><div class="box efos-dialog"><header class=erimax-os-history-head><div><small>CONSULTA DE INDICADORES</small><h2 id=modalEfOSTitulo>Ordens de serviço relacionadas</h2></div><button type=button class=erimax-os-history-close aria-label="Fechar consulta" onclick=fecharModalEfOS()>×</button></header><p id=resumoEfOS class=efos-summary></p><div id=listaEfOS class=efos-list></div></div></div>
+<div id=modalEfOS role=dialog aria-modal=true aria-labelledby=modalEfOSTitulo style=display:none;position:fixed;inset:0;background:rgba(15,23,42,.72);z-index:1200;align-items:center;justify-content:center;padding:14px><div class="box efos-dialog"><header class=erimax-os-history-head><div><small>CONSULTA DE INDICADORES</small><h2 id=modalEfOSTitulo>Ordens de serviço relacionadas</h2></div><button type=button class=erimax-os-history-close aria-label="Fechar consulta" onclick=fecharModalEfOS()>×</button></header><p id=resumoEfOS class=efos-summary><div id=listaEfOS class=efos-list></div></div></div>
 
-<div id=modalDetalheMetrica role=dialog aria-modal=true aria-labelledby=tituloDetalheMetrica style=display:none;position:fixed;inset:0;background:rgba(15,23,42,.72);z-index:1300;align-items:center;justify-content:center;padding:12px><div class="box erimax-metric-history-dialog" style=width:100%;max-width:760px;max-height:92vh;overflow:hidden;padding:0><header class=erimax-os-history-head><div><small>ANÁLISE DE MANUTENÇÃO</small><h2 id=tituloDetalheMetrica>Detalhes da métrica</h2></div><button type=button class=erimax-os-history-close aria-label="Fechar detalhes da métrica" onclick=fecharDetalheMetrica()>×</button></header><div class="erimax-os-history-content erimax-metric-history-content"><p id=resumoDetalheMetrica style="font-size:.84rem;color:#475569;line-height:1.5;margin:0 0 10px"></p><div class=chart-wrapper style="height:280px;margin:8px 0 14px"><canvas id=chartDetalheMetrica></canvas></div><h3 style="font-size:.92rem;color:var(--primary);margin:8px 0">Registros relacionados</h3><div id=listaDetalheMetrica></div></div></div></div>
+<div id=modalDetalheMetrica role=dialog aria-modal=true aria-labelledby=tituloDetalheMetrica style=display:none;position:fixed;inset:0;background:rgba(15,23,42,.72);z-index:1300;align-items:center;justify-content:center;padding:12px><div class="box erimax-metric-history-dialog" style=width:100%;max-width:760px;max-height:92vh;overflow:hidden;padding:0><header class=erimax-os-history-head><div><small>ANÁLISE DE MANUTENÇÃO</small><h2 id=tituloDetalheMetrica>Detalhes da métrica</h2></div><button type=button class=erimax-os-history-close aria-label="Fechar detalhes da métrica" onclick=fecharDetalheMetrica()>×</button></header><div class="erimax-os-history-content erimax-metric-history-content"><p id=resumoDetalheMetrica style="font-size:.84rem;color:#475569;line-height:1.5;margin:0 0 10px"><div class=chart-wrapper style="height:280px;margin:8px 0 14px"><canvas id=chartDetalheMetrica></canvas></div><h3 style="font-size:.92rem;color:var(--primary);margin:8px 0">Registros relacionados</h3><div id=listaDetalheMetrica></div></div></div></div>
 <div id=modalHor role=dialog aria-modal=true aria-label="Editar horários" style=display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:500;align-items:center;justify-content:center;padding:20px><div class=box><h2>Editar horários</h2>
-<p id=hrInfo style=font-size:.8rem;color:#64748b;margin-bottom:10px></p>
+<p id=hrInfo style=font-size:.8rem;color:#64748b;margin-bottom:10px>
 <div class=form-group><label for=hrAbertura>Data e horário real em que a máquina parou / O.S. foi aberta</label><input id=hrAbertura type=datetime-local required></div>
 <div class=form-group><label for=hrIni>Início do atendimento técnico (opcional enquanto não atendida)</label><input id=hrIni type=datetime-local></div>
 <div class=form-group><label for=hrFim>Conclusão</label><input id=hrFim type=datetime-local></div>
 <div class=form-group><label for=hrTipo>Motivo principal *</label><select id=hrTipo><option value="Esquecimento do operador">Esquecimento do operador ao abrir a O.S.<option value="Horário informado incorretamente">Horário informado incorretamente<option value="Outro motivo">Outro motivo</select></div><div class=form-group><label for=hrMot>Detalhes / justificativa *</label><input id=hrMot placeholder="Descreva o motivo da correção"></div>
 <div style=display:flex;gap:8px><button class=btn-submit style=background:#94a3b8 onclick="modalHor.style.display='none'">Cancelar</button><button class=btn-submit onclick=salvarHorarios()>Salvar</button></div></div></div>
 
-<div id=modalEditarEquipamentoOS role=dialog aria-modal=true style=display:none;position:fixed;inset:0;background:rgba(15,23,42,.72);z-index:1500;align-items:center;justify-content:center;padding:14px><div class=box style=width:100%;max-width:480px;max-height:90vh;overflow:auto><h2 style=color:var(--primary)>Corrigir equipamento da O.S.</h2><p id=editarEquipamentoInfo style="font-size:.8rem;color:#64748b;margin:6px 0 12px"></p><div class=form-group><label for=editarEquipamentoSelect>EQUIPAMENTO CORRETO *</label><select id=editarEquipamentoSelect required></select></div><p style=font-size:.72rem;color:#64748b>Somente o equipamento será alterado. O sistema registra quem fez a correção, a data e o nome anterior.</p><div style=display:flex;gap:8px><button type=button class=btn-submit style=background:#94a3b8 onclick=fecharEdicaoEquipamentoOS()>Cancelar</button><button type=button class=btn-submit onclick=salvarEdicaoEquipamentoOS()>Salvar correção</button></div></div></div>
+<div id=modalEditarEquipamentoOS role=dialog aria-modal=true style=display:none;position:fixed;inset:0;background:rgba(15,23,42,.72);z-index:1500;align-items:center;justify-content:center;padding:14px><div class=box style=width:100%;max-width:480px;max-height:90vh;overflow:auto><h2 style=color:var(--primary)>Corrigir equipamento da O.S.</h2><p id=editarEquipamentoInfo style="font-size:.8rem;color:#64748b;margin:6px 0 12px"><div class=form-group><label for=editarEquipamentoSelect>EQUIPAMENTO CORRETO *</label><select id=editarEquipamentoSelect required></select></div><p style=font-size:.72rem;color:#64748b>Somente o equipamento será alterado. O sistema registra quem fez a correção, a data e o nome anterior.<div style=display:flex;gap:8px><button type=button class=btn-submit style=background:#94a3b8 onclick=fecharEdicaoEquipamentoOS()>Cancelar</button><button type=button class=btn-submit onclick=salvarEdicaoEquipamentoOS()>Salvar correção</button></div></div></div>
 
 <div id=modalEditarOSCompleta role=dialog aria-modal=true aria-labelledby=editarOSCompletaTitulo style=display:none;position:fixed;inset:0;z-index:1800;background:rgba(15,23,42,.72);align-items:center;justify-content:center;padding:12px>
  <div class=box style=width:100%;max-width:720px;max-height:94dvh;overflow:auto;padding:16px>
   <div style=display:flex;justify-content:space-between;align-items:center;gap:10px><h2 id=editarOSCompletaTitulo style=margin:0;color:var(--primary)>Editar O.S.</h2><button type=button class=btn-action onclick=fecharEdicaoCompletaOS()>Fechar ✕</button></div>
-  <p id=editarOSCompletaInfo style="font-size:.78rem;color:#64748b;margin:6px 0 12px"></p>
+  <p id=editarOSCompletaInfo style="font-size:.78rem;color:#64748b;margin:6px 0 12px">
   <div style=display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px>
    <div class=form-group><label for=ecSetor>Setor *</label><select id=ecSetor required onchange=atualizarMaquinasEdicaoOS(true)><option value="">Selecione o setor primeiro...</select></div>
    <div class=form-group><label for=ecMaquina>Máquina *</label><select id=ecMaquina required disabled><option value="">Escolha o setor primeiro</select></div>
@@ -565,7 +565,7 @@ radial-gradient(circle at 92% 4%,rgba(69,177,164,.2),#0000 32%),linear-gradient(
    <div class=form-group><label for=ecObsRodando>Observação de máquina rodando</label><input id=ecObsRodando></div>
    <div class=form-group style=grid-column:1/-1><label for=ecMotivo>Justificativa da edição * (mínimo 8 caracteres)</label><textarea id=ecMotivo rows=2 placeholder="Explique por que os dados precisam ser corrigidos"></textarea></div>
   </div>
-  <p style=font-size:.72rem;color:#64748b>A edição não altera o status da O.S. nem apaga o histórico. Todos os valores anteriores e novos ficam registrados.</p>
+  <p style=font-size:.72rem;color:#64748b>A edição não altera o status da O.S. nem apaga o histórico. Todos os valores anteriores e novos ficam registrados.
   <div style=display:flex;gap:8px><button type=button class=btn-submit style=background:#94a3b8 onclick=fecharEdicaoCompletaOS()>Cancelar</button><button type=button class=btn-submit onclick=salvarEdicaoCompletaOS()>Salvar alterações</button></div>
  </div>
 </div>
