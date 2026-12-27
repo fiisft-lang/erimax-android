@@ -10044,7 +10044,7 @@ function polirGraficoMetrica(cfg){
       if(ds.barThickness===undefined&&ds.maxBarThickness===undefined){ds.categoryPercentage=.72;ds.barPercentage=.84}
       if(ds.maxBarThickness===undefined&&ds.barThickness===undefined)ds.maxBarThickness=horizontal?24:44;
     }else if(tipo==='doughnut'||tipo==='pie'){
-      ds.borderColor=escuroTema?'#134458':'#fff';ds.borderWidth=2;ds.spacing=2;ds.hoverOffset=5;
+      ds.borderColor=escuroTema?'#134458':'#fff';ds.borderWidth=2;ds.spacing=2;ds.hoverOffset=0;
     }
   });
   if(cfg.type==='doughnut')op.cutout='72%';
@@ -10196,6 +10196,20 @@ function polirGraficoMetrica(cfg){
   return cfg;
 }
 
+function travarGeometriaEfGeral(cfg){
+  /* Geometria definitiva da rosca: sem animacao, sem resize atrasado,
+     sem hoverOffset e respiro simetrico fixo. A legenda fica fora do
+     canvas, em HTML com altura reservada, e a caixa do canvas tem
+     altura fixa em px -- rolar, filtrar ou trocar de tema nao muda
+     o diametro. */
+  cfg.options=cfg.options||{};
+  cfg.options.animation=false;
+  cfg.options.resizeDelay=0;
+  cfg.options.transitions={active:{animation:{duration:0}},resize:{animation:{duration:0}}};
+  cfg.options.layout={padding:{top:14,right:14,bottom:14,left:14}};
+  (cfg.data&&cfg.data.datasets||[]).forEach(ds=>{if(ds&&typeof ds==='object')ds.hoverOffset=0;});
+  return cfg;
+}
 function mk(id,cfg){
   if(typeof Chart!=='undefined'&&!Chart.__erimaxMetricsTheme){
     Chart.defaults.font.family="'Inter','Segoe UI',sans-serif";
@@ -10248,15 +10262,7 @@ function mk(id,cfg){
   // filtro/sincronização (com animação de 520ms em cada um) travava as
   // Métricas. Dados, opções e plugins novos entram na mesma instância e a
   // atualização é imediata; o desenho final é o mesmo.
-  if(id==='chEfGeral'){
-    /* Nasce no tamanho final: sem animacao e sem resize atrasado. A
-       legenda fica fora do canvas, em HTML com altura reservada, entao
-       a area da rosca nao muda ao rolar ate o grafico. */
-    cfg.options.animation=false;
-    cfg.options.resizeDelay=0;
-    cfg.options.transitions={active:{animation:{duration:0}},resize:{animation:{duration:0}}};
-    cfg.options.layout={padding:{top:10,right:18,bottom:18,left:10}};
-  }
+  if(id==='chEfGeral')travarGeometriaEfGeral(cfg);
   const canvasGrafico=document.getElementById(id);
   if(!canvasGrafico)return;
   // Grafico longe da tela nao nasce na abertura: fica pendente com a
@@ -10336,6 +10342,7 @@ function desenharGraficoMetrica(id,cfg){
      tema anterior; repolir aqui garante legenda/eixo/serie do tema atual
      mesmo rolando logo depois da troca, sem depender de timer. */
   cfg=polirGraficoMetrica(cfg);
+  if(id==='chEfGeral')travarGeometriaEfGeral(cfg);
   const graficoAtual=charts[id];
   if(graficoAtual&&canvasGrafico&&graficoAtual.canvas===canvasGrafico&&graficoAtual.config&&graficoAtual.config.type===cfg.type){
     graficoAtual.stop();
@@ -34593,8 +34600,9 @@ html body.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas 
 html body.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas .chart-wrapper:has(>#chTipos){
 height:280px!important;max-height:280px!important}
 }
-html body.pv-logado #tab-metricas .ef-geral-wrap{display:flex;flex-direction:column}
-html body.pv-logado #tab-metricas .ef-geral-canvas{position:relative;flex:0 0 calc(100% - 65px);height:calc(100% - 65px);min-height:calc(100% - 65px);max-height:calc(100% - 65px);width:100%}
+html body.pv-logado #tab-metricas .ef-geral-wrap{display:flex;flex-direction:column;padding:0!important}
+html body.pv-logado #tab-metricas .ef-geral-canvas{position:relative;flex:0 0 255px;height:255px;min-height:255px;max-height:255px;width:100%}
+@media(max-width:767px){html body.pv-logado #tab-metricas .ef-geral-canvas{flex-basis:215px;height:215px;min-height:215px;max-height:215px}}
 html body.pv-logado #tab-metricas .ef-geral-legenda{flex:0 0 65px;height:65px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px}
 html body.pv-logado.pv-logado.pv-logado #tab-metricas#tab-metricas#tab-metricas .ef-geral-legenda-item{display:inline-flex;align-items:center;gap:7px;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;min-height:0!important;font:600 11.5px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#2c4a5e;cursor:pointer;line-height:1.25}
 html body.pv-logado.pv-logado.pv-logado.pv-dark #tab-metricas#tab-metricas#tab-metricas .ef-geral-legenda-item{color:#eaf5f8}
