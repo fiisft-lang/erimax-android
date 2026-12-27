@@ -918,7 +918,7 @@ const SUPABASE_URL='https://qzjbpvgedfpmfnxsvqhu.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_XS5p0uKR2FjCSWGQ-NBcTQ_EPTWqvZz';
 const {createClient}=supabase;
 const _supabaseOriginal=createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-// O preview usa a API de produção apenas para leitura. Toda mutação é bloqueada no cliente.
+
 const ERIMAX_PREVIEW_READ_ONLY=window.location.hostname!=='erimax.pages.dev';
 let _erimaxPreviewAvisoEm=0;
 function erimaxPreviewAvisoSomenteLeitura(){
@@ -990,20 +990,20 @@ carregarDadosSupabase();
 }
 const idsOSAlertadas=new Set();
 const nOS=o=>o.numero||('OS #'+String(o.id).padStart(4,'0'));
-// Ordenação padrão das relações de O.S.: data/hora de abertura mais recente primeiro.
+
 const ordenarOSRecentes=lista=>{
-// Data convertida uma vez por O.S. (antes: a cada comparação da ordenação).
+
 const tempos=new Map();
 const tempoDe=os=>{let t=tempos.get(os);if(t===undefined){const bruto=os?.created_at?new Date(os.created_at).getTime():NaN;t=Number.isFinite(bruto)?bruto:-Infinity;tempos.set(os,t)}return t};
 return (lista||[]).filter(Boolean).slice().sort((a,b)=>tempoDe(b)-tempoDe(a)||(Number(b?.id)||0)-(Number(a?.id)||0));
 };
 const hm=(()=>{const cache=new Map();return x=>{if(!x)return '—';const chave=String(x);let r=cache.get(chave);if(r===undefined){r=new Date(x).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});if(cache.size>4000)cache.clear();cache.set(chave,r)}return r}})();
 const CAUSAS=['Desgaste','Falta de lubrificação','Quebra','Ajuste / regulagem','Sensor / falha elétrica','Vazamento pneumático','Erro de operação','Sujeira / limpeza','Falta de preventiva','Outra'];
-let CFG={};let TURNOS_CFG={};let HORARIOS_SEMANAIS={};let EXCECOES_HORARIO={};let SETOR_EM_EDICAO=null;let EXCECOES_PAINEL_ABERTO=false;const CFG_PADRAO={horas:9,turnos:1,dias:'12345',inicio:'06:00'};// horário de produção por setor (editável em Cadastro)
+let CFG={};let TURNOS_CFG={};let HORARIOS_SEMANAIS={};let EXCECOES_HORARIO={};let SETOR_EM_EDICAO=null;let EXCECOES_PAINEL_ABERTO=false;const CFG_PADRAO={horas:9,turnos:1,dias:'12345',inicio:'06:00'};
 const SETORES_PADRAO=['Costura','Corte de atadura','Corte de compressas','Flowpack','Gaze algodonada','Empacotamento','Enfardamento','Tecelagem','Selovac','Queijo','Seladora','Manutenção Predial'];
 let SETORES=[...SETORES_PADRAO];
 let chamados=[],HISTORICO_PAUSAS=[],HISTORICO_TRANSFERENCIAS=[],HISTORICO_SITUACAO_OS=[],HISTORICO_EDICOES_OS=[],vibrationInterval=null;
-// preenche os selects de setor (a lista vem do cadastro de setores)
+
 function popularSetores(){
 const op=(v,t)=>`<option value="${v}">${t}</option>`,l=SETORES.map(x=>op(x,x)).join('');
 const sel=(id,h)=>{const e=document.getElementById(id);if(!e)return;const v=e.value;e.innerHTML=h;if(v&&SETORES.includes(v))e.value=v};
@@ -1014,7 +1014,7 @@ const abaMetricas=document.getElementById('tab-metricas');
 if(abaMetricas&&abaMetricas.classList.contains('active'))atualizarMetricasReais();
 }
 popularSetores();
-// OS antigas gravadas como "Gaze" passam a aparecer como "Gaze algodonada"
+
 const normSetor=(()=>{const cache=new Map();return s=>{const chave=String(s||'');let r=cache.get(chave);if(r!==undefined)return r;const v=chave.trim().replace(/\s+/g,' '),k=v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();r=['corte de ataduras','corte de atadura','corte ataduras','corte atadura'].includes(k)?'Corte de atadura':(v==='Gaze'?'Gaze algodonada':v);if(cache.size>1000)cache.clear();cache.set(chave,r);return r}})();
 function ativarAudioManual(){
 const a=document.getElementById('audioSirene'),b=document.getElementById('barraAtivacaoAudio');
@@ -1031,10 +1031,10 @@ if(!Number.isFinite(id))return;
 const evento=String(payload.eventType||'').toUpperCase();
 const indice=chamados.findIndex(os=>Number(os.id)===id);
 const status=String(registro.status||'');
-// Ranking/reaberturas: cache nao pode ficar velho a sessao inteira.
-// Qualquer mudanca envolvendo O.S. concluida invalida o(s) mes(es)
-// da conclusao (antigo e novo) e o historico de reaberturas; a
-// proxima abertura busca dado novo. Calculo e realtime intactos.
+
+
+
+
 const anteriorOS=(indice>=0?chamados[indice]:null)
 ||(Array.isArray(window.__erimaxOSHistoricoCache)?window.__erimaxOSHistoricoCache.find(os=>Number(os.id)===id):null)
 ||(Array.isArray(window.__erimaxMetricasOSCache)?window.__erimaxMetricasOSCache.find(os=>Number(os.id)===id):null);
@@ -1053,8 +1053,8 @@ window.__erimaxReaberturasMetricasGeracao=(window.__erimaxReaberturasMetricasGer
 window.__erimaxReaberturasMetricasCache=null;
 window.__erimaxReaberturasMetricasPromessa=null;
 }
-// Transferencia nova/aceita muda o credito: cache da O.S. nao pode
-// ficar velho a sessao inteira.
+
+
 if(window.__erimaxTransferenciasCache){
 window.__erimaxTransferenciasCache.consultados.delete(id);
 window.__erimaxTransferenciasCache.porOS.delete(id);
@@ -1106,10 +1106,10 @@ if(abaAbertas?.classList.contains('active'))renderizarChamados('listaOSAbertas',
 if(abaPausadas?.classList.contains('active'))renderizarChamados('listaOSPausadas',false,true);
 if(document.getElementById('tab-painel')?.classList.contains('active'))renderPainelMaquinasSupervisor();
 if(document.getElementById('tab-metricas')?.classList.contains('active')&&typeof atualizarMetricasReais==='function'){
-// Coalesce a PINTURA das Metricas: evento novo nao cancela a rodada
-// em andamento nem recomeca do zero; marca pendente e roda uma vez
-// so ao terminar. O.S. nova/fechamento ja entraram na lista/alerta
-// acima, na hora, sem esperar isto.
+
+
+
+
 const agendarMetricasRealtime=()=>{
 clearTimeout(window.__erimaxMetricasRealtimeTimer);
 window.__erimaxMetricasRealtimeTimer=setTimeout(()=>{
@@ -1230,8 +1230,8 @@ const atualizar=async()=>{
 if(document.visibilityState==='hidden'||atualizacaoStatusEmCurso)return;
 atualizacaoStatusEmCurso=true;
 try{
-// Status dos tecnicos e O.S. em atendimento sao consultas
-// independentes: descem juntas na conferencia periodica.
+
+
 const [{data:status,error:statusError},{data:resumoAtivas,error:resumoError}]=await Promise.all([
 _supabase.from('status_tecnicos').select('user_id,status,turno_ativo,turno_inicio,turno_fim,os_atual_id,atualizado_em'),
 _supabase.from('os').select('id,status,tecnico').eq('status','Em Atendimento')
@@ -1241,9 +1241,9 @@ if(resumoError)throw resumoError;
 const resumoPorId=new Map((resumoAtivas||[]).map(o=>[Number(o.id),o]));
 const idsConhecidos=chamados.filter(o=>o.status==='Em Atendimento').map(o=>Number(o.id)).filter(Number.isFinite);
 const idsDesatualizados=idsConhecidos.filter(id=>!resumoPorId.has(id));
-// A linha completa so desce para O.S. nova ou com status/tecnico
-// alterado; as demais ja estao identicas na memoria. A conferencia
-// das que sairam de atendimento desce junto.
+
+
+
 const idsCompletas=(resumoAtivas||[]).filter(os=>{
 const local=chamados.find(c=>Number(c.id)===Number(os.id));
 return !local||local.status!==os.status||local.tecnico!==os.tecnico;
@@ -1283,14 +1283,14 @@ const sincronizar=async()=>{
 if(document.visibilityState==='hidden'||sincronizacaoFallbackEmCurso||!MEU_ID)return;
 sincronizacaoFallbackEmCurso=true;
 try{
-// A sincronização de segurança acompanha somente O.S. operacionais.
-// O histórico concluído permanece no cache local para indicadores e relatórios,
-// mas não precisa ser baixado novamente a cada ciclo de segurança.
+
+
+
 const statusAtivos=['Aberta','Em Atendimento','Pausada'];
-// Status dos tecnicos desce junto com o resumo das O.S. (antes so
-// comecava depois das O.S. completas). A aplicacao e o erro seguem
-// no mesmo ponto de antes; a promessa embrulhada nao gera rejeicao
-// solta se o resumo falhar antes.
+
+
+
+
 const promessaStatusTecnicos=_supabase.from('status_tecnicos')
 .select('user_id,status,turno_ativo,turno_inicio,turno_fim,os_atual_id,atualizado_em')
 .then(resposta=>resposta,erro=>({data:null,error:erro}));
@@ -1311,8 +1311,8 @@ local.prioridade!==os.prioridade||local.descricao!==os.descricao){
 if(Number.isFinite(id))idsParaBuscar.add(id);
 }
 });
-// Uma O.S. ativa que saiu do conjunto pode ter sido concluída, cancelada
-// ou excluída. Busca apenas esses IDs para distinguir cada situação.
+
+
 locaisAtivos.forEach((local,id)=>{
 if(!resumoPorId.has(id))idsParaBuscar.add(id);
 });
@@ -1369,7 +1369,7 @@ intervaloSincronizacaoFallback=setInterval(sincronizar,60000);
 }
 function dispararSireneEVibracao(){
 const a=document.getElementById('audioSirene');
-// Um som só: se o toque já está tocando, não reinicia nem sobrepõe outro.
+
 if(a){a.loop=true;if(a.paused||a.ended){try{a.currentTime=0}catch(e){}a.play().catch(()=>console.log('Áudio bloqueado.'))}}
 if('vibrate' in navigator){try{if(vibrationInterval)clearInterval(vibrationInterval);navigator.vibrate([500,250,500,250,500,250]);vibrationInterval=setInterval(()=>navigator.vibrate([500,250,500,250]),2000)}catch(e){}}
 }
@@ -1380,9 +1380,9 @@ if(vibrationInterval){clearInterval(vibrationInterval);vibrationInterval=null}
 if('vibrate' in navigator)navigator.vibrate(0);
 }
 function exibirBannerAlerta(os){
-// Banner vermelho antigo removido: O.S. elegível abre a tela de alerta
-// cheia (módulo pv-alerta-os); nos demais casos fica o aviso discreto
-// com o alarme devido, silenciável pela pílula/menu/notificação.
+
+
+
 if(typeof mostrarToastOS==='function')mostrarToastOS(`Nova ${nOS(os)} · ${os.maquina||''} · Prioridade: ${os.prioridade||''}`);
 dispararSireneEVibracao();
 }
@@ -1405,7 +1405,7 @@ if(b){b.setAttribute('aria-expanded','true');b.setAttribute('aria-label','Fechar
 function fecharMenuLateral(){
 const b=document.getElementById('btnMenuLateral');
 if(window.innerWidth>=1024){
-// Ao selecionar uma página, recolhe a navegação e devolve espaço à área de trabalho.
+
 document.body.classList.add('erimax-sidebar-collapsed');
 try{localStorage.setItem('erimax.desktop.sidebar.collapsed','1')}catch(e){}
 if(b){b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Expandir menu lateral');b.title='Expandir menu lateral'}
@@ -1637,13 +1637,13 @@ const prev=document.getElementById('auditOrdensAnterior'),next=document.getEleme
 }
 function mudarPaginaAuditoriaOrdens(delta){ERIMAX_AUDITORIA_PAGINA=Math.max(1,ERIMAX_AUDITORIA_PAGINA+delta);filtrarAuditoriaOrdens()}
 function limparFiltrosAuditoriaOrdens(){['auditOrdensTipo','auditOrdensNumero','auditOrdensResponsavel','auditOrdensSetor','auditOrdensDe','auditOrdensAte'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=id==='auditOrdensTipo'?'Todas':''});ERIMAX_AUDITORIA_PAGINA=1;filtrarAuditoriaOrdens()}
-// Prepara Métricas sem bloquear a primeira pintura da página.
-// O histórico encerrado fica em cache separado, sem inflar a lista operacional.
+
+
 window.__erimaxMetricasCargaPromessa=window.__erimaxMetricasCargaPromessa||null;
-// Metricas abrem no dia atual (America/Sao_Paulo) para nao calcular o
-// historico inteiro de uma vez. So na primeira abertura da sessao: depois
-// vale a escolha do usuario nos filtros (outro dia, mes, periodo ou, ao
-// limpar o dia, todo o historico), preservada ao sair e voltar.
+
+
+
+
 window.__erimaxMetricasDiaPadraoAplicado=window.__erimaxMetricasDiaPadraoAplicado||false;
 function aplicarDiaAtualPadraoMetricas(){
 if(window.__erimaxMetricasDiaPadraoAplicado)return;
@@ -1679,12 +1679,12 @@ const filtros=['filtroDia','filtroMes','filtroDataInicio','filtroDataFim','filtr
 filtros.forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=true});
 const promessa=(async()=>{
 try{
-// Metricas rodada 2: dados operacionais, historico encerrado e
-// reaberturas descem AO MESMO TEMPO (antes: operacionais primeiro,
-// depois historico, depois reaberturas, com duas esperas de 80ms
-// no caminho ate o primeiro grafico). Se ja houver uma carga
-// operacional em curso, reaproveita a mesma promessa em vez de
-// disparar outra.
+
+
+
+
+
+
 const inicio=performance.now();
 const operacionalRecente=window.__pvUltimaCargaDados&&Date.now()-window.__pvUltimaCargaDados<45000&&Array.isArray(chamados)&&chamados.length>0;
 const temOperacionalEmMemoria=Array.isArray(chamados)&&chamados.length>0;
@@ -1696,9 +1696,9 @@ await Promise.all([dadosOperacionais,carregarHistoricoOSMetricas(),carregarHisto
 if(!aba.classList.contains('active'))return;
 aviso.textContent='Dados históricos carregados. Calculando indicadores e gráficos…';
 atualizarMaquinasMetrica();
-// Nao aguarda a renderizacao inteira: KPIs e primeiro grafico pintam
-// primeiro e o restante entra fatiado entre quadros (o aviso some
-// quando os KPIs estao prontos, dentro de atualizarMetricasReais).
+
+
+
 atualizarMetricasReais();
 window.__erimaxPerfRegistrar?.('metricas-dados-prontos',performance.now()-inicio,{os:Array.isArray(chamados)?chamados.length:0});
 }catch(erro){
@@ -1720,7 +1720,7 @@ if(id==='presenca'&&(!erimaxEhGestor()||!ehGestorPrincipal())){alert('Acesso exc
 if(id==='almoxarifado'&&(!PERFIL||!['gestor','tecnico','operador'].includes(PERFIL.perfil))){alert('Acesso não disponível para este perfil.');return Promise.resolve()}
 const abaAtual=document.querySelector('.tab-content.active');
 const idAtual=abaAtual&&abaAtual.id?abaAtual.id.replace(/^tab-/,''):'abrir';
-// Toques repetidos na aba já aberta não devem disparar uma nova carga.
+
 if(id===idAtual&&evt&&evt.currentTarget&&evt.currentTarget.classList.contains('active')){
 fecharMenuLateral();
 return Promise.resolve(false);
@@ -1736,8 +1736,8 @@ document.querySelectorAll('.tab-content').forEach(e=>e.classList.remove('active'
 document.querySelectorAll('.tab-btn').forEach(e=>e.classList.remove('active'));
 const alvo=document.getElementById('tab-'+id);if(alvo)alvo.classList.add('active');
 if(typeof atualizarNavegacaoMobileEriMax==='function')atualizarNavegacaoMobileEriMax(id);
-// Ao retornar de qualquer outra página, reabrir a central de O.S. na visão ativa.
-// A seleção "Todas" permanece durante a visita atual e é descartada ao sair da página.
+
+
 if(id==='ordens-servico'&&idAtual!=='ordens-servico'){
 const filtroInicial=document.getElementById('filtroStatus');
 if(filtroInicial)filtroInicial.value='Ativas';
@@ -1756,11 +1756,11 @@ window.__erimaxHistoricoOSConsulta.pagina=0;
 window.__erimaxHistoricoOSConsulta.seq++;
 }
 }
-// Metricas tem carga propria em paralelo (iniciarCarregamentoMetricasProgressivo);
-// nao espera a carga operacional antes de comecar a baixar o historico.
+
+
 const precisaAtualizar=['painel','ordens-servico','ordens-abertas','ranking-os'].includes(id);
-// Métricas não deve prender a navegação aguardando milhares de O.S. encerradas.
-// O histórico completo é carregado depois que a aba já teve oportunidade de pintar.
+
+
 const cargaRecente=precisaAtualizar&&window.__pvUltimaCargaDados&&Date.now()-window.__pvUltimaCargaDados<20000&&Array.isArray(chamados)&&chamados.length>0;
 const carregamento=id==='almoxarifado'?carregarAlmoxarifado():(id==='auditoria-ordens'?carregarAuditoriaOrdens():(precisaAtualizar?(cargaRecente?Promise.resolve():carregarDadosSupabase()).then(()=>id==='painel'?carregarHistoricoOSSupervisor():null):Promise.resolve()));
 if(id==='ordens-servico'&&!precisaAtualizar)renderizarChamados();
@@ -1773,7 +1773,7 @@ if(id==='ranking-os'&&abaAindaAtiva)renderRankingOperadores();
 if(id==='metricas'&&abaAindaAtiva){requestAnimationFrame(function(){requestAnimationFrame(function(){if(document.getElementById('tab-metricas')&&document.getElementById('tab-metricas').classList.contains('active'))iniciarCarregamentoMetricasProgressivo()})})}
 });
 }
-// Diagnóstico temporário de desempenho: registra somente tempos e quantidades, sem dados pessoais.
+
 (function(){
 if(window.__erimaxPerfDiag)return;
 window.__erimaxPerfDiag={versao:'diag-os-1',inicio:new Date().toISOString(),eventos:[]};
@@ -1791,7 +1791,7 @@ catch(erro){window.__erimaxPerfRegistrar('consulta:'+nome,performance.now()-t,{o
 window.__erimaxPerfMostrarBotao=function(){};
 try{if('PerformanceObserver'in window){const obs=new PerformanceObserver(lista=>lista.getEntries().forEach(e=>window.__erimaxPerfRegistrar('tarefa-longa',e.duration)));obs.observe({entryTypes:['longtask']})}}catch(e){}
 })();
-// Histórico encerrado é consultado em páginas somente quando a área precisa dele.
+
 window.__erimaxOSHistoricoCache=window.__erimaxOSHistoricoCache||[];
 window.__erimaxOSHistoricoCarregado=!!window.__erimaxOSHistoricoCarregado;
 window.__erimaxOSHistoricoPromessa=window.__erimaxOSHistoricoPromessa||null;
@@ -1809,8 +1809,8 @@ window.__erimaxMetricasOSCache=window.__erimaxOSHistoricoCache.filter(os=>['Conc
 return window.__erimaxMetricasOSCache;
 }
 const pagina=1000,registros=[];
-// Busca a primeira página junto da contagem exata para evitar uma sequência
-// de viagens à rede quando o histórico possui muitas páginas.
+
+
 const colunasMetricas='id,status,setor,maquina,maquina_id,tipo,turno,tecnico,mecanico_auxiliar,tecnicos_participantes,causa,peca,descricao,servico_executado,created_at,data_atendimento,data_conclusao,situacao_equipamento,rodando_em,observacao_rodando,aberto_por,prioridade,ajustado_por,ajustado_em,ajuste_obs';
 const primeira=await _supabase.from('os').select(colunasMetricas,{count:'exact'})
 .in('status',['Concluída','Cancelada'])
@@ -1820,8 +1820,8 @@ const loteInicial=Array.isArray(primeira.data)?primeira.data:[];
 registros.push(...loteInicial.map(os=>({...os,setor:normSetor(os.setor)})));
 const total=primeira.count==null?NaN:Number(primeira.count);
 if(Number.isFinite(total)&&total>pagina){
-// Limita a concorrência para acelerar a leitura sem disparar dezenas
-// de consultas simultâneas no banco.
+
+
 const concorrencia=4;
 for(let inicio=pagina;inicio<total;inicio+=pagina*concorrencia){
 const offsets=Array.from({length:Math.min(concorrencia,Math.ceil((total-inicio)/pagina))},(_,i)=>inicio+i*pagina);
@@ -1835,7 +1835,7 @@ registros.push(...lote.map(os=>({...os,setor:normSetor(os.setor)})));
 });
 }
 }else if(!Number.isFinite(total)){
-// Compatibilidade com clientes que não retornem count.
+
 for(let inicio=pagina;;inicio+=pagina){
 const {data,error}=await _supabase.from('os').select(colunasMetricas)
 .in('status',['Concluída','Cancelada'])
@@ -1897,8 +1897,8 @@ const loteInicialHistorico=Array.isArray(primeiraHistorico.data)?primeiraHistori
 registros.push(...loteInicialHistorico.map(os=>({...os,setor:normSetor(os.setor)})));
 const totalHistorico=primeiraHistorico.count==null?NaN:Number(primeiraHistorico.count);
 if(Number.isFinite(totalHistorico)&&totalHistorico>pagina){
-// Páginas restantes em paralelo (antes uma espera por página),
-// montadas na mesma ordem de sempre.
+
+
 const concorrenciaHistorico=4;
 for(let inicio=pagina;inicio<totalHistorico;inicio+=pagina*concorrenciaHistorico){
 const offsetsHistorico=Array.from({length:Math.min(concorrenciaHistorico,Math.ceil((totalHistorico-inicio)/pagina))},(_,i)=>inicio+i*pagina);
@@ -1910,7 +1910,7 @@ registros.push(...lote.map(os=>({...os,setor:normSetor(os.setor)})));
 });
 }
 }else if(!Number.isFinite(totalHistorico)&&loteInicialHistorico.length===pagina){
-// Compatibilidade com clientes que não retornem count.
+
 for(let inicio=pagina;;inicio+=pagina){
 const {data,error}=await consultarHistoricoCompleto(inicio,false);
 if(error)throw error;
@@ -1928,8 +1928,8 @@ return registros;
 window.__erimaxOSHistoricoPromessa=promessa;
 return promessa;
 }
-// A Supervisão precisa das O.S. ativas e da janela recente para recorrência,
-// movimentações e últimas concluídas. A consulta histórica completa fica sob demanda.
+
+
 window.__erimaxSupervisorHistoricoPromessa=window.__erimaxSupervisorHistoricoPromessa||null;
 window.__erimaxSupervisorHistoricoAtualizadoEm=window.__erimaxSupervisorHistoricoAtualizadoEm||0;
 window.__erimaxSupervisorOSConcluidasTotal=Number(window.__erimaxSupervisorOSConcluidasTotal)||0;
@@ -1950,8 +1950,8 @@ const loteInicialJanela=Array.isArray(primeiraJanela.data)?primeiraJanela.data:[
 registros.push(...loteInicialJanela);
 const totalJanela=primeiraJanela.count==null?NaN:Number(primeiraJanela.count);
 if(Number.isFinite(totalJanela)&&totalJanela>500){
-// Páginas restantes em paralelo (antes uma espera por página),
-// montadas na mesma ordem de sempre.
+
+
 const concorrenciaJanela=4;
 for(let inicio=500;inicio<totalJanela;inicio+=500*concorrenciaJanela){
 const offsetsJanela=Array.from({length:Math.min(concorrenciaJanela,Math.ceil((totalJanela-inicio)/500))},(_,i)=>inicio+i*500);
@@ -1962,7 +1962,7 @@ registros.push(...(Array.isArray(resultadoJanela.data)?resultadoJanela.data:[]))
 });
 }
 }else if(!Number.isFinite(totalJanela)&&loteInicialJanela.length===500){
-// Compatibilidade com clientes que não retornem count.
+
 for(let inicio=500;;inicio+=500){
 const {data,error}=await consultarJanela(inicio,false);
 if(error)throw error;
@@ -1998,7 +1998,7 @@ return recentes;
 window.__erimaxSupervisorHistoricoPromessa=promessa;
 return promessa;
 }
-// Histórico e pesquisa geral usam paginação real no Supabase; a lista operacional não recebe milhares de O.S. encerradas.
+
 window.__erimaxHistoricoOSConsulta=window.__erimaxHistoricoOSConsulta||{modo:'concluidas',pagina:0,total:0,tamanho:30,seq:0,timer:null};
 window.__erimaxOpcoesHistoricoPromise=window.__erimaxOpcoesHistoricoPromise||null;
 async function carregarOpcoesHistoricoOS(){
@@ -2074,7 +2074,7 @@ async function carregarPaginaHistoricoOS(paginaOuDelta=0,modo){
 const estado=window.__erimaxHistoricoOSConsulta;
 const avancandoPagina=Number(paginaOuDelta)>0;
 if(modo)estado.modo=modo;
-// Ao escolher Todas, remover filtros anteriores para consultar o histórico inteiro.
+
 if(modo==='todas'){
 ['osHistMes','osHistDataInicio','osHistDataFim','osHistStatus','osHistNumero','osHistSetor','osHistMaquina','osHistTecnico'].forEach(id=>{
 const campo=document.getElementById(id);
@@ -2111,7 +2111,7 @@ const numeroLimpo=numeroOS.replace(/[^0-9]/g,'');
 if(numeroLimpo)consulta=consulta.or('numero.ilike.%'+numeroLimpo+'%,id.eq.'+Number(numeroLimpo));
 else consulta=consulta.ilike('numero','%'+numeroOS+'%');
 }
-// Intervalo de abertura: converter horário local do navegador para ISO antes da consulta.
+
 const paraISO=(data,limiteFim=false)=>{
 if(!data)return null;
 const [ano,mesDia,dia]=data.split('-').map(Number);
@@ -2138,8 +2138,8 @@ const {data,error,count}=await consulta.range(inicio,inicio+tamanho-1);
 if(seq!==estado.seq)return;
 if(error)throw error;
 const itens=(data||[]).map(os=>({...os,setor:normSetor(os.setor)}));
-// A lista "Todas as O.S." usa a mesma base de ações dos cartões operacionais.
-// Carrega os eventos da página para identificar corretamente quem pode retomar uma pausa.
+
+
 if(itens.length){
 const idsPagina=itens.map(os=>Number(os.id));
 const historicosPagina=await consultarHistoricosOS(idsPagina,false);
@@ -2148,9 +2148,9 @@ const mesclarHistorico=(atuais,novos)=>[...(atuais||[]).filter(reg=>!idsPagina.i
 HISTORICO_PAUSAS=mesclarHistorico(HISTORICO_PAUSAS,historicosPagina.pausas);
 HISTORICO_TRANSFERENCIAS=mesclarHistorico(HISTORICO_TRANSFERENCIAS,historicosPagina.transferencias);
 HISTORICO_SITUACAO_OS=mesclarHistorico(HISTORICO_SITUACAO_OS,historicosPagina.situacao);
-// Sem o histórico completo carregado, mantenha na coleção operacional apenas
-// as O.S. ativas e as ordens da página atual. Isso evita acumular páginas
-// encerradas na memória ao navegar repetidamente pela pesquisa.
+
+
+
 if(!window.__erimaxOSHistoricoCarregado){
 const idsPaginaSet=new Set(idsPagina);
 chamados=(chamados||[]).filter(atual=>
@@ -2158,7 +2158,7 @@ chamados=(chamados||[]).filter(atual=>
 idsPaginaSet.has(Number(atual.id))
 );
 }
-// Ações da página atual continuam usando a coleção em memória.
+
 itens.forEach(os=>{
 const indice=chamados.findIndex(atual=>Number(atual.id)===Number(os.id));
 if(indice>=0)chamados[indice]={...chamados[indice],...os};
@@ -2166,7 +2166,7 @@ else chamados.push(os);
 });
 }
 estado.total=Number(count)||0;
-// Guarda o total real do histórico somente quando "Todas" está sem filtros.
+
 const consultaTodasCompleta=modoAtual==='todas'&&!mes&&!dataInicio&&!dataFim&&!statusFiltro&&!numeroOS&&!setor&&!maquina&&!tecnico;
 if(consultaTodasCompleta){
 estado.totalTodas=Number(estado.total)||0;
@@ -2176,8 +2176,8 @@ const badgeTodas=document.getElementById('osQuickTodas');
 const totalRegistradas=document.getElementById('osTotalRegistradas');
 if(badgeTodas)badgeTodas.textContent=totalTodasTexto;
 if(totalRegistradas)totalRegistradas.textContent=totalTodasTexto;
-// Reaplica o total depois da consulta para impedir que um redesenho do resumo
-// substitua o valor real por um traço.
+
+
 if(typeof atualizarResumoDashboardOS==='function')atualizarResumoDashboardOS();
 }
 if(contagem)contagem.textContent=estado.total.toLocaleString('pt-BR')+' O.S. encontradas • Página '+(estado.pagina+1)+' de '+Math.max(1,Math.ceil(estado.total/tamanho));
@@ -2236,8 +2236,8 @@ botoes+='<details class="os-actions-menu"><summary class="os-actions-more" aria-
 return '<article class="os-card" style="margin:8px 0"><div class="os-header"><span class="os-id">'+escaparHtml(nOS(os))+' — '+escaparHtml(os.maquina||'Máquina não informada')+'</span><span class="os-badge status-'+escaparHtml(statusClasse)+'">'+escaparHtml(os.status||'')+'</span></div><p style="font-size:.78rem;color:#64748b">'+escaparHtml(os.setor||'')+' • '+escaparHtml(os.turno||'')+' • '+escaparHtml(dataTexto)+'</p><p style="font-size:.82rem;margin:6px 0"><b>Problema:</b> '+escaparHtml(os.descricao||'Não informado')+'</p><p style="font-size:.78rem;color:#64748b"><b>Responsável:</b> '+escaparHtml(os.tecnico||'Não informado')+' • <b>Aberta por:</b> '+escaparHtml(pvNomeAbertaPor(os))+' • <b>Prioridade:</b> '+escaparHtml(os.prioridade||'Não informada')+'</p>'+indicadorSituacaoAberturaOS(os)+'<div class="os-actions">'+botoes+'</div></article>';
 }).join('');
 concluirRolagemBuscaHistoricoOS();
-// Em "Todas as O.S.", ao avançar, posiciona a nova página no início da lista.
-// A navegação para páginas anteriores e os filtros permanecem sem alteração.
+
+
 if(modoAtual==='todas'&&avancandoPagina&&!window.__pvHistSemRolar){
 requestAnimationFrame(()=>box.scrollIntoView({behavior:'smooth',block:'start'}));
 }
@@ -2260,7 +2260,7 @@ else chamados.unshift(normalizada);
 await verHistorico(Number(id));
 }catch(e){console.error('Não foi possível abrir o histórico da O.S.:',e);mostrarToastOS('Não foi possível abrir os detalhes desta O.S.')}
 }
-// Compartilha uma única consulta entre navegação, Realtime e atualizações simultâneas.
+
 function carregarDadosSupabase(){
 if(window.__erimaxDadosSupabaseEmCurso){
 window.__erimaxDadosSupabaseRecarregar=true;
@@ -2276,8 +2276,8 @@ setTimeout(()=>carregarDadosSupabase(),0);
 window.__erimaxDadosSupabaseEmCurso=promessa;
 return promessa;
 }
-// Busca o histórico apenas das O.S. operacionais; a Supervisão também recebe uma pequena janela
-// dos eventos mais recentes para montar a linha do tempo sem baixar tabelas históricas inteiras.
+
+
 async function consultarHistoricosOS(idsOS=[],incluirRecentes=false){
 const ids=[...new Set((idsOS||[]).map(Number).filter(Number.isFinite))];
 const tabelas=[
@@ -2296,9 +2296,9 @@ if(resposta.error&&spec.campos)resposta=await _supabase.from(spec.tabela).select
 if(resposta.error)throw resposta.error;
 return resposta.data||[];
 };
-// Dois pacotes de 100 O.S. descem juntos em cada historico (antes um
-// esperava o outro). A montagem segue na ordem dos pacotes e, se um
-// pacote falhar, ficam so os anteriores, como no caminho antigo.
+
+
+
 for(let inicioLote=0;inicioLote<lotesIds.length;inicioLote+=2){
 const resultadosLotes=await Promise.all(lotesIds.slice(inicioLote,inicioLote+2).map(async loteIds=>{
 try{return {dados:await consultarLoteHistorico(loteIds),erro:null}}
@@ -2328,7 +2328,7 @@ return {...Object.fromEntries(resultados.map(r=>[r.chave,r.dados])),erros:result
 }
 async function carregarDadosSupabaseInterno(){
 const __diagCargaInicio=performance.now();
-// Auditoria é carregada sob demanda, somente quando a Supervisão é aberta.
+
 const [{data,error},{data:pf},{data:st,error:stError}]=await Promise.all([
 __erimaxMedirConsulta('os_ativas',_supabase.from('os').select('*').in('status',['Aberta','Em Atendimento','Pausada']).order('id',{ascending:false})),
 __erimaxMedirConsulta('perfis',_supabase.from('perfis').select('id,nome,perfil')),
@@ -2341,7 +2341,7 @@ chamados=window.__erimaxOSHistoricoCarregado?[...osAtivasCarregadas,...window.__
 TODOS_USUARIOS=pf||[];
 const equipeTecnica=(pf||[]).filter(ehMembroEquipeTecnica);
 TECNICOS=equipeTecnica;USUARIOS_STATUS=equipeTecnica;
-// Atualiza os seletores da preventiva após carregar os usuários técnicos.
+
 popularTecnicosPreventiva();
 if(stError)console.error('Erro ao carregar status dos técnicos:',stError.message);
 STATUS_TECNICOS=st||[];
@@ -2351,8 +2351,8 @@ window.__erimaxStatusTurnoInicialErro='';
 renderStatusTurno();
 }
 if(MEU_ID==='e978d5b1-9382-41de-be43-549a4e1e081e')carregarPresencas();
-// Primeiro pinta a lista operacional. Os históricos são auxiliares e não devem
-// segurar a abertura da aba Ordens de Serviço no WebView.
+
+
 const seqHistoricos=(Number(window.__erimaxCargaOSSeq)||0)+1;
 window.__erimaxCargaOSSeq=seqHistoricos;
 const renderizarAbasVisiveis=()=>{
@@ -2379,8 +2379,8 @@ window.__pvRenderOperacional={assinatura:__assinaturaRender,aba:__abaAtivaRender
 }
 window.__erimaxPerfRegistrar('primeira-renderizacao-operacional',performance.now()-__diagCargaInicio,{os:osAtivasCarregadas.length});
 window.__erimaxPerfMostrarBotao();
-// Carrega pausas, transferências e mudanças de situação em segundo plano.
-// O identificador evita que uma resposta antiga sobrescreva uma carga mais nova.
+
+
 consultarHistoricosOS(osAtivasCarregadas.map(os=>os.id),document.getElementById('tab-painel')?.classList.contains('active'))
 .then(historicosOS=>{
 if(window.__erimaxCargaOSSeq!==seqHistoricos)return;
@@ -2461,8 +2461,8 @@ return String(error.code||'')==='23505'||
 }
 
 async function salvarOS(e){
-// O submit pode disparar mais de uma vez por toque duplo ou eventos repetidos.
-// O bloqueio é ativado antes da primeira operação assíncrona.
+
+
 if(window.__erimaxSalvandoOS)return;
 window.__erimaxSalvandoOS=true;
 try{
@@ -2523,15 +2523,15 @@ mudarAba('ordens-servico',{currentTarget:tbOrdensServico});
 window.__erimaxSalvandoOS=false;
 }
 }
-// Crédito e participação por técnico — mesma regra do Fechamento:
-// cada O.S. concluída vale 1, dividido pelo tempo de cada responsável
-// entre atendimento e conclusão; transferência aceita muda o responsável
-// (quem transfere mantém o tempo já feito, quem recebe conta daí pra frente;
-// recusa não entra e aceitar sem tempo trabalhado vale zero).
-// "Participou de X O.S." é contagem separada: responsável(is) do crédito,
-// auxiliar e equipe participante registrada na conclusão (na Preventiva a
-// lista é de autorizados, então só contam responsável final, auxiliar e
-// quem teve segmento de crédito).
+
+
+
+
+
+
+
+
+
 window.__erimaxTransferenciasCache=window.__erimaxTransferenciasCache||{porOS:new Map(),consultados:new Set()};
 async function consultarTransferenciasOS(idsOS){
 const cache=window.__erimaxTransferenciasCache;
@@ -2539,8 +2539,8 @@ const ids=[...new Set((idsOS||[]).map(Number).filter(Number.isFinite))];
 const faltam=ids.filter(id=>!cache.consultados.has(id));
 const lotes=[];
 for(let i=0;i<faltam.length;i+=100)lotes.push(faltam.slice(i,i+100));
-// Lotes em paralelo e so os campos do credito: antes eram consultas
-// sequenciais com select('*') segurando os graficos do fim da rodada.
+
+
 const resultados=await Promise.all(lotes.map(lote=>
 _supabase.from('historico_transferencias_os')
 .select('os_id,tecnico_anterior,tecnico_novo,aceita_em')
@@ -2596,7 +2596,7 @@ detalhesPorTecnico.get(nome).push({os:o,participantes:[...participantes],outros:
 return{porTecnico,ordensPorTecnico,detalhesPorTecnico};
 }
 function erimaxFmtCredito(v){return (Math.round((Number(v)||0)*100)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
-// Ranking mensal: consulta apenas as O.S. concluídas no período selecionado.
+
 window.__erimaxRankingOSCache=window.__erimaxRankingOSCache||{};
 window.__erimaxRankingOSPromessas=window.__erimaxRankingOSPromessas||{};
 window.__erimaxRankingOSSeq=window.__erimaxRankingOSSeq||0;
@@ -2885,7 +2885,7 @@ if(alertasSupervisor.length>5)html+='<small class="sv-attention-more">Mostrando 
 html+='<div class="sv-attention-clear"><span>✓</span><div><b>Nenhuma pendência prioritária identificada</b><small>As O.S. ativas não apresentam os critérios de atenção deste painel.</small></div></div>';
 }
 html+='</section>';
-// Linha do tempo global: somente eventos existentes e datados no banco.
+
 const osPorId=new Map(chamados.map(os=>[Number(os.id),os]));
 const movimentos=[];
 const incluirMovimento=(os,data,titulo,descricao,tipo='normal')=>{
@@ -3191,8 +3191,8 @@ if(indice>=0)STATUS_TECNICOS[indice]=atualizado;else STATUS_TECNICOS.push(atuali
 renderStatusTurno();
 renderTecnicos();
 renderPainelMaquinasSupervisor();
-// A atualização visual não espera uma recarga completa do sistema.
-// A conferência complementar do técnico roda em segundo plano.
+
+
 if(!encerrando&&ehTecnicoAtual()){
 recalcularStatusTecnico(MEU_ID).then(async()=>{
 const {data}=await _supabase.from('status_tecnicos')
@@ -3436,10 +3436,10 @@ const titulos={Todas:'Todas as ordens ativas',Aguardando:'Aguardando atendimento
 const titulo=document.getElementById('oaTituloLista');if(titulo)titulo.textContent=titulos[window.__erimaxFiltroOSAbertas||'Todas'];
 }
 if(!lista.length){box.innerHTML='<div class="card" style="text-align:center;color:#64748b">'+(destino==='listaOSAbertas'?'Nenhuma ordem corresponde a este indicador.':'Nenhum chamado encontrado.')+'</div>';return}
-// Monta os 1.000 cards fora da árvore ativa e insere todos de uma vez.
+
 let fragmentoCards=document.createDocumentFragment();
-// Indexa pausas ativas uma única vez. Antes, cada O.S. pausada filtrava e
-// ordenava todo o histórico novamente, multiplicando o trabalho conforme a lista crescia.
+
+
 const idsOSPausadas=new Set(lista.filter(os=>os.status==='Pausada').map(os=>Number(os.id)));
 const pausasAtivasPorOS=new Map();
 if(idsOSPausadas.size){
@@ -3476,7 +3476,7 @@ let b='';
 let menuAcoes='';
 const gestor=PERFIL&&PERFIL.perfil==='gestor';
 const tecnicoAtual=PERFIL&&ehTecnicoAtual()&&os.tecnico===PERFIL.nome;
-// Qualquer técnico da manutenção pode registrar a baixa das máquinas de uma preventiva em atendimento.
+
 const tecnicoPreventivaPodeFinalizar=os.tipo==='Preventiva'&&tecnicoResponsavelPreventiva(os);
 const podeRegistrarPreventiva=os.tipo==='Preventiva'&&!!PERFIL&&ehTecnicoAtual();
 const podeConcluir=os.tipo==='Preventiva'?tecnicoPreventivaPodeFinalizar:(gestor||tecnicoAtual);
@@ -3559,15 +3559,15 @@ const __t=performance.now();
 try{return await __renderizarChamadosOriginal(destino,apenasAbertas,apenasPausadas)}
 finally{window.__erimaxPerfRegistrar('renderizarChamados:'+destino,performance.now()-__t,{os:Array.isArray(chamados)?chamados.length:0});window.__erimaxPerfMostrarBotao()}
 }
-// Mesmo em serviço, o técnico recebe alertas de novas O.S.; assumir continua exigindo ONLINE.
+
 async function assumirOS(id,tecnicoPreferido=null){
 if(!PERFIL||!['tecnico','gestor'].includes(PERFIL.perfil))return alert('Somente técnicos e gestores podem assumir uma O.S.');
 const t=tecnicoPreferido||(PERFIL.perfil==='tecnico'?PERFIL.nome:localStorage.getItem('erimax_tecnico'));
 if(!t)return alert('Selecione o técnico responsável antes de assumir a O.S.');
 const atuaComoTecnico=ehTecnicoAtual()&&t===PERFIL.nome;
 if(atuaComoTecnico){
-// Expediente e O.S. em atendimento sao conferencias independentes:
-// descem juntas; os avisos e a ordem das travas seguem os mesmos.
+
+
 const [{data:st,error:stError},{data:osEmAtendimento,error:osAtendimentoError}]=await Promise.all([
 _supabase.from('status_tecnicos').select('turno_ativo').eq('user_id',MEU_ID).maybeSingle(),
 _supabase.from('os').select('id').eq('tecnico',t).eq('status','Em Atendimento').limit(1)
@@ -3577,14 +3577,14 @@ if(!st||!st.turno_ativo)return alert('Você precisa iniciar seu expediente para 
 if(osAtendimentoError)return alert('Não foi possível verificar suas O.S. em atendimento: '+osAtendimentoError.message);
 if(osEmAtendimento&&osEmAtendimento.length)return alert('Você já tem uma O.S. em atendimento. Conclua ou pause a ordem atual antes de assumir outra.');
 }
-// Atualização condicional completa: só assume O.S. Aberta e sem responsável
-// (ou já atribuída ao próprio técnico, ex.: preventiva dele). Outro técnico
-// nunca sobrescreve o responsável; dois ao mesmo tempo: o primeiro ganha.
+
+
+
 const filtroSemResponsavel=['tecnico.is.null','tecnico.eq.""','tecnico.eq."null"','tecnico.eq."-"','tecnico.eq."Sem técnico"','tecnico.eq."sem técnico"','tecnico.eq."sem tecnico"','tecnico.eq."Não atribuído"','tecnico.eq."não atribuído"','tecnico.eq."nao atribuido"','tecnico.eq."Aguardando"','tecnico.eq."aguardando"','tecnico.eq."aguardando técnico"','tecnico.eq."aguardando tecnico"','tecnico.eq."Nenhum"','tecnico.eq."nenhum"','tecnico.eq."nenhum técnico"','tecnico.eq."nenhum tecnico"','tecnico.eq."'+String(t).replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"'].join(',');
 const {data:assumida,error}=await _supabase.from('os').update({status:'Em Atendimento',tecnico:t,data_atendimento:new Date().toISOString()}).eq('id',id).eq('status','Aberta').or(filtroSemResponsavel).select('id').maybeSingle();
 if(error)return alert('Erro ao assumir OS: '+error.message);
 if(!assumida){
-// Recarga comeca antes do aviso: ao fechar, a lista ja esta atualizada.
+
 const promessaRecargaAssumir=carregarDadosSupabase().then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
 alert('Esta O.S. já foi assumida ou alterada por outra pessoa. A lista foi atualizada.');
 const recargaAssumir=await promessaRecargaAssumir;
@@ -3612,7 +3612,7 @@ const pausadaEm=new Date().toISOString();
 const {data:atualizada,error}=await _supabase.from('os').update({status:'Pausada',motivo_pausa:motivo,pausada_em:pausadaEm}).eq('id',id).eq('status','Em Atendimento').select('id').maybeSingle();
 if(error)return alert('Não foi possível pausar a O.S.: '+error.message);
 if(!atualizada){
-// Recarga comeca antes do aviso: ao fechar, a lista ja esta atualizada.
+
 const promessaRecargaPausarConflito=carregarDadosSupabase().then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
 alert('Esta O.S. já foi alterada. A lista foi atualizada.');
 const recargaPausarConflito=await promessaRecargaPausarConflito;
@@ -3650,7 +3650,7 @@ if(!st||!st.turno_ativo||st.status!=='ONLINE')return alert('Para retomar, você 
 const {data:retomada,error}=await _supabase.from('os').update({status:'Em Atendimento',motivo_pausa:null,pausada_em:null}).eq('id',id).eq('status','Pausada').select('id').maybeSingle();
 if(error)return alert('Não foi possível retomar a O.S.: '+error.message);
 if(!retomada){
-// Recarga comeca antes do aviso: ao fechar, a lista ja esta atualizada.
+
 const promessaRecargaRetomar=carregarDadosSupabase().then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
 alert('Esta O.S. já foi retomada ou alterada por outra pessoa. A lista foi atualizada.');
 const recargaRetomar=await promessaRecargaRetomar;
@@ -3683,9 +3683,9 @@ p_tecnico_destino:novoTec.nome,
 p_motivo:motivo.trim()
 });
 if(error)return alert('Não foi possível solicitar a transferência: '+error.message);
-// Notificacao ao destinatario e recarga da lista sao independentes:
-// descem juntas (antes a recarga so comecava depois do aviso na tela),
-// com o mesmo aviso e o mesmo tratamento de erro de antes.
+
+
+
 const promessaRecarga=Promise.resolve().then(()=>carregarDadosSupabase()).then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
 let pushConfirmado=false;
 try{const {data,error:pushError}=await _supabase.functions.invoke('notificar-transferencia',{body:{os_id:id}});if(pushError||data?.erro)throw new Error(data?.erro||pushError?.message||'Falha no envio');pushConfirmado=Number(data?.enviados||0)>0}catch(e){console.warn('Transferência registrada, mas notificação não confirmada:',e)}
@@ -3700,15 +3700,15 @@ if(!os||os.transferencia_para!==PERFIL.nome)return alert('Esta transferência n�
 const {error}=await _supabase.rpc('erimax_aceitar_transferencia_os',{p_os_id:id});
 if(error)return alert('Não foi possível aceitar a responsabilidade: '+error.message);
 const tecnicoAnterior=TECNICOS.find(t=>t.nome===os.tecnico);
-// Status do tecnico anterior e do destinatario sao independentes:
-// recalculam juntos (antes um esperava o outro), com o mesmo resultado.
+
+
 if(tecnicoAnterior&&String(tecnicoAnterior.id)!==String(MEU_ID)){
 await Promise.all([recalcularStatusTecnico(tecnicoAnterior.id),recalcularStatusTecnico(MEU_ID)]);
 }else{
 if(tecnicoAnterior)await recalcularStatusTecnico(tecnicoAnterior.id);
 await recalcularStatusTecnico(MEU_ID);
 }
-// Recarga comeca antes do aviso: ao fechar, a lista ja esta atualizada.
+
 const promessaRecargaAceite=carregarDadosSupabase().then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
 alert('Transferência aceita. A O.S. agora está sob sua responsabilidade.');
 const recargaAceite=await promessaRecargaAceite;
@@ -3799,7 +3799,7 @@ const observacao=String(document.getElementById('mdObsRodando')?.value||'').trim
 const {error}=await _supabase.rpc('erimax_registrar_maquina_rodando_os',{p_os_id:id,p_observacao:observacao||null});
 if(error)return alert('Não foi possível registrar a máquina rodando: '+error.message);
 fecharModal();
-// Recarga comeca antes do aviso: ao fechar, a lista ja esta atualizada.
+
 const promessaRecargaRodando=carregarDadosSupabase().then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
 alert(nOS(os)+' registrada como máquina rodando em observação. A O.S. continua Em Atendimento; conclua somente após confirmar a estabilidade.');
 const recargaRodando=await promessaRecargaRodando;
@@ -3823,8 +3823,8 @@ if(osAtual.tipo==='Preventiva'&&PERFIL&&ehTecnicoAtual()&&lista.every(m=>m.concl
 return alert('Todas as máquinas estão concluídas. Use o botão Concluir para finalizar a O.S.');
 let error=null;
 if(osAtual.tipo==='Preventiva'){
-// Toda Preventiva usa a RPC protegida; não cair no UPDATE direto da tabela,
-// cuja política é exclusiva do gestor.
+
+
 const resultado=await _supabase.rpc('erimax_salvar_progresso_preventiva',{p_os_id:Number(osConcluir),p_maquinas_execucao:lista});
 error=resultado.error;
 }else{
@@ -3833,7 +3833,7 @@ error=resultado.error;
 }
 if(error)return alert('Não foi possível salvar o andamento das máquinas: '+error.message);
 fecharModal();
-// Recarga comeca antes do aviso: ao fechar, a lista ja esta atualizada.
+
 const promessaRecargaProgresso=carregarDadosSupabase().then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
 if(osAtual.tipo==='Preventiva'&&PERFIL&&ehTecnicoAtual()){
 const pendentes=lista.filter(m=>!m.concluida).length;
@@ -3971,14 +3971,14 @@ if(novo===String(os.maquina||''))return alert('O equipamento selecionado já é 
 const {error}=await _supabase.rpc('corrigir_equipamento_os',{p_os_id:id,p_nova_maquina:novo});
 if(error)return alert('Não foi possível corrigir o equipamento: '+error.message);
 fecharEdicaoEquipamentoOS();
-// Recarga comeca antes do aviso: ao fechar, a lista ja esta atualizada.
+
 const promessaRecargaEquipamento=carregarDadosSupabase().then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
 alert('Equipamento corrigido. A alteração ficou registrada no histórico da O.S.');
 const recargaEquipamento=await promessaRecargaEquipamento;
 if(!recargaEquipamento.ok)throw recargaEquipamento.erroRecarga;
 }
 function fecharModal(){modal.style.display='none'}
-// Reabertura segura: o backend valida o técnico, exige motivo e mantém auditoria da conclusão anterior.
+
 let osReabrir=null;
 function fecharModalReabrirOS(){
 const el=document.getElementById('modalReabrirOS');
@@ -4011,7 +4011,7 @@ if(error)return alert('Não foi possível reabrir a O.S.: '+error.message);
 fecharModalReabrirOS();
 const tecnicoResponsavel=TECNICOS.find(t=>t.nome===nomeTecnicoAntes);
 if(tecnicoResponsavel)await recalcularStatusTecnico(tecnicoResponsavel.id);
-// Recarga comeca antes do aviso: ao fechar, a lista ja esta atualizada.
+
 const promessaRecargaReabertura=carregarDadosSupabase().then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
 alert(statusAntes==='Concluída'
 ?'O.S. reaberta! Ela voltou para Em Atendimento.'
@@ -4019,7 +4019,7 @@ alert(statusAntes==='Concluída'
 const recargaReabertura=await promessaRecargaReabertura;
 if(!recargaReabertura.ok)throw recargaReabertura.erroRecarga;
 }
-// Status dos técnicos sincronizados automaticamente a cada 8 segundos como proteção ao Realtime.
+
 async function confirmarConclusao(){
 if(!mdCausa.value||!mdServico.value.trim())return alert('Informe a causa e o serviço executado.');
 const os0=chamados.find(c=>Number(c.id)===Number(osConcluir)),agora=new Date();
@@ -4028,8 +4028,8 @@ if(os0.tipo==='Preventiva'&&!tecnicoResponsavelPreventiva(os0))return alert('Som
 const maquinasExecucao=obterMaquinasExecucaoModal();
 if(maquinasExecucao.length&&maquinasExecucao.some(m=>!m.concluida))return alert('Marque todas as máquinas como concluídas. Se alguma ainda estiver pendente, use “Salvar andamento” e finalize a O.S. depois.');
 let fim=mdHora.value?new Date(mdHora.value):agora;
-// Se o usuário manteve o horário sugerido ao abrir o modal, usar o instante real do clique em Concluir.
-// Isso evita que o horário padrão fique defasado e pareça anterior ao início do atendimento.
+
+
 if(mdHora.value===mdHoraInicial){fim=agora;mdHora.value=loc(agora)}
 if(fim>new Date(agora.getTime()+60000))return alert('O horário de conclusão não pode ser no futuro.');
 if(os0.data_atendimento&&fim<new Date(os0.data_atendimento))return alert('O horário de conclusão não pode ser antes do início do atendimento ('+hm(os0.data_atendimento)+').');
@@ -4041,19 +4041,19 @@ const mecanicosAuxiliares=[...new Set([...document.querySelectorAll('#mdMecanico
 const equipeAutorizadaPreventiva=os0.tipo==='Preventiva'?[...new Set([...(Array.isArray(os0.tecnicos_participantes)?os0.tecnicos_participantes:[]),os0.tecnico].filter(Boolean))]:mecanicosAuxiliares;
 const atualizacao={status:'Concluída',causa:mdCausa.value,peca:pecaInformada||null,peca_quantidade:pecaInformada?pecaQtd:1,materiais_utilizados:materiaisUtilizados,servico_executado:mdServico.value.trim(),mecanico_auxiliar:mecanicosAuxiliares[0]||null,tecnicos_participantes:equipeAutorizadaPreventiva,data_conclusao:fim.toISOString(),...aj};
 if(maquinasExecucao.length)atualizacao.maquinas_execucao=maquinasExecucao;
-// O status no banco é verificado novamente para impedir conclusão duplicada ou fora de sequência.
+
 const {data:concluida,error}=await _supabase.from('os').update(atualizacao).eq('id',osConcluir).eq('status','Em Atendimento').select('id').maybeSingle();
 if(error)return alert('Erro ao concluir OS: '+error.message);
 if(!concluida){
-// Recarga comeca antes do aviso: ao fechar, a lista ja esta atualizada.
+
 const promessaRecargaConcluir=carregarDadosSupabase().then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
 alert('Esta O.S. já foi alterada por outra pessoa. A lista foi atualizada e a conclusão não foi repetida.');
 const recargaConcluir=await promessaRecargaConcluir;
 if(!recargaConcluir.ok)throw recargaConcluir.erroRecarga;
 return;
 }
-// Status do tecnico e proxima data da preventiva sao independentes:
-// recalculam juntos (antes um esperava o outro), mesmo resultado.
+
+
 const promessaStatusConclusao=(async()=>{
 if(os0.tecnico){const tecnico=TECNICOS.find(t=>t.nome===os0.tecnico);if(tecnico)await recalcularStatusTecnico(tecnico.id)}
 })().then(()=>({ok:true}),erroStatus=>({ok:false,erroStatus}));
@@ -4063,9 +4063,9 @@ const {data:prevCfg,error:prevCfgError}=await _supabase.from('preventivas').sele
 if(prevCfgError||!prevCfg){
 erroAtualizacaoPreventiva=prevCfgError||new Error('Cadastro da preventiva não encontrado.');
 }else{
-// Ao concluir, os alertas param imediatamente. Se o vencimento já chegou,
-// agenda o próximo ciclo a partir da data prevista; se concluiu antes,
-// preserva o vencimento futuro já cadastrado.
+
+
+
 const hojeConclusao=dataISOlocal(fim);
 const vencimento=String(prevCfg.data_prevista||'').slice(0,10);
 let proximaData=vencimento||hojeConclusao;
@@ -4083,7 +4083,7 @@ erroAtualizacaoPreventiva=prevError;
 const resultadoStatusConclusao=await promessaStatusConclusao;
 if(!resultadoStatusConclusao.ok)throw resultadoStatusConclusao.erroStatus;
 fecharModal();
-// Recargas comecam antes do aviso da preventiva: ao fechar, ja atualizaram.
+
 const promessaRecargaConclusao=Promise.all([carregarPreventivas(),carregarDadosSupabase()]).then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
 if(erroAtualizacaoPreventiva)alert('A O.S. foi concluída, mas não foi possível atualizar a próxima data da preventiva: '+erroAtualizacaoPreventiva.message+'. Atualize o cadastro da preventiva.');
 const recargaConclusao=await promessaRecargaConclusao;
@@ -4097,7 +4097,7 @@ if(!await erimaxConfirm('Cancelar a O.S. #'+String(id).padStart(4,'0')+'? Ela co
 const {data:cancelada,error}=await _supabase.from('os').update({status:'Cancelada'}).eq('id',id).in('status',['Aberta','Em Atendimento','Pausada']).select('id').maybeSingle();
 if(error)return alert('Erro ao cancelar O.S.: '+error.message);
 if(!cancelada){
-// Recarga comeca antes do aviso: ao fechar, a lista ja esta atualizada.
+
 const promessaRecargaCancelar=carregarDadosSupabase().then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
 alert('Esta O.S. já foi alterada e não pode mais ser cancelada neste estado. A lista foi atualizada.');
 const recargaCancelar=await promessaRecargaCancelar;
@@ -4111,9 +4111,9 @@ window.__erimaxHistoricoFocus=document.activeElement;
 window.__erimaxHistoricoOverflow=document.body.style.overflow;
 const os=chamados.find(c=>Number(c.id)===Number(id));
 if(!os)return;
-// Pausas/transferencias/situacao, auditoria e reaberturas sao buscas
-// independentes da mesma O.S.: descem juntas (antes uma esperava a outra),
-// com as mesmas consultas, ordem e tratamento de erro de antes.
+
+
+
 const promessaHistoricosOS=consultarHistoricosOS([Number(id)],false);
 const promessaAuditoriaOS=(PERFIL&&PERFIL.perfil==='gestor')
 ?(async()=>{try{const resposta=await _supabase.from('historico_edicoes_os').select('alterado_em,alterado_por,motivo,valores_anteriores,valores_novos').eq('os_id',id).order('alterado_em',{ascending:true});if(resposta.error)throw resposta.error;return resposta.data||[]}catch(e){console.warn('Não foi possível carregar auditoria da O.S.:',e?.message||e);return[]}})()
@@ -4209,19 +4209,19 @@ const setorEl=document.getElementById('filtroSetorMetrica');
 const sel=document.getElementById('filtroMaquinaMetrica');
 if(!setorEl||!sel)return;
 const s=setorEl.value,atual=sel.value;
-// Reconstruir o select a cada sincronização custava DOM e disparava os
-// vigias; só refaz quando o cadastro ou o setor mudam.
+
+
 const assinatura=atualizarMaquinasMetrica._a;
 if(assinatura&&assinatura.ref===MAQUINAS&&assinatura.tam===MAQUINAS.length&&assinatura.setor===s&&sel.options.length)return;
-// A lista vem do cadastro oficial de máquinas, não das OS já abertas.
-// Assim máquinas novas aparecem mesmo antes da primeira OS.
+
+
 const cadastro=MAQUINAS.filter(m=>m&&m.nome&&(s==='Todos'||normalizarIdentificadorReincidencia(normSetor(m.setor))===normalizarIdentificadorReincidencia(normSetor(s)))).sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR')||String(a.prefixo||'').localeCompare(String(b.prefixo||''),'pt-BR'));
 sel.innerHTML='<option value="Todas">Todas as Máquinas</option>'+cadastro.map(m=>`<option value="${Number(m.id)}">${escaparHtml(m.nome)}${m.prefixo?' • '+escaparHtml(m.prefixo):' • Código não informado'} — ${escaparHtml(m.setor)}</option>`).join('');
 if(cadastro.some(m=>String(m.id)===atual))sel.value=atual;
 atualizarMaquinasMetrica._a={ref:MAQUINAS,tam:MAQUINAS.length,setor:s};
 }
 
-// minutos de parada que caem dentro do horário de produção do setor (tn = número do turno, ou null para todos)
+
 function minutosHora(h){const [a,b]=String(h||'00:00').slice(0,5).split(':').map(Number);return a*60+b}
 function minutosTurno(t){let fim=minutosHora(t.hora_fim),ini=minutosHora(t.hora_inicio);if(fim<=ini)fim+=1440;return fim-ini}
 function intervaloTurnoOffsets(t){
@@ -4237,8 +4237,8 @@ return p.inicio>=0&&p.fim>p.inicio&&p.fim<=p.duracao;
 function dataISOlocal(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function turnosDoSetor(s){
 const rows=HORARIOS_SEMANAIS[s];
-// Só prioriza a grade semanal quando existe ao menos um horário realmente ativo.
-// Linhas semanais inativas antigas não podem bloquear turnos cadastrados no formato anterior.
+
+
 const temGradeSemanal=!!(rows&&rows.some(r=>r.ativo&&r.hora_inicio&&r.hora_fim&&r.hora_inicio!==r.hora_fim));
 if(temGradeSemanal){
 const nums=new Set(rows.filter(r=>r.ativo&&r.hora_inicio&&r.hora_fim&&r.hora_inicio!==r.hora_fim).map(r=>+r.numero_turno));
@@ -4247,8 +4247,8 @@ return [...nums].sort((a,b)=>a-b).map(n=>({setor:s,numero_turno:n}));
 }
 const cadastrados=(TURNOS_CFG[s]||[]).filter(t=>t.ativo!==false).sort((a,b)=>a.numero_turno-b.numero_turno);
 if(cadastrados.length)return cadastrados.map(t=>({...t}));
-// setores_config guarda apenas duração/dias; não confirma entrada e saída.
-// Sem grade semanal ou turno legado com horários reais, não inventa um turno.
+
+
 return [];
 }
 function horarioTurnoValido(t){
@@ -4256,12 +4256,12 @@ const ini=String(t&&t.hora_inicio||'').slice(0,5),fim=String(t&&t.hora_fim||'').
 const regex=/^([01][0-9]|2[0-3]):[0-5][0-9]$/;
 return !!(t&&regex.test(ini)&&regex.test(fim)&&ini!==fim);
 }
-// Impede que dois turnos do mesmo setor ocupem o mesmo horário.
-// Na grade semanal, também compara o fim de um dia com o começo do seguinte.
+
+
 function horariosDoDia(s,d){
-// Cache por setor+dia; a grade é substituída inteira ao recarregar a
-// configuração, então trocar qualquer referência limpa o cache.
-// Quem chama só lê os horários, não altera os objetos devolvidos.
+
+
+
 let cache=horariosDoDia._c;
 if(!cache||cache.semanais!==HORARIOS_SEMANAIS||cache.turnos!==TURNOS_CFG||cache.excecoes!==EXCECOES_HORARIO){
 cache={semanais:HORARIOS_SEMANAIS,turnos:TURNOS_CFG,excecoes:EXCECOES_HORARIO,mapa:new Map()};
@@ -4274,12 +4274,12 @@ if(Object.prototype.hasOwnProperty.call(EXCECOES_HORARIO,chave))
 resultado=(EXCECOES_HORARIO[chave].horarios||[]).filter(horarioTurnoValido).map(h=>({...h}));
 else{
 const rows=HORARIOS_SEMANAIS[s]||[];
-// Uma grade semanal ativa é a fonte oficial; linhas inativas não viram horários.
+
 const temGradeSemanal=rows.some(r=>r.ativo===true);
 if(temGradeSemanal)
 resultado=rows.filter(r=>r.ativo===true&&+r.dia_semana===d.getDay()&&horarioTurnoValido(r)).map(r=>({...r}));
 else
-// Compatibilidade com o cadastro antigo: só horários explícitos e ativos.
+
 resultado=(TURNOS_CFG[s]||[]).filter(t=>t.ativo!==false&&(t.dias||'').includes(String(d.getDay()))&&horarioTurnoValido(t)).map(t=>({...t}));
 }
 if(cache.mapa.size>4000)cache.mapa.clear();
@@ -4309,7 +4309,7 @@ const mes=document.getElementById('filtroMes'),dia=document.getElementById('filt
 if(mes?.value&&dia)dia.value='';
 limparPeriodoPersonalizado();
 }
-// Filtro de métricas por intervalo de datas, com período inclusivo e exportação nos relatórios.
+
 function aplicarPeriodoPersonalizado(){
 const ini=document.getElementById('filtroDataInicio'),fim=document.getElementById('filtroDataFim'),ajuda=document.getElementById('filtroPeriodoAjuda');
 const dia=document.getElementById('filtroDia'),mes=document.getElementById('filtroMes');
@@ -4325,8 +4325,8 @@ if(dia)dia.value='';if(mes)mes.value='';
 if(ajuda)ajuda.textContent='Analisando de '+ini.value.split('-').reverse().join('/')+' até '+fim.value.split('-').reverse().join('/')+'.';
 atualizarMetricasReais();
 }
-// Confirma horários reais para todo o escopo: turno inativo, dia sem expediente ou
-// duração genérica em setores_config nunca contam como entrada/saída cadastradas.
+
+
 function setorTemTurnoDaVespera(s,dia,n){
 const atual=new Date(dia+'T00:00:00'),meiaNoite=atual.getTime(),anterior=new Date(atual);anterior.setDate(anterior.getDate()-1);
 return horariosDoDia(s,anterior).filter(t=>!n||+t.numero_turno===+n).some(t=>{if(!horarioTurnoValido(t))return false;const inicio=new Date(anterior);inicio.setHours(0,0,0,0);inicio.setMinutes(minutosHora(t.hora_inicio));return inicio.getTime()+minutosTurno(t)*60000>meiaNoite});
@@ -4344,18 +4344,18 @@ if(dia){
 const chave=s+'|'+dia;
 if(Object.prototype.hasOwnProperty.call(EXCECOES_HORARIO,chave)){
 const especiais=EXCECOES_HORARIO[chave].horarios||[];
-if(!especiais.length)return true;// exceção explícita de dia sem produção
+if(!especiais.length)return true;
 const selecionados=especiais.filter(t=>!n||+t.numero_turno===n);
-// Grade especial cadastrada sem o turno escolhido = sem producao
-// neste filtro, nao falta de cadastro.
+
+
 if(!selecionados.length)return especiais.every(horarioTurnoValido);
 return selecionados.every(horarioTurnoValido);
 }
 const dow=new Date(dia+'T12:00:00').getDay();
 const aplicaveis=temGradeSemanal?semana.filter(t=>t.ativo===true&&+t.dia_semana===dow&&(!n||+t.numero_turno===n)):(TURNOS_CFG[s]||[]).filter(t=>t.ativo!==false&&(t.dias||'').includes(String(dow))&&(!n||+t.numero_turno===n));
 if(aplicaveis.length)return aplicaveis.every(horarioTurnoValido);
-// Setor cadastrado que nao produz neste dia/turno (ex.: sabado)
-// continua confirmado; so falta grade de verdade retorna falso.
+
+
 return setorTemTurnoDaVespera(s,dia,n)||setorGradeHorarioValida(s);
 }
 const fonte=temGradeSemanal
@@ -4389,11 +4389,11 @@ if(!aplicaveis.length){if(setorTemTurnoDaVespera(s,iso,n))encontrouDiaOperaciona
 encontrouDiaOperacional=true;
 if(!aplicaveis.every(horarioTurnoValido))return false;
 }
-// Periodo sem producao em setor com grade valida nao e falta de cadastro.
+
 return encontrouDiaOperacional||excecaoSemProducao||setorGradeHorarioValida(s);
 }
-// Gera os intervalos produtivos reais e une sobreposições entre turnos do mesmo setor.
-// Assim, uma mesma faixa de relógio nunca entra duas vezes na base nem na parada.
+
+
 function intervalosProdutivosPeriodo(s,periodoInicio,periodoFim,tn){
 const inicio=Number.isFinite(periodoInicio)?periodoInicio:-8640000000000000;
 const fim=Number.isFinite(periodoFim)?periodoFim:8640000000000000;
@@ -4424,9 +4424,9 @@ else unidas.push([...parte]);
 }
 return unidas;
 }
-// Distribui o tempo da O.S. entre os turnos que realmente estavam em expediente.
-// Na faixa de sobreposição, respeita o turno escolhido ao abrir a O.S.; fora dela,
-// a parada passa para o turno que estiver trabalhando naquele horário.
+
+
+
 function intervalosProdutivosTurnoAtribuido(s,periodoInicio,periodoFim,turnoFiltro){
 return intervalosProdutivosAtribuidosOS({setor:s,turno:''},periodoInicio,periodoFim,turnoFiltro);
 }
@@ -4445,11 +4445,11 @@ if(!(fim>ini))continue;
 const meio=ini+(fim-ini)/2;
 const ativos=turnos.filter(t=>t.intervalos.some(p=>p[0]<=meio&&p[1]>=meio));
 if(!ativos.length)continue;
-// Faixa compartilhada (sobreposicao de turnos) fica com o turno de
-// abertura da O.S., como promete o comentario acima; se ele nao estiver
-// em expediente na faixa, fica com o primeiro turno ativo. Assim cada
-// minuto produtivo entra em um unico turno e a soma dos turnos fecha
-// com o total sem filtro de turno.
+
+
+
+
+
 const dono=ativos.length===1?ativos[0].numero:(ativos.some(t=>t.numero===responsavel)?responsavel:ativos[0].numero);
 if(dono!==turnoFiltro)continue;
 const ultimo=resultado[resultado.length-1];
@@ -4459,13 +4459,13 @@ else resultado.push([ini,fim]);
 return resultado;
 }
 function reaberturasDaOS(c){
-// Índice por os_id montado uma vez por carga do cache. Antes, cada chamada
-// filtrava e ordenava o cache inteiro (várias vezes por O.S. nas Métricas).
-// A lista devolvida é compartilhada: quem chama só lê, não altera.
-// Entram dois formatos: conclusao arquivada (status Concluida +
-// data_conclusao) e o registro novo de devolucao sem concluir, que guarda
-// o data_atendimento original em dados_conclusao (status Em Atendimento,
-// sem data_conclusao). Antes esses 6 registros eram descartados.
+
+
+
+
+
+
+
 const fonte=window.__erimaxReaberturasMetricasCache||[];
 let idx=reaberturasDaOS._idx;
 if(!idx||idx.ref!==fonte||idx.tam!==fonte.length){
@@ -4488,10 +4488,10 @@ function ciclosAtendimentoOS(c){
 const eventos=reaberturasDaOS(c),ciclos=[];
 const conclusoes=eventos.filter(e=>e.dados_conclusao?.status==='Concluída'&&e.dados_conclusao?.data_conclusao);
 let inicio=c.data_atendimento||null;
-// O atendimento atual pode ser de um ciclo posterior a 1a conclusao
-// (O.S. 1442: atendimento atual 15:26, 1a conclusao 11:10). Nesse caso o
-// inicio do 1o ciclo e o atendimento original guardado no registro de
-// devolucao (09:11), nao o atual.
+
+
+
+
 if(conclusoes.length&&inicio&&new Date(inicio)>new Date(conclusoes[0].dados_conclusao.data_conclusao)){
 const original=eventos.map(e=>e.dados_conclusao?.data_atendimento)
 .filter(d=>d&&new Date(d)<new Date(conclusoes[0].dados_conclusao.data_conclusao)).sort()[0];
@@ -4506,10 +4506,10 @@ houveConclusao=true;
 if(inicio&&new Date(d.data_conclusao)>new Date(inicio))ciclos.push({inicio,fim:d.data_conclusao});
 inicio=evento.reaberta_em||null;
 }else if(d.data_atendimento&&evento.reaberta_em&&!houveConclusao){
-// Devolucao sem concluir: o tecnico atendeu de data_atendimento ate
-// devolver (reaberta_em). Conta esse ciclo uma unica vez (registro
-// repetido com o mesmo atendimento nao duplica) e so quando ele nao e
-// o ciclo atual nem posterior a conclusao atual.
+
+
+
+
 const chave=String(d.data_atendimento);
 if(liberacoesUsadas.has(chave))return;
 liberacoesUsadas.add(chave);
@@ -4524,9 +4524,9 @@ if(inicio&&fimAtual&&new Date(fimAtual)>new Date(inicio))ciclos.push({inicio,fim
 return ciclos;
 }
 function tempoAtendimentoOS(c){
-// O.S. encerrada tem tempo fixo: memoiza por id+datas (o cache de
-// reaberturas trocado limpa tudo). Em atendimento/pausada sem conclusão
-// o tempo corre com o relógio, então não entra no cache.
+
+
+
 const cacheavel=!!c.data_conclusao||!['Em Atendimento','Pausada'].includes(c.status);
 let cache=null,chave=null;
 if(cacheavel){
@@ -4545,14 +4545,14 @@ if(cache){if(cache.mapa.size>8000)cache.mapa.clear();cache.mapa.set(chave,result
 return resultado;
 }
 function intervalosParadaOS(c){
-// So conclusao arquivada encerra um ciclo de parada; devolucao sem
-// concluir nao libera a maquina, entao a parada segue continua.
+
+
 const eventos=reaberturasDaOS(c).filter(e=>e.dados_conclusao?.status==='Concluída'&&e.dados_conclusao?.data_conclusao),intervalos=[];let inicio=c.created_at;
 const situacaoAtual=String(c.situacao_equipamento||'').trim().toLocaleLowerCase('pt-BR');
 eventos.forEach((evento,indice)=>{
 const d=evento.dados_conclusao||{},situacaoBruta=d.situacao_equipamento,situacao=String(situacaoBruta||'').trim().toLocaleLowerCase('pt-BR'),liberacao=d.rodando_em||(indice===0&&eventos.length===1?c.rodando_em:null),fim=liberacao||d.data_conclusao;
-// Sem situacao gravada no ciclo e maquina rodando hoje, sem rodando_em:
-// nao inventa parada no 1o ciclo (antes assumia 'parado' sempre).
+
+
 const rodandoSemLiberacao=indice===0&&!situacaoBruta&&situacaoAtual==='rodando'&&!c.rodando_em&&!d.rodando_em;
 if(inicio&&fim&&!rodandoSemLiberacao&&(situacao==='parado'||liberacao||!situacaoBruta)&&new Date(fim)>new Date(inicio))intervalos.push({inicio,fim});
 inicio=evento.reaberta_em||null;
@@ -4568,12 +4568,12 @@ const faixas=tn?intervalosProdutivosAtribuidosOS(c,ini,fim,tn):intervalosProduti
 return faixas.reduce((t,p)=>t+(p[1]-p[0])/60000,0);
 }
 function indicadorSituacaoAberturaOS(os){
-// Painel único de tempo/condição do card (preview 2026-12-21): substitui
-// TEMPO EM ABERTO + "Tempo de máquina parada" ao vivo + TEMPO DE MÁQUINA
-// PARADA + CONDIÇÃO NA ABERTURA. Parada usa a mesma base de sempre
-// (paradaProd: tempo produtivo, intervalos de parada/reabertura, até
-// rodando_em ou data_conclusao), total sem recorte de turno e truncado
-// em minutos — era o arredondar-vs-truncar que dava 26 vs 27 min.
+
+
+
+
+
+
 const situacao=String(os?.situacao_equipamento||'').trim().toLocaleLowerCase('pt-BR');
 const status=String(os?.status||'');
 const id=Number(os?.id);
@@ -4600,8 +4600,8 @@ return '<div class="os-painel-tempo parada"><small>TEMPO TOTAL DE MÁQUINA PARAD
 return '<div class="os-painel-tempo neutro"><small>'+rotuloDuracao.toLocaleUpperCase('pt-BR')+'</small><b>'+duracaoSpan+'</b><span class="os-painel-tempo-sub">'+escaparHtml(textoSituacaoEquipamentoOS(os))+'</span></div>';
 }
 function paradaProd(c,tn,periodoInicio,periodoFim){
-// Parada de O.S. já liberada/concluída é fixa para a mesma grade de
-// horários: memoiza (relatório das Métricas recalculava tudo a cada filtro).
+
+
 const cacheavel=!!(c.rodando_em||c.data_conclusao)||!['Aberta','Em Atendimento','Pausada'].includes(c.status);
 let cache=null,chave=null;
 if(cacheavel){
@@ -4625,7 +4625,7 @@ let OS_PARADA_ATUAL=[];
 let OS_MTBF_ATUAL=[];
 let OS_PARADA_PARETO=[];
 const COR=['#0e4a5f','#1f9d6b','#f97316','#22666a','#d97706','#2e7d96','#7a8b99','#65a30d'];
-const diaLocal=(()=>{const cache=new Map();return d=>{const chave=d instanceof Date?d.getTime():String(d);let r=cache.get(chave);if(r===undefined){r=new Date(d).toLocaleDateString('sv-SE');if(cache.size>8000)cache.clear();cache.set(chave,r)}return r}})();// AAAA-MM-DD no fuso local
+const diaLocal=(()=>{const cache=new Map();return d=>{const chave=d instanceof Date?d.getTime():String(d);let r=cache.get(chave);if(r===undefined){r=new Date(d).toLocaleDateString('sv-SE');if(cache.size>8000)cache.clear();cache.set(chave,r)}return r}})();
 const min=(a,b)=>(new Date(b)-new Date(a))/60000;
 
 const fmt=m=>{m=Math.round(m);if(!(m>=60))return m+' min';if(m<1440)return Math.floor(m/60)+'h'+String(m%60).padStart(2,'0');const d=Math.floor(m/1440),r=m%1440,h=Math.floor(r/60),mi=r%60;return (d===1?'1 dia':d+' dias')+(h?' e '+h+'h':mi?' e '+mi+' min':'')};
@@ -4644,9 +4644,9 @@ const reduzMovimento=typeof matchMedia==='function'&&matchMedia('(prefers-reduce
 const escuroTema=typeof document!=='undefined'&&!!document.body&&document.body.classList.contains('pv-dark');
 cfg.options=cfg.options||{};
 const op=cfg.options;
-// Sem animacao de grafico: 13 graficos animando 520ms ao mesmo tempo na
-// abertura parecia travamento no celular (e o Fii ja rejeitou animacao
-// que parece travar). O desenho final e o mesmo, so aparece de uma vez.
+
+
+
 op.animation=false;
 op.resizeDelay=100;
 op.devicePixelRatio=Math.min(window.devicePixelRatio||1,(window.innerWidth||0)>=1024?1.5:2);
@@ -4865,21 +4865,21 @@ if(scale.title)scale.title=Object.assign({color:'#274b61',font:{size:10,weight:'
 });
 if(!cfg.options.onClick)cfg.options.onClick=(_evt,items)=>{const item=items&&items[0],resolver=DETALHES_GRAFICOS[id];if(item&&resolver){const r=resolver(item.datasetIndex,item.index);mostrarOSDetalhe(r.titulo,r.lista)}};
 cfg.options=Object.assign({responsive:true,maintainAspectRatio:false},cfg.options||{});
-// Teto de resolucao do canvas: celular com DPR 2,6-3 desenhava cada
-// grafico com quase o dobro de pixels sem ganho visivel na tela.
+
+
 cfg.options.devicePixelRatio=Math.min(window.devicePixelRatio||1,(window.innerWidth||0)>=1024?1.5:2);
 polirGraficoMetrica(cfg);
-// Reaproveita a instância do gráfico: destruir e recriar todos a cada
-// filtro/sincronização (com animação de 520ms em cada um) travava as
-// Métricas. Dados, opções e plugins novos entram na mesma instância e a
-// atualização é imediata; o desenho final é o mesmo.
+
+
+
+
 if(id==='chEfGeral')travarGeometriaEfGeral(cfg);
 const canvasGrafico=document.getElementById(id);
 if(!canvasGrafico)return;
-// Grafico longe da tela nao nasce na abertura: fica pendente com a
-// configuracao mais recente e e desenhado quando chega perto da tela
-// (rolagem) ou quando o PDF/impressao pede todos. Mesmos dados e mesmo
-// desenho; so muda QUANDO desenha. Sem IntersectionObserver, desenha ja.
+
+
+
+
 if(typeof IntersectionObserver!=='undefined'&&document.getElementById('tab-metricas')?.classList.contains('active')){
 
 const retanguloGrafico=canvasGrafico.getBoundingClientRect();
@@ -4913,8 +4913,8 @@ if(__desenhoGraficosAgendado)return;
 __desenhoGraficosAgendado=true;
 const passo=()=>{
 __desenhoGraficosAgendado=false;
-// Orcamento por quadro: desenha os que couberem em ~12ms e cede o
-// resto para o proximo quadro, sem prender a rolagem/toque.
+
+
 const inicio=performance.now();
 while(__filaDesenhoGraficosMetricas.length){
 const gid=__filaDesenhoGraficosMetricas.shift();
@@ -4998,9 +4998,9 @@ if(cache.size>4000)cache.clear();cache.set(chave,r);return r;
 }
 function resolverIdMaquinaRegistro(os){
 if(!Array.isArray(MAQUINAS))return null;
-// Índice do cadastro montado uma vez por carga de MAQUINAS (a lista é
-// substituída inteira ao recarregar). Antes, cada O.S. varria o cadastro
-// inteiro normalizando nome/código/setor de todas as máquinas.
+
+
+
 let idx=resolverIdMaquinaRegistro._idx;
 if(!idx||idx.ref!==MAQUINAS||idx.tam!==MAQUINAS.length){
 idx={ref:MAQUINAS,tam:MAQUINAS.length,ids:new Set(),porIdTexto:new Map(),porIdNumero:new Map(),cache:new Map(),
@@ -5029,7 +5029,7 @@ if(idx.cache.size>4000)idx.cache.clear();
 idx.cache.set(chaveCache,resultado);
 return resultado;
 }
-// Cadastro por id sem varrer MAQUINAS (mesma semântica do find: primeiro que casa).
+
 function erimaxMaquinaCadastro(id,numerico){
 if(!Array.isArray(MAQUINAS))return undefined;
 resolverIdMaquinaRegistro(null);
@@ -5080,7 +5080,7 @@ arrebentou:'rompimento',arrebentada:'rompimento',arrebentado:'rompimento',rompeu
 const acoes=new Set(['trocar','troca','trocando','substituir','verificar','verifica','consertar','arrumar','regular','urgente','favor','precisa','necessario','fazer','olhar','revisar','manutencao','chamado','solicito','solicitacao']);
 const radical=p=>{let r=sinonimos[p]||componentes[p]||p;if(r.length>5&&r.endsWith('oes'))r=r.slice(0,-3)+'ao';else if(r.length>4&&r.endsWith('ns'))r=r.slice(0,-2)+'m';else if(r.length>4&&r.endsWith('s'))r=r.slice(0,-1);return sinonimos[r]||componentes[r]||r};
 const palavras=texto.replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/);
-// Ordem de aparição preservada: o primeiro componente citado é o principal.
+
 const resultadoTokens=[...new Set(palavras.map(radical).filter(p=>p.length>=3&&!ignorar.has(p)&&!acoes.has(p)))];
 if(cacheTokens.size>4000)cacheTokens.clear();
 cacheTokens.set(chaveTokens,resultadoTokens);
@@ -5090,8 +5090,8 @@ const COMPONENTES_REINCIDENCIA=new Set(['datador','balancim','sensor','fotocelul
 const FALHAS_REINCIDENCIA=new Set(['travamento','quebra','vazamento','queima','vibracao','aquecimento','folga','desgaste','corte','rompimento','entupimento','trinca','empeno','desalinhamento','impressao','selagem','falha','enrolamento','pulo','queda','fechamento']);
 function componentePrincipalOS(tokens){return (tokens||[]).find(t=>COMPONENTES_REINCIDENCIA.has(t))||null}
 function compararProblemasOS(a,b){
-// Conjuntos reaproveitados por lista de tokens (o grupo de reincidência
-// ganha termos com o tempo: o tamanho denuncia e o conjunto é refeito).
+
+
 const cache=compararProblemasOS._c||(compararProblemasOS._c=new WeakMap());
 const conjunto=lista=>{
 if(!Array.isArray(lista))return new Set(lista||[]);
@@ -5117,11 +5117,11 @@ const chaveMaquina=idMaquina?'id:'+idMaquina:JSON.stringify(['legacy',normalizar
 const descricaoNormalizada=normalizarDescricaoProblemaOS(os.descricao);
 const tokens=tokensProblemaOS(os);
 if(!maquina||!descricaoNormalizada)return;
-// Indice por token/descricao: so pontua grupo com token em comum ou
-// descricao identica (todas as regras abaixo exigem um dos dois).
-// Antes cada O.S. era comparada com TODOS os grupos da maquina, a
-// cada abertura/filtro, sobre o historico inteiro. A ordem de
-// avaliacao continua a dos grupos (desempate identico).
+
+
+
+
+
 let registroMaquina=porMaquina.get(chaveMaquina);
 if(!registroMaquina){registroMaquina={grupos:[],porToken:new Map(),porDescricao:new Map()};porMaquina.set(chaveMaquina,registroMaquina)}
 const grupos=registroMaquina.grupos;
@@ -5135,30 +5135,30 @@ for(const candidato of grupos){
 if(!candidatos.has(candidato))continue;
 const comp=compararProblemasOS(tokens,candidato.tokens);
 let pontuacao=0;
-// O que acontece é diferente (ex.: enroscando na faca x faca não
-// corta): problema diferente, não junta mesmo no mesmo componente.
+
+
 const falhasOS=tokens.filter(t=>FALHAS_REINCIDENCIA.has(t)),falhasGrupo=candidato.tokens.filter(t=>FALHAS_REINCIDENCIA.has(t));
 const falhaDiferente=falhasOS.length&&falhasGrupo.length&&!falhasOS.some(t=>falhasGrupo.includes(t));
-// Descrição igual após normalização (acento/caixa/pontuação) é o mesmo defeito.
+
 if(descricaoNormalizada===candidato.descricaoNormalizada)pontuacao=100;
-// Mesmo problema escrito de outro jeito: precisa compartilhar as
-// palavras do problema (componente + o que acontece), medindo pela
-// descrição mais curta (contenção). Só o mesmo componente NÃO basta:
-// "pulando a faca", "faca não corta", "fechar faca" e "enroscando no
-// cilindro" são problemas diferentes na mesma máquina e ficam
-// separados, cada um com sua contagem.
+
+
+
+
+
+
 else if(!falhaDiferente&&comp.comuns>=2&&comp.contencao>=0.6)pontuacao=40+comp.contencao*10;
 else if(!falhaDiferente&&comp.comuns>=3&&comp.indice>=0.4)pontuacao=30+comp.indice*10;
-// Termo único forte repetido (ex.: só "datador" ou só "vazamento").
+
 else if(tokens.length===1&&candidato.tokens.length===1&&tokens[0]===candidato.tokens[0]&&(COMPONENTES_REINCIDENCIA.has(tokens[0])||FALHAS_REINCIDENCIA.has(tokens[0])))pontuacao=50;
 if(pontuacao>melhorPontuacao){grupo=candidato;melhorPontuacao=pontuacao}
 }
 if(grupo){
 resultado.set(String(os.id),{grupo:grupo.rotulo,primeiraOS:grupo.primeiraOS});
 grupo.ocorrencias++;
-// O grupo NÃO aprende os termos das ocorrências seguintes: comparar
-// sempre com a primeira descrição evita o encadeamento que juntava
-// problemas diferentes (faca -> cilindro -> esteira...) num grupo só.
+
+
+
 }else{
 const novoGrupo={tokens:[...tokens],principal,descricaoNormalizada,rotulo:String(os.descricao||'Problema não informado').trim()||descricaoNormalizada,primeiraOS:os,ocorrencias:1};
 grupos.push(novoGrupo);
@@ -5254,9 +5254,9 @@ cfg={type:'doughnut',data:{labels,datasets:[{data:labels.map(x=>g[x]),background
 lista=dados;explicacao='A taxa é calculada por O.S. concluídas divididas pelas O.S. não canceladas ('+totalValidas+' no filtro). As canceladas ficam fora do cálculo.';box.innerHTML=lista.length?detalheListaHtml(ordenarOSRecentes(lista),itemOS):'<p>Nenhuma O.S. válida neste filtro.</p>';
 }else if(tipo==='reincidencia'){
 titulo.textContent='Reincidência por defeito';
-// Decisão do Fii (24/12): reincidência segue os filtros, igual ao
-// KPI e ao ranking. A base é só o recorte selecionado (`dados` =
-// FILTRADAS), sem puxar ocorrência anterior ao filtro.
+
+
+
 const mapa=calcularReincidenciasHistorico(dados),grupos={};
 dados.forEach(os=>{
 const info=mapa.get(String(os.id));if(!info)return;
@@ -5290,11 +5290,11 @@ if(tipo==='resposta'||tipo==='mttr')cfg.options.onClick=(_evt,items)=>{if(!items
 if(tipo==='disp')cfg.options.onClick=(_evt,items)=>{if(!items?.length)return;if(items[0].index===1)mostrarOSDetalhe('O.S. com parada registrada',ordenarOSRecentes((OS_PARADA_ATUAL||[]).map(x=>x.os)));else mostrarOSDetalhe('O.S. do filtro sem parada registrada',ordenarOSRecentes((FILTRADAS||[]).filter(os=>!((OS_PARADA_ATUAL||[]).some(x=>x.os&&String(x.os.id)===String(os.id))))))};
 resumo.textContent=explicacao;if(modal.parentNode!==document.body)document.body.appendChild(modal);modal.scrollTop=0;modal.style.display='flex';if(chartDetalheMetrica){chartDetalheMetrica.destroy();chartDetalheMetrica=null}chartDetalheMetrica=(areaGrafico&&areaGrafico.style.display==='none')?null:new Chart(canvas,polirGraficoMetrica(cfg));
 }
-// Listas longas das Metricas (relatorio de fechamentos, reincidencias,
-// mapa de calor) entram em partes com orcamento por quadro: no escopo
-// padrao "tudo" sao milhares de cartoes, e montar/inserir todos de uma
-// vez prendia a pagina antes do primeiro grafico pintar. O DOM final e
-// identico ao de uma insercao unica; PDF/impressao forcam completar.
+
+
+
+
+
 window.__erimaxMetricasGen=window.__erimaxMetricasGen||0;
 const __listasPendentesMetricas=new Map();
 function renderizarListaMetricaEmPartes(container,itens,construir,porParte,vazio,gen,aoInserir){
@@ -5310,8 +5310,8 @@ const html=itens.slice(pos,fim).map((item,i)=>construir(item,pos+i)).join('');
 if(pos===0)container.innerHTML=html;else container.insertAdjacentHTML('beforeend',html);
 pos=fim;
 if(aoInserir)aoInserir();
-// A primeira parte e sempre so porParte: e o que pinta (e o que o
-// vigia do tema escuro varre) antes do primeiro grafico aparecer.
+
+
 if(!forcar&&(primeira||performance.now()-inicio>12))break;
 }
 primeira=false;
@@ -5334,12 +5334,12 @@ if(typeof window.__erimaxMetricasDesenharPendentes==='function')window.__erimaxM
 window.addEventListener('beforeprint',()=>{if(typeof window.__erimaxMetricasRenderizarTudo==='function')window.__erimaxMetricasRenderizarTudo()});
 let __ultimaCessaoMetricas=0;
 function cederQuadroMetricas(gen){
-// Cede a vez para a pagina pintar/responder entre secoes do calculo,
-// mas so quando a secao realmente pesou (>12ms desde a ultima cessao):
-// rAF+setTimeout em toda secao somava quadros de espera mesmo com o
-// calculo rapido, atrasando os graficos do fim da fila. Se o filtro
-// mudou (geracao nova) ou saiu das Metricas, a rodada velha para aqui
-// em vez de sobrescrever a nova; ao voltar, a carga recomeca.
+
+
+
+
+
+
 const vigente=()=>gen===window.__erimaxMetricasGen&&!!document.getElementById('tab-metricas')?.classList.contains('active');
 if(!vigente())return Promise.resolve(false);
 const agora=performance.now();
@@ -5351,7 +5351,7 @@ setTimeout(()=>{__ultimaCessaoMetricas=performance.now();resolve(vigente())},0);
 async function atualizarMetricasReais(){
 const __genMetricas=++window.__erimaxMetricasGen;
 const __promessaMetricas=(async()=>{
-// O histórico concluído/cancelado fica em cache próprio: não infla a lista operacional.
+
 if(window.__erimaxOSHistoricoCarregado&&Array.isArray(window.__erimaxOSHistoricoCache))window.__erimaxMetricasOSCache=window.__erimaxOSHistoricoCache.filter(os=>['Concluída','Cancelada'].includes(String(os.status||'')));
 const metricasOS=(()=>{const vistos=new Set(),lista=[];[...(chamados||[]).filter(os=>['Aberta','Em Atendimento','Pausada'].includes(String(os.status||''))),...(window.__erimaxMetricasOSCache||[])].forEach(os=>{const id=String(os&&os.id);if(vistos.has(id))return;vistos.add(id);lista.push(os)});return lista})();
 const dia=filtroDia.value,mes=filtroMes.value,dataInicio=document.getElementById('filtroDataInicio')?.value||'',dataFim=document.getElementById('filtroDataFim')?.value||'',periodoPersonalizado=!!(dataInicio&&dataFim),tn=filtroTurnoMetrica.value,st=filtroSetorMetrica.value,mq=filtroMaquinaMetrica.value,tp=filtroTipoMetrica.value;
@@ -5363,7 +5363,7 @@ const maquinaResumo=mq==='Todas'?'Todas as máquinas':(()=>{const m=erimaxMaquin
 if(resumoFiltros)resumoFiltros.textContent=[periodoResumo,tn==='Todos'?'Todos os turnos':tn,st==='Todos'?'Todos os setores':st,maquinaResumo,tp==='Todos'?'Todos os tipos':tp].join('  •  ');
 const avisoHorario=document.getElementById('metricsHorarioAviso');
 const turnoNum=tn==='Todos'?null:+tn.slice(-1);
-// Disponibilidade e MTBF consideram apenas equipamentos da produção; Manutenção Predial fica fora dessa base.
+
 const mesmoSetor=(a,b)=>normalizarIdentificadorReincidencia(normSetor(a))===normalizarIdentificadorReincidencia(normSetor(b));
 const maquinasMetricaEscopo=MAQUINAS.filter(m=>!mesmoSetor(m.setor,'Manutenção Predial')&&(st==='Todos'||mesmoSetor(m.setor,st))&&(mq==='Todas'||String(m.id)===String(mq)));
 const setoresEscopo=[...new Set(maquinasMetricaEscopo.map(m=>m&&m.setor).filter(Boolean))];
@@ -5373,8 +5373,8 @@ const setoresSemHorarioFiltro=setoresEscopo.filter(setor=>!setoresComHorarioSet.
 const setoresEscopoNorm=new Set(setoresEscopo.map(sx=>normalizarIdentificadorReincidencia(normSetor(sx))));
 const setoresComHorarioNorm=new Set(setoresComHorarioFiltro.map(sx=>normalizarIdentificadorReincidencia(normSetor(sx))));
 const horarioOKFiltro=setoresComHorarioFiltro.length>0;
-// Não esconda o painel inteiro por causa de um único setor sem grade.
-// Os cálculos passam a usar somente os setores com horários confirmados.
+
+
 document.querySelectorAll('.metricas-com-horario').forEach(el=>el.style.display='');
 const maquinaFiltroCadastro=mq==='Todas'?null:erimaxMaquinaCadastro(mq);
 const predialFiltro=mesmoSetor(st,'Manutenção Predial')||(maquinaFiltroCadastro&&mesmoSetor(maquinaFiltroCadastro.setor,'Manutenção Predial'));
@@ -5407,9 +5407,9 @@ return dentroPeriodo&&(tn==='Todos'||normalizarTurnoMetrica(c.turno)===tn)&&(st=
 const fIndicadores=f.filter(c=>c.status!=='Cancelada');
 FILTRADAS_TODAS=f;
 FILTRADAS=fIndicadores;
-// Escopo pelas dimensões não temporais: cada evento entra quando sua própria data pertence ao período.
-// A evolução registra cada acontecimento no turno em que ele realmente ocorreu,
-// não no turno de abertura da O.S. (que pode ser diferente do turno da conclusão).
+
+
+
 const baseEscopo=metricasOS.filter(os=>
 os.status!=='Cancelada'&&(st==='Todos'||mesmoSetor(os.setor,st))&&
 (mq==='Todas'||String(resolverMaquinaIdOS(os)||'')===String(mq))&&os.tipo!=='Preventiva'&&(tp==='Todos'||os.tipo===tp)
@@ -5426,9 +5426,9 @@ const instante=new Date(data).getTime();
 if(!Number.isFinite(instante))return false;
 const diaEvento=new Date(instante);diaEvento.setHours(0,0,0,0);
 const turnosAtivos=new Set();
-// Inclui o dia anterior para reconhecer turnos noturnos que atravessam a meia-noite.
-// Se houver sobreposição de turnos, usa o turno informado na abertura da O.S.,
-// igual à regra aplicada ao rateio das paradas.
+
+
+
 for(let desloc=-1;desloc<=0;desloc++){
 const inicioDia=new Date(diaEvento);inicioDia.setDate(inicioDia.getDate()+desloc);
 const horarios=horariosDoDia(os.setor,inicioDia);
@@ -5451,8 +5451,8 @@ const responsavel=Number(String(os.turno||'').match(/(1|2|3)/)?.[1]||0);
 const atribuido=ativos.length===1?ativos[0]:(ativos.includes(responsavel)?responsavel:ativos[0]);
 return atribuido===turnoNum;
 };
-// O mesmo evento é consultado em vários indicadores. Memoriza o resultado
-// durante esta atualização para não recalcular a grade de turnos repetidamente.
+
+
 const cacheEventoNoTurno=new Map();
 const eventoNoTurno=(os,data)=>{
 if(tn==='Todos')return true;
@@ -5465,10 +5465,10 @@ const resultado=calcularEventoNoTurno(os,data);
 cacheEventoNoTurno.set(chave,resultado);
 return resultado;
 };
-// MTTR segue a data e o turno da conclusão; tempo de resposta segue a abertura.
+
 const fConclusao=baseEscopo.filter(os=>os.status==='Concluída'&&os.data_atendimento&&os.data_conclusao&&eventoNoPeriodo(os.data_conclusao)&&eventoNoTurno(os,os.data_conclusao));
 FILTRADAS_MTTR=fConclusao;
-// agregadores
+
 let parada=0,sResp=0,nResp=0,sRep=0,nRep=0,concl=0,abertas=0;const temposResp=[],temposRep=[];
 const cacheChaveMetricaMaq=new Map();
 const chaveMetricaMaq=(setor,nome,maquinaId)=>{
@@ -5500,16 +5500,16 @@ if(c.tecnico){const t=tec[c.tecnico]||(tec[c.tecnico]={sR:0,nR:0,sP:0,nP:0});t.s
 if(c.status==='Concluída'&&c.data_conclusao){const dd=diaLocal(c.data_conclusao);conclDia[dd]=(conclDia[dd]||0)+1}
 });
 fConclusao.forEach(c=>{const r=tempoAtendimentoOS(c);if(!(r>=0))return;sRep+=r;nRep++;temposRep.push(r);const chave=chaveMetricaMaq(c.setor,c.maquina,resolverMaquinaIdOS(c)),m=maq[chave]||(maq[chave]={nome:c.maquina,falhas:0,parada:0,sRep:0,nRep:0,reinc:0,setor:c.setor});m.sRep=(m.sRep||0)+r;m.nRep=(m.nRep||0)+1;if(c.tecnico){const t=tec[c.tecnico]||(tec[c.tecnico]={sR:0,nR:0,sP:0,nP:0});t.sP+=r;t.nP++}});
-// Período dos indicadores: a parada é atribuída ao turno/dia em que ocorreu,
-// mesmo quando a O.S. foi aberta no turno ou dia anterior.
+
+
 const hoje=new Date();hoje.setHours(0,0,0,0);
 let pIni,pFim;
 if(periodoPersonalizado){pIni=new Date(dataInicio+'T00:00:00');pFim=new Date(dataFim+'T00:00:00')}
 else if(dia){pIni=new Date(dia+'T00:00:00');pFim=pIni}
 else if(mes){const [y,mo]=mes.split('-').map(Number);pIni=new Date(y,mo-1,1);pFim=(hoje.getFullYear()===y&&hoje.getMonth()+1===mo)?hoje:new Date(y,mo,0)}
 else{
-// O histórico do período não pode depender do turno de abertura selecionado:
-// uma O.S. aberta no Turno 1 pode gerar parada atribuída ao Turno 2.
+
+
 const chamadosEscopo=metricasOS.filter(c=>
 setoresEscopoNorm.has(normalizarIdentificadorReincidencia(normSetor(c.setor)))&&c.tipo!=='Preventiva'&&c.status!=='Cancelada'&&
 (st==='Todos'||mesmoSetor(c.setor,st))&&(mq==='Todas'||String(resolverMaquinaIdOS(c)||'')===String(mq))&&(tp==='Todos'||c.tipo===tp)
@@ -5517,10 +5517,10 @@ setoresEscopoNorm.has(normalizarIdentificadorReincidencia(normSetor(c.setor)))&&
 if(chamadosEscopo.length){let menor=Infinity;chamadosEscopo.forEach(c=>{menor=Math.min(menor,new Date(c.created_at).getTime())});pIni=new Date(menor)}else pIni=new Date(hoje);
 pIni.setHours(0,0,0,0);pFim=hoje
 }
-// Decisão do Fii (24/12): o sistema começou a rodar em 10/11/2026.
-// Não criar tempo produtivo antes da primeira O.S. registrada:
-// se o filtro começa antes do início dos dados, a base de
-// disponibilidade/MTBF (e o recorte da parada) começa nesse dia.
+
+
+
+
 let inicioDadosMetrica=null;
 metricasOS.forEach(c=>{const t=c&&c.created_at?new Date(c.created_at).getTime():NaN;if(Number.isFinite(t)&&(inicioDadosMetrica===null||t<inicioDadosMetrica))inicioDadosMetrica=t});
 let baseComecouNosDados=false;
@@ -5530,8 +5530,8 @@ if(pIni<primeiroDiaDados){pIni=primeiroDiaDados;baseComecouNosDados=true}
 }
 const pLimiteIni=new Date(pIni);pLimiteIni.setHours(0,0,0,0);
 const pLimiteFim=new Date(pFim);pLimiteFim.setHours(0,0,0,0);pLimiteFim.setDate(pLimiteFim.getDate()+1);
-// Não filtra pela coluna c.turno: ela guarda o turno de abertura da O.S.
-// O cálculo cruza o intervalo real da O.S. com a grade de cada turno.
+
+
 const tnum=tn==='Todos'?null:+tn.slice(-1);
 if(!await cederQuadroMetricas(__genMetricas))return;
 const intervalosParadaPorOS=new Map();
@@ -5543,8 +5543,8 @@ const intervalos=intervalosParadaOS(c);
 intervalosParadaPorOS.set(c,intervalos);
 return intervalos.some(x=>new Date(x.fim)>pLimiteIni&&new Date(x.inicio)<pLimiteFim);
 });
-// Evita contar duas vezes o mesmo minuto quando há O.S. sobrepostas na mesma máquina.
-// Atribui cada trecho de tempo à O.S. cronologicamente mais antiga.
+
+
 const osParada=[];
 const intervalosCobertosPorMaquina=new Map();
 const fpOrdenadas=fp.flatMap(os=>(intervalosParadaPorOS.get(os)||intervalosParadaOS(os)).map(ciclo=>({os,inicio:new Date(ciclo.inicio).getTime(),fim:new Date(ciclo.fim).getTime()})))
@@ -5556,8 +5556,8 @@ const inicio=Math.max(intervalo.inicio,pLimiteIni.getTime());
 const fim=Math.min(intervalo.fim,pLimiteFim.getTime());
 if(!(fim>inicio))return;
 const cobertos=intervalosCobertosPorMaquina.get(chave)||[];
-// cobertos ja vem ordenado e mesclado: so os que sobrepoem este
-// intervalo importam (antes varria todos, a cada O.S. da maquina).
+
+
 let trechos=[{ini:inicio,fim}];
 for(const intervalo of cobertos){
 if(intervalo.fim<=inicio)continue;
@@ -5578,9 +5578,9 @@ const trechoOS={...c,created_at:new Date(t.ini).toISOString(),data_conclusao:new
 p+=paradaProdIntervalo({...trechoOS,situacao_equipamento:'Parado'},tnum,pLimiteIni,pLimiteFim);
 });
 if(p>0)osParada.push({os:c,parada:p});
-// Insere o intervalo na lista ja mesclada (antes: reordenava e
-// remesclava a lista inteira da maquina a cada O.S.). Mesmo resultado,
-// inclusive encostar conta como sobrepor, como antes.
+
+
+
 const mesclados=[];
 let novoIni=inicio,novoFim=fim,inserido=false;
 for(const t of cobertos){
@@ -5596,10 +5596,10 @@ novoFim=Math.max(novoFim,t.fim);
 if(!inserido)mesclados.push({ini:novoIni,fim:novoFim});
 intervalosCobertosPorMaquina.set(chave,mesclados);
 });
-// Disponibilidade, MTBF, ranking e Pareto usam apenas ativos cadastrados,
-// para não dividir horas de máquinas conhecidas por paradas/falhas de
-// equipamentos sem cadastro. O Pareto tinha escopo maior que o KPI e os
-// dois totais não fechavam; agora é a mesma base.
+
+
+
+
 const nomesCadastrados=new Set(maquinasMetricaEscopo.map(m=>JSON.stringify([normSetor(m.setor),normalizarNomeMaquina(m.nome)])));
 const osParadaCadastradas=osParada.filter(x=>mq!=='Todas'?String(resolverMaquinaIdOS(x.os)||'')===String(mq):nomesCadastrados.has(JSON.stringify([normSetor(x.os.setor),normalizarNomeMaquina(x.os.maquina)])));
 OS_PARADA_PARETO=osParadaCadastradas;
@@ -5609,11 +5609,11 @@ parada+=p;setor[os.setor]=(setor[os.setor]||0)+p;
 if(idMaquina){const chave=chaveMetricaMaq(os.setor,os.maquina,idMaquina),m=maq[chave]||(maq[chave]={nome:os.maquina,maquina_id:idMaquina,prefixo:erimaxMaquinaCadastro(idMaquina,true)?.prefixo||'',falhas:0,parada:0,sRep:0,nRep:0,reinc:0,setor:os.setor});m.parada+=p}
 });
 OS_PARADA_ATUAL=osParadaCadastradas;
-// Decisão do Fii (24/12): reincidência segue os filtros. Só conta
-// repetição dentro do recorte selecionado (dia/mês/período/turno/
-// tipo/setor/máquina): a primeira ocorrência do filtro não é
-// reincidência, mesmo que o problema já tenha ocorrido antes dele.
-// A classificação usa descrição normalizada e só conta quando há termos suficientes em comum.
+
+
+
+
+
 if(!await cederQuadroMetricas(__genMetricas))return;
 const reincidenciasHistorico=calcularReincidenciasHistorico(fIndicadores);
 let reincOS=0;
@@ -5625,16 +5625,16 @@ const m=maq[chave]||(maq[chave]={nome:c.maquina,falhas:0,parada:0,sRep:0,nRep:0,
 m.reinc++;
 }
 });
-// base de tempo: dias do período × máquinas × 540 min
-// período filtrado e minutos produtivos esperados (conforme o horário de cada setor)
+
+
 const cacheBaseProdutivaPorSetor=new Map();
 const baseDe=sx=>{
 if(!setoresComHorarioSet.has(sx))return 0;
 if(cacheBaseProdutivaPorSetor.has(sx))return cacheBaseProdutivaPorSetor.get(sx);
 let total=0,limiteIni=new Date(pIni),limiteFim=new Date(pFim);
 limiteIni.setHours(0,0,0,0);limiteFim.setHours(0,0,0,0);limiteFim.setDate(limiteFim.getDate()+1);
-// Não projeta horas futuras como se a máquina já tivesse rodado.
-// Em períodos que chegam até hoje (ou avançam para o futuro), limita a base ao instante atual.
+
+
 const limiteFimEfetivo=Math.min(limiteFim.getTime(),Date.now());
 const filtroTurno=tn==='Todos'?null:+tn.slice(-1);
 const intervalos=filtroTurno?intervalosProdutivosTurnoAtribuido(sx,limiteIni.getTime(),limiteFimEfetivo,filtroTurno):intervalosProdutivosPeriodo(sx,limiteIni.getTime(),limiteFimEfetivo,null);
@@ -5665,9 +5665,9 @@ fConclusao.forEach(os=>{const idMaquina=resolverMaquinaIdOS(os);if(!idMaquina)re
 const falhasComHorario=OS_MTBF_ATUAL.length;
 const disp=base>0?Math.max(0,Math.min(100,Math.round((1-parada/base)*100))):null;
 const mtbf=falhasComHorario>0&&base>0?Math.max(0,(base-parada)/falhasComHorario):null;
-// Gráfico de pizza: disponibilidade (verde) x parada (vermelho).
-// Sem proporcao propria: preenche o painel de altura fixa igual aos
-// outros graficos, nasce no tamanho final e nao encolhe depois.
+
+
+
 const pctSemEf=base>0?Math.round(Math.max(0,base-parada)/base*100):0;
 const pctParadaEf=base>0?Math.round(Math.min(base,parada)/base*100):0;
 const legendaSemEf=document.getElementById('legendaEfSem');
@@ -5675,15 +5675,15 @@ if(legendaSemEf)legendaSemEf.textContent='Sem parada registrada \u2014 '+pctSemE
 const legendaParadaEf=document.getElementById('legendaEfParada');
 if(legendaParadaEf)legendaParadaEf.textContent='Parada registrada \u2014 '+pctParadaEf+'%';
 mk('chEfGeral',{type:'doughnut',data:{labels:['Sem parada registrada','Parada registrada'],datasets:[{data:[base>0?Math.max(0,base-parada):0,base>0?Math.min(base,parada):0],backgroundColor:['#28a745','#dc3545'],borderColor:'#fff',borderWidth:3,hoverOffset:0}]},options:{cutout:'68%',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label(ctx){const vals=ctx.dataset.data||[],total=vals.reduce((a,b)=>a+(Number(b)||0),0),pct=total?Math.round((Number(ctx.raw)||0)/total*100):0;return ctx.label+': '+fmt(ctx.raw)+' ('+pct+'%)'}}}},onClick(_evt,items){if(!items.length)return;if(items[0].index===1){mostrarOSParada(OS_PARADA_ATUAL);return}const rodando=maqsBaseAgrupadas.map(m=>{const previsto=baseDe(m.setor)*m.quantidade,chave=chaveMetricaMaq(m.setor,m.nome,m.id),par=Math.min(previsto,(maq[chave]&&maq[chave].parada)||0),rodou=Math.max(0,previsto-par);return{nome:m.nome+(m.quantidade>1?' ('+m.quantidade+' cadastros)':''),setor:m.setor,rodou,pct:previsto?Math.round(rodou/previsto*100):0}});mostrarMaquinasRodando(rodando)}},plugins:[{id:'eficienciaCentro',afterDraw(chart){const {ctx,chartArea}=chart;if(!chartArea)return;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';const escuro=document.body.classList.contains('pv-dark');ctx.fillStyle=escuro?'#f0f6f8':'#1f2937';ctx.font='bold 27px sans-serif';ctx.fillText(disp===null?'—':disp+'%',(chartArea.left+chartArea.right)/2,(chartArea.top+chartArea.bottom)/2-5);ctx.font=(escuro?'600 ':'')+'12px sans-serif';ctx.fillStyle=escuro?'#c2d6df':'#64748b';ctx.fillText('disp. registrada',(chartArea.left+chartArea.right)/2,(chartArea.top+chartArea.bottom)/2+19);ctx.restore()}}]});
-// cards
+
 cDisp.innerText=disp===null?'—':disp+'%';
 cDispSub.innerText=base>0?'Previsto '+fmt(base)+' • sem parada '+fmt(Math.max(0,base-parada))+(baseComecouNosDados?' • base desde '+String(pIni.getDate()).padStart(2,'0')+'/'+String(pIni.getMonth()+1).padStart(2,'0')+'/'+pIni.getFullYear()+' (início dos dados)':'')+(setoresSemHorarioFiltro.length?' • cálculo parcial':''):'Sem horas produtivas válidas neste período';
 cDisp.style.color=disp===null?'#64748b':disp>=90?'#28a745':disp>=75?'#ff6b00':'#dc3545';
 cParada.innerText=base>0?fmt(parada):'—';
 cResp.innerText=nResp?fmt(media(sResp,nResp)):'—';
 cMTTR.innerText=nRep?fmt(media(sRep,nRep)):'—';
-// Decisão do Fii (24/12): tempo mostra média (valor do card),
-// mediana (O.S. típica) e quantas O.S. entraram na conta.
+
+
 const medianaMetrica=lista=>{if(!lista.length)return null;const o=lista.slice().sort((a,b)=>a-b),m=Math.floor(o.length/2);return o.length%2?o[m]:(o[m-1]+o[m])/2};
 const subResp=document.getElementById('cRespSub'),subMTTR=document.getElementById('cMTTRSub');
 if(subResp)subResp.innerText=nResp?'Abertura → aceite • média das abertas no período • mediana '+fmt(medianaMetrica(temposResp))+' • '+nResp+' O.S. na conta':'Abertura → aceite (sem O.S. aceita no período)';
@@ -5695,8 +5695,8 @@ cReinc.innerText=fIndicadores.length?Math.round(reincOS/fIndicadores.length*100)
 const avisoCargaMetricas=document.getElementById('metricsLoadingState');
 if(avisoCargaMetricas)avisoCargaMetricas.style.display='none';
 if(!await cederQuadroMetricas(__genMetricas))return;
-// Ranking visual de máquinas: mesmos dados e cálculos, em cartões responsivos.
-// O ranking exibe disponibilidade e MTBF por máquina: mantém o mesmo escopo produtivo da base geral.
+
+
 const idsMaqsBase=new Set(maqsBase.map(base=>String(base.id)));
 const chavesRank=new Set([...metricasPorMaquinaTurno.keys(),...(OS_PARADA_ATUAL||[]).map(x=>{const id=resolverMaquinaIdOS(x.os);return id?chaveMetricaMaq(x.os.setor,x.os.maquina,id):null}).filter(Boolean)]);
 const rank=[...chavesRank].map(chave=>{
@@ -5729,8 +5729,8 @@ return `<article class="downtime-machine-card ${classe}">
     </article>`;
 }).join(''):'<div class="downtime-empty">Sem dados para os filtros selecionados.</div>';
 if(!await cederQuadroMetricas(__genMetricas))return;
-// Reincidências agrupadas por máquina e, dentro dela, por problema.
-// A classificação continua vindo do histórico completo; a tela apenas organiza os resultados.
+
+
 const reincPorMaquina={};
 fIndicadores.forEach(os=>{
 const info=reincidenciasHistorico.get(String(os.id));if(!info)return;
@@ -5761,7 +5761,7 @@ return `<article class="metrics-recurrence-machine">
     </article>`;
 };
 if(listaRankingReinc)renderizarListaMetricaEmPartes(listaRankingReinc,rankingReinc,cartaoReincidenciaMetrica,8,'<div class="metrics-recurrence-empty">Nenhuma reincidência identificada neste filtro.</div>',__genMetricas);
-// relatório
+
 const rel=document.getElementById('listaRelatorioProblemas');
 const fechadas=baseEscopo.filter(c=>c.status==='Concluída'&&c.data_conclusao&&eventoNoPeriodo(c.data_conclusao)&&eventoNoTurno(c,c.data_conclusao)).sort((a,b)=>new Date(b.data_conclusao)-new Date(a.data_conclusao)||(Number(b.id)||0)-(Number(a.id)||0));
 const cartaoRelatorioMetrica=c=>`<article class="report-item erimax-history-report-card">
@@ -5782,7 +5782,7 @@ const cartaoRelatorioMetrica=c=>`<article class="report-item erimax-history-repo
   </article>`;
 renderizarListaMetricaEmPartes(rel,fechadas,cartaoRelatorioMetrica,24,'<p class="erimax-history-report-empty">Nenhum chamado concluído no filtro selecionado.</p>',__genMetricas);
 if(!await cederQuadroMetricas(__genMetricas))return;
-// Evolução por setor: visão diária para períodos longos e detalhamento horário ao selecionar um dia.
+
 const eventosPorDia={};
 const eventosPorHoraDia={};
 let primeiroDia=null,ultimoDia=null;
@@ -5889,7 +5889,7 @@ mk('chPareto',{type:'bar',data:{labels:causasPareto.map(x=>x[0]),datasets:[
 {type:'line',label:'% acumulado',data:causasPareto.map(x=>Math.round((acumuladoCausa+=x[1])/totalParadasCausa*100)),borderColor:'#245b91',backgroundColor:'#245b91',pointRadius:4,pointHoverRadius:6,borderWidth:3,tension:.2,yAxisID:'y1'}]},
 options:{plugins:{legend:{display:true,position:'bottom'},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+(ctx.dataset.yAxisID==='y1'?ctx.raw+'%':fmt(ctx.raw))}}},scales:{x:{beginAtZero:true,title:{display:true,text:'causas registradas'},ticks:{autoSkip:true,maxRotation:45,minRotation:0}},y:{beginAtZero:true,title:{display:true,text:'minutos de parada'},ticks:{precision:0}},y1:{type:'linear',position:'right',min:0,max:100,grid:{drawOnChartArea:false},ticks:{callback:v=>v+'%'}}}}});
 if(!await cederQuadroMetricas(__genMetricas))return;
-// eficiência real = (horas previstas − parada) ÷ horas previstas, por máquina cadastrada e por setor
+
 const efM=[],efS={},semHorarioMaq=maquinasMetricaEscopo.filter(m=>!setoresComHorarioSet.has(m.setor));
 maqsBaseAgrupadas.forEach(m=>{const bd=baseDe(m.setor);if(!bd)return;const chave=chaveMetricaMaq(m.setor,m.nome,m.id),pa=Math.min(bd,(maq[chave]&&maq[chave].parada)||0);
 efM.push({n:m.nome+(m.prefixo?' • '+m.prefixo:''),nome:m.nome,prefixo:m.prefixo,maquina_id:m.id,setor:m.setor,prev:bd,par:pa,run:bd-pa,pct:Math.round((bd-pa)/bd*100)});
@@ -5910,7 +5910,7 @@ mk(id,{type:'bar',data:{labels:arr.map(x=>`${x.n} — ${x.pct}%`),datasets:[{lab
 };
 const avisosMaq=semHorarioMaq.map(m=>`${m.nome} — ${m.setor||'setor não definido'}`);
 const setoresSemHorario=[...new Set(semHorarioMaq.map(m=>m.setor||'Setor não definido'))];
-// O gráfico geral também precisa avisar quando não há horas previstas para calcular a eficiência.
+
 const geralCanvas=document.getElementById('chEfGeral');
 const geralCard=geralCanvas?.closest('.card');
 if(geralCard){
@@ -5924,7 +5924,7 @@ geralCard.insertBefore(avisoGeral,geralCanvas.closest('.chart-wrapper'));
 }
 }
 efChart('chEfSetor',Object.entries(efS).map(([n,v])=>({n,prev:v.prev,par:v.par,run:v.prev-v.par,pct:Math.round((v.prev-v.par)/v.prev*100)})),setoresSemHorario);
-// Mapa de calor acessível: intensidade baseada na disponibilidade registrada.
+
 const heatmap=document.getElementById('metricsHeatmapMaquinas');
 if(heatmap){
 const heat=efM.slice().sort((a,b)=>a.pct-b.pct);
@@ -5944,8 +5944,8 @@ mostrarOSDetalhe('O.S. com parada registrada — '+nome,(OS_PARADA_ATUAL||[]).fi
 renderizarListaMetricaEmPartes(heatmap,heat,linhaHeatmapMetrica,48,'<p class="metrics-heat-empty">Sem máquinas com horário de produção confirmado neste filtro.</p>',__genMetricas,ligarBotoesHeatmap);
 }
 if(!await cederQuadroMetricas(__genMetricas))return;
-// Evolução mensal: contar abertura e conclusão pela data de cada evento.
-// Assim, uma O.S. aberta em um mês e concluída em outro aparece nos dois meses corretos.
+
+
 const porMes={};
 baseEscopo.forEach(os=>{
 if(eventoNoPeriodo(os.created_at)&&eventoNoTurno(os,os.created_at)){
@@ -5972,8 +5972,8 @@ mk('chTendenciaMensal',{type:'line',data:{labels:mesesGrafico.map(m=>m.split('-'
 {label:'Abertas',data:mesesGrafico.map(m=>porMes[m].abertas),borderColor:'#2563eb',backgroundColor:'#2563eb22',fill:false,borderWidth:3,pointRadius:6,pointHoverRadius:8,tension:.25},
 {label:'Concluídas',data:mesesGrafico.map(m=>porMes[m].concluidas),borderColor:'#16a34a',backgroundColor:'#16a34a22',fill:false,borderWidth:3,pointRadius:6,pointHoverRadius:8,tension:.25}]},
 options:{plugins:{legend:{display:true},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+ctx.raw+' O.S.'}}},scales:{y:{beginAtZero:true,min:0,ticks:{precision:0,stepSize:1}},x:{ticks:{autoSkip:false}}}}});
-// Idade das O.S. ainda abertas: considerar as pendentes atuais, mesmo que
-// tenham sido abertas antes do período selecionado nos filtros de data.
+
+
 const agoraIdade=Date.now();
 const faixasIdade=[
 {nome:'Até 1 dia',min:0,max:1,lista:[]},
@@ -6016,7 +6016,7 @@ const tiposGrafico=Object.keys(tipo);
 DETALHES_GRAFICOS.chTipos=(_ds,i)=>{const nome=tiposGrafico[i];return{titulo:'O.S. do tipo '+nome,lista:fIndicadores.filter(c=>c.tipo===nome)}};
 mk('chTipos',{type:'doughnut',data:{labels:Object.entries(tipo).map(([k,v])=>`${k}: ${v} OS (${Math.round(v/tt*100)}%)`),datasets:[{data:Object.values(tipo),backgroundColor:COR}]},options:{plugins:{legend:{position:'bottom',labels:{font:{size:12}}}}},plugins:[{id:'pct',afterDatasetsDraw(ch){const c=ch.ctx,d=ch.data.datasets[0].data;c.save();c.fillStyle='#fff';c.font='bold 13px sans-serif';c.textAlign='center';c.textBaseline='middle';c.shadowColor='rgba(0,0,0,.7)';c.shadowBlur=3;ch.getDatasetMeta(0).data.forEach((arc,i)=>{const p=Math.round(d[i]/tt*100);if(!d[i]||p<5)return;const pos=arc.tooltipPosition();c.fillText(p+'%',pos.x,pos.y)});c.restore()}}]});
 if(!await cederQuadroMetricas(__genMetricas))return;
-// Leitura gerencial: transforma os agregados do próprio painel em sinais rastreáveis.
+
 const periodoExec=document.getElementById('metricsExecutivePeriod');
 if(periodoExec)periodoExec.textContent=periodoResumo;
 const insightsExec=[];
@@ -6040,7 +6040,7 @@ insightsExec.push({classe:'is-watch',rotulo:'Fila atual com mais de 7 dias',titu
 }else{
 insightsExec.push({classe:'is-positive',rotulo:'Envelhecimento da fila atual',titulo:'Sem O.S. acima de 7 dias agora',descricao:'Nenhuma ordem pendente nesta faixa de idade na fila atual, independente do período selecionado.'});
 }
-// Fase 7 — central de decisões: sinais explícitos, sem score artificial ou escrita no banco.
+
 const mapaPrioridades=new Map();
 const obterPrioridade=(setorOS,nome,maquinaId=null)=>{
 const chave=chaveMetricaMaq(setorOS,nome,maquinaId);
@@ -6090,9 +6090,9 @@ const unicas=lista.filter((os,idx,arr)=>arr.findIndex(x=>String(x.id)===String(o
 mostrarOSDetalhe('Histórico de '+nome+' — '+setorOS,unicas);
 }));
 }
-// Fase 8 — comparação histórica simples para sinalizar tendências, sem previsão artificial.
-// Radar compara sempre os dois meses mais recentes com registros,
-// independente do filtro de periodo (setor/maquina/tipo/turno continuam).
+
+
+
 const baseEscopoAberturas=baseEscopo.filter(os=>os.status!=='Cancelada'&&os.created_at&&eventoNoTurno(os,os.created_at));
 const mesesPreventivos=[...new Set(baseEscopoAberturas.map(os=>diaLocal(os.created_at).slice(0,7)).filter(Boolean))].sort();
 const gradePreventiva=document.getElementById('metricsPreventiveGrid');
@@ -6125,11 +6125,11 @@ if(gradePreventiva)gradePreventiva.innerHTML='<article class="metrics-preventive
 }
 const gridInsights=document.getElementById('metricsInsightGrid');
 if(gridInsights)gridInsights.innerHTML=insightsExec.length?insightsExec.map(x=>'<article class="metrics-insight-card '+x.classe+'"><small>'+escaparHtml(x.rotulo)+'</small><strong>'+escaparHtml(x.titulo)+'</strong><p>'+escaparHtml(x.descricao)+'</p></article>').join(''):'<article class="metrics-insight-card"><small>Sem ocorrências</small><strong>Nenhum sinal calculável</strong><p>Não há O.S. suficientes para destacar prioridades neste recorte.</p></article>';
-// Crédito dividido e participação na mesma base do MTTR (concluídas do
-// filtro), com as transferências aceitas dessas O.S.
-// Rede de transferencias fora do caminho dos graficos: a consulta sai
-// agora, os graficos desenham sem esperar, e credito/linhas entram
-// quando ela volta (mesmos numeros, mesma base).
+
+
+
+
+
 const promessaTransferenciasMetrica=consultarTransferenciasOS(fConclusao.map(c=>c.id))
 .catch(erro=>{console.error('Não foi possível carregar transferências das Métricas:',erro);return null});
 const tn_=Object.keys(tec);
@@ -6189,7 +6189,7 @@ return __promessaMetricas;
 
 async function iniciarPush(){
 const PN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.PushNotifications;
-if(!PN||!PERFIL||PERFIL.perfil==='operador')return;  // só técnico e gestor recebem os chamados
+if(!PN||!PERFIL||PERFIL.perfil==='operador')return;  
 try{
 await PN.createChannel({id:'chamados',name:'Chamados de manutenção',description:'Novas ordens de serviço',importance:5,visibility:1,vibration:true,sound:'alarme'});
 let st=await PN.checkPermissions();
@@ -6209,10 +6209,10 @@ const audio=document.getElementById('audioSirene');
 if(audio){audio.pause();audio.currentTime=0;audio.loop=false;audio.play().catch(()=>{});audio.onended=()=>{audio.loop=true}}
 if('vibrate' in navigator){try{navigator.vibrate([500,250,500])}catch(e){}}
 }else if(dados.os_id||dados.osId){
-// Sem toast/som duplicados: com o app aberto quem alerta e a
-// tela de aceitar/silenciar (realtime); fechado/bloqueado, a
-// tela nativa do push. O listener do modulo de alerta usa este
-// evento so pra nao duplicar quando a tela nativa assume.
+
+
+
+
 }
 });
 PN.addListener('pushNotificationActionPerformed',async e=>{
@@ -6235,7 +6235,7 @@ async function configurarWebPush(){
 const btn=document.getElementById('btnWebPush');
 if(!btn||!PERFIL||!['gestor','tecnico'].includes(PERFIL.perfil))return;
 const PN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.PushNotifications;
-if(PN)return;// O APK continua usando o push nativo atual.
+if(PN)return;
 if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return;
 try{
 const reg=await navigator.serviceWorker.register('/service-worker.js',{scope:'/'});
@@ -6362,8 +6362,8 @@ if(action==='aceitar_transferencia')await aceitarTransferenciaOS(Number(id));
 else if(action==='recusar_transferencia')await recusarTransferenciaOS(Number(id));
 else if(action==='assumir')await assumirOS(Number(id));
 else if(action==='iniciar_preventiva'&&os.tipo==='Preventiva'&&os.status==='Aberta')await assumirOS(Number(id),ehTecnicoAtual()?PERFIL.nome:null);
-// abrir_preventiva é usado no alerta de atraso: abre a ordem sem assumir
-// ou alterar o responsável já definido para a preventiva.
+
+
 etapa='abertura da O.S. no painel';
 await abrirOSNoPainel(id);
 ACOES_LINK_OS.delete(chave);
@@ -6435,9 +6435,9 @@ if(botao){botao.disabled=false;botao.textContent='Entrar'}
 }
 window.entrar=entrar;
 async function sair(){
-// Desregistrar o aparelho e remover o webpush sao limpezas
-// independentes: descem juntas (antes uma esperava a outra) e o
-// signOut continua so depois das duas, com a sessao ainda valida.
+
+
+
 await Promise.all([
 (async()=>{try{const t=localStorage.getItem('push_token');if(t){await _supabase.rpc('desregistrar_dispositivo',{p_token:t});localStorage.removeItem('push_token')}}catch(e){}})(),
 removerWebPush()
@@ -6481,24 +6481,24 @@ async function iniciarApp(user){
 let {data,error:erroPerfil}=await _supabase.from('perfis').select('id,nome,perfil,foto_url').eq('id',user.id).maybeSingle();
 if(erroPerfil){const completa=await _supabase.from('perfis').select('*').eq('id',user.id).maybeSingle();data=completa.data}
 PERFIL=data||{nome:user.email,perfil:'operador'};MEU_ID=user.id;
-// Carga operacional comeca ja, em paralelo com maquinas/configuracoes/
-// preventivas, e a mesma promessa e aguardada no fim da abertura.
-// Antes um vigia de 50ms numa camada posterior disparava essa carga e
-// a chamada do fim da abertura recarregava tudo de novo.
+
+
+
+
 const promessaDadosAbertura=carregarDadosSupabase();
-// Gestor abre direto na Supervisão: ativa a aba já aqui, antes de esconder o
-// login e das cargas demoradas abaixo. Sem isso, a aba padrão (Abrir O.S.)
-// aparecia durante o carregamento e só no fim trocava pra Supervisão — a
-// piscada relatada. Só troca a classe ativa; a carga da Supervisão continua
-// no mudarAba('painel') do fim, sem carga duplicada. Link direto pra O.S.
-// mantém prioridade, como antes.
+
+
+
+
+
+
 if(PERFIL.perfil==='gestor'&&!new URLSearchParams(location.search).get('os')&&!localStorage.getItem('erimax_os_pendente')){
 document.querySelectorAll('.tab-content').forEach(e=>e.classList.toggle('active',e.id==='tab-painel'));
 document.querySelectorAll('.tab-btn').forEach(e=>e.classList.toggle('active',e.id==='tbPainel'));
 if(typeof atualizarNavegacaoMobileEriMax==='function')atualizarNavegacaoMobileEriMax('painel');
 }
-// Prioriza o cabeçalho do expediente: mostra um estado neutro imediatamente e
-// consulta somente o registro deste usuário, sem esperar presença ou cadastros.
+
+
 window.__erimaxStatusTurnoInicialCarregado=false;
 window.__erimaxStatusTurnoInicialErro='';
 renderStatusTurno();
@@ -6524,15 +6524,15 @@ await Promise.all([carregarMaquinas(),carregarCfg()]);
 
 SETORES=[...new Set([...SETORES,...MAQUINAS.map(m=>m.setor)])].filter(Boolean).sort((x,y)=>x.localeCompare(y,'pt-BR'));
 popularSetores();if(document.getElementById('listaCfg'))renderCfg();if(document.getElementById('listaMaquinas'))renderMaquinasAgrupadas();
-// Preventivas e dados operacionais sao cargas independentes: descem
-// juntas na abertura (antes uma esperava a outra). O restante segue
-// esperando as duas, na mesma ordem de antes.
+
+
+
 const promessaPreventivasAbertura=carregarPreventivas();
 if(p==='gestor')carregarUsuarios();
 await Promise.all([promessaPreventivasAbertura,promessaDadosAbertura]);
 carregarSugestoesPecasAlmox();
-// Usa o último ID já carregado como ponto inicial antes de conectar o Realtime;
-// evita perder uma O.S. criada na janela entre o login e a primeira consulta de polling.
+
+
 ultimoIdOSRealtime=chamados.reduce((maior,os)=>Math.max(maior,Number(os.id)||0),0);
 iniciarTempoReal();iniciarPush();iniciarLinksOS();configurarWebPush();
 const osDaNotificacao=new URLSearchParams(location.search).get('os');
@@ -6544,7 +6544,7 @@ localStorage.removeItem('erimax_os_pendente');
 localStorage.removeItem('erimax_os_acao_pendente');
 await executarLinkOS(osPendente,acaoPendente||'');
 }
-// Gestores iniciam no painel de supervisão; links diretos para O.S. mantêm prioridade.
+
 if(p==='gestor'&&!osDaNotificacao&&!osPendente){
 mudarAba('painel',null,{fromHistory:true});
 }
@@ -6552,10 +6552,10 @@ mudarAba('painel',null,{fromHistory:true});
 async function carregarMaquinas(){
 const {data,error}=await _supabase.from('maquinas').select('id,setor,nome,prefixo').order('setor').order('nome');
 if(error){console.error('Erro ao carregar máquinas:',error.message);listaMaquinas.innerHTML='<p class="alerta">Erro ao carregar máquinas: '+escaparHtml(error.message)+'</p>';return}
-// setorCadastro guarda o setor exatamente como esta no banco (ex.:
-// 'Corte atadura'); a tela mostra o nome normalizado ('Corte de
-// atadura'), mas ao gravar O.S. com maquina_id o banco valida nome e
-// setor exatos do cadastro, entao o envio usa setorCadastro.
+
+
+
+
 MAQUINAS=(data||[]).map(m=>({...m,setor:normSetor(m.setor),setorCadastro:m.setor}));
 const nomes=new Set([...SETORES,...MAQUINAS.map(m=>m.setor)]);
 SETORES=[...nomes].filter(Boolean);
@@ -6655,8 +6655,8 @@ return (ini&&!fim)||(!ini&&fim)||(ini&&fim&&ini>fim);
 }
 async function prepararPDF(){
 if(periodoPersonalizadoIncompleto()){alert('Complete o período personalizado com data inicial e final válidas, ou limpe o período, antes de exportar.');return}
-// PDF clona a pagina e os canvas: espera a rodada atual terminar e
-// completa graficos/listas pendentes para nao sair faltando secao.
+
+
 try{await window.__erimaxMetricasAtualizacaoPromessa}catch(e){}
 if(typeof window.__erimaxMetricasRenderizarTudo==='function')window.__erimaxMetricasRenderizarTudo();
 const f=obterFiltrosRelatorio();
@@ -6676,8 +6676,8 @@ cab.innerHTML='<h2>ERIMAX — Relatório de manutenção</h2>'+
 '<p><small>Relatório de métricas; O.S. preventivas não entram nos indicadores. Total/taxa/resposta contam O.S. abertas no período; MTTR, as concluídas no período; parada/disponibilidade, a parada ocorrida no período (só máquinas cadastradas de produção). Fila atual, radar de 2 meses e programação preventiva são seções independentes do período, rotuladas na tela.</small></p>';
 if(window.erimaxNativeExports?.printHtml){
 try{
-// CSS completo da tela, sem as imagens decorativas embutidas
-// (fundo flutuante etc.): no papel elas so pesam o arquivo do PDF.
+
+
 const css=Array.from(document.querySelectorAll('style')).map(style=>style.textContent).join(' ')
 .replace(/url\(\s*(?:"data:(?:[^"\\]|\\.)*"|'data:(?:[^'\\]|\\.)*'|data:[^)]*)\)/g,'none')
 .replace(/\/\*[\s\S]*?\*\//g,'');
@@ -6889,7 +6889,7 @@ dados.push({setor:s,numero_turno:n,dia_semana:dia,hora_inicio:ini||'08:00',hora_
 }
 }
 if(!dados.some(x=>x.ativo))return alert('Cadastre pelo menos um horário de trabalho na semana.');
-// Turnos podem se sobrepor para completar a carga horária; a união dos intervalos evita duplicar minutos nas métricas.
+
 const {error}=await _supabase.from('setores_horarios_semanais').upsert(dados,{onConflict:'setor,numero_turno,dia_semana'});
 if(error)return alert('Erro ao salvar a grade semanal: '+error.message);
 SETOR_EM_EDICAO=null;const promessaRecargaHorarioSemanal=carregarCfg().then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));alert('Horários semanais de '+s+' salvos. As métricas já usarão os horários de cada dia.');const recargaHorarioSemanal=await promessaRecargaHorarioSemanal;if(!recargaHorarioSemanal.ok)throw recargaHorarioSemanal.erroRecarga;if(document.getElementById('tab-metricas').classList.contains('active'))atualizarMetricasReais();
@@ -6905,7 +6905,7 @@ if(ini&&fim&&ini===fim)return alert('Entrada e saída do Turno '+n+' precisam se
 if(pausa&&(!ini||!fim||!pIni||!pFim||!intervaloTurnoValido(ini,fim,pIni,pFim)))return alert('Confira o intervalo do almoço/jantar do Turno '+n+'. Ele precisa estar dentro do horário do turno.');
 if(ini&&fim)horarios.push({numero_turno:n,hora_inicio:ini,hora_fim:fim,intervalo_ativo:pausa,intervalo_inicio:pausa?pIni:null,intervalo_fim:pausa?pFim:null});
 }
-// Exceções também permitem turnos sobrepostos; a disponibilidade une os intervalos sem duplicar tempo.
+
 if(!horarios.length&&!await erimaxConfirm('Nenhum horário foi informado. Deseja marcar '+data+' como dia sem produção?'))return;
 const {error}=await _supabase.from('setores_horarios_excecoes').upsert({setor:s,data_excecao:data,observacao:obs,horarios},{onConflict:'setor,data_excecao'});
 if(error)return alert('Erro ao salvar a data especial: '+error.message);
@@ -7138,8 +7138,8 @@ vencimento.setDate(vencimento.getDate()+(Number(p.intervalo_dias)||30));
 if(!Number.isFinite(vencimento.getTime()))return null;
 vencimento.setHours(0,0,0,0);
 const dias=Math.round((vencimento.getTime()-hoje.getTime())/86400000);
-// Execucao vencida / O.S. preventiva aberta com prazo passado conta como
-// atraso, mesmo que a proxima data do plano ja tenha sido empurrada.
+
+
 const osAberta=osPreventivasAbertas.find(os=>Number(os.preventiva_id)===Number(p.id))||null;
 const execVencida=execucoesPrev
 .filter(e=>Number(e.preventiva_id)===Number(p.id)&&['atrasada','aberta','aguardando'].includes(String(e.status||'').toLocaleLowerCase('pt-BR'))
@@ -7250,7 +7250,7 @@ if(maquinas.length!==idsMaquinas.length)return alert('Uma das máquinas selecion
 const nomesMaquinas=maquinas.map(m=>m.nome);
 const {error}=await _supabase.from('preventivas').update({maquina:nomesMaquinas.length===1?nomesMaquinas[0]:nomesMaquinas.length+' máquinas do setor',maquinas:nomesMaquinas,maquinas_ids:idsMaquinas,data_prevista:data,intervalo_dias:intervalo,horarios_disparo:horarios,alarme_ativo:ativo,tecnico_responsavel:tecnico,tecnicos_participantes:equipe}).eq('id',id);
 if(error)return alert('Não foi possível atualizar a preventiva: '+error.message);
-// Recarga comeca antes do aviso: ao fechar, a lista ja esta atualizada.
+
 const promessaRecargaPrev=carregarPreventivas().then(()=>({ok:true}),erroRecarga=>({ok:false,erroRecarga}));
 alert('Programação da preventiva atualizada.');
 const recargaPrev=await promessaRecargaPrev;
@@ -7371,8 +7371,8 @@ const escapeHTML=v=>String(v??'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;'
 const normalizarBusca=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');
 const periodo=mes?mes.split('-').reverse().join('/'):'todo o histórico';
 let base=chamados||[];
-// A busca por palavra consulta a tabela inteira em páginas, não apenas as O.S.
-// operacionais que ficam carregadas na memória do painel.
+
+
 if(tipo==='termo'){
 if(!filtro){box.innerHTML='<p>Digite uma palavra, parte da descrição, máquina, setor ou qualquer informação da O.S.</p>';return}
 box.innerHTML='<p style="text-align:center;color:#64748b">Pesquisando em todo o histórico de ordens de serviço...</p>';
@@ -7385,8 +7385,8 @@ const loteInicialTermo=Array.isArray(primeiraTermo.data)?primeiraTermo.data:[];
 todos.push(...loteInicialTermo);
 const totalTermo=primeiraTermo.count==null?NaN:Number(primeiraTermo.count);
 if(Number.isFinite(totalTermo)&&totalTermo>tamanho){
-// Páginas restantes em paralelo (antes uma espera por página),
-// montadas na mesma ordem de sempre.
+
+
 const concorrenciaTermo=4;
 for(let inicio=tamanho;inicio<totalTermo;inicio+=tamanho*concorrenciaTermo){
 const offsetsTermo=Array.from({length:Math.min(concorrenciaTermo,Math.ceil((totalTermo-inicio)/tamanho))},(_,i)=>inicio+i*tamanho);
@@ -7397,7 +7397,7 @@ todos.push(...(Array.isArray(resultadoTermo.data)?resultadoTermo.data:[]));
 });
 }
 }else if(!Number.isFinite(totalTermo)&&loteInicialTermo.length===tamanho){
-// Compatibilidade com clientes que não retornem count.
+
 for(let inicio=tamanho;;inicio+=tamanho){
 const {data,error}=await consultarTermo(inicio,false);
 if(error)throw error;
@@ -7454,17 +7454,17 @@ if(event.origin!==location.origin)return;
 if(event.data?.type==='ERIMAX_SILENCE_ALERT'){desligarAlarme();return}
 if(event.data?.type==='ERIMAX_OPEN_OS'&&event.data.os_id&&PERFIL){
 setTimeout(()=>{
-// Usa o mesmo fluxo validado dos links nativos: carrega a O.S., executa
-// a ação uma única vez e só então abre a ordem no painel.
+
+
 executarLinkOS(String(event.data.os_id),event.data.action==='assumir'?'assumir':'');
 },300);
 }
 });
 async function __erimaxBootSessao(){
-// Registra o recebimento dos links nativos antes da autenticação, para não perder
-// uma ação quando o aplicativo é aberto a partir da tela bloqueada.
+
+
 iniciarLinksOS();
-// A verificação OTA não pode depender da resposta de autenticação.
+
 if(window.erimaxOTA){
 window.erimaxOTA.ready().catch(e=>console.warn('[EriMax] Preparação OTA:',e));
 setTimeout(()=>window.erimaxOTA.checkForUpdate(),1800);
@@ -8043,8 +8043,8 @@ const linhasIniciaisMateriaisOS=Array.isArray(primeiraMateriaisOS.data)?primeira
 contarLinhasMateriaisOS(linhasIniciaisMateriaisOS);
 const totalRegistrosMateriaisOS=primeiraMateriaisOS.count==null?NaN:Number(primeiraMateriaisOS.count);
 if(Number.isFinite(totalRegistrosMateriaisOS)&&totalRegistrosMateriaisOS>pagina){
-// Paginas restantes em paralelo (antes uma espera por pagina),
-// contadas na mesma ordem de sempre.
+
+
 const concorrenciaMateriaisOS=4;
 for(let offset=pagina;offset<totalRegistrosMateriaisOS;offset+=pagina*concorrenciaMateriaisOS){
 const offsetsMateriaisOS=Array.from({length:Math.min(concorrenciaMateriaisOS,Math.ceil((totalRegistrosMateriaisOS-offset)/pagina))},(_,i)=>offset+i*pagina);
@@ -8055,7 +8055,7 @@ contarLinhasMateriaisOS(Array.isArray(resultadoMateriaisOS.data)?resultadoMateri
 }
 }
 }else if(!Number.isFinite(totalRegistrosMateriaisOS)&&linhasIniciaisMateriaisOS.length===pagina){
-// Compatibilidade com clientes que nao retornem count.
+
 for(let offset=pagina;;offset+=pagina){
 const {data,error}=await consultarMateriaisOS(offset,false);
 if(error)return {error};
@@ -8202,7 +8202,7 @@ else if(action==='delete-request')excluirSolicitacaoAlmox(id);
 }));
 }
 function ativar(){const root=document.getElementById('tab-almoxarifado');if(!root||root.dataset.kpiReady)return;root.dataset.kpiReady='1';root.addEventListener('click',e=>{const card=e.target.closest('[data-almox-kpi]');if(card)detalhe(card.dataset.almoxKpi)});root.addEventListener('keydown',e=>{const card=e.target.closest('[data-almox-kpi]');if(card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();detalhe(card.dataset.almoxKpi)}})}
-// Delegação em captura: garante que ações dinâmicas das pendências sejam recebidas no WebView Android.
+
 document.addEventListener('click',function(e){
 const btn=e.target&&e.target.closest?e.target.closest('button[data-almox-pending-action]'):null;
 if(!btn)return;
@@ -8328,8 +8328,8 @@ atualizarListaComparacaoMaquinas._a={ref:MAQUINAS,tam:MAQUINAS.length,setor:nome
 }
 function atualizarSetoresComparacaoMaquinas(){
 const setor=document.getElementById('comparacaoSetor');if(!setor)return;
-// Chamado ao fim de cada atualização das Métricas: sem mudança de
-// cadastro, não reconstrói os selects (DOM + vigias a cada filtro).
+
+
 const assinatura=atualizarSetoresComparacaoMaquinas._a;
 if(assinatura&&assinatura.ref===MAQUINAS&&assinatura.tam===MAQUINAS.length&&setor.options.length){
 atualizarListaComparacaoMaquinas();
@@ -8397,8 +8397,8 @@ let somaResp=0,nResp=0;
 abertasPeriodo.forEach(os=>{
 if(os.data_atendimento){const v=min(os.created_at,os.data_atendimento);if(v>=0){somaResp+=v;nResp++}}
 });
-// MTTR igual ao KPI: entra pela data (e turno) da conclusao, nao da
-// abertura; tempo zero fica fora da media e da lista, consistente.
+
+
 const dentroConclusao=os=>{const d=os.data_conclusao?new Date(os.data_conclusao):null;return !!d&&(!ini||d>=ini)&&(!fim||d<fim)};
 const turnoConclusao=os=>{
 if(turno==='Todos')return true;
@@ -8901,7 +8901,7 @@ function irPreventivas(event){
 var box = document.getElementById('boxPrev');
 var temCard = box && box.textContent.trim().length > 0;
 var tbCad = document.getElementById('tbCad');
-var temCadastro = tbCad && tbCad.style.display !== 'none';// menu antigo removido: tb* só guarda a permissão do perfil
+var temCadastro = tbCad && tbCad.style.display !== 'none';
 if (!temCard && temCadastro && typeof mudarAba === 'function'){
 mudarAba('cadastro',event);
 if (typeof selecionarCadastroArea === 'function')selecionarCadastroArea('preventivas');
@@ -8925,7 +8925,7 @@ if (typeof mudarAba === 'function')mudarAba(aba,event);
 quick.forEach(function (item){
 item.addEventListener('click',function (event){navegar(item,event)});
 });
-// Menu lateral estilo app de banco (preview)
+
 var drawer = document.getElementById('pvDrawer');
 var drawerItems = Array.prototype.slice.call(document.querySelectorAll('.pv-drawer-item[data-pv-aba]'));
 function dadosPerfil(){
@@ -8960,7 +8960,7 @@ if (notif){
 var esconderNotif = !(push && push.style.display !== 'none' && (push.style.display || window.getComputedStyle(push).display !== 'none'));
 if (notif.hidden !== esconderNotif)notif.hidden = esconderNotif;
 }
-// Barra do usuário: avatar + nome limpo, sem emoji
+
 var ub = document.getElementById('ubNome');
 if (ub){
 if (/^\s*\u{1F464}/u.test(ub.textContent))ub.textContent = d.nome + ' \u00B7 ' + d.papel;
@@ -9015,7 +9015,7 @@ document.getElementById('pvDrawerSair').addEventListener('click',function (){
 fecharDrawer();
 if (typeof sair === 'function')sair();
 });
-// Hambúrguer do topo abre o mesmo drawer no celular; no desktop mantém o menu original.
+
 document.addEventListener('click',function (e){
 if (window.innerWidth >= 1024)return;
 var alvo = e.target && e.target.closest ? e.target.closest('#btnMenuLateral'): null;
@@ -9041,10 +9041,10 @@ document.body.classList.contains('pv-logado')||
 document.body.classList.toggle('pv-logado',logado);
 if (!logado)return;
 preencherPerfil();
-// Visibilidade por perfil: espelha os botões do menu lateral do sistema.
+
 quick.forEach(function (item){
 var tb = document.getElementById(item.getAttribute('data-pv-tb'));
-var visivel = !!tb && tb.style.display !== 'none';// idem: permissão vem do estilo inline do tb*
+var visivel = !!tb && tb.style.display !== 'none';
 var display = visivel ? '' : 'none';
 if (item.style.display !== display)item.style.display = display;
 });
@@ -9053,12 +9053,12 @@ var aba = ativa ? ativa.id.replace(/^tab-/,''): '';
 document.body.classList.toggle('pv-home',aba === 'abrir');
 drawerItems.forEach(function (item){
 var tb = document.getElementById(item.getAttribute('data-pv-tb'));
-var visivel = !!tb && tb.style.display !== 'none';// idem: permissão vem do estilo inline do tb*
+var visivel = !!tb && tb.style.display !== 'none';
 var display = visivel ? '' : 'none';
 if (item.style.display !== display)item.style.display = display;
 item.classList.toggle('pv-active',item.getAttribute('data-pv-aba')=== aba);
 });
-// Esconde título de grupo sem nenhum item visível
+
 Array.prototype.forEach.call(document.querySelectorAll('.pv-drawer-group'),function (g){
 var el = g.nextElementSibling,algum = false;
 while (el && !el.classList.contains('pv-drawer-group')){
@@ -9082,8 +9082,8 @@ if (count.hidden !== (n <= 0))count.hidden = n <= 0;
 var rotuloOrdens = n > 0 ? 'Ordens, ' + n + ' pendentes' : 'Ordens';
 var btnOrdens = document.getElementById('pvOrdens');
 if (btnOrdens.getAttribute('aria-label')!== rotuloOrdens)btnOrdens.setAttribute('aria-label',rotuloOrdens);
-// Badges reais: preventivas vencendo/vencidas (mesma regra do card "Preventivas a fazer": dias <= 3)
-// Recalcula só quando a lista recarrega ou o dia vira (antes: a cada 600ms).
+
+
 var nPrev = 0;
 try {
 if (typeof PREV !== 'undefined' && Array.isArray(PREV)){
@@ -9107,7 +9107,7 @@ cacheBadgePreventivas = {ref: PREV,tam: PREV.length,dia: chavePrev,valor: nPrev}
 }
 }
 }catch (e){nPrev = 0}
-// Pendências do almoxarifado já carregadas pelo sistema
+
 var nAlmox = 0;
 try {
 if (typeof ALMOX_SOLICITACOES !== 'undefined' && Array.isArray(ALMOX_SOLICITACOES))nAlmox = ALMOX_SOLICITACOES.length;
@@ -13008,9 +13008,9 @@ return !!(cap && typeof cap.getPlatform === 'function' && cap.getPlatform()=== '
 }
 
 window.__erimaxAlertaOSInstalado = true;
-var fila = [];           // itens aguardando: {os, demo, origem}
-var atual = null;        // item em tela
-var resolvidas = new Set();// ids silenciadas/aceitas nesta sessão (não reabre)
+var fila = [];           
+var atual = null;        
+var resolvidas = new Set();
 
 var SILENCIADAS_RETENCAO_MS = 7 * 24 * 60 * 60 * 1000;
 var SILENCIADAS_MAX = 200;
@@ -13083,18 +13083,18 @@ salvarSilenciadas(chave,mapa);
 }
 
 var aceitando = false;
-var pendentesAndroid = {};// chave -> {os, timer, tipo} aguardando a tela nativa
-var conhecidasTransf = new Set();// chaves de transferência já vistas (scan local)
+var pendentesAndroid = {};
+var conhecidasTransf = new Set();
 var baselineTransfFeito = false;
 var perfilTransfAnterior = null;
-var suprimirResolucao = false;// desligar alarme sem fechar a tela (aceite/outro assumiu)
+var suprimirResolucao = false;
 var focoAnterior = null;
 
 var expedienteEstado = {usuario: null,conhecido: false,ativo: false};
 var expedienteConsulta = null;
 var expedienteUltimaConsulta = 0;
 var expedienteConfirmado = false;
-var expedienteSimulado = null;// preview: null=sem simulacao, true/false=simulado
+var expedienteSimulado = null;
 var EXPEDIENTE_RECONSULTA_MS = 15000;
 var recentesPendentesExpediente = false;
 var fechandoPorExpediente = 0;
@@ -13138,7 +13138,7 @@ fechandoAlertasExpediente = false;
 }
 function reabrirAlertasElegiveis(){
 recentesPendentesExpediente = false;
-vistos.clear();// silenciada/assumida continua barrada na elegibilidade
+vistos.clear();
 conhecidasTransf.clear();
 baselineTransfFeito = false;
 prevUltimoScan = Date.now()- PREV_JANELA_MS;
@@ -13343,19 +13343,19 @@ fecharAlertasPorExpediente();
 }
 
 
-var vistos = new Set();      // ids já tratados nesta sessão (dedupe entre caminhos)
-var baselineId = null;       // maior id conhecido ao logar; polling busca id > baseline
+var vistos = new Set();      
+var baselineId = null;       
 var baselineEmCurso = false;
 var baselineUltimaTentativa = 0;
 var pollingEmCurso = false;
 var canalProprio = null;
 var canalProprioTentativa = 0;
-var perfilChaveAnterior = null;// detecta login/troca de usuário
-var pendenteNotificacao = null;// ERIMAX_OPEN_OS recebido antes do login
+var perfilChaveAnterior = null;
+var pendenteNotificacao = null;
 var urlOSTratada = false;
 var integracoes = {banner: false,desligar: false,aplicar: false,link: false,ativar: false};
-var JANELA_RECENTES_MS = 30 * 60 * 1000;// recência ao logar/recarregar
-var POLLING_MS = 7000;                  // contingência se o Realtime falhar
+var JANELA_RECENTES_MS = 30 * 60 * 1000;
+var POLLING_MS = 7000;                  
 var COLUNAS_OS_ALERTA = 'id,numero,status,tipo,prioridade,setor,maquina,descricao,problema,defeito,situacao_equipamento,tecnico,aberto_por,foto_url,created_at,preventiva_id,maquinas_execucao,transferencia_para,transferencia_motivo,transferencia_solicitada_em,transferencia_solicitada_por';
 function normalizarTexto(v){
 return String(v || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
@@ -13391,8 +13391,8 @@ if (recente)os = Object.assign({},os,{status: recente.status,tecnico: recente.te
 if (normalizarTexto(os.status || 'Aberta')!== 'aberta')return false;
 if (ehPropriaOS(os))return false;
 var p = perfilAtual();
-// Já tem responsável definido (inclusive eu): não abre a tela cheia;
-// fica o aviso discreto/lista. Só O.S. sem responsável abre de uma vez.
+
+
 if (responsavelDe(os))return false;
 if (resolvidas.has(String(os.id))|| estaSilenciada(os.id))return false;
 return true;
@@ -13414,8 +13414,8 @@ seguro(function (){return typeof ehTecnicoAtual === 'function' && ehTecnicoAtual
 function elegivelTransferencia(os){
 if (!os || os.id == null || !ehDestinoTransferencia(os))return false;
 var recente = listaChamados().find(function (c){return String(c.id)=== String(os.id)});
-// Payload realtime é mais novo que a lista: pedido novo não herda a
-// chave/silêncio do pedido antigo; lista só confirma aceite/recusa.
+
+
 var mesmoPedido = recente && (!os.transferencia_solicitada_em ||
 !recente.transferencia_solicitada_em ||
 String(recente.transferencia_solicitada_em)>= String(os.transferencia_solicitada_em));
@@ -13434,7 +13434,7 @@ return true;
 
 
 var PREV_HORARIOS_PADRAO = ['08:00','12:00','16:00'];
-var PREV_JANELA_MS = 30 * 60 * 1000;// catch-up apos o disparo
+var PREV_JANELA_MS = 30 * 60 * 1000;
 var prevUltimoScan = null;
 function configPreventivaDe(os){
 var lista = seguro(function (){return PREV || []},[]);
@@ -13485,14 +13485,14 @@ os.id + ':' + disparo.data + ':' + disparo.horario;
 function elegivelPreventiva(os,agora,forcar){
 if (!os || os.id == null)return null;
 var recente = listaChamados().find(function (c){return String(c.id)=== String(os.id)});
-// Fechamento na lista vence payload antigo; status fechado no payload
-// nunca volta a Aberta pelo merge.
+
+
 if (recente && normalizarTexto(recente.status || 'Aberta')!== 'aberta')
 os = Object.assign({},os,{status: recente.status});
 if (normalizarTexto(os.tipo)!== 'preventiva')return null;
 if (normalizarTexto(os.status || 'Aberta')!== 'aberta')return null;
 var cfg = configPreventivaDe(os);
-if (os.preventiva_id != null && !cfg)return null;// config ainda nao carregou/apagada
+if (os.preventiva_id != null && !cfg)return null;
 if (cfg && cfg.alarme_ativo === false)return null;
 agora = agora || new Date();
 var disparo = disparoPreventiva(cfg,agora,forcar);
@@ -13566,7 +13566,7 @@ var quando = transferencia
 var horario = quando
 ? new Date(quando).toLocaleString('pt-BR',{day: '2-digit',month: '2-digit',hour: '2-digit',minute: '2-digit'})
 : '';
-// Número como no Android: só o número, sem "OS #".
+
 var numero = String(seguro(function (){return nOS(os)},os.id))
 .replace(/^OS\s*#?\s*/i,'').replace(/^0+(?=\d)/,'');
 var meta = [];
@@ -13704,7 +13704,7 @@ event.preventDefault();
 });
 el.addEventListener('pointerup',function (event){
 if (ponteiro !== event.pointerId)return;
-var confirmar = dy <= -LIMIAR || Math.abs(dy)< 8;// puxou ou tocou
+var confirmar = dy <= -LIMIAR || Math.abs(dy)< 8;
 reiniciar(!confirmar);
 if (confirmar && !aceitando)acao();
 });
@@ -13741,10 +13741,10 @@ if (document.body)document.body.style.overflow = 'hidden';
 renderizar();
 var btn = document.getElementById('pvAlertaAceitar');
 if (btn)btn.focus({preventScroll: true});
-// Toque em loop + vibração repetida ao abrir (onde o navegador libera
-// vibrar; no iPhone a vibração vem da notificação do sistema). Vale
-// igual para a demonstração do botão "Testar alerta": silenciar ou
-// assumir para na hora, e a próxima da fila realarma aqui.
+
+
+
+
 if (typeof dispararSireneEVibracao === 'function')dispararSireneEVibracao();
 }
 function resolverAtual(){
@@ -13781,8 +13781,8 @@ return true;
 function silenciarAtual(){
 if (!atual || aceitando)return;
 if (!atual.demo)marcarSilenciada(chaveItem(atual));
-// silenciarAlarmeNativo para sirene/vibração web e o alarme nativo do
-// Android; o desligarAlarme envolvido abaixo fecha a tela e avança a fila.
+
+
 if (typeof silenciarAlarmeNativo === 'function')silenciarAlarmeNativo();
 else resolverAtual();
 }
@@ -13807,7 +13807,7 @@ if (!temProxima && typeof abrirOSNoPainel === 'function')abrirOSNoPainel(id);
 return;
 }
 try {await assumirOS(id)}catch (e){console.error('Aceite pela tela de alerta falhou:',e)}
-if (!atual || String(atual.os.id)!== String(id))return;// já resolvida por outro caminho
+if (!atual || String(atual.os.id)!== String(id))return;
 var depois = listaChamados().find(function (c){return Number(c.id)=== id});
 var p = perfilAtual();
 var esperado = p && normalizarTexto(p.perfil)=== 'tecnico' ? p.nome
@@ -13827,14 +13827,14 @@ mostrarToastOS('Esta O.S. já foi assumida ou alterada por outra pessoa.');
 }else if (depois && responsavelDe(depois)&&
 responsavelDe(depois)!== normalizarTexto(esperado)&&
 !(p && responsavelDe(depois)=== normalizarTexto(p.nome))){
-// Definiram responsável com a tela aberta: fecha sem gravar nada.
+
 resolverAtual();
 if (typeof mostrarToastOS === 'function')
 mostrarToastOS('Esta O.S. já foi assumida ou alterada por outra pessoa.');
 }else {
-// assumirOS já avisou o motivo (expediente, outra O.S. em atendimento…):
-// a O.S. continua aberta, então a tela fica e o toque/vibração voltam
-// até silenciar ou assumir de verdade.
+
+
+
 aceitando = false;
 renderizar();
 if (typeof dispararSireneEVibracao === 'function')dispararSireneEVibracao();
@@ -13860,7 +13860,7 @@ if (!temProxima && typeof abrirOSNoPainel === 'function')abrirOSNoPainel(id);
 return;
 }
 await garantirChamadoTransferencia(id);
-// RPC existente; a trava `aceitando` impede duplo toque gravar 2x.
+
 try {await aceitarTransferenciaOS(id)}catch (e){console.error('Aceite de transferência pela tela falhou:',e)}
 if (!atual || chaveItem(atual)!== chaveItem(item))return;
 var depois = listaChamados().find(function (c){return Number(c.id)=== id});
@@ -13894,14 +13894,14 @@ if (!temProxima && typeof abrirOSNoPainel === 'function')abrirOSNoPainel(id);
 return;
 }
 if (atrasada){
-// Igual ao abrir_preventiva nativo: abre sem assumir nem trocar o
-// responsavel ja definido.
+
+
 var temProximaA = fila.length > 0;
 resolverAtual();
 if (!temProximaA && typeof abrirOSNoPainel === 'function')abrirOSNoPainel(id);
 return;
 }
-// Mesmo caminho do iniciar_preventiva nativo.
+
 try {
 await assumirOS(id,seguro(function (){
 return typeof ehTecnicoAtual === 'function' && ehTecnicoAtual();
@@ -13920,9 +13920,9 @@ resolverAtual();
 if (typeof mostrarToastOS === 'function')
 mostrarToastOS('Esta preventiva já foi iniciada ou alterada por outra pessoa.');
 }else {
-// assumirOS ja avisou o motivo (expediente, outra O.S. em
-// atendimento, responsavel de outro tecnico): tela fica ate
-// comecar de verdade ou adiar.
+
+
+
 aceitando = false;
 renderizar();
 if (typeof dispararSireneEVibracao === 'function')dispararSireneEVibracao();
@@ -13986,40 +13986,40 @@ discretoId = null;
 
 function tratarNovaOS(os,origem){
 if (!os || os.id == null)return false;
-// Android: recentes ao logar nao reabrem (push nativo ja alertou com
-// o app fechado; silenciar la nao pode ressuscitar a tela aqui).
+
+
 if (ehAndroidNativo()&& origem === 'login')return false;
-if (!ehTecnicoOuGestor())return false;// sem perfil/operador: não consome
+if (!ehTecnicoOuGestor())return false;
 if (!expedienteAtivoAgora()){
 recentesPendentesExpediente = true;
 garantirExpediente();
-return false;// offline/desconhecido: nao consome, fica na lista
+return false;
 }
 var id = String(os.id);
-// Baseline só avança no polling, depois de processar tudo que voltou:
-// avançar aqui pularia O.S. anterior ainda não consumida (ex.: chegou
-// durante o login/sem perfil).
+
+
+
 if (vistos.has(id)|| resolvidas.has(id)|| estaSilenciada(id))return false;
 if (atual && String(atual.os.id)=== id){vistos.add(id);return true}
 if (fila.some(function (item){return String(item.os.id)=== id})){
 vistos.add(id);return true;
 }
-// Já assumida/cancelada antes de detectarmos: nada de tela nem aviso.
+
 if (normalizarTexto(os.status || 'Aberta')!== 'aberta'){vistos.add(id);return false}
-if (ehPropriaOS(os)){vistos.add(id);return false}// quem abriu não se alerta
+if (ehPropriaOS(os)){vistos.add(id);return false}
 vistos.add(id);
 if (vistos.size > 300)vistos.delete(vistos.values().next().value);
 if (elegivel(os)){
 if (ehAndroidNativo()&& origem !== 'notificacao'){
-// Carencia: se a tela nativa abrir por cima, o documento fica
-// hidden e o listener de push cancela esta abertura. Com o app
-// aberto e so heads-up, a tela web de aceitar/silenciar abre.
+
+
+
 if (!pendentesAndroid[id]){
 pendentesAndroid[id] = {os: os,tipo: 'nova',chave: id,timer: setTimeout(function (){
 var pendente = pendentesAndroid[id];
 if (!pendente)return;
 pendente.timer = null;
-if (document.visibilityState === 'hidden')return;// flush ao voltar
+if (document.visibilityState === 'hidden')return;
 delete pendentesAndroid[id];
 if (elegivel(pendente.os))enfileirar(pendente.os,{origem: origem || 'realtime'});
 },3500)};
@@ -14027,15 +14027,15 @@ if (elegivel(pendente.os))enfileirar(pendente.os,{origem: origem || 'realtime'})
 return true;
 }
 enfileirar(os,{origem: origem || 'realtime'});
-// Página em segundo plano/tela bloqueada: a tela abre ao voltar, e
-// a notificação do sistema avisa na barra de status com som e
-// vibração do sistema (sem toque personalizado).
+
+
+
 if (document.visibilityState === 'hidden')mostrarNotificacaoSistema(os);
 return true;
 }
-// Responsavel ja definido (ou finalizada/cancelada): nenhum alerta,
-// nem tela, nem aviso discreto, nem som. So O.S. nova aberta e sem
-// responsavel alerta.
+
+
+
 return false;
 }
 
@@ -14063,7 +14063,7 @@ timer: setTimeout(function (){
 var pendente = pendentesAndroid[chave];
 if (!pendente)return;
 pendente.timer = null;
-if (document.visibilityState === 'hidden')return;// flush ao voltar
+if (document.visibilityState === 'hidden')return;
 delete pendentesAndroid[chave];
 if (elegivelTransferencia(pendente.os))
 enfileirar(pendente.os,{origem: origem || 'realtime',tipo: 'transferencia',chave: chave});
@@ -14092,8 +14092,8 @@ pendentes.forEach(function (os){
 conhecidasTransf.add(chaveTransferencia(os));
 var t = os.transferencia_solicitada_em
 ? new Date(os.transferencia_solicitada_em).getTime(): NaN;
-// Ao logar/recarregar só reabre pedido recente não silenciado;
-// pendente antigo continua no card, sem estourar a tela.
+
+
 if (Number.isFinite(t)&& t >= limite)tratarTransferencia(os,origemBaseline || 'login');
 });
 return;
@@ -14148,7 +14148,7 @@ timer: setTimeout(function (){
 var pendente = pendentesAndroid[chave];
 if (!pendente)return;
 pendente.timer = null;
-if (document.visibilityState === 'hidden')return;// flush ao voltar
+if (document.visibilityState === 'hidden')return;
 delete pendentesAndroid[chave];
 if (elegivelPreventiva(pendente.os))
 enfileirar(pendente.os,{origem: origem || 'realtime',tipo: pendente.tipo,chave: chave});
@@ -14170,9 +14170,9 @@ listaChamados().forEach(function (os){
 if (!os || normalizarTexto(os.tipo)!== 'preventiva')return;
 var info = elegivelPreventiva(os,agora);
 if (!info)return;
-// Android: disparo que ja tinha passado quando o app abriu quem
-// alertou foi a tela nativa; a reserva web e so pro disparo que
-// cruza com o app aberto. iPhone/site: catch-up de 30 min abre.
+
+
+
 if (ehAndroidNativo()&&
 (anterior === null || info.disparo.em <= anterior))return;
 tratarPreventiva(os,'realtime');
@@ -14207,7 +14207,7 @@ var registro = await navigator.serviceWorker.getRegistration();
 if (!registro || !registro.showNotification)return;
 if (registro.pushManager && registro.pushManager.getSubscription){
 var assinatura = await registro.pushManager.getSubscription();
-if (assinatura)return;// servidor já avisa via web push
+if (assinatura)return;
 }
 var numero = seguro(function (){return nOS(os)},'O.S. ' + os.id);
 var problema = String(os.problema || os.descricao || os.defeito || '').slice(0,120);
@@ -14255,7 +14255,7 @@ canal.subscribe(function (status){
 if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED'){
 if (canalProprio === canal)canalProprio = null;
 try {cliente.removeChannel(canal).catch(function (){})}catch (e){}
-// Sem Realtime, o polling curto de 7s segura a abertura.
+
 }
 });
 }catch (e){
@@ -14267,14 +14267,14 @@ console.warn('EriMax: canal de alerta de O.S. não conectou; polling curto ativo
 async function verificarNovasOS(){
 if (pollingEmCurso || ehAndroidNativo()|| !ehTecnicoOuGestor())return;
 if (baselineId === null){estabelecerBaseline();return}
-if (document.visibilityState === 'hidden')return;// volta no visibilitychange
+if (document.visibilityState === 'hidden')return;
 var cliente = clienteSupabase();
 if (!cliente)return;
 pollingEmCurso = true;
 try {
-// O.S. novas e transferencias destinadas a mim sao buscas
-// independentes: descem juntas (antes uma esperava a outra), com o
-// mesmo tratamento na mesma ordem e os mesmos erros de antes.
+
+
+
 var pAtual = perfilAtual();
 var promessaNovas = cliente.from('os').select(COLUNAS_OS_ALERTA)
 .gt('id',baselineId).order('id',{ascending: true}).limit(20);
@@ -14411,7 +14411,7 @@ escrever('🔕 Bloqueado',
 }else if (Notification.permission === 'default'){
 escrever('🔔 Alarme',tituloAtivo + ' Toque para ativar o alarme e as notificações.');
 }else {
-escrever(null,tituloAtivo);// rótulo Ativar/Atualizar fica com configurarWebPush
+escrever(null,tituloAtivo);
 }
 }
 var listenerPushNativoInstalado = false;
@@ -14429,9 +14429,9 @@ var acaoPush = String(dados.acao || dados.action || dados.tipo || dados.type || 
 var ehTransfPush = acaoPush === 'transferencia_os';
 var ehPrevPush = acaoPush === 'preventiva_lembrete' || acaoPush === 'preventiva_atrasada' ||
 acaoPush === 'iniciar_preventiva' || acaoPush === 'abrir_preventiva';
-// App aberto e visivel: a tela web e o aceitar/silenciar (o nativo
-// virou heads-up); nao cancela. Oculto/bloqueado: a tela nativa
-// assumiu, cancela a abertura web pra nao duplicar.
+
+
+
 if (document.visibilityState !== 'hidden'){
 if (ehTransfPush || ehPrevPush){
 var osPush = listaChamados().find(function (c){return String(c.id)=== id});
@@ -14505,8 +14505,8 @@ if (typeof mostrarToastOS === 'function')
 mostrarToastOS('Notificações bloqueadas: libere nas configurações do site/app e toque em “Alarme” de novo.');
 return;
 }
-// Fluxo existente: permissão + assinatura web push com a chave
-// pública atual da Edge Function webpush (nenhuma chave nova).
+
+
 return ativarOriginal();
 };
 }
@@ -14619,7 +14619,7 @@ var hashTratado = null;
 function tratarHash(){
 var id = idDoHash();
 if (!id || id === hashTratado)return;
-if (!perfilAtual())return;// espera o login; o vigia abaixo retoma
+if (!perfilAtual())return;
 hashTratado = id;
 if (typeof executarLinkOS === 'function')executarLinkOS(id,'');
 }
@@ -14656,7 +14656,7 @@ var chave = p ? normalizarTexto(p.nome)+ '|' + normalizarTexto(p.perfil): null;
 if (chave !== perfilChaveAnterior){
 perfilChaveAnterior = chave;
 if (chave && ehTecnicoOuGestor()){
-// Login (ou troca de usuário sem recarregar): recomeça a detecção.
+
 baselineId = null;
 vistos.clear();
 resolvidas.clear();
@@ -14850,7 +14850,7 @@ aplicar();
 'use strict';
 if (window.__erimaxAlarmeBotaoUnico)return;
 window.__erimaxAlarmeBotaoUnico = true;
-var alarmeAtivado = false;// desbloqueado nesta sessão (gesto do usuário)
+var alarmeAtivado = false;
 function ehAndroidNativo(){
 try {
 if (typeof estaNoAppAndroid === 'function' && estaNoAppAndroid())return true;
@@ -14902,15 +14902,15 @@ return false;
 window.ativarAudioManual = function (){return desbloquearAlarme()};
 function rotuloDesejado(btn){
 var atual = (btn.textContent || '').trim();
-if (ehIOSNaoInstalado())return null;// "Instalar" fica
+if (ehIOSNaoInstalado())return null;
 var permissao = (typeof Notification !== 'undefined')? Notification.permission : null;
-if (permissao === 'denied')return null;// "Bloqueado" fica
+if (permissao === 'denied')return null;
 if (btn.disabled || /✅ Ativo/.test(atual))
 return alarmeAtivado ? '✅ Ativo' : null;
 if (alarmeAtivado){
 if (somenteLeitura())return '✅ Ativo';
 if (permissao === 'granted')return '🔄 Alarme';
-return null;// permissão pendente: "Alarme" fica
+return null;
 }
 if (permissao === 'granted' &&
 /🔄 Alarme|🔔 Alarme/.test(atual))
@@ -15423,8 +15423,8 @@ return Promise.resolve();
 }
 var r = atualizarMetricasOrig.apply(this,arguments);
 return Promise.resolve(r).then(function (v){
-// Rodada abortada (saiu da aba no meio) não marca como feita:
-// voltar à aba recalcula em vez de ficar com a tela mista.
+
+
 if (window.__erimaxMetricasGenCompleta === window.__erimaxMetricasGen)
 ultimas.metricas = sigMetricas();
 else
@@ -15719,17 +15719,17 @@ aplicar();
 if (window.__pvAlertaIphoneFix)return;
 window.__pvAlertaIphoneFix = true;
 var ultimoPointerUp = {};
-// Registra confirmações reais do gesto para a reserva não duplicar.
+
 document.addEventListener('pointerup',function (e){
 var el = e.target && e.target.closest ? e.target.closest('#pvAlertaOS .pv-acao'): null;
 if (el && el.id)ultimoPointerUp[el.id] = Date.now();
 },true);
-// Reserva: se o toque simples não virou pointerup (Safari antigo/PWA),
-// o click confirma reproduzindo a sequência que o controle espera.
+
+
 document.addEventListener('click',function (e){
 var el = e.target && e.target.closest ? e.target.closest('#pvAlertaOS .pv-acao'): null;
 if (!el || el.getAttribute('aria-disabled')=== 'true')return;
-if (Date.now()- (ultimoPointerUp[el.id] || 0)< 900)return;// gesto já confirmou
+if (Date.now()- (ultimoPointerUp[el.id] || 0)< 900)return;
 var r = el.getBoundingClientRect();
 var x = r.left + r.width / 2,y = r.top + r.height / 2;
 function disparar(tipo){
