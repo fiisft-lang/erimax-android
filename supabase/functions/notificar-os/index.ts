@@ -8,7 +8,6 @@ const cors = {
 }
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
-const normalizar = (valor: unknown) => String(valor || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ')
 
 async function googleAccessToken(sa: { private_key: string; client_email: string }) {
   const key = await importPKCS8(sa.private_key, 'RS256')
@@ -92,18 +91,13 @@ Deno.serve(async (req: Request) => {
     // Regra do Fii: só recebe quem já estava de expediente quando a O.S. foi criada.
     const criadaEm = new Date(os.created_at).getTime()
     const onlineIds = new Set((onlineStatuses || []).filter((s: { turno_inicio?: string }) => s.turno_inicio && new Date(s.turno_inicio).getTime() <= criadaEm).map((s: { user_id: string }) => s.user_id))
-    // Quem abriu a O.S. nunca recebe o próprio alerta. O id gravado pelo
-    // banco é a fonte principal; nome e chamador cobrem registros antigos.
-    const abertoPorNome = normalizar(os.aberto_por)
-    const chamadorEhQuemAbriu = !os.aberto_por_id && (!abertoPorNome || abertoPorNome === normalizar(profile.nome))
-    let recipientIds = (profiles || [])
-      // Operador não recebe alerta. Técnico/gestor só com expediente já
-      // iniciado quando a O.S. foi criada.
+    // Quem abriu pode receber também. Destinatários: técnicos e somente
+    // os gestores Fii/Guilherme, com expediente já iniciado na criação.
+    const gestoresTecnicos = new Set(['e978d5b1-9382-41de-be43-549a4e1e081e', 'c1b96ae1-aa45-4563-83f6-a9cb33aa0a1c'])
+    let recipientIds = [...new Set((profiles || [])
       .filter((p: { id: string; nome?: string; perfil: string }) => onlineIds.has(p.id))
-      .filter((p: { id: string; nome?: string }) => p.id !== os.aberto_por_id)
-      .filter((p: { id: string; nome?: string }) => !abertoPorNome || normalizar(p.nome) !== abertoPorNome)
-      .filter((p: { id: string }) => !(chamadorEhQuemAbriu && p.id === user.id))
-      .map((p: { id: string }) => p.id)
+      .filter((p: { id: string; perfil: string }) => p.perfil === 'tecnico' || gestoresTecnicos.has(p.id))
+      .map((p: { id: string }) => p.id))]
     if (recipientIds.length) {
       const { data: estados, error: estadosError } = await admin.from('alerta_os_usuarios')
         .select('user_id,estado').eq('chave', String(os.id)).in('user_id', recipientIds)
